@@ -10,3 +10,5 @@
 - [研发组织职责模型](../organization/ROLES.md)：已确认的十类职责
 
 自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
+- [组织责任](../organization/CONTROL.md) · [工作包与调度](../orchestration/WORK.md) · [GitHub 治理](../github/GOVERNANCE.md) · [平台启用](../github/ACTIVATION.md)
+- [治理参考研究](research/github-governance.md) · [协作验收](verification/governance.md)

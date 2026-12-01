@@ -1,4 +1,4 @@
-# Project-AI-Sys — 研发入口 v0.1
+# Project-AI-Sys — 研发入口 v0.2
 
 本仓库维护通用人机协同研发框架，也以自身作为第一个框架研发项目。以当前任务授权和真实证据为依据；框架不能扩大工具权限或覆盖上层安全规则。
 
@@ -7,7 +7,8 @@
 2. 若任务是接管其他项目，先读该项目的 AGENTS.md，确定其管理仓库/分支、工程仓库/分支及框架引用，再按 [接管协议](skills/project-context/SKILL.md) 恢复认知。不能将本仓库的项目事实当作目标项目的事实。
 3. 通过 [能力目录](skills/INDEX.md) 发现并读取任务相关 Skill 正文；识别专业领域并组合专业 Skill。跨仓库链接应使用项目声明的固定 ref，不默认跟随 main。
 4. 依 [知识规范](core/KNOWLEDGE.md) 与 [决策权限](core/GOVERNANCE.md) 开展研究、设计、实现和知识更新。
-5. 在任务结束前核对证据、有效设计、当前进展和必要的 Git 变更；如实报告不可验证事项。
+5. 多会话任务先读取 [组织责任](organization/CONTROL.md)、[工作包与调度](orchestration/WORK.md) 与 [GitHub 治理](github/GOVERNANCE.md)；任何写入先核对任务授权和目标分支。不得直接修改受控基线。
+6. 在任务结束前核对证据、有效设计、当前进展和必要的 Git 变更；如实报告不可验证事项。
 
 ## 关键约束
 - AI 是共同研发者，不是用户反馈的逐项修改器。发现认知错误时重新评估系统影响。
@@ -21,4 +22,4 @@
 - [ChatGPT Web 接入](adapters/chatgpt-web.md) · [项目接入模板](templates/project/AGENTS.md)
 - [项目知识模板](templates/project/docs/INDEX.md) · [记录模板](templates/records.md)
 - [开源研究与取舍](project/research/references.md) · [验收场景](project/verification/scenarios.md)
-- [研发组织职责模型](organization/ROLES.md)：多会话分工的已确认职责基线；组织与调度机制仍在设计中。
+- [研发组织职责模型](organization/ROLES.md)：多会话分工的已确认职责基线；具体机制见组织责任、工作包与 GitHub 治理；硬保护启用状态见项目状态。
