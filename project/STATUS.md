@@ -32,3 +32,5 @@
 
 本地优先技术调查：[local-first.md](research/local-first.md)。已验证 GitHub 列表真实读取与隔离 Git 机制实验（Linux Git 2.47.3）；提出启动时运行的本地 HTML + 普通程序，先只读管理，再按用户操作准备指定版本与编译、收集回执。尚未批准/实现该本地产品、未验证 Windows 或真实工具链、多会话接管及硬权限。旧云端候选保持暂缓，不作为当前实施依据。
 
+## 本地工作台 0.1 试用候选
+用户认可本地优先方向，实际实现首个管理增量，见 [本地工作台](../prototype/local-workbench/README.md)。支持项目登记、GitHub 读取与缓存、本地 Git 观察、知识本地阅读、人工实测回执；不依赖云端或本地 AI。Python 与 JS 语法、4 个自动化测试方法、真实本地 HTTP 保护及 Chromium DOM 测试通过；远端 API 使用隔离替身，容器 DNS 失败、直接 localhost 浏览器导航被策略限制，Windows 与真实在线 API 尚未验证。精确版本准备、真实编译和回执写回仍待下一增量。

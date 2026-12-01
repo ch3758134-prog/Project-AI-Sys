@@ -18,4 +18,4 @@
 - [本地与远程研发现场架构](../architecture/LOCAL-WORKSPACE.md) · [本地现场验收](verification/local-workspace.md)
 - [本地研发执行节点](../architecture/LOCAL-EXECUTION.md) · [执行验收](verification/local-execution.md)
 - [本地优先方案技术调查、隔离实验与最小产品候选](research/local-first.md)（最新研究方向，云端控制与自主执行历史候选暂缓）
-
+- [本地工作台 0.1 试用候选](../prototype/local-workbench/README.md) · [实际验证记录](../prototype/local-workbench/VERIFICATION.md)
