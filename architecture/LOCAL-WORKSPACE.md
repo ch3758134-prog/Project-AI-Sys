@@ -3,7 +3,7 @@
 用户提出 HTML 使用方便、本地不必实时拉取 GitHub，同时应能实时管理本地与远程存在差异的研发现场。以下为架构建议而非已经确认、部署的实现。
 
 ## 核心原则
-管理信息同步与工程源码同步分离。GitHub 远程 ref、最近一次本地 fetch 得到的 remote-tracking ref、本地 HEAD、index、工作树、实际编译产物与设备运行版本是不同对象，不能相互代替。远端更新不意味着本地应立即 pull，最新代码不意味着实际测试版本。未观测、离线与未知必须显式展示。保留用户在本地的工程工作，不自动 checkout、pull、merge、rebase、reset、clean、stash、commit 或 push，不强制安装本地组件才能查看云端项目。
+管理信息同步与工程源码同步分离。GitHub 远程 ref、最近一次本地 fetch 得到的 remote-tracking ref、本地 HEAD、index、工作树、实际编译产物与设备运行版本是不同对象，不能相互代替。远端更新不意味着本地应立即 pull，最新代码不意味着实际测试版本。未观测、离线与未知必须显式展示。保留用户在本地的工程工作，不在用户日常工作区自动 checkout、pull、merge、rebase、reset、clean、stash、commit 或 push；授权执行节点专属隔离目录可按任务自动准备版本，不强制安装本地组件才能查看云端项目。
 
 ## 系统拓扑
 - HTML/CSS/JS 工作台优先由云端通过 HTTPS 提供，浏览器打开即可；本地 HTML 可用于离线只读快照或研发原型，不把单文件当作权限执行环境。
@@ -23,9 +23,13 @@
 5. 管理 AI 汇总证据，决定重测、补充研究或受控集成；不因远端更新自动作废所有旧测试，按影响范围判断证据适用性。离线期间记录保存在本地队列，恢复后按唯一事件 ID 去重；过期授权不得在重连时补执行写操作。
 
 ## 控制与隐私
-适配器注册须人授权、限定根目录与项目/设备权限，使用可撤销凭证、安全存储、HTTPS、最小数据上传、明确的查看/撤销入口；不在 HTML、Git 或聊天中暴露密钥。未注册时不扫描全盘。读取命令通过固定参数调用，例如 git status --porcelain=v2 --branch、git rev-parse HEAD，避免 shell 拼接或信任仓库脚本；读取尽量不刷新 index（如 GIT_OPTIONAL_LOCKS=0），不借观测执行构建或 hooks。适配器与云端之间只同步状态/获准回执，不提供任意远程 shell。设备权限独立于 ChatGPT 工作单元授权。
+适配器注册须人授权、限定根目录与项目/设备权限，使用可撤销凭证、安全存储、HTTPS、最小数据上传、明确的查看/撤销入口；不在 HTML、Git 或聊天中暴露密钥。未注册时不扫描全盘。读取命令通过固定参数调用，例如 git status --porcelain=v2 --branch、git rev-parse HEAD，避免 shell 拼接或信任仓库脚本；读取尽量不刷新 index（如 GIT_OPTIONAL_LOCKS=0），不借观测执行构建或 hooks。观测适配器只同步状态/获准回执；另设分权的执行路径，亦不提供任意远程 shell。设备权限独立于 ChatGPT 工作单元授权。
 远程控制候选仍遵循 CLOUD-CONTROL.md；本地适配器不可作为绕过 GitHub 保护、任务授权或人类确认的路径。
 
 ## 研究与分阶段落地
 先实现云端只读状态投影与 HTML 工作台，再用手工/Codex 回执证明本地差异模型，之后评估轻量本地适配器（Windows 首要场景，跨平台协议）与实时事件。无需默认常驻服务、全量镜像或自动同步源码。是否需要离线可编辑管理功能、自动本地采集或一键受控执行，需通过实际使用场景与用户共同决定。
 参考：[Git status](https://git-scm.com/docs/git-status)、[Git fetch](https://git-scm.com/docs/git-fetch)、[Git rev-list](https://git-scm.com/docs/git-rev-list/)、[GitHub webhook events](https://docs.github.com/en/webhooks/webhook-events-and-payloads)、[SSE](https://developer.mozilla.org/en-US/docs/Web/API/EventSource)、[Browser file system](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API)。
+
+## 用户澄清后的扩展
+本地是主要真实执行环境，不能长期依赖人工回执。见 [本地执行节点](LOCAL-EXECUTION.md)：在授权专属目录自动取任务、准备指定版本、按可信 profile 编译及适用测试、自动回传。上文的默认只读约束适用于观测和用户日常工作区，不禁止受控执行目录的自动版本准备。
+

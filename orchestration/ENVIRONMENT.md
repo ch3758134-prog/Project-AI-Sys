@@ -17,3 +17,5 @@
 
 本地工作包与回执必须区分目标 SHA、实际本地 HEAD、dirty 状态、实际构建产物及设备运行版本。管理信息更新不授权源码同步，详见 [本地现场架构](../architecture/LOCAL-WORKSPACE.md)。
 
+用户要求尽量消除本地手动管理。总管理组织自动本地执行工作包，节点按明确 profile 领取并准备隔离版本、编译/测试、回传；人或 Codex 参与真实交互与需要现场确认的步骤。见 [本地执行节点](../architecture/LOCAL-EXECUTION.md)。
+
