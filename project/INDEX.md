@@ -17,4 +17,5 @@
 - [管理工作台产品设计](../product/WORKBENCH.md) · [云端控制架构候选](../architecture/CLOUD-CONTROL.md) · [接入研究](research/cloud-workbench.md) · [验收](verification/cloud-workbench.md)
 - [本地与远程研发现场架构](../architecture/LOCAL-WORKSPACE.md) · [本地现场验收](verification/local-workspace.md)
 - [本地研发执行节点](../architecture/LOCAL-EXECUTION.md) · [执行验收](verification/local-execution.md)
+- [本地优先方案技术调查、隔离实验与最小产品候选](research/local-first.md)（最新研究方向，云端控制与自主执行历史候选暂缓）
 
