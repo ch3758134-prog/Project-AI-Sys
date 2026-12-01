@@ -13,4 +13,4 @@
 
 AI 开始任务时主动读取固定 ref 的框架 AGENTS.md 与核心协议、能力目录，读取本项目知识索引、当前目标、状态及任务关联文件；根据任务加载相关 Skill 和项目专业资料。不要要求用户重复发送仓库已有资料。研发完成时同步必要的正式知识及进展，并如实区分实现与验证状态。若框架或项目资料不可读，报告限制，不假定已加载。
 工作单元任务启动、恢复及写入须遵守框架的 organization/WORKERS.md、context/RECOVERY.md 与 github/GOVERNANCE.md。
-
+正式专项分发前按框架 orchestration/COLLABORATION.md 授予明确成果通道，持续专业责任与当前任务授权分离。

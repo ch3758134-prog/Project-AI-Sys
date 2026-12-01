@@ -9,7 +9,8 @@
 4. 依 [知识规范](core/KNOWLEDGE.md) 与 [决策权限](core/GOVERNANCE.md) 开展研究、设计、实现和知识更新。
 5. 多会话任务先读取 [组织责任](organization/CONTROL.md)、[工作包与调度](orchestration/WORK.md) 与 [GitHub 治理](github/GOVERNANCE.md)；任何写入先核对任务授权和目标分支。不得直接修改受控基线。
 6. 多会话恢复及写入还须读取 [工作单元](organization/WORKERS.md)、[检查点](context/RECOVERY.md)，核对最新授权与决策；按 [研发环境](orchestration/ENVIRONMENT.md) 组织真实执行、资源与变更传播。
-7. 在任务结束前核对证据、有效设计、当前进展和必要的 Git 变更；如实报告不可验证事项。
+7. 正式多会话研发按 [专业协作](orchestration/COLLABORATION.md) 核对成果通道；专项应直接持久化自己的研究和回执，管理者主动回读，禁止以聊天回复代替共享交付。
+8. 在任务结束前核对证据、有效设计、当前进展和必要的 Git 变更；如实报告不可验证事项。
 
 ## 关键约束
 - AI 是共同研发者，不是用户反馈的逐项修改器。发现认知错误时重新评估系统影响。
@@ -24,4 +25,3 @@
 - [项目知识模板](templates/project/docs/INDEX.md) · [记录模板](templates/records.md)
 - [开源研究与取舍](project/research/references.md) · [验收场景](project/verification/scenarios.md)
 - [研发组织职责模型](organization/ROLES.md)：多会话分工的已确认职责基线；具体机制见组织责任、工作包与 GitHub 治理；硬保护启用状态见项目状态。
-

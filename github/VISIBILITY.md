@@ -8,3 +8,4 @@
 
 用户已确认最终需要独立专用工作台；产品信息架构见 [WORKBENCH](../product/WORKBENCH.md)。GitHub Projects 仍是可选投影，不另建同义状态库。
 
+本地工作台后续应读取当前任务授权登记的 Worker 回执，区分管理状态和最新专项自报状态、有效代次、实际成果链接、待共同决定及未同步。见 [专业协作](../orchestration/COLLABORATION.md)。V0.1 未实现此视图。

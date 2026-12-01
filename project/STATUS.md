@@ -37,3 +37,6 @@
 
 ## 首个外部项目与初始化需求
 用户现场截图已显示本地工作台 0.1 成功读取 Project-AI-Sys 的 Issue、PR、分支及知识索引；本地工程未登记，不能视作全部现场验收。用户选择 BrakeSync（sync_Brake）作为真实项目，并明确因旧项目管理失败而要求完全重新初始化管理体系，不做旧 ProjectControl 兼容接管。新增通用管理重建协议。BrakeSync 实际管理重建由新项目总管理会话组织，现有工程和安全约束不因重建失效；本轮未修改 BrakeSync 仓库。
+
+## 首次 BrakeSync 多会话运行反馈
+实际项目已重新初始化并启动 BS-FW；接管和知识恢复初步有效，但 #6 只读授权要求人工传递成果，GitHub 仍待启动。修订正式分发前成果通道、持续专业责任、Worker 自报与管理验收分离、共同决策与自主研究、嵌入式专业 Skill。见 [协作协议](../orchestration/COLLABORATION.md) 与 [复测](verification/brakesync-collaboration.md)。本候选尚未在 BrakeSync 启用；需 BS-MGR 升级固定 ref、授权成果通道并实际复测。硬权限隔离及本地回执视图未实现。

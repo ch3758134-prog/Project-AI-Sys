@@ -20,3 +20,4 @@
 - [本地优先方案技术调查、隔离实验与最小产品候选](research/local-first.md)（最新研究方向，云端控制与自主执行历史候选暂缓）
 - [本地工作台 0.1 试用候选](../prototype/local-workbench/README.md) · [实际验证记录](../prototype/local-workbench/VERIFICATION.md)
 - [项目初始化与管理重建](../core/INITIALIZATION.md)
+- [专业研发协作与成果通道](../orchestration/COLLABORATION.md) · [首次 BrakeSync 多会话反馈与整改验收](verification/brakesync-collaboration.md)
