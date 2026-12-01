@@ -21,3 +21,4 @@
 - [本地工作台 0.1 试用候选](../prototype/local-workbench/README.md) · [实际验证记录](../prototype/local-workbench/VERIFICATION.md)
 - [项目初始化与管理重建](../core/INITIALIZATION.md)
 - [专业研发协作与成果通道](../orchestration/COLLABORATION.md) · [首次 BrakeSync 多会话反馈与整改验收](verification/brakesync-collaboration.md)
+- [嵌入式专业研发能力复审（研究候选）](research/embedded-capability-review.md)
