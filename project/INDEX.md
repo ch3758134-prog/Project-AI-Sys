@@ -1,0 +1,12 @@
+# Project-AI-Sys 自身项目知识入口
+
+- 项目定位和原始需求：[README](../README.md)
+- 当前框架设计：[运行协议](../core/OPERATING.md)、[知识规范](../core/KNOWLEDGE.md)、[治理规则](../core/GOVERNANCE.md)
+- [能力目录](../skills/INDEX.md)、[接入协议](../adapters/chatgpt-web.md)
+- [现状和推进方向](STATUS.md)
+- [参考研究](research/references.md)
+- [初始架构决策](decisions/001-repository-native.md)
+- [验证方案](verification/scenarios.md)
+
+自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
+
