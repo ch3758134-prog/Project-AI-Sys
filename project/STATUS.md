@@ -40,3 +40,6 @@
 
 ## 首次 BrakeSync 多会话运行反馈
 实际项目已重新初始化并启动 BS-FW；接管和知识恢复初步有效，但 #6 只读授权要求人工传递成果，GitHub 仍待启动。修订正式分发前成果通道、持续专业责任、Worker 自报与管理验收分离、共同决策与自主研究、嵌入式专业 Skill。见 [协作协议](../orchestration/COLLABORATION.md) 与 [复测](verification/brakesync-collaboration.md)。本候选尚未在 BrakeSync 启用；需 BS-MGR 升级固定 ref、授权成果通道并实际复测。硬权限隔离及本地回执视图未实现。
+
+## 本地初始化与工程管理缺口
+用户实际反馈 BrakeSync 已远程初始化，未见本地项目建立、工程版本管理。核对 V0.1 app.py：configure 强制单 engineering/branch，local 仅观察已登记 Git 目录，无项目空间创建、工程清单、clone/fetch/版本准备、编译或自动结果回传。现已明确 [本地项目生命周期](../product/WORKBENCH.md) 为优先产品增量，不要求拉历史代码。另核对 BrakeSync management@64ec849、evidence/bs-fw@00c354e：#6 revision 2 已有可读 submitted 回执及成果引用，证明新成果通道至少成功提交；管理验收及本地展示仍未验证。未修改 BrakeSync，未发布新版工作台。
