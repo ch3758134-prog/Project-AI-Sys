@@ -15,3 +15,7 @@
 ## 组织协同专项
 用户已确认十类研发职责，见 [职责模型](../organization/ROLES.md)。优先研究管理 AI 提前分工、并行组织、任务依赖、委派与接管、成果汇总和跨会话研发收敛。v0.2 候选已定义 Issue 工作包、PR 整合、并行调度及 Git 治理，见 [工作包与调度](../orchestration/WORK.md)、[治理](../github/GOVERNANCE.md)。本轮工作见 [Issue #1](https://github.com/ch3758134-prog/Project-AI-Sys/issues/1)，仅候选分支提交，未自行合并。
 平台状态：初始检查 main 未保护、rulesets 空；连接器不具备规则写入能力，需人类管理员按 [启用协议](../github/ACTIVATION.md) 配置并验证。尚未进行多会话接管实测。
+
+## 用户需求及网页运行协议
+八项用户选择已记录于 [需求基线](requirements/BASELINE.md)。本 PR 候选补充工作单元、授权代次、预分配认领、事件检查点、会话恢复、资源/本地执行、变更传播与透明度；[控制架构选项](../github/CONTROL-OPTIONS.md) 待与人共同确定。未部署服务、未配置仓库规则、未建立 Projects 看板。普通合并与独立审批的矛盾仍待真实身份及平台方案解决。下一步优先完成控制架构共同决策与隔离环境多会话验证，详见 [全系统验收](verification/operating-environment.md)。
+

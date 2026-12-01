@@ -12,3 +12,6 @@
 自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
 - [组织责任](../organization/CONTROL.md) · [工作包与调度](../orchestration/WORK.md) · [GitHub 治理](../github/GOVERNANCE.md) · [平台启用](../github/ACTIVATION.md)
 - [治理参考研究](research/github-governance.md) · [协作验收](verification/governance.md)
+- [用户需求基线](requirements/BASELINE.md) · [网页环境研究](research/operating-environment.md) · [全系统验收](verification/operating-environment.md)
+- [工作单元与授权](../organization/WORKERS.md) · [会话恢复](../context/RECOVERY.md) · [研发环境](../orchestration/ENVIRONMENT.md) · [透明度](../github/VISIBILITY.md) · [硬控制架构选项](../github/CONTROL-OPTIONS.md)
+
