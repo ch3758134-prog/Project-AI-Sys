@@ -34,3 +34,6 @@
 
 ## 本地工作台 0.1 试用候选
 用户认可本地优先方向，实际实现首个管理增量，见 [本地工作台](../prototype/local-workbench/README.md)。支持项目登记、GitHub 读取与缓存、本地 Git 观察、知识本地阅读、人工实测回执；不依赖云端或本地 AI。Python 与 JS 语法、4 个自动化测试方法、真实本地 HTTP 保护及 Chromium DOM 测试通过；远端 API 使用隔离替身，容器 DNS 失败、直接 localhost 浏览器导航被策略限制，Windows 与真实在线 API 尚未验证。精确版本准备、真实编译和回执写回仍待下一增量。
+
+## 首个外部项目与初始化需求
+用户现场截图已显示本地工作台 0.1 成功读取 Project-AI-Sys 的 Issue、PR、分支及知识索引；本地工程未登记，不能视作全部现场验收。用户选择 BrakeSync（sync_Brake）作为真实项目，并明确因旧项目管理失败而要求完全重新初始化管理体系，不做旧 ProjectControl 兼容接管。新增通用管理重建协议。BrakeSync 实际管理重建由新项目总管理会话组织，现有工程和安全约束不因重建失效；本轮未修改 BrakeSync 仓库。
