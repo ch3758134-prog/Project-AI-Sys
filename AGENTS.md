@@ -21,4 +21,4 @@
 - [ChatGPT Web 接入](adapters/chatgpt-web.md) · [项目接入模板](templates/project/AGENTS.md)
 - [项目知识模板](templates/project/docs/INDEX.md) · [记录模板](templates/records.md)
 - [开源研究与取舍](project/research/references.md) · [验收场景](project/verification/scenarios.md)
-
+- [研发组织职责模型](organization/ROLES.md)：多会话分工的已确认职责基线；组织与调度机制仍在设计中。

@@ -7,6 +7,6 @@
 - [参考研究](research/references.md)
 - [初始架构决策](decisions/001-repository-native.md)
 - [验证方案](verification/scenarios.md)
+- [研发组织职责模型](../organization/ROLES.md)：已确认的十类职责
 
 自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
-
