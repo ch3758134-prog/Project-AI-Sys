@@ -49,3 +49,6 @@
 
 ## 本地负责人工作台 V0.2 试用增量
 用户明确主要困难是研发资产全部位于 GitHub、本地无法掌握全局及管理。优先实现本地负责人工作台而非继续扩充抽象协议。实际新增 workbench.py、owner.html、验证程序，启动脚本指向新版；预置 BrakeSync（未建立有效代码 ref 不拉历史分支），本地浏览固定 SHA 的知识索引/前8个关联文档、控制 Issue、符合当前授权的专项回执及成果，区分自报和管理验收；选择/创建本地项目目录、多 Git 工程关联、历史和修改摘要、私人笔记、经人明确确认使用 gh 向开放 Issue 提交意见。保留 V0.1 数据和原程序。Python/JS 语法、12次 unittest 执行（含重复继承4项）、Chromium DOM 测试通过；真实临时 Git 与本机 HTTP 测试，远端 API/写入为明确替身，浏览器为测试传输层。未验证 Windows 和真实 gh 评论提交、评论被管理 AI 读取；非完整项目管理，任务/组织写入与知识编辑、自动代码同步/构建和新实测录入仍缺。交付包 SHA-256 ce7059f1d2aab16799b45719d295bbc39c95da26e7e584d18d5d830331d1e4d2。见 [使用说明](../prototype/local-workbench/README-V0.2.md) 与 [验证](../prototype/local-workbench/VERIFICATION-V0.2.md)。
+
+## BrakeSync W1 实际运行反馈：工程规范执行及管理对齐
+本轮以用户提供的 W1 开发/整改对话为输入，回读固件 d05502b、d095462、当前 eaa74bb、项目 C 规范/模块设计/专用 Skill/AGENTS/检查脚本及 #3/#6、evidence/bs-fw@102ef30 的 sequence20。确认初版 main 紧凑且职责集中，后续真实拆分与错误处理、规范及自动检查已落地；更晚提交又增加工程认知基线与针对性逻辑修正，不能继承 d095462 测试结论到 HEAD。机械检查覆盖有限，不代替独立审查或真实 Keil/实板。#6 revision3 仍为 W0，专项记录了负责人直接 W1/整改指令，但总管理未同步；管理对齐和更晚 HEAD 的回执覆盖待补。候选只修订 project-context、delivery-engineering、quality-review、COLLABORATION 的既有执行规则，避免重复研究嵌入式 Skill 或强制跨项目编码风格；要求读取目标工程规范、在实施中执行及审查、直接决定持久化与管理对齐、版本证据分离。未修改 BrakeSync、工作台、模板 schema 或 main；尚未验证新规则在实际会话中的采用及效果。V0.3–V0.7 本地交付包仍未纳入此候选 Git 源码，不宣称已整合。
