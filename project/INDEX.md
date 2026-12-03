@@ -10,3 +10,15 @@
 - [研发组织职责模型](../organization/ROLES.md)：已确认的十类职责
 
 自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
+- [组织责任](../organization/CONTROL.md) · [工作包与调度](../orchestration/WORK.md) · [GitHub 治理](../github/GOVERNANCE.md) · [平台启用](../github/ACTIVATION.md)
+- [治理参考研究](research/github-governance.md) · [协作验收](verification/governance.md)
+- [用户需求基线](requirements/BASELINE.md) · [网页环境研究](research/operating-environment.md) · [全系统验收](verification/operating-environment.md)
+- [工作单元与授权](../organization/WORKERS.md) · [会话恢复](../context/RECOVERY.md) · [研发环境](../orchestration/ENVIRONMENT.md) · [透明度](../github/VISIBILITY.md) · [硬控制架构选项](../github/CONTROL-OPTIONS.md)
+- [管理工作台产品设计](../product/WORKBENCH.md) · [云端控制架构候选](../architecture/CLOUD-CONTROL.md) · [接入研究](research/cloud-workbench.md) · [验收](verification/cloud-workbench.md)
+- [本地与远程研发现场架构](../architecture/LOCAL-WORKSPACE.md) · [本地现场验收](verification/local-workspace.md)
+- [本地研发执行节点](../architecture/LOCAL-EXECUTION.md) · [执行验收](verification/local-execution.md)
+- [本地优先方案技术调查、隔离实验与最小产品候选](research/local-first.md)（最新研究方向，云端控制与自主执行历史候选暂缓）
+- [本地工作台 0.1 试用候选](../prototype/local-workbench/README.md) · [实际验证记录](../prototype/local-workbench/VERIFICATION.md)
+- [项目初始化与管理重建](../core/INITIALIZATION.md)
+- [专业研发协作与成果通道](../orchestration/COLLABORATION.md) · [首次 BrakeSync 多会话反馈与整改验收](verification/brakesync-collaboration.md)
+- [嵌入式专业研发能力复审（研究候选）](research/embedded-capability-review.md)

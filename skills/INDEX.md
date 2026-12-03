@@ -24,4 +24,4 @@
 - 长期研究：project-context + system-research + knowledge-management + project-progression；没有软件时跳过软件专属流程。
 
 新增 Skill 必须有清楚的适用条件、实际方法和输出标准；使用 name 与 description frontmatter，避免同名能力和含混依赖。框架核心规则高于具体方法；项目事实由项目决定。
-
+- 持续专业研发与多会话成果交换：[协作协议](../orchestration/COLLABORATION.md)。嵌入式专业方法含目标工程、运行模型、驱动和实测证据的具体工作方法。
