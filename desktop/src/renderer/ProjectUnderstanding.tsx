@@ -128,7 +128,7 @@ export function ProjectUnderstanding({ project, data, snapshot, open, settings, 
             </div>}
             {section === '主题' && <div className="desk-topics">
                 <aside className="desk-topic-nav"><div className="desk-search"><input aria-label="查找主题" placeholder="查找主题…" value={query} onChange={e => setQuery(e.target.value)}/></div>{flat.filter(({topic:t}) => matches(t.title,t.goal,t.state,t.understanding,t.gap)).map(({topic:t,depth}) => <button key={t.id} className={'topic-row ' + (t.id === selected ? 'selected' : '')} style={{paddingLeft:12 + Math.min(depth,6)*14}} onClick={() => setSelected(t.id)}><strong>{t.title}</strong><span>{t.state}</span></button>)}{!flat.some(({topic:t}) => matches(t.title,t.goal,t.state,t.understanding,t.gap)) && <p className="muted desk-pad">没有匹配的主题</p>}</aside>
-                <article className="desk-topic-detail">{topic ? <>
+                <article key={selected} className="desk-topic-detail">{topic ? <>
                     <h2>{topic.title}</h2><div className="desk-topic-state">{topic.state}</div>
                     <section className="desk-block"><h3>目标</h3><p>{topic.goal}</p></section>
                     <section className="desk-block"><h3>当前认识与成果</h3><p>{topic.understanding}</p></section>
