@@ -6,8 +6,7 @@ import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
 import { parseProjectView } from '../shared/project-view.ts';
 import type { ProjectView } from '../shared/project-view.ts';
-// 每个项目独立登记工程。已有 V0.7 数据不覆盖；由用户重新关联工作目录。
-const preset: Project = { id: 'brakesync', name: 'BrakeSync', repo: 'ch3758134-prog/sync_Brake', managementRef: 'management', index: 'docs/INDEX.md', engines: [], remoteEngines: [{ name: '固件', branch: 'firmware', entry: 'target/keil/BrakeSync.uvprojx' }, { name: '手机 App', branch: 'app', entry: 'app/package.json' }], receipts: [{ name: '固件研发', branch: 'evidence/bs-fw', path: 'evidence/BS-FW/BS-FW-01/status.json', engineeringBranch: 'firmware' }, { name: 'App 研发', branch: 'app', path: 'evidence/BS-APP/BS-APP-01/status.json', engineeringBranch: 'app' }] };
+// 每个项目独立登记工程。新安装为空白项目中心；已有项目配置不覆盖。
 export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
@@ -21,7 +20,7 @@ export class Projects {
     catch (e) {
         if ((e as NodeJS.ErrnoException).code !== 'ENOENT')
             throw e;
-        this.records = [structuredClone(preset)];
+        this.records = [];
         await this.save();
     } }
     list(): Project[] { return structuredClone(this.records); }
