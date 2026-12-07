@@ -107,9 +107,11 @@ export class Workspaces {
             const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key, remoteState, topicId: old?.topicId, history: old?.history };
             if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
         };
+        const matchIndex=new Map<string,number[]>();
+        for(const i of w.items)if(i.kind==='work'&&!i.sourceKey&&!i.sharedIssue&&i.publicationRequested)matchIndex.set(i.id,publicationMatches(i,s.issues));
         for (const issue of s.issues) {
             const url='https://github.com/'+repo+'/issues/'+issue.number;
-            const candidates=w.items.filter(i=>!i.sourceKey&&i.kind==='work'&&(i.sharedIssue?.number===issue.number&&i.sharedIssue.url===url||!i.sharedIssue&&publicationMatches(i,s.issues).length===1&&publicationMatches(i,s.issues)[0]===issue.number));
+            const candidates=w.items.filter(i=>!i.sourceKey&&i.kind==='work'&&(i.sharedIssue?.number===issue.number&&i.sharedIssue.url===url||!i.sharedIssue&&matchIndex.get(i.id)?.length===1&&matchIndex.get(i.id)?.[0]===issue.number));
             const existing=w.items.find(i=>i.sourceKey===repo+':issue:'+issue.number);
             if(candidates.length===1&&!existing){
                 const i=candidates[0],previous=i.sharedIssue;
