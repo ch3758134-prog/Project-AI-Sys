@@ -38,7 +38,21 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
         if (leaf.length) leaf[0].scrollIntoView({ block: 'center' });
         return () => leaf.forEach(el => el.classList.remove('search-hit'));
     }, [query, text, identity]);
-    useEffect(() => { const listener = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pane.current?.getClientRects().length && (pane.current.closest('.wb-pane')?.contains(document.activeElement) || document.querySelectorAll('.wb-pane .reader-scroll').length === 1 || (!document.activeElement?.closest('.wb-pane') && pane.current.closest('.wb-pane') === document.querySelector('.wb-pane')))) { e.preventDefault(); search.current?.focus(); } }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, []);
+    useEffect(() => {
+        const listener = (e: KeyboardEvent) => {
+            const p = pane.current;
+            if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'f' || !p?.getClientRects().length) return;
+            const workspace = p.closest('.workspace-shell');
+            const readers = Array.from((workspace || document).querySelectorAll<HTMLElement>('.reader-scroll')).filter(el => el.getClientRects().length);
+            const activeReader = document.activeElement?.closest('.reader');
+            if (activeReader ? activeReader !== p.closest('.reader') : readers[0] !== p) return;
+            e.preventDefault();
+            search.current?.focus();
+        };
+        window.addEventListener('keydown', listener);
+        return () => window.removeEventListener('keydown', listener);
+    }, []);
+
     function scroll() {
         const p = pane.current, a = article.current;
         if (!p || !a) return;
