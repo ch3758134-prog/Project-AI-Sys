@@ -111,10 +111,10 @@ export class Workspaces {
         return this.save(w);
     }
     /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
-    async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md'): Promise<Workspace> {
+    async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md', managementRef?:string): Promise<Workspace> {
         const w = await this.load(id);
-        if(!Number.isFinite(Date.parse(s.at)))throw new Error('远端观测时间无效');
-        if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
+        if(!Number.isFinite(Date.parse(s.at))||!(/^[a-f0-9]{40}$/.test(s.managementSha)))throw new Error('远端观测时间或版本无效');
+        if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,managementRef||s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
         const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
             if(old&&!newerObservation(old.updated,s.at))return;
