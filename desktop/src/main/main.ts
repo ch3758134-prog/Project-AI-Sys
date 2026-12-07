@@ -51,11 +51,13 @@ async function init() {
         const project = store.project(pid);
         let existing = await workspaces.load(pid);
         // Reconcile real cached assets for every project, including the global workbench.
-        const cached = project.repo ? await store.cached(pid) : null;
-        if(cached){
-            existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index);
-            if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
-        }
+        try {
+            const cached = project.repo ? await store.cached(pid) : null;
+            if(cached){
+                existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index,project.managementRef);
+                if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
+            }
+        } catch(e) { return {...existing,restoreIssue:'缓存恢复失败，保留本地记录：'+String(e)}; }
         if (existing.projectView || existing.structure) return existing;
         // Legacy archive only supplies a historical reading reference, never live work.
         const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
@@ -84,7 +86,7 @@ async function init() {
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
-    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index);
+    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
         return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
     });
     register('importProjectView', async pid => {
