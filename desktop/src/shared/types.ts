@@ -99,6 +99,7 @@ export type RemoteSnapshot = {
     errors: string[];
     projectView?: ProjectView;
 };
+export type IssueDiscussion = { observedAt:string; truncated:boolean; comments:{id:number;author:string;body:string;createdAt:string;updatedAt:string;url:string}[] };
 export interface Bridge {
     projects(): Promise<Project[]>;
     workspace(pid: string): Promise<Workspace>;
@@ -128,4 +129,5 @@ export interface Bridge {
     open(pid: string, eid: string, entry: boolean): Promise<void>;
     snapshot(pid: string, refresh: boolean): Promise<RemoteSnapshot | null>;
     document(pid: string, sha: string, path: string): Promise<Source>;
+    issueDiscussion(pid:string, itemId:string):Promise<IssueDiscussion>;
 }
