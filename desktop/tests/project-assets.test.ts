@@ -1,0 +1,56 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation} from '../src/shared/project-assets.ts';
+import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
+import type {Item,Workspace} from '../src/shared/workspace.ts';
+import type {RemoteSnapshot} from '../src/shared/types.ts';
+const repo='owner/project',ref='main',sha='a'.repeat(40),at='2026-12-07T09:00:00Z';
+const workspace:Workspace={schema:1,projectId:'p',description:'',archived:false,items:[]};
+const snapshot=(coverage?:RemoteSnapshot['issueCoverage']):RemoteSnapshot=>({at,managementSha:sha,status:'',index:'',issues:[],engines:[],receipts:[],errors:[],issueCoverage:coverage});
+const issue=(title:string,body:string,state='open')=>({number:6,title,body,state});
+function record(title:string,body:string,state:'open'|'closed'='open'):Item{return {id:'w',kind:'work',title,body,status:'远端记录',areaId:'',milestoneId:'',links:[],version:'',next:'',updated:at,sourceKey:repo+':issue:6',remoteState:state};}
+test('framework header is evidence of reported state, not completion or platform acceptance',()=>{
+    const i=issue('[V1] 实际工作','assignment-id BS-FW-01 / worker BS-FW / status assigned / 优先级最高');
+    assert.deepEqual(observeIssue(i),{kind:'work',responsibility:'BS-FW',reportedState:'assigned',platformState:'open'});
+    assert.equal(workLabel(record(i.title,i.body)),'报告已分配');
+    assert.equal(workFinished(record(i.title,i.body)),false);
+    assert.equal(workLabel(record(i.title,i.body,'closed')),'远端已关闭');
+});
+test('unstructured issues remain actual work, control entry is separate, native assignees are retained',()=>{
+    assert.equal(isActualWork(record('[CONTROL] 管理入口','# 研发控制入口')),false);
+    assert.equal(isActualWork(record('历史研究：查证史料','待核对')),true);
+    assert.equal(observeIssue({...issue('ordinary','description'),assignees:['researcher']}).responsibility,'researcher');
+    assert.equal(workLabel({...record('note','text'),kind:'knowledge',status:'已记录'}),'已记录');
+});
+test('unknown or partial observation never reports empty project as fact',()=>{
+    assert.equal(issueCoverage(snapshot()),'unknown');
+    assert.match(emptyWorkMessage(workspace,snapshot('partial'),repo,false),/尚未完整核对/);
+    assert.match(emptyWorkMessage(workspace,snapshot('complete'),repo,false),/本次已核对/);
+    assert.equal(emptyWorkMessage(workspace,null,'',false),'尚未建立工作');
+});
+test('older cache cannot supersede newer observation',()=>{
+    assert.equal(newerObservation(at,'2026-12-06T09:00:00Z'),false);
+    assert.equal(newerObservation(at,at),true);
+});
+const raw={schema:'project-ai-sys/structure/1',repo,managementRef:ref,nodes:[{id:'research',title:'研究',issues:[6,6],documents:['docs/report.md']},{id:'design',title:'设计',parent:'research',issues:[6],documents:[]}]};
+test('shared structure is independent of summaries and maps exact same-repository issues',()=>{
+    const s=parseStructure(raw,repo,ref);
+    assert.deepEqual(s.nodes[0].issues,[6]);
+    assert.deepEqual(structureIssueScopes(s,repo,'https://github.com/'+repo+'/issues/6'),['research','design']);
+    assert.deepEqual(structureIssueScopes(s,repo,'https://github.com/other/project/issues/6'),[]);
+    assert.deepEqual(structureIssueScopes(s,repo,'https://github.com/'+repo+'/issues/06'),[]);
+});
+test('invalid paths, foreign identity, duplicated IDs, cycles and dangling parents are rejected',()=>{
+    assert.throws(()=>parseStructure(raw,'other/project',ref));
+    for(const bad of ['../secret','a/.git/config','a\\b','/absolute'])assert.throws(()=>parseStructure({...raw,nodes:[{...raw.nodes[0],documents:[bad]}]},repo,ref));
+    assert.throws(()=>parseStructure({...raw,nodes:[raw.nodes[0],raw.nodes[0]]},repo,ref));
+    assert.throws(()=>parseStructure({...raw,nodes:[{...raw.nodes[0],parent:'design'},raw.nodes[1]]},repo,ref));
+    assert.throws(()=>parseStructure({...raw,nodes:[raw.nodes[1]]},repo,ref));
+});
+test('stable scope IDs survive renames and reject unsafe removal',()=>{
+    const previous={value:parseStructure(raw,repo,ref),sha,observedAt:at};
+    const changed={value:parseStructure({...raw,nodes:[{...raw.nodes[0],title:'新版名称'},raw.nodes[1]]},repo,ref),sha:'b'.repeat(40),observedAt:'2026-12-07T10:00:00Z'};
+    assert.equal(mergeStructure(previous,changed).value.nodes[0].id,'research');
+    assert.equal(mergeStructure(changed,previous),changed);
+    assert.throws(()=>mergeStructure(previous,{...changed,value:parseStructure({...raw,nodes:[raw.nodes[0]]},repo,ref)}),/迁移/);
+});
