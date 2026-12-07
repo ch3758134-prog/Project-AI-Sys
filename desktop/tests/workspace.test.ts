@@ -58,12 +58,12 @@ test('corrupt persistence is not silently reset', async t => {
     assert.equal(await fs.readFile(path.join(dir, 'a.workspace.json'), 'utf8'), '{broken');
     await assert.rejects(store.load('../outside'));
 });
-test('roadmap and linked documents originate from explicit project source, not synthetic progress', async t => {
+test('generic import does not derive milestones from project-specific document conventions', async t => {
     const { store } = await fixture(t);
     const snapshot: RemoteSnapshot = { at: '2026-12-06T00:00:00Z', managementSha: 'a'.repeat(40), index: '[系统](SYSTEM.md)', status: '当前目标 V1', issues: [], engines: [], receipts: [], errors: [], documents: [{ path: 'docs/SYSTEM.md', title: 'SYSTEM.md', text: '# 系统认知\n## 产品与目标\n实际项目目标\n\n## 已确定的版本目标\n| 版本 | 目标 |\n|---|---|\n| V1 基础功能 | 真实验证 |\n| V2 产品交付 | LCD |\n\n## 其他\n其他内容' }] };
     const w = await store.importSnapshot('a', 'owner/repo', snapshot);
-    assert.equal(w.description, '实际项目目标');
-    assert.deepEqual(w.items.filter(x => x.kind === 'milestone').map(x => [x.title, x.status, x.body]), [['V1 基础功能','进行中','真实验证'], ['V2 产品交付','计划','LCD']]);
+    assert.equal(w.description, '');
+    assert.equal(w.items.filter(x => x.kind === 'milestone').length, 0);
     assert.ok(w.items.find(x => x.title === 'SYSTEM.md')?.source?.endsWith('/docs/SYSTEM.md'));
 });
 test('changing verified evidence cannot silently preserve delivery acceptance', async t => {
@@ -83,4 +83,29 @@ test('attachment points to the original selected file and is retained after note
     assert.equal(w.items[0].attachment, file);
     await store.remove('a', item.id);
     assert.equal(await fs.readFile(file, 'utf8'), '原始资料');
+});
+
+test('local content tree and task management persist through a fresh store', async t => {
+    const {store,dir}=await fixture(t);
+    let w=await store.put('a',{...newItem('area'),title:'研究主题'});
+    const root=w.items[0];
+    w=await store.put('a',{...newItem('area'),title:'专题',areaId:root.id});
+    const child=w.items[1];
+    await assert.rejects(store.put('a',{...root,areaId:child.id}));
+    w=await store.put('a',{...newItem('work'),title:'调查证据',areaId:child.id,assignee:'本人',priority:'重点',criteria:'原文核对'});
+    const task=w.items[2];
+    await assert.rejects(store.put('a',{...task,status:'等待'}));
+    await assert.rejects(store.put('a',{...task,status:'已完成'}));
+    await store.put('a',{...task,status:'等待',next:'等原文'});
+    w=await store.put('a',{...task,status:'已完成',review:'核对完成'});
+    const after=(await new Workspaces(dir).load('a')).items.find(i=>i.id===task.id)!;
+    assert.equal(after.status,'已完成');assert.equal(after.areaId,child.id);assert.equal(after.assignee,'本人');
+    assert.deepEqual(after.history?.map(h=>h.status),['待开展','等待','已完成']);
+});
+test('remote closing is an observed fact and does not change record identity',async t=>{
+    const {store}=await fixture(t);
+    const snapshot:RemoteSnapshot={at:'2026-12-06T00:00:00Z',managementSha:'a'.repeat(40),index:'',status:'',issues:[{number:3,title:'远端工作',body:'原文',state:'open'}],engines:[],receipts:[],errors:[]};
+    const first=await store.importSnapshot('a','owner/repo',snapshot);
+    const next=await store.importSnapshot('a','owner/repo',{...snapshot,issues:[{...snapshot.issues[0],state:'closed'}]});
+    assert.equal(next.items[0].id,first.items[0].id);assert.equal(next.items[0].remoteState,'closed');assert.equal(next.items[0].status,'远端记录');
 });
