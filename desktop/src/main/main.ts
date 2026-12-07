@@ -2,7 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session,
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { Projects, document } from './projects.ts';
+import { Projects, document, issueDiscussion } from './projects.ts';
 import { Workspaces } from './workspace.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
@@ -122,6 +122,15 @@ async function init() {
         throw new Error('只允许已登记的 IDE 工程文件；其他项目请打开目录'); const err = await shell.openPath(p); if (err)
         throw new Error(err); });
     register('snapshot', async (pid, refresh) => refresh ? store.sync(pid) : store.cached(pid), false);
+    register('issueDiscussion', async (pid, itemId) => {
+        const p=store.project(pid), item=(await workspaces.load(pid)).items.find(i=>i.id===itemId);
+        if(!p.repo||!item||item.kind!=='work')throw new Error('工作未关联共享 Issue');
+        const prefix='https://github.com/'+p.repo+'/issues/';
+        const url=item.sharedIssue?.url||item.source||'';
+        const n=url.startsWith(prefix)?Number(url.slice(prefix.length)):0;
+        if(!Number.isSafeInteger(n)||n<1||url!==prefix+n||(!item.sharedIssue&&item.sourceKey!==p.repo+':issue:'+n))throw new Error('工作未关联有效 Issue');
+        return issueDiscussion(p.repo,n);
+    }, false);
     register('document', async (pid, sha, file) => { const repo = store.project(pid).repo; return documents.read(repo, sha, file, () => document(repo, sha, file)); });
     win = new BrowserWindow({ width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
