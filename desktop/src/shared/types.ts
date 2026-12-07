@@ -1,3 +1,4 @@
+import type { ProjectStructure } from './project-structure.ts';
 import type { ProjectView } from './project-view.ts';
 import type { Workspace, ItemInput } from './workspace.ts';
 export type Engineering = {
@@ -67,6 +68,8 @@ export type RemoteSnapshot = {
     at: string;
     managementSha: string;
     status: string;
+    statusPath?: string;
+    structure?: ProjectStructure;
     index: string;
     issueCoverage?: 'complete'|'partial'|'unknown';
     issues: {
