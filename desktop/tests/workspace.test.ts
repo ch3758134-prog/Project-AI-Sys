@@ -109,3 +109,15 @@ test('remote closing is an observed fact and does not change record identity',as
     const next=await store.importSnapshot('a','owner/repo',{...snapshot,issues:[{...snapshot.issues[0],state:'closed'}]});
     assert.equal(next.items[0].id,first.items[0].id);assert.equal(next.items[0].remoteState,'closed');assert.equal(next.items[0].status,'远端记录');
 });
+
+test('explicitly published work keeps its identity and local edits on issue reconciliation',async t=>{
+    const {store}=await fixture(t);
+    let w=await store.put('a',{...newItem('work'),title:'本地要求',body:'本地内容',publicationRequested:true});
+    const id=w.items[0].id;
+    const snapshot:RemoteSnapshot={at:'2026-12-07T00:00:00Z',managementSha:'a'.repeat(40),index:'',status:'',issues:[{number:5,title:'远端要求',body:'更新\n<!-- pais-work:'+id+' -->',state:'open'}],engines:[],receipts:[],errors:[]};
+    w=await store.importSnapshot('a','owner/repo',snapshot);
+    assert.equal(w.items.length,1);assert.equal(w.items[0].id,id);assert.equal(w.items[0].body,'本地内容');assert.equal(w.items[0].sharedIssue?.number,5);
+    await store.put('a',{...w.items[0],body:'本地继续编辑'});
+    w=await store.importSnapshot('a','owner/repo',{...snapshot,issues:[{...snapshot.issues[0],body:'远端变化',state:'closed'}]});
+    assert.equal(w.items.length,1);assert.equal(w.items[0].body,'本地继续编辑');assert.equal(w.items[0].sharedIssue?.state,'closed');
+});
