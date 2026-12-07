@@ -94,6 +94,8 @@ export type RemoteSnapshot = {
         error?: string;
     }[];
     documents?: { path: string; title: string; text: string }[];
+    files?: {path:string;size:number}[];
+    filesTruncated?: boolean;
     errors: string[];
     projectView?: ProjectView;
 };
