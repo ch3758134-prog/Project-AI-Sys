@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { HtmlContent } from './HtmlContent';
 
 function readPref(key: string, fallback: number): number {
     try { const v = Number(localStorage.getItem(key)); return v > 0 && Number.isFinite(v) ? v : fallback; } catch { return fallback; }
@@ -8,7 +9,7 @@ function readPref(key: string, fallback: number): number {
 function persist(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* 阅读缓存失败不影响正文。 */ } }
 
 /** Markdown 正文、目录与查找共用实际渲染后的 DOM；不执行外部 HTML。 */
-export function Reader({ text, identity, source, onError, onDocument }: { text: string; identity: string; source?: string; onDocument?: (url: string) => boolean; onError: (s: string) => void }) {
+export function Reader({ text, identity, source, onError, onDocument, html = false, onExcerpt }: { text: string; identity: string; source?: string; onDocument?: (url: string) => boolean; onError: (s: string) => void; html?: boolean; onExcerpt?: (quote:string, heading:string) => void }) {
     const pane = useRef<HTMLDivElement>(null), article = useRef<HTMLElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const [font, setFont] = useState(() => Math.max(13, Math.min(24, readPref('reader.font', 16))));
@@ -25,7 +26,7 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
             return { id: el.id, text: el.textContent || '', level: Number(el.tagName.slice(1)) };
         }));
         if (pane.current) pane.current.scrollTop = readPref('reader.position.' + identity, 0);
-    }, [identity, text]);
+    }, [identity, text, html]);
     useEffect(() => {
         const root = article.current;
         if (!root) return;
@@ -69,7 +70,10 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
     async function openLink(href: string) {
         try {
             if (href.startsWith('#')) {
-                const anchor = decodeURIComponent(href.slice(1)).toLowerCase();
+                const raw = decodeURIComponent(href.slice(1));
+                const exact = [...(article.current?.querySelectorAll<HTMLElement>('[data-anchor]') || [])].find(el=>el.dataset.anchor===raw);
+                if(exact){exact.scrollIntoView({block:'start'});return;}
+                const anchor = raw.toLowerCase();
                 const h = headings.find(x => x.text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-') === anchor || x.id === anchor);
                 if (h) jump(h.id); else onError('未找到文档章节：' + href);
                 return;
@@ -79,14 +83,21 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
             if (!onDocument?.(url.href)) await window.pais.openLink(url.href);
         } catch (e) { onError('无法打开链接：' + String(e)); }
     }
+    function captureExcerpt(){
+        const selection=window.getSelection(), a=article.current;
+        if(!selection||!a||!selection.anchorNode||!selection.focusNode||!a.contains(selection.anchorNode)||!a.contains(selection.focusNode)||!selection.toString().trim()){onError('请先在当前文档中选择要记录的正文。');return;}
+        const start=selection.getRangeAt(0).startContainer;
+        const heading=[...a.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')].filter(h=>h.contains(start)||Boolean(h.compareDocumentPosition(start)&Node.DOCUMENT_POSITION_FOLLOWING)).at(-1)?.textContent||'';
+        onExcerpt?.(selection.toString().trim().slice(0,4000),heading);
+    }
     return <div className="reader">
-        <div className="toolbar reader-tools"><input ref={search} placeholder="在文档中查找 Ctrl+F" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') move(e.shiftKey ? -1 : 1); }}/>{query && <><span className="muted">{matches.length ? match + 1 : 0}/{matches.length} 段</span><button onClick={() => move(-1)}>↑</button><button onClick={() => move(1)}>↓</button></>}<span className="grow"/><button title="缩小正文" onClick={() => { const f = Math.max(13, font - 1); setFont(f); persist('reader.font', String(f)); }}>A−</button><button title="放大正文" onClick={() => { const f = Math.min(24, font + 1); setFont(f); persist('reader.font', String(f)); }}>A+</button><button onClick={() => setWide(!wide)}>{wide ? '标准宽度' : '宽屏'}</button><button onClick={() => setOutline(!outline)}>{outline ? '隐藏目录' : '显示目录'}</button></div>
+        <div className="toolbar reader-tools"><input ref={search} placeholder="在文档中查找 Ctrl+F" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') move(e.shiftKey ? -1 : 1); }}/>{query && <><span className="muted">{matches.length ? match + 1 : 0}/{matches.length} 段</span><button onClick={() => move(-1)}>↑</button><button onClick={() => move(1)}>↓</button></>}{onExcerpt&&<button onMouseDown={e=>e.preventDefault()} onClick={captureExcerpt} title="从选中的正文记录跟进">选区跟进</button>}<span className="grow"/><button title="缩小正文" onClick={() => { const f = Math.max(13, font - 1); setFont(f); persist('reader.font', String(f)); }}>A−</button><button title="放大正文" onClick={() => { const f = Math.min(24, font + 1); setFont(f); persist('reader.font', String(f)); }}>A+</button><button onClick={() => setWide(!wide)}>{wide ? '标准宽度' : '宽屏'}</button><button onClick={() => setOutline(!outline)}>{outline ? '隐藏目录' : '显示目录'}</button></div>
         <div className="reader-split"><div className="reader-scroll" ref={pane} onScroll={scroll} tabIndex={0}><article className={'document ' + (wide ? 'wide' : '')} ref={article} style={{ fontSize: font }}>
-            <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
+            {html?<HtmlContent text={text} open={href=>void openLink(href)}/>:<Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
                 a: ({ children, href }) => <a href={href || '#'} onClick={e => { e.preventDefault(); if (href) void openLink(href); }}>{children}</a>,
                 img: ({ alt, src }) => <button className="inline-link" onClick={() => { if (typeof src === 'string') void openLink(src); }}>{alt || '图片附件'}（打开原件）</button>,
                 pre: ({ children }) => <div className="code-block"><button className="copy-code" onClick={e => { const code = e.currentTarget.parentElement?.querySelector('pre')?.textContent; if (code) void window.pais.copyText(code).catch(err => onError(String(err))); }}>复制</button><pre>{children}</pre></div>,
-            }}>{text || '暂无正文。'}</Markdown>
+            }}>{text || '暂无正文。'}</Markdown>}
         </article></div>{outline && <aside className="outline"><div className="section-title">章节目录</div>{headings.length ? headings.map(h => <button key={h.id} title={h.text} className={current === h.id ? 'selected' : ''} style={{ paddingLeft: 9 + (h.level - 1) * 10 }} onClick={() => jump(h.id)}>{h.text}</button>) : <p className="muted">此文档没有标题层级</p>}</aside>}</div>
     </div>;
 }
