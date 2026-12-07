@@ -81,6 +81,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     } catch (e) {
         if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
     }
+    let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
     async function issuePages(): Promise<any[] | null> {
         const rows: any[] = [];
         try {
@@ -88,16 +89,17 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
                 const result=await api(p.repo, '/issues?state=all&per_page=100&page='+page);
                 if (!Array.isArray(result)) throw new Error('Issue 返回格式无效');
                 rows.push(...result);
-                if (result.length<100) return rows;
+                if (result.length<100) { issueCoverage='complete'; return rows; }
             }
+            issueCoverage='partial';
             errors.push('Issue 索引达到 2000 条安全上限，可能不完整');
             return rows;
-        } catch(e) {errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
+        } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
     }
     const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, 'docs/STATUS.md'), issuePages()]);
     if (!projectView && !index && !status && !Array.isArray(issuesRaw))
         throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
-    const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state) }));
+    const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
     const links = new Map<string, string>();
     for (const m of index.matchAll(/\[([^\]]+)\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/gi)) {
@@ -157,7 +159,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         filesTruncated=!!tree.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
-    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors, projectView, files, filesTruncated };
+    return { at: new Date().toISOString(), managementSha, index, status, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */
