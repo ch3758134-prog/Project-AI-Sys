@@ -1538,3 +1538,76 @@ footer {
 .wb-pane .item-list .page-heading h1 { font-size:20px; margin:0; }
 @media(max-width:1150px) { .wb-tree { width:188px; } .wb-context { width:185px; } .wb-content { padding:14px 18px; } .wb-pane .document { padding:17px 20px; } .wb-pane .outline { width:145px; } }
 @media(max-width:900px) { .wb-home-grid { grid-template-columns:1fr; gap:0; } .wb-tree { width:155px; } .wb-context { width:160px; } }
+
+/* V0.6: one project content tree, one object workspace. */
+.v6-shell {flex:1;min-height:0;min-width:0;overflow:hidden;background:#fff}
+.v6-sidebar {width:238px;flex:none;display:flex;flex-direction:column;background:#f5f7fa;border-right:1px solid var(--line);min-height:0;min-width:0}
+.v6-side-head {display:flex;align-items:center;gap:4px;padding:7px 8px 7px 12px;border-bottom:1px solid var(--line)}
+.v6-side-head strong {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.v6-side-head button,.v6-caret {border:0;background:transparent;padding:0 4px;min-height:24px}
+.v6-side-scroll {flex:1;overflow:auto;min-height:0;padding:6px 0}
+.v6-tree-line {display:flex;align-items:center;min-height:32px;gap:1px}
+.v6-caret {width:19px;flex:none;text-align:center}
+.v6-tree-name,.v6-nav,.v6-add {border:0;background:transparent;text-align:left;border-radius:0;min-height:32px;font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.v6-tree-name {flex:1;min-width:0;padding:5px 8px 5px 0}
+.v6-nav,.v6-add {display:block;width:100%;padding:5px 12px}
+.v6-tree-line.active,.v6-nav.active {background:#e1ebf8;color:#245da9;box-shadow:inset 2px 0 #3065ad}
+.v6-add {color:#506b91}
+.v6-side-divider {border-top:1px solid var(--line);margin:9px 10px}
+.v6-side-foot {display:flex;flex-wrap:wrap;gap:5px;padding:8px;border-top:1px solid var(--line)}
+.v6-side-foot button {font-size:12px;min-height:27px;padding:3px 7px}
+.v6-main {flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.v6-top,.v6-docbar,.v6-tabs {display:flex;align-items:center;gap:5px;flex:none;padding:4px 8px;min-height:32px;border-bottom:1px solid var(--line);background:#f9fafb}
+.v6-top button,.v6-docbar button,.v6-docbar select,.v6-tabs button {font-size:12px;min-height:25px;padding:2px 7px}
+.v6-crumb {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#536274}
+.v6-tabs {overflow-x:auto;flex-wrap:nowrap}
+.v6-tabs>div {display:flex;align-items:center;border-right:1px solid var(--line);flex:none;max-width:220px}
+.v6-tabs>div.active {background:#e1ebf8}
+.v6-tabs button:first-child {min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border:0;background:transparent}
+.v6-tabs button:last-child {border:0;background:transparent}
+.v6-docbar {flex-wrap:wrap;background:#fff}
+.v6-docbar select {max-width:200px}
+.v6-body {display:flex;flex:1;min-height:0;min-width:0;overflow:hidden}
+.v6-pane {flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.v6-split {border-left:1px solid var(--line)}
+.v6-content {flex:1;min-width:0;min-height:0;overflow:auto;padding:18px 25px 28px;box-sizing:border-box}
+.v6-heading,.v6-section-head {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v6-heading h1 {font-size:22px;margin:0;line-height:1.4;overflow-wrap:anywhere}
+.v6-heading h2 {font-size:18px;margin:0}
+.v6-content p {font-size:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.v6-lead {color:#475569}
+.v6-muted,.v6-meta {color:#64748b;font-size:12px!important}
+.v6-section {margin:18px 0 0;min-width:0}
+.v6-section h3 {font-size:15px;margin:4px 0 8px}
+.v6-section-head button {font-size:12px;min-height:25px}
+.v6-links {display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.v6-links button {font-size:12px;min-height:27px;padding:3px 8px;text-align:left;white-space:normal}
+.v6-table {border-top:1px solid var(--line);min-width:0}
+.v6-work-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(65px,112px) minmax(55px,110px);align-items:center;gap:8px;min-height:35px;border-bottom:1px solid var(--line);font-size:12px;padding:3px 6px}
+.v6-work-row.v6-columns {color:#64748b;background:#f6f8fa;min-height:29px}
+.v6-work-row>span {overflow-wrap:anywhere}
+.v6-work-title {display:flex;align-items:center;min-width:0;gap:5px}
+.v6-work-title small {color:#a16207;flex:none}
+.v6-name,.v6-check {border:0;background:transparent;padding:3px 2px;text-align:left;white-space:normal}
+.v6-name {font-size:13px;line-height:1.45;overflow-wrap:anywhere;min-width:0}
+.v6-check {flex:none;font-size:16px;color:#64748b}
+.v6-line {display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:34px;padding:5px 7px;white-space:normal;font-size:13px}
+.v6-line span {min-width:0;overflow-wrap:anywhere}
+.v6-line small {color:#64748b;flex:none;font-size:11px}
+.v6-filter {display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.v6-filter select {max-width:220px}
+.v6-object {display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto}
+.v6-object-head {flex:none;max-height:50%;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.v6-object .reader {flex:1;min-height:160px}
+.v6-pane .reader {flex:1;min-height:0}
+.v6-pane .reader-tools {gap:4px;padding:3px 7px;min-height:32px;flex-wrap:wrap}
+.v6-pane .reader-tools input {width:min(180px,40%);min-width:80px}
+.v6-pane .reader-tools button {min-height:24px;padding:2px 5px;font-size:11px}
+.v6-pane .document {box-sizing:border-box;width:100%;max-width:1100px;margin:0 auto;padding:22px 32px 40px;overflow-wrap:anywhere;font-size:16px}
+.v6-pane .document.wide {max-width:none}
+.v6-pane .document p {line-height:1.8}
+.v6-pane .document table {display:block;max-width:100%;overflow-x:auto}
+.v6-pane .outline {width:175px;flex:none}
+.v6-content details {margin:8px 0;padding:5px 0}
+.v6-content summary {cursor:pointer;font-size:13px}
+@media(max-width:1150px){.v6-sidebar{width:204px}.v6-content{padding:14px 18px}.v6-pane .document{padding:18px 20px}.v6-pane .outline{width:145px}}
