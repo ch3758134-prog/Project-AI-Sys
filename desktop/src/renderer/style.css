@@ -1611,3 +1611,5 @@ footer {
 .v6-content details {margin:8px 0;padding:5px 0}
 .v6-content summary {cursor:pointer;font-size:13px}
 @media(max-width:1150px){.v6-sidebar{width:204px}.v6-content{padding:14px 18px}.v6-pane .document{padding:18px 20px}.v6-pane .outline{width:145px}}
+
+.v6-attention {margin:0 0 20px;max-width:1100px}.v6-attention h2,.v6-project-title {font-size:17px;margin:8px 0 12px}.v6-attention .v6-line {background:white}.v6-attention .v6-line span small {font-size:11px}
