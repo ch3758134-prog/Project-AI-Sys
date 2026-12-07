@@ -20,7 +20,7 @@ export function pinnedText(url: string, repo: string): {sha:string; path:string}
         const p = u.pathname.slice(1).split('/').map(decodeURIComponent);
         if (!repo || p.slice(0,2).join('/').toLowerCase() !== repo.toLowerCase() || p[2] !== 'blob' || !/^[a-f0-9]{40}$/.test(p[3] || '')) return null;
         const file = p.slice(4).join('/');
-        if (!/\.(md|markdown|txt)$/i.test(file) || p.slice(4).some(x => !x || x === '.' || x === '..' || x.toLowerCase() === '.git' || /[\\/:\x00-\x1f]/.test(x))) return null;
+        if (!/\.(md|markdown|txt|log|html|htm)$/i.test(file) || p.slice(4).some(x => !x || x === '.' || x === '..' || x.toLowerCase() === '.git' || /[\\/:\x00-\x1f]/.test(x))) return null;
         return {sha:p[3],path:file};
     } catch { return null; }
 }
