@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { observeIssue, newerObservation } from '../shared/project-assets.ts';
 import { parseProjectView } from '../shared/project-view.ts';
 import type { ViewScope, StoredProjectView } from '../shared/project-view.ts';
 import type { RemoteSnapshot } from '../shared/types.ts';
@@ -83,6 +84,14 @@ export class Workspaces {
             validateItem(delivery, w);
         return this.save(w);
     }
+    async associateWork(id:string,itemId:string,areaId:string,topicId:string):Promise<Workspace> {
+        const w=await this.load(id), i=w.items.find(x=>x.id===itemId);
+        if(!i||i.kind!=='work'||!i.sourceKey)throw new Error('请选择远端工作');
+        if(areaId&&topicId)throw new Error('请选择一个主要归属');
+        validateItem({...i,areaId,topicId},w);
+        i.areaId=areaId;i.topicId=topicId;
+        return this.save(w);
+    }
     async remove(id: string, itemId: string): Promise<Workspace> {
         const w = await this.load(id), item = w.items.find(x => x.id === itemId);
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
@@ -102,9 +111,11 @@ export class Workspaces {
     /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md'): Promise<Workspace> {
         const w = await this.load(id);
+        if(!Number.isFinite(Date.parse(s.at)))throw new Error('远端观测时间无效');
         const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
-            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key, remoteState, topicId: old?.topicId, history: old?.history };
+            if(old&&!newerObservation(old.updated,s.at))return;
+            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key, remoteState, areaId:old?.areaId||input.areaId, milestoneId:old?.milestoneId||input.milestoneId, links:old?.links||input.links, topicId: old?.topicId, history: old?.history };
             if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
         };
         const matchIndex=new Map<string,number[]>();
@@ -115,11 +126,13 @@ export class Workspaces {
             const existing=w.items.find(i=>i.sourceKey===repo+':issue:'+issue.number);
             if(candidates.length===1&&!existing){
                 const i=candidates[0],previous=i.sharedIssue;
+                if(previous&&!newerObservation(previous.observedAt,s.at))continue;
                 i.sharedIssue={number:issue.number,url,title:issue.title,body:issue.body,state:issue.state==='closed'?'closed':'open',observedAt:s.at};
                 if(!previous||previous.state!==i.sharedIssue.state)i.history=[...(i.history||[]),{at:s.at,status:i.status,note:previous?'远端 Issue '+i.sharedIssue.state:'已关联远端 Issue #'+issue.number}];
                 continue;
             }
-            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录' }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
+            const observation=observeIssue(issue);
+            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录', assignee:observation.responsibility }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
         }
         if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/docs/STATUS.md');
         if (s.index) upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
