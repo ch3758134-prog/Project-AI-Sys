@@ -24,3 +24,5 @@
 - [嵌入式专业研发能力复审（研究候选）](research/embedded-capability-review.md)
 
 - [Desktop 产品研究](../desktop/docs/PRODUCT_MANAGEMENT_RESEARCH.md) · [业务设计 B1](../desktop/docs/PRODUCT_BUSINESS_DESIGN.md) · [协作设计 C1](../desktop/docs/WEB_GITHUB_COLLABORATION.md) · [当前候选和验收入口](../desktop/README.md)
+
+- [共享项目结构](PROJECT_STRUCTURE.json) · [项目资产接入规则](../desktop/docs/PROJECT_ASSET_INTEGRATION.md)：V0.8 候选，将实际 Issue、原文和稳定项目内容关联，不复制台账。
