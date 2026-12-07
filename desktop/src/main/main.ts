@@ -56,7 +56,7 @@ async function init() {
             existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index);
             if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
         }
-        if (existing.projectView) return existing;
+        if (existing.projectView || existing.structure) return existing;
         // Legacy archive only supplies a historical reading reference, never live work.
         const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
         return archived ? workspaces.installView(pid, project, archived, 'archive') : existing;
