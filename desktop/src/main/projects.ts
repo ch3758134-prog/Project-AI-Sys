@@ -148,7 +148,10 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     }
     let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
     try {
-        const tree=await api(p.repo,'/git/trees/'+managementSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number}[];truncated?:boolean};
+        const commit=await api(p.repo,'/git/commits/'+managementSha) as {tree?:{sha?:string}};
+        const treeSha=commit.tree?.sha;
+        if(!treeSha||!shaPattern.test(treeSha))throw new Error('无法确定管理版本的文件树');
+        const tree=await api(p.repo,'/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number}[];truncated?:boolean};
         if(!Array.isArray(tree.tree)) throw new Error('目录索引格式无效');
         files=tree.tree.filter(x=>x.type==='blob'&&typeof x.path==='string').map(x=>({path:x.path,size:x.size||0}));
         filesTruncated=!!tree.truncated;
