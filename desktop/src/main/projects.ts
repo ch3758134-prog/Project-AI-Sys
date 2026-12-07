@@ -81,11 +81,22 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     } catch (e) {
         if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
     }
-    const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, 'docs/STATUS.md'), api(p.repo, '/issues?state=open&per_page=100').catch(e => { errors.push(String(e)); return null; })]);
+    async function issuePages(): Promise<any[] | null> {
+        const rows: any[] = [];
+        try {
+            for (let page=1; page<=20; page++) {
+                const result=await api(p.repo, '/issues?state=all&per_page=100&page='+page);
+                if (!Array.isArray(result)) throw new Error('Issue 返回格式无效');
+                rows.push(...result);
+                if (result.length<100) return rows;
+            }
+            errors.push('Issue 索引达到 2000 条安全上限，可能不完整');
+            return rows;
+        } catch(e) {errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
+    }
+    const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, 'docs/STATUS.md'), issuePages()]);
     if (!projectView && !index && !status && !Array.isArray(issuesRaw))
         throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
-    if (Array.isArray(issuesRaw) && issuesRaw.length === 100)
-        errors.push('仅查询前 100 条开放 Issue；列表可能不完整');
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state) }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
     const links = new Map<string, string>();
