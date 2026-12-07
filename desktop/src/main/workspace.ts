@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { emptyWorkspace, validateItem, newItem, kinds, statuses } from '../shared/workspace.ts';
+import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
 import { parseProjectView } from '../shared/project-view.ts';
 import type { ViewScope, StoredProjectView } from '../shared/project-view.ts';
@@ -66,7 +66,8 @@ export class Workspaces {
             status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
             version: input.version, next: input.next, updated: new Date().toISOString(),
             topicId: input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
-            due: input.due, criteria: input.criteria, review: input.review, history: old?.history || [] };
+            due: input.due, criteria: input.criteria, review: input.review, history: old?.history || [],
+            publicationRequested: old?.publicationRequested || input.publicationRequested, sharedIssue: old?.sharedIssue };
         if (!old || old.status !== item.status || old.review !== item.review || old.next !== item.next || old.assignee !== item.assignee || old.priority !== item.priority || old.due !== item.due) {
             item.history = [...(old?.history || []), {at:item.updated, status:item.status, note: [
                 old && old.status !== item.status ? old.status + ' → ' + item.status : !old ? '新建' : '更新',
@@ -107,6 +108,15 @@ export class Workspaces {
             if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
         };
         for (const issue of s.issues) {
+            const url='https://github.com/'+repo+'/issues/'+issue.number;
+            const candidates=w.items.filter(i=>!i.sourceKey&&i.kind==='work'&&(i.sharedIssue?.number===issue.number&&i.sharedIssue.url===url||!i.sharedIssue&&publicationMatches(i,s.issues).length===1&&publicationMatches(i,s.issues)[0]===issue.number));
+            const existing=w.items.find(i=>i.sourceKey===repo+':issue:'+issue.number);
+            if(candidates.length===1&&!existing){
+                const i=candidates[0],previous=i.sharedIssue;
+                i.sharedIssue={number:issue.number,url,title:issue.title,body:issue.body,state:issue.state==='closed'?'closed':'open',observedAt:s.at};
+                if(!previous||previous.state!==i.sharedIssue.state)i.history=[...(i.history||[]),{at:s.at,status:i.status,note:previous?'远端 Issue '+i.sharedIssue.state:'已关联远端 Issue #'+issue.number}];
+                continue;
+            }
             upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录' }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
         }
         if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/docs/STATUS.md');
