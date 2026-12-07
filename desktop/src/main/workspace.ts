@@ -1,0 +1,108 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { emptyWorkspace, validateItem, newItem, kinds, statuses } from '../shared/workspace.ts';
+import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import type { RemoteSnapshot } from '../shared/types.ts';
+
+/** 独立数据文件，不迁移或覆盖原 projects.json、源码及远端缓存。 */
+export class Workspaces {
+    private readonly directory: string;
+    constructor(directory: string) { this.directory = directory; }
+    private filename(id: string) {
+        if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(id)) throw new Error('无效项目 ID');
+        return path.join(this.directory, id + '.workspace.json');
+    }
+    async load(id: string): Promise<Workspace> {
+        try {
+            const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
+            if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
+                throw new Error('项目工作空间数据无效，保留原文件');
+            return value;
+        } catch (e) {
+            if ((e as NodeJS.ErrnoException).code === 'ENOENT') return emptyWorkspace(id);
+            throw e;
+        }
+    }
+    private async save(w: Workspace): Promise<Workspace> {
+        await fs.mkdir(this.directory, { recursive: true });
+        const file = this.filename(w.projectId), temp = file + '.' + randomUUID() + '.tmp';
+        try {
+            await fs.writeFile(temp, JSON.stringify(w, null, 2) + '\n', { flag: 'wx' });
+            await fs.rename(temp, file);
+        } finally { await fs.rm(temp, { force: true }); }
+        return w;
+    }
+    async update(id: string, description: string, archived: boolean): Promise<Workspace> {
+        if (typeof description !== 'string' || description.length > 100000 || typeof archived !== 'boolean') throw new Error('项目设置无效');
+        return this.save({ ...await this.load(id), description, archived });
+    }
+    async put(id: string, input: ItemInput): Promise<Workspace> {
+        const w = await this.load(id);
+        validateItem(input, w);
+        const old = input.id ? w.items.find(x => x.id === input.id) : undefined;
+        if (input.id && (!old || old.kind !== input.kind)) throw new Error('事项不存在或类型已变更');
+        if (input.status === '远端记录') throw new Error('远端记录状态由来源导入');
+        if (old?.sourceKey) throw new Error('远端原文不可直接覆盖，请建立本地工作或笔记');
+        const item: Item = { id: old?.id ?? randomUUID(), kind: input.kind, title: input.title.trim(), body: input.body,
+            status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
+            version: input.version, next: input.next, updated: new Date().toISOString() };
+        if (old?.attachment) item.attachment = old.attachment;
+        if (old) w.items = w.items.map(x => x.id === old.id ? item : x); else w.items.push(item);
+        for (const delivery of w.items.filter(x => x.kind === 'delivery' && x.status === '已确认'))
+            validateItem(delivery, w);
+        return this.save(w);
+    }
+    async remove(id: string, itemId: string): Promise<Workspace> {
+        const w = await this.load(id), item = w.items.find(x => x.id === itemId);
+        if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
+        if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
+            throw new Error('该事项仍被其他记录引用，请先解除关联');
+        w.items = w.items.filter(x => x.id !== itemId);
+        return this.save(w);
+    }
+    async importAttachment(id: string, title: string, body: string, attachment: string): Promise<Workspace> {
+        const w = await this.load(id);
+        const input = { ...newItem('knowledge'), title, body, status: '已记录' };
+        validateItem(input, w);
+        w.items.push({ ...input, id: randomUUID(), updated: new Date().toISOString(), attachment });
+        return this.save(w);
+    }
+    /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
+    async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md'): Promise<Workspace> {
+        const w = await this.load(id);
+        const upsert = (key: string, input: ItemInput, url: string) => {
+            const old = w.items.find(x => x.sourceKey === key);
+            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key };
+            if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
+        };
+        for (const issue of s.issues) {
+            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录' }, 'https://github.com/' + repo + '/issues/' + issue.number);
+        }
+        if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/docs/STATUS.md');
+        if (s.index) upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
+        for (const engine of s.engines) if (engine.sha && engine.readme)
+            upsert(repo + ':readme:' + engine.branch, { ...newItem('knowledge'), status: '已记录', title: engine.name + ' · 工程说明', body: engine.readme, version: engine.sha }, 'https://github.com/' + repo + '/blob/' + engine.sha + '/README.md');
+        for (const d of s.documents ?? []) {
+            upsert(repo + ':document:' + d.path, { ...newItem('knowledge'), status: '已记录', title: d.title, body: d.text, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + d.path);
+        }
+        // 项目资料适配：只从明确的产品目标表与当前状态恢复路线，不能猜测完成度。
+        const system = s.documents?.find(d => d.path === 'docs/SYSTEM.md');
+        if (system) {
+            const source = 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + system.path;
+            const intro = system.text.match(/## 产品与目标\s*\n([^\n#]+)/)?.[1];
+            if (!w.description && intro) w.description = intro.trim();
+            const table = system.text.match(/## 已确定的版本目标\s*\n([\s\S]*?)(?=\n## |$)/)?.[1] ?? '';
+            const current = s.status.match(/当前目标\s*(V\d+)/i)?.[1];
+            for (const m of table.matchAll(/^\|\s*(V\d+[^|]*)\|\s*([^|]+)\|/gm)) {
+                const name = m[1].trim(), code = name.match(/^V\d+/)?.[0];
+                if (!code) continue;
+                upsert(repo + ':milestone:' + code, { ...newItem('milestone'), title: name, body: m[2].trim(), status: code === current ? '进行中' : '计划', version: s.managementSha }, source);
+            }
+        }
+        for (const e of s.engines) if (e.sha) {
+            upsert(repo + ':area:' + e.branch, { ...newItem('area'), title: e.name, body: e.readme || e.entry, status: '已登记', version: e.sha }, 'https://github.com/' + repo + '/tree/' + e.sha);
+        }
+        return this.save(w);
+    }
+}

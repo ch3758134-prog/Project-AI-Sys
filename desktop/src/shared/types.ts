@@ -1,0 +1,126 @@
+import type { Workspace, ItemInput } from './workspace.ts';
+export type Engineering = {
+    id: string;
+    name: string;
+    root: string;
+    candidateBranch: string;
+    entry: string;
+    repo: string;
+};
+export type Project = {
+    id: string;
+    name: string;
+    repo: string;
+    managementRef: string;
+    index: string;
+    engines: Engineering[];
+    remoteEngines: {
+        name: string;
+        branch: string;
+        entry: string;
+    }[];
+    receipts: {
+        name: string;
+        branch: string;
+        path: string;
+        engineeringBranch: string;
+    }[];
+};
+export type FileItem = {
+    name: string;
+    path: string;
+    kind: 'dir' | 'file' | 'link';
+};
+export type Source = {
+    path: string;
+    text: string;
+    encoding: string;
+    eol: string;
+    size: number;
+    warnings: string[];
+};
+export type GitState = {
+    branch: string;
+    head: string;
+    origin: string;
+    changes: string;
+    history: string;
+    dirty: boolean;
+    candidate: string | null;
+    comparison: string;
+    mergeBase: string | null;
+};
+export type Change = {
+    status: string;
+    path: string;
+    oldPath?: string;
+};
+export type Comparison = {
+    base: string;
+    target: string;
+    changes: Change[];
+    canApply: boolean;
+    reason: string;
+};
+export type RemoteSnapshot = {
+    at: string;
+    managementSha: string;
+    status: string;
+    index: string;
+    issues: {
+        number: number;
+        title: string;
+        body: string;
+        state: string;
+    }[];
+    engines: {
+        name: string;
+        branch: string;
+        entry: string;
+        sha: string;
+        readme: string;
+        message: string;
+        error?: string;
+    }[];
+    receipts: {
+        name: string;
+        head: string;
+        codeRef: string | null;
+        summary: string;
+        next: string;
+        sequence: number | null;
+        aligned: boolean | null;
+        error?: string;
+    }[];
+    documents?: { path: string; title: string; text: string }[];
+    errors: string[];
+};
+export interface Bridge {
+    projects(): Promise<Project[]>;
+    workspace(pid: string): Promise<Workspace>;
+    updateWorkspace(pid: string, description: string, archived: boolean): Promise<Workspace>;
+    saveItem(pid: string, input: ItemInput): Promise<Workspace>;
+    deleteItem(pid: string, itemId: string): Promise<Workspace>;
+    importLocalText(pid: string): Promise<Workspace>;
+    importWorkspace(pid: string): Promise<Workspace>;
+    openLink(url: string): Promise<void>;
+    copyText(text: string): Promise<void>;
+    openAttachment(pid: string, id: string): Promise<void>;
+    addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
+    associate(pid: string, name: string, candidateBranch: string, entry: string): Promise<Project[]>;
+    removeAssociation(pid: string, eid: string): Promise<Project[]>;
+    tree(pid: string, eid: string, relative: string): Promise<FileItem[]>;
+    read(pid: string, eid: string, path: string, version: 'working' | 'head' | 'candidate'): Promise<Source>;
+    search(pid: string, eid: string, query: string): Promise<{
+        path: string;
+        line: number;
+        text: string;
+    }[]>;
+    gitState(pid: string, eid: string): Promise<GitState>;
+    changes(pid: string, eid: string, target: 'working' | 'candidate'): Promise<Comparison>;
+    fetch(pid: string, eid: string): Promise<GitState>;
+    apply(pid: string, eid: string, base: string, target: string): Promise<GitState>;
+    open(pid: string, eid: string, entry: boolean): Promise<void>;
+    snapshot(pid: string, refresh: boolean): Promise<RemoteSnapshot | null>;
+    document(pid: string, sha: string, path: string): Promise<Source>;
+}

@@ -1,0 +1,156 @@
+
+> project-ai-sys-desktop@0.2.0 test
+> node --experimental-strip-types --test tests/*.test.ts
+
+TAP version 13
+# (node:3621) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: UTF-8 Chinese and LF are preserved
+ok 1 - UTF-8 Chinese and LF are preserved
+  ---
+  duration_ms: 1.249956
+  type: 'test'
+  ...
+# Subtest: BOM and mixed newline are disclosed
+ok 2 - BOM and mixed newline are disclosed
+  ---
+  duration_ms: 0.159416
+  type: 'test'
+  ...
+# Subtest: GB18030 is a guess, never a rewrite
+ok 3 - GB18030 is a guess, never a rewrite
+  ---
+  duration_ms: 0.498517
+  type: 'test'
+  ...
+# Subtest: binary is rejected
+ok 4 - binary is rejected
+  ---
+  duration_ms: 0.306903
+  type: 'test'
+  ...
+# Subtest: paths cannot escape project or expose git internals
+ok 5 - paths cannot escape project or expose git internals
+  ---
+  duration_ms: 33.028506
+  type: 'test'
+  ...
+# Subtest: origin and refs are restricted
+ok 6 - origin and refs are restricted
+  ---
+  duration_ms: 0.790808
+  type: 'test'
+  ...
+# Subtest: candidate preview and apply do not commit, stage, or overwrite ignored SDK
+ok 7 - candidate preview and apply do not commit, stage, or overwrite ignored SDK
+  ---
+  duration_ms: 287.245384
+  type: 'test'
+  ...
+# Subtest: dirty or staged work is protected
+ok 8 - dirty or staged work is protected
+  ---
+  duration_ms: 93.603585
+  type: 'test'
+  ...
+# Subtest: new candidate path colliding with ignored file is refused
+ok 9 - new candidate path colliding with ignored file is refused
+  ---
+  duration_ms: 153.998478
+  type: 'test'
+  ...
+# Subtest: diverged history cannot be applied
+ok 10 - diverged history cannot be applied
+  ---
+  duration_ms: 106.92718
+  type: 'test'
+  ...
+# Subtest: reviewed target must still match actual candidate
+ok 11 - reviewed target must still match actual candidate
+  ---
+  duration_ms: 73.032545
+  type: 'test'
+  ...
+# Subtest: candidate symlink is blocked
+ok 12 - candidate symlink is blocked
+  ---
+  duration_ms: 129.060057
+  type: 'test'
+  ...
+# Subtest: project association persists and removal does not delete engineering files
+ok 13 - project association persists and removal does not delete engineering files
+  ---
+  duration_ms: 76.787386
+  type: 'test'
+  ...
+# Subtest: assume-unchanged cannot conceal local changes during apply
+ok 14 - assume-unchanged cannot conceal local changes during apply
+  ---
+  duration_ms: 105.726307
+  type: 'test'
+  ...
+# Subtest: in-progress merge marker blocks apply
+ok 15 - in-progress merge marker blocks apply
+  ---
+  duration_ms: 84.710033
+  type: 'test'
+  ...
+# (node:3622) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: local project without a repository persists and can associate a plain directory
+ok 16 - local project without a repository persists and can associate a plain directory
+  ---
+  duration_ms: 20.568351
+  type: 'test'
+  ...
+# Subtest: real project plan, work and decision persist and remain isolated
+ok 17 - real project plan, work and decision persist and remain isolated
+  ---
+  duration_ms: 10.401675
+  type: 'test'
+  ...
+# Subtest: delivery cannot inherit a PASS from a different tested version
+ok 18 - delivery cannot inherit a PASS from a different tested version
+  ---
+  duration_ms: 5.59241
+  type: 'test'
+  ...
+# Subtest: remote import is idempotent, read-only and preserves local notes
+ok 19 - remote import is idempotent, read-only and preserves local notes
+  ---
+  duration_ms: 5.962677
+  type: 'test'
+  ...
+# Subtest: corrupt persistence is not silently reset
+ok 20 - corrupt persistence is not silently reset
+  ---
+  duration_ms: 5.120904
+  type: 'test'
+  ...
+# Subtest: roadmap and linked documents originate from explicit project source, not synthetic progress
+ok 21 - roadmap and linked documents originate from explicit project source, not synthetic progress
+  ---
+  duration_ms: 3.239034
+  type: 'test'
+  ...
+# Subtest: changing verified evidence cannot silently preserve delivery acceptance
+ok 22 - changing verified evidence cannot silently preserve delivery acceptance
+  ---
+  duration_ms: 3.100801
+  type: 'test'
+  ...
+# Subtest: attachment points to the original selected file and is retained after note edits
+ok 23 - attachment points to the original selected file and is retained after note edits
+  ---
+  duration_ms: 3.914482
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1266.588197

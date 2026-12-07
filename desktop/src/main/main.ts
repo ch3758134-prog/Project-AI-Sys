@@ -1,0 +1,121 @@
+import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } from 'electron';
+import path from 'node:path';
+import fs from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { Projects, document } from './projects.ts';
+import { Workspaces } from './workspace.ts';
+import { scoped, tree, readSource, decodeSource } from './files.ts';
+import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
+import type { Bridge } from '../shared/types.ts';
+// 唯一窗口，私有协议加载打包资源；不开放本地 HTTP 服务。
+protocol.registerSchemesAsPrivileged([{ scheme: 'pais', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
+const origin = 'pais://workbench';
+let win: BrowserWindow | null = null;
+let queue = Promise.resolve<unknown>(undefined);
+function register<K extends keyof Bridge>(name: K, handler: (...args: Parameters<Bridge[K]>) => ReturnType<Bridge[K]>, serialized = true): void {
+    ipcMain.handle('pais:' + name, (event, ...args) => {
+        if (!win || event.sender !== win.webContents || event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== origin + '/index.html')
+            throw new Error('拒绝未知 IPC 来源');
+        // 同一应用的读写操作串行；外部 IDE/Git 操作仍需用户避免并发。
+        // 队列只负责串行调度，不约束不同 IPC 接口的返回值类型。
+        if (!serialized) return handler(...args as Parameters<Bridge[K]>);
+        const next = queue.then<unknown>(() => handler(...args as Parameters<Bridge[K]>));
+        queue = next.catch(() => undefined);
+        return next;
+    });
+}
+async function init() {
+    const root = path.join(__dirname, 'renderer');
+    protocol.handle('pais', async (request) => { try {
+        const u = new URL(request.url);
+        if (u.host !== 'workbench' || request.method !== 'GET')
+            return new Response('Denied', { status: 403 });
+        const relative = decodeURIComponent(u.pathname).replace(/^\//, '') || 'index.html';
+        const p = await scoped(root, relative);
+        if (!(await fs.stat(p)).isFile())
+            return new Response('Not found', { status: 404 });
+        return net.fetch(pathToFileURL(p).href);
+    }
+    catch {
+        return new Response('Not found', { status: 404 });
+    } });
+    session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+    session.defaultSession.setPermissionCheckHandler(() => false);
+    const store = new Projects(path.join(app.getPath('userData'), 'workspace'));
+    await store.load();
+    const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
+    register('workspace', async pid => { store.project(pid); return workspaces.load(pid); });
+    register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
+    register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
+    register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
+    const attachmentExt = /\.(md|txt|log|pdf|docx|xlsx|pptx|png|jpe?g|bmp|webp)$/i;
+    register('importLocalText', async pid => {
+        store.project(pid);
+        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','txt','log','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp'] }] });
+        if (result.canceled) return workspaces.load(pid);
+        const file = await fs.realpath(result.filePaths[0]), stat = await fs.stat(file);
+        if (!stat.isFile() || !attachmentExt.test(file)) throw new Error('不支持该资料格式');
+        const body = /\.(md|txt|log)$/i.test(file) && stat.size <= 1000000 ? decodeSource(path.basename(file), await fs.readFile(file)).text : '已关联原始资料。请使用“打开原件”阅读完整内容。';
+        return workspaces.importAttachment(pid, path.basename(file), body, file);
+    });
+    register('openAttachment', async (pid, id) => {
+        store.project(pid);
+        const item = (await workspaces.load(pid)).items.find(x => x.id === id);
+        if (!item?.attachment || !attachmentExt.test(item.attachment)) throw new Error('原始资料未关联');
+        const actual = await fs.realpath(item.attachment);
+        if (!attachmentExt.test(actual) || !(await fs.stat(actual)).isFile()) throw new Error('资料位置已变更');
+        const error = await shell.openPath(actual); if (error) throw new Error(error);
+    });
+    register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
+    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); return workspaces.importSnapshot(pid, p.repo, snapshot, p.index); });
+    register('openLink', async url => { if (typeof url !== 'string' || url.length > 2048 || !/^https?:\/\//i.test(url)) throw new Error('仅允许 HTTP(S) 链接'); const u = new URL(url); if (u.username || u.password) throw new Error('无效链接'); await shell.openExternal(u.href); });
+    register('projects', async () => store.list());
+    register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));
+    register('associate', async (pid, name, branch, entry) => { const result = await dialog.showOpenDialog(win!, { title: '选择本地工程目录', properties: ['openDirectory'] }); return result.canceled ? store.list() : store.associate(pid, name, result.filePaths[0], branch, entry); });
+    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
+    register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
+    register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
+        throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });
+    register('search', async (pid, eid, query) => {
+        if (typeof query !== 'string' || !query.trim() || query.length > 160 || /[\r\n\0]/.test(query)) throw new Error('输入单行搜索词（1–160 字符）');
+        const root = store.engineering(pid, eid).root, results: { path: string; line: number; text: string }[] = [];
+        const pending = ['']; let scanned = 0, directories = 0;
+        while (pending.length && scanned < 4000 && directories < 1000 && results.length < 300) {
+            const relative = pending.pop()!; directories++;
+            for (const item of await tree(root, relative)) {
+                if (item.kind === 'dir' && !['vendor', 'build', '.venv'].includes(item.name)) pending.push(item.path);
+                if (item.kind !== 'file' || scanned >= 4000 || results.length >= 300) continue;
+                if (!/\.(c|h|cpp|hpp|cs|js|jsx|ts|tsx|json|md|txt|py|xml|uvprojx|html|css|vue|ya?ml|ini|cmake)$/i.test(item.name)) continue;
+                scanned++;
+                const source = await readSource(root, item.path).catch(() => null);
+                source?.text.split(/\r?\n/).forEach((line, i) => { if (results.length < 300 && line.toLocaleLowerCase().includes(query.toLocaleLowerCase())) results.push({ path: item.path, line: i + 1, text: line.slice(0, 500) }); });
+            }
+        }
+        return results;
+    }, false);
+    register('gitState', async (pid, eid) => state(store.engineering(pid, eid)));
+    register('changes', async (pid, eid, target) => { if (!['working', 'candidate'].includes(target))
+        throw new Error('未知比较类型'); return comparison(store.engineering(pid, eid), target); });
+    register('fetch', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '获取远程候选？', detail: m.repo + ' / ' + m.candidateBranch + '\n只更新本地候选引用，不修改工作区或正式分支。', buttons: ['取消', '获取'], defaultId: 0, cancelId: 0 }); if (choice.response !== 1)
+        return state(m); return fetchCandidate(m); });
+    register('apply', async (pid, eid, base, target) => { const m = store.engineering(pid, eid); const c = await comparison(m, 'candidate'); if (!c.canApply || c.base !== base || c.target !== target)
+        throw new Error('候选或工作区已变化'); const choice = await dialog.showMessageBox(win!, { type: 'warning', message: '将候选差异写入本地工作区？', detail: `${m.root}\n${base.slice(0, 12)} → ${target.slice(0, 12)}\n${c.changes.length} 个文件；不会暂存、提交、合并或推送。请先关闭正在修改该工程的工具。`, buttons: ['取消', '应用到工作区'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? applyCandidate(m, base, target) : state(m); });
+    register('open', async (pid, eid, entry) => { const m = store.engineering(pid, eid); const p = await scoped(m.root, entry ? m.entry : ''); if (entry && !/\.(uvprojx|uvproj|sln|slnx|code-workspace)$/i.test(p))
+        throw new Error('只允许已登记的 IDE 工程文件；其他项目请打开目录'); const err = await shell.openPath(p); if (err)
+        throw new Error(err); });
+    register('snapshot', async (pid, refresh) => refresh ? store.sync(pid) : store.cached(pid), false);
+    register('document', async (pid, sha, file) => document(store.project(pid).repo, sha, file));
+    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
+    win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('will-navigate', e => e.preventDefault());
+    win.webContents.on('will-attach-webview', e => e.preventDefault());
+    win.on('closed', () => { win = null; });
+    await win.loadURL(origin + '/index.html');
+}
+if (!app.requestSingleInstanceLock())
+    app.quit();
+else {
+    app.on('second-instance', () => { win?.focus(); });
+    app.whenReady().then(init).catch(e => { dialog.showErrorBox('启动失败', String(e)); app.quit(); });
+    app.on('window-all-closed', () => app.quit());
+}

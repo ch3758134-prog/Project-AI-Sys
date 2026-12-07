@@ -1,0 +1,55 @@
+import React, { useEffect, useState } from 'react';
+import { CodeView } from './CodeView';
+import type { Project, FileItem, Source, GitState, Comparison, Change } from '../shared/types.ts';
+const api = window.pais;
+function pref(key: string) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
+function remember(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* 不影响阅读。 */ } }
+const short = (v?: string | null) => v?.slice(0, 10) || '—';
+const empty = (path: string): Source => ({ path, text: '', encoding: '不存在', eol: '—', size: 0, warnings: [] });
+function Tree({ pid, eid, rel = '', select }: { pid: string; eid: string; rel?: string; select: (file: string) => void }) {
+    const [items, setItems] = useState<FileItem[]>([]), [expanded, setExpanded] = useState<string[]>([]), [error, setError] = useState('');
+    useEffect(() => { let live = true; api.tree(pid, eid, rel).then(v => { if (live) setItems(v); }).catch(e => { if (live) setError(String(e)); }); return () => { live = false; }; }, [pid, eid, rel]);
+    return <div className="tree">{error && <small>{error}</small>}{items.map(f => <React.Fragment key={f.path}><button className="tree-row" disabled={f.kind === 'link'} title={f.path} onClick={() => f.kind === 'dir' ? setExpanded(v => v.includes(f.path) ? v.filter(x => x !== f.path) : [...v, f.path]) : select(f.path)}><span className={f.kind === 'dir' ? 'folder' : 'file-icon'}>{f.kind === 'dir' ? (expanded.includes(f.path) ? '▾' : '▸') : f.kind === 'link' ? '↗' : '·'}</span>{f.name}</button>{f.kind === 'dir' && expanded.includes(f.path) && <div className="indent"><Tree pid={pid} eid={eid} rel={f.path} select={select}/></div>}</React.Fragment>)}</div>;
+}
+type Tab = { id: string; engine: string; source: Source; before?: Source; line?: number };
+export function EngineeringView({ project, changed, onError }: { project: Project; changed: (p: Project[]) => void; onError: (s: string) => void }) {
+    const pid = project.id;
+    const [eid, setEid] = useState(() => project.engines.find(x => x.id === pref('engineering.' + pid + '.engine'))?.id || project.engines[0]?.id || ''), [mode, setMode] = useState<'files' | 'git'>('files');
+    const [tabs, setTabs] = useState<Tab[]>([]), [active, setActive] = useState(''), [busy, setBusy] = useState(false);
+    const [gs, setGs] = useState<GitState>(), [gitError, setGitError] = useState(''), [cmp, setCmp] = useState<Comparison>();
+    const [query, setQuery] = useState(''), [hits, setHits] = useState<{ path: string; line: number; text: string }[] | null>(null), [treeRevision, setTreeRevision] = useState(0);
+    const [form, setForm] = useState(false), [name, setName] = useState(''), [branch, setBranch] = useState(''), [entry, setEntry] = useState('');
+    const m = project.engines.find(x => x.id === eid), tab = tabs.find(x => x.id === active && x.engine === eid);
+    useEffect(() => { remember('engineering.' + pid + '.engine', eid); }, [pid, eid]);
+    async function run(f: () => Promise<void>) { setBusy(true); try { await f(); } catch (e) { onError(String(e)); } finally { setBusy(false); } }
+    useEffect(() => {
+        setGs(undefined); setCmp(undefined); setHits(null); setGitError('');
+        let live = true;
+        if (eid) api.gitState(pid, eid).then(s => { if (live) setGs(s); }).catch(e => { if (live) setGitError(String(e)); });
+        return () => { live = false; };
+    }, [pid, eid]);
+    function show(source: Source, before?: Source, line?: number, target = 'working') {
+        const id = eid + ':' + target + ':' + source.path, next = { id, engine: eid, source, before, line };
+        setTabs(v => v.some(x => x.id === id) ? v.map(x => x.id === id ? next : x) : [...v, next]); setActive(id);
+    }
+    function read(file: string, line?: number) { void run(async () => { show(await api.read(pid, eid, file, 'working'), undefined, line); setMode('files'); }); }
+    async function compare(target: 'working' | 'candidate') { setCmp(await api.changes(pid, eid, target)); setGs(await api.gitState(pid, eid)); }
+    function inspect(c: Change) { void run(async () => {
+        if (!cmp) return;
+        const actual = await api.gitState(pid, eid); if (actual.head !== cmp.base || (cmp.target !== 'working' && actual.candidate !== cmp.target)) throw new Error('比较版本已改变，请重新比较');
+        const before = c.status === 'A' || c.status === '?' ? empty(c.path) : await api.read(pid, eid, c.oldPath ?? c.path, 'head');
+        const after = c.status === 'D' ? empty(c.path) : await api.read(pid, eid, c.path, cmp.target === 'working' ? 'working' : 'candidate');
+        show(after, before, undefined, cmp.base + ':' + cmp.target);
+    }); }
+    function add(n = '', file = '') { setName(n); setEntry(file); setBranch(''); setForm(true); }
+    return <div className="engineering">
+        <div className="toolbar"><select value={eid} disabled={busy} onChange={e => { const id = e.target.value; setEid(id); setActive(tabs.find(x => x.engine === id)?.id || ''); }}><option value="">选择工程</option>{project.engines.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><button onClick={() => add()}>＋ 添加工程</button><button disabled={!m || busy} onClick={() => void run(() => api.open(pid, eid, false))}>打开目录</button><button disabled={!m?.entry || busy} onClick={() => void run(() => api.open(pid, eid, true))}>打开 IDE</button><span className="grow"/>{m && <><button className={mode === 'files' ? 'chosen' : ''} onClick={() => setMode('files')}>源码</button><button className={mode === 'git' ? 'chosen' : ''} onClick={() => setMode('git')}>变更与历史</button></>}</div>
+        {!m ? <div className="page"><h1>工程工作空间</h1><p className="muted">将实际工程和资料目录加入项目，不会移动、复制或初始化 Git。</p>{project.remoteEngines.map(e => <div className="asset-row" key={e.branch}><div><strong>{e.name}</strong><div className="muted">{e.branch} / {e.entry}</div></div><button onClick={() => add(e.name, /\.uvprojx$/i.test(e.entry) ? e.entry : '')}>关联本地目录</button></div>)}<button className="primary" onClick={() => add()}>添加本地工程</button></div> : <div className="engineering-body"><aside className="engineering-tree"><div className="section-title">{mode === 'files' ? '工程文件' : '变更文件'}<button onClick={() => setTreeRevision(v => v + 1)}>刷新</button></div>{mode === 'files' ? <Tree key={eid + ':' + treeRevision} pid={pid} eid={eid} select={read}/> : cmp?.changes.map(c => <button key={c.path} className="tree-row" onClick={() => inspect(c)}><b className={'status-' + c.status}>{c.status}</b> {c.path}</button>)}<div className="section-title"><button disabled={busy} onClick={() => void run(async () => { const p = await api.removeAssociation(pid, eid); changed(p); setEid(p.find(x => x.id === pid)?.engines[0]?.id || ''); })}>移除关联</button></div></aside><div className="engineering-main">
+        {mode === 'files' ? <div className="toolbar"><input placeholder="搜索工程文本" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && query.trim()) void run(async () => setHits(await api.search(pid, eid, query))); }}/><button disabled={!query.trim() || busy} onClick={() => void run(async () => setHits(await api.search(pid, eid, query)))}>搜索</button><span className="grow"/><button disabled={!tab || busy} onClick={() => { if (tab) read(tab.source.path, tab.line); }}>重读文件</button></div> : <><div className="toolbar"><button disabled={busy} onClick={() => void run(async () => { setGs(await api.gitState(pid, eid)); setGitError(''); setCmp(undefined); })}>刷新版本</button><button disabled={busy || !gs} onClick={() => void run(() => compare('working'))}>本地变化</button><button disabled={busy || !gs || !m.candidateBranch} onClick={() => void run(async () => { setGs(await api.fetch(pid, eid)); setCmp(undefined); })}>获取候选</button><button disabled={busy || !gs?.candidate} onClick={() => void run(() => compare('candidate'))}>比较候选</button></div>{gs ? <div className="git-summary">HEAD {short(gs.head)}　{gs.branch}　{gs.dirty ? '有修改' : '干净'}　候选 {short(gs.candidate)}　{gs.comparison}</div> : <div className="strip muted">未读取到 Git 版本。{gitError}</div>}{cmp && <div className="toolbar"><span>{cmp.reason}</span><span className="grow"/><button disabled={busy || !cmp.canApply} onClick={() => void run(async () => { setGs(await api.apply(pid, eid, cmp.base, cmp.target)); await compare('working'); setTreeRevision(v => v + 1); })}>应用候选</button></div>}</>}
+        {hits && mode === 'files' && <div className="hits"><div className="section-title">搜索结果 {hits.length}（最多 300 条）<button onClick={() => setHits(null)}>关闭</button></div>{hits.map((h, i) => <button key={i} onClick={() => read(h.path, h.line)}>{h.path}:{h.line}　{h.text}</button>)}</div>}
+        <div className="tabbar">{tabs.filter(x => x.engine === eid).map(x => <div key={x.id} className={'reader-tab ' + (active === x.id ? 'active' : '')}><button title={x.source.path} onClick={() => { setActive(x.id); setMode(x.before ? 'git' : 'files'); }}>{x.source.path.split('/').at(-1)}{x.before ? ' · 差异' : ''}</button><button title="关闭" onClick={() => { setTabs(v => v.filter(y => y.id !== x.id)); if (active === x.id) setActive(''); }}>×</button></div>)}</div>
+        {tab && (mode === 'git' ? !!tab.before : !tab.before) ? <><div className="filebar">{tab.source.path}<span className="grow"/>{tab.source.encoding}　{tab.source.eol}　{tab.source.size} B</div>{tab.source.warnings.length > 0 && <div className="strip warning">{tab.source.warnings.join('；')}</div>}<CodeView source={tab.source} before={tab.before} line={tab.line} identity={pid + ':' + tab.id}/></> : mode === 'git' ? <div className="page"><h2>实际 Git 历史</h2><pre className="history">{gs?.history || '未读取版本'}</pre><h2>工作区状态</h2><pre className="history">{gs?.changes || '无已读取的变化'}</pre></div> : <div className="empty"><h2>选择工程文件</h2><p>左侧目录可直接阅读源码和文本资料。</p></div>}
+        </div></div>}
+        {form && <div className="overlay"><form className="modal" onSubmit={e => { e.preventDefault(); void run(async () => { const p = await api.associate(pid, name, branch, entry); changed(p); setEid(p.find(x => x.id === pid)?.engines.at(-1)?.id || eid); setForm(false); }); }}><h2>添加工程</h2><label>工程名称<input required value={name} onChange={e => setName(e.target.value)}/></label><label>IDE 入口相对路径（可选）<input value={entry} onChange={e => setEntry(e.target.value)}/></label><label>远端候选分支（可选）<input value={branch} onChange={e => setBranch(e.target.value)}/></label><div className="actions"><button type="button" onClick={() => setForm(false)}>取消</button><button className="primary" disabled={busy}>选择本地目录</button></div></form></div>}
+    </div>;
+}

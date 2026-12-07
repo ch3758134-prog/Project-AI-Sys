@@ -1,0 +1,78 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Markdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+function readPref(key: string, fallback: number): number {
+    try { const v = Number(localStorage.getItem(key)); return v > 0 && Number.isFinite(v) ? v : fallback; } catch { return fallback; }
+}
+function persist(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* 阅读缓存失败不影响正文。 */ } }
+
+/** Markdown 正文、目录与查找共用实际渲染后的 DOM；不执行外部 HTML。 */
+export function Reader({ text, identity, source, onError, onDocument }: { text: string; identity: string; source?: string; onDocument?: (url: string) => boolean; onError: (s: string) => void }) {
+    const pane = useRef<HTMLDivElement>(null), article = useRef<HTMLElement>(null);
+    const search = useRef<HTMLInputElement>(null);
+    const [font, setFont] = useState(() => Math.max(13, Math.min(24, readPref('reader.font', 16))));
+    const [wide, setWide] = useState(false), [outline, setOutline] = useState(true);
+    const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
+    const [query, setQuery] = useState(''), [matches, setMatches] = useState<HTMLElement[]>([]), [match, setMatch] = useState(0);
+    const [current, setCurrent] = useState('');
+    useLayoutEffect(() => {
+        const root = article.current;
+        if (!root) return;
+        const elements = [...root.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')];
+        setHeadings(elements.map((el, i) => {
+            el.id = 'section-' + i;
+            return { id: el.id, text: el.textContent || '', level: Number(el.tagName.slice(1)) };
+        }));
+        if (pane.current) pane.current.scrollTop = readPref('reader.position.' + identity, 0);
+    }, [identity, text]);
+    useEffect(() => {
+        const root = article.current;
+        if (!root) return;
+        root.querySelectorAll('.search-hit').forEach(el => el.classList.remove('search-hit'));
+        const q = query.trim().toLocaleLowerCase();
+        const hits = q ? [...root.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6,p,li,td,th,pre')].filter(el => el.textContent?.toLocaleLowerCase().includes(q)) : [];
+        const leaf = hits.filter(el => !hits.some(other => other !== el && el.contains(other)));
+        setMatches(leaf); setMatch(0);
+        leaf.forEach(el => el.classList.add('search-hit'));
+        if (leaf.length) leaf[0].scrollIntoView({ block: 'center' });
+        return () => leaf.forEach(el => el.classList.remove('search-hit'));
+    }, [query, text, identity]);
+    useEffect(() => { const listener = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pane.current?.getClientRects().length) { e.preventDefault(); search.current?.focus(); } }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, []);
+    function scroll() {
+        const p = pane.current, a = article.current;
+        if (!p || !a) return;
+        persist('reader.position.' + identity, String(p.scrollTop));
+        const top = p.getBoundingClientRect().top + 70;
+        const visible = [...a.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6')].filter(h => h.getBoundingClientRect().top <= top);
+        setCurrent(visible.at(-1)?.id || headings[0]?.id || '');
+    }
+    function move(delta: number) {
+        if (!matches.length) return;
+        const i = (match + delta + matches.length) % matches.length; setMatch(i); matches[i].scrollIntoView({ block: 'center' });
+    }
+    function jump(id: string) { article.current?.querySelector<HTMLElement>('#' + id)?.scrollIntoView({ block: 'start' }); setCurrent(id); }
+    async function openLink(href: string) {
+        try {
+            if (href.startsWith('#')) {
+                const anchor = decodeURIComponent(href.slice(1)).toLowerCase();
+                const h = headings.find(x => x.text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-') === anchor || x.id === anchor);
+                if (h) jump(h.id); else onError('未找到文档章节：' + href);
+                return;
+            }
+            const url = new URL(href, source);
+            if (!['https:', 'http:'].includes(url.protocol)) throw new Error('不支持此链接协议');
+            if (!onDocument?.(url.href)) await window.pais.openLink(url.href);
+        } catch (e) { onError('无法打开链接：' + String(e)); }
+    }
+    return <div className="reader">
+        <div className="toolbar reader-tools"><input ref={search} placeholder="在文档中查找 Ctrl+F" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') move(e.shiftKey ? -1 : 1); }}/>{query && <><span className="muted">{matches.length ? match + 1 : 0}/{matches.length} 段</span><button onClick={() => move(-1)}>↑</button><button onClick={() => move(1)}>↓</button></>}<span className="grow"/><button title="缩小正文" onClick={() => { const f = Math.max(13, font - 1); setFont(f); persist('reader.font', String(f)); }}>A−</button><button title="放大正文" onClick={() => { const f = Math.min(24, font + 1); setFont(f); persist('reader.font', String(f)); }}>A+</button><button onClick={() => setWide(!wide)}>{wide ? '标准宽度' : '宽屏'}</button><button onClick={() => setOutline(!outline)}>{outline ? '隐藏目录' : '显示目录'}</button></div>
+        <div className="reader-split"><div className="reader-scroll" ref={pane} onScroll={scroll}><article className={'document ' + (wide ? 'wide' : '')} ref={article} style={{ fontSize: font }}>
+            <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
+                a: ({ children, href }) => <a href={href || '#'} onClick={e => { e.preventDefault(); if (href) void openLink(href); }}>{children}</a>,
+                img: ({ alt, src }) => <button className="inline-link" onClick={() => { if (typeof src === 'string') void openLink(src); }}>{alt || '图片附件'}（打开原件）</button>,
+                pre: ({ children }) => <div className="code-block"><button className="copy-code" onClick={e => { const code = e.currentTarget.parentElement?.querySelector('pre')?.textContent; if (code) void window.pais.copyText(code).catch(err => onError(String(err))); }}>复制</button><pre>{children}</pre></div>,
+            }}>{text || '暂无正文。'}</Markdown>
+        </article></div>{outline && <aside className="outline"><div className="section-title">章节目录</div>{headings.length ? headings.map(h => <button key={h.id} title={h.text} className={current === h.id ? 'selected' : ''} style={{ paddingLeft: 9 + (h.level - 1) * 10 }} onClick={() => jump(h.id)}>{h.text}</button>) : <p className="muted">此文档没有标题层级</p>}</aside>}</div>
+    </div>;
+}

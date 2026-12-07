@@ -1,0 +1,129 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import type { Project, Engineering, RemoteSnapshot, Source } from '../shared/types.ts';
+import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
+import { validateRelative, decodeSource } from './files.ts';
+// 每个项目独立登记工程。已有 V0.7 数据不覆盖；由用户重新关联工作目录。
+const preset: Project = { id: 'brakesync', name: 'BrakeSync', repo: 'ch3758134-prog/sync_Brake', managementRef: 'management', index: 'docs/INDEX.md', engines: [], remoteEngines: [{ name: '固件', branch: 'firmware', entry: 'target/keil/BrakeSync.uvprojx' }, { name: '手机 App', branch: 'app', entry: 'app/package.json' }], receipts: [{ name: '固件研发', branch: 'evidence/bs-fw', path: 'evidence/BS-FW/BS-FW-01/status.json', engineeringBranch: 'firmware' }, { name: 'App 研发', branch: 'app', path: 'evidence/BS-APP/BS-APP-01/status.json', engineeringBranch: 'app' }] };
+export class Projects {
+    private records: Project[] = [];
+    private readonly directory: string;
+    constructor(directory: string) { this.directory = directory; }
+    async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
+        const obj: unknown = JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8'));
+        if (!Array.isArray(obj) || obj.some(p => !p || typeof p.id !== 'string' || (p.repo !== '' && (!validRepo(p.repo) || !validBranch(p.managementRef))) || !Array.isArray(p.engines) || !Array.isArray(p.remoteEngines) || !Array.isArray(p.receipts)))
+            throw new Error('项目配置无效，请备份后修复');
+        this.records = obj as Project[];
+    }
+    catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT')
+            throw e;
+        this.records = [structuredClone(preset)];
+        await this.save();
+    } }
+    list(): Project[] { return structuredClone(this.records); }
+    project(id: string): Project { const p = this.records.find(x => x.id === id); if (!p)
+        throw new Error('项目不存在'); return p; }
+    engineering(pid: string, eid: string): Engineering { const m = this.project(pid).engines.find(x => x.id === eid); if (!m)
+        throw new Error('工程未关联'); return m; }
+    private async save(): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; await fs.writeFile(tmp, JSON.stringify(this.records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); }
+    async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
+        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); this.records.push({ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }); await this.save(); return this.list(); }
+    async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
+        throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
+        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); p.engines.push({ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }); await this.save(); return this.list(); }
+    async remove(pid: string, eid: string): Promise<Project[]> { const p = this.project(pid); this.engineering(pid, eid); p.engines = p.engines.filter(x => x.id !== eid); await this.save(); return this.list(); }
+    async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
+        return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
+    }
+    catch (e) {
+        if ((e as NodeJS.ErrnoException).code === 'ENOENT')
+            return null;
+        throw e;
+    } }
+    async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); await fs.writeFile(temp, JSON.stringify(s, null, 2)); await fs.rename(temp, file); return s; }
+}
+async function api(repo: string, endpoint: string): Promise<unknown> { if (!validRepo(repo))
+    throw new Error('无效仓库'); const r = await fetch('https://api.github.com/repos/' + repo + endpoint, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Project-AI-Sys-Desktop/0.1', 'X-GitHub-Api-Version': '2022-11-28' }, signal: AbortSignal.timeout(20000), redirect: 'error' }); if (!r.ok)
+    throw new Error(`GitHub HTTP ${r.status}；保留上次缓存，检查网络/公开仓库或 API 限额`); return r.json(); }
+const shaPattern = /^[a-f0-9]{40}$/;
+async function head(repo: string, ref: string): Promise<string> { if (!validBranch(ref))
+    throw new Error('无效分支'); const r = await api(repo, '/commits/' + encodeURIComponent(ref)) as {
+    sha: string;
+}; if (!shaPattern.test(r.sha))
+    throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
+export async function document(repo: string, sha: string, relative: string): Promise<Source> { if (!shaPattern.test(sha))
+    throw new Error('文档需固定 SHA'); validateRelative(relative); const r = await api(repo, '/contents/' + relative.split('/').map(encodeURIComponent).join('/') + '?ref=' + sha) as {
+    type: string;
+    encoding: string;
+    size: number;
+    content: string;
+}; if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 1000000 || typeof r.content !== 'string')
+    throw new Error('仅支持 GitHub 1 MB 内文本文件'); return decodeSource(relative, Buffer.from(r.content, 'base64')); }
+export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
+    const managementSha = await head(p.repo, p.managementRef);
+    const errors: string[] = [];
+    async function doc(ref: string, file: string): Promise<string> { try {
+        return (await document(p.repo, ref, file)).text;
+    }
+    catch (e) {
+        errors.push(file + '：' + String(e));
+        return '';
+    } }
+    const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, 'docs/STATUS.md'), api(p.repo, '/issues?state=open&per_page=100').catch(e => { errors.push(String(e)); return null; })]);
+    if (!index || !Array.isArray(issuesRaw))
+        throw new Error('管理索引或任务未读取，保留旧缓存：' + errors.join('；'));
+    if (issuesRaw.length === 100)
+        errors.push('仅查询前 100 条开放 Issue；列表可能不完整');
+    const issues = issuesRaw.filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state) }));
+    // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
+    const links = new Map<string, string>();
+    for (const m of index.matchAll(/\[([^\]]+)\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/gi)) {
+        if (/^[a-z][a-z0-9+.-]*:/i.test(m[2]) || m[2].startsWith('/')) continue;
+        try {
+            const target = path.posix.normalize(path.posix.join(path.posix.dirname(p.index), decodeURIComponent(m[2])));
+            validateRelative(target);
+            if (target !== p.index && target !== 'docs/STATUS.md') links.set(target, m[1]);
+        } catch { /* 不接受越界的文档路径。 */ }
+    }
+    const documents: NonNullable<RemoteSnapshot['documents']> = [];
+    const targets = [...links.entries()].slice(0, 16);
+    for (let i = 0; i < targets.length; i += 4) {
+        const batch = await Promise.all(targets.slice(i, i + 4).map(async ([file, title]) => ({ path: file, title, text: await doc(managementSha, file) })));
+        documents.push(...batch.filter(x => x.text));
+    }
+    if (links.size > targets.length) errors.push('本次最多导入 16 份索引文档，其余保留原始索引入口');
+    const engines: RemoteSnapshot['engines'] = [];
+    for (const m of p.remoteEngines) {
+        try {
+            const sha = await head(p.repo, m.branch);
+            await document(p.repo, sha, m.entry);
+            const detail = await api(p.repo, '/commits/' + sha) as {
+                commit: {
+                    message: string;
+                };
+            };
+            engines.push({ ...m, sha, message: detail.commit.message, readme: await doc(sha, 'README.md') });
+        }
+        catch (e) {
+            engines.push({ ...m, sha: '', message: '', readme: '', error: String(e) });
+        }
+    }
+    const receipts: RemoteSnapshot['receipts'] = [];
+    for (const r of p.receipts) {
+        try {
+            const h = await head(p.repo, r.branch);
+            const v = JSON.parse((await document(p.repo, h, r.path)).text);
+            if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
+                throw new Error('回执格式无效');
+            const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
+            const codeRef = matches.at(-1) ?? null, actual = engines.find(m => m.branch === r.engineeringBranch)?.sha;
+            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence: v.sequence, aligned: actual && codeRef ? actual === codeRef : null });
+        }
+        catch (e) {
+            receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
+        }
+    }
+    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors };
+}

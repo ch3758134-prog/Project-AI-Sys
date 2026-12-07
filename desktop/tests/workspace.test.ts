@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { Workspaces } from '../src/main/workspace.ts';
+import { Projects } from '../src/main/projects.ts';
+import { newItem } from '../src/shared/workspace.ts';
+import type { RemoteSnapshot } from '../src/shared/types.ts';
+async function fixture(t: { after(f: () => Promise<void>): void }) {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pais-workspace-'));
+    t.after(() => fs.rm(dir, { recursive: true, force: true }));
+    return { dir, store: new Workspaces(dir) };
+}
+test('local project without a repository persists and can associate a plain directory', async t => {
+    const { dir } = await fixture(t);
+    const p = new Projects(dir); await p.load();
+    const list = await p.add('本地项目', '', '', ''); const id = list.at(-1)!.id;
+    const root = path.join(dir, 'plain'); await fs.mkdir(root);
+    await p.associate(id, '原理图资料', root, '', '');
+    const reload = new Projects(dir); await reload.load();
+    assert.equal(reload.project(id).repo, ''); assert.equal(reload.project(id).engines.length, 1);
+});
+test('real project plan, work and decision persist and remain isolated', async t => {
+    const { dir, store } = await fixture(t);
+    await store.update('a', '项目目标', false);
+    let w = await store.put('a', { ...newItem('milestone'), title: 'V1', body: '目标与验收', status: '进行中' });
+    const milestoneId = w.items[0].id;
+    w = await store.put('a', { ...newItem('area'), title: '固件' }); const areaId = w.items[1].id;
+    w = await store.put('a', { ...newItem('work'), title: 'CAN 驱动', milestoneId, areaId, next: '构建' });
+    await store.put('a', { ...newItem('decision'), title: '驱动接口', links: [w.items[2].id] });
+    const persisted = await new Workspaces(dir).load('a'); assert.equal(persisted.items.length, 4); assert.equal(persisted.description, '项目目标');
+    assert.equal((await store.load('b')).items.length, 0);
+    await assert.rejects(store.put('b', { ...newItem('work'), title: '不允许跨项目关联', areaId }));
+});
+test('delivery cannot inherit a PASS from a different tested version', async t => {
+    const { store } = await fixture(t);
+    await assert.rejects(store.put('a', { ...newItem('validation'), title: '构建', status: '通过' }));
+    const w = await store.put('a', { ...newItem('validation'), title: '构建', body: '实际日志', status: '通过', version: 'test-sha' });
+    await assert.rejects(store.put('a', { ...newItem('delivery'), title: '交付', version: 'different-sha', status: '已确认', links: [w.items[0].id] }));
+    assert.equal((await store.put('a', { ...newItem('delivery'), title: '交付', version: 'test-sha', status: '已确认', links: [w.items[0].id] })).items.length, 2);
+});
+test('remote import is idempotent, read-only and preserves local notes', async t => {
+    const { store } = await fixture(t);
+    const snapshot: RemoteSnapshot = { at: '2026-12-06T00:00:00Z', managementSha: 'a'.repeat(40), index: '# 索引', status: '状态原文', issues: [{ number: 3, title: '真实任务', body: '原文', state: 'open' }], engines: [], receipts: [], errors: [] };
+    const first = await store.importSnapshot('a', 'owner/repo', snapshot);
+    const work = first.items.find(x => x.kind === 'work')!;
+    await store.put('a', { ...newItem('knowledge'), title: '我的意见', links: [work.id] });
+    const second = await store.importSnapshot('a', 'owner/repo', { ...snapshot, issues: [{ ...snapshot.issues[0], body: '更新原文' }] });
+    assert.equal(second.items.length, 4); assert.equal(second.items.find(x => x.id === work.id)?.body, '更新原文');
+    await assert.rejects(store.put('a', { ...work, body: '不能覆盖原文' }));
+    assert.equal(second.items.find(x => x.title === '我的意见')?.links[0], work.id);
+});
+test('corrupt persistence is not silently reset', async t => {
+    const { dir, store } = await fixture(t);
+    await fs.writeFile(path.join(dir, 'a.workspace.json'), '{broken');
+    await assert.rejects(store.update('a', 'new', false));
+    assert.equal(await fs.readFile(path.join(dir, 'a.workspace.json'), 'utf8'), '{broken');
+    await assert.rejects(store.load('../outside'));
+});
+test('roadmap and linked documents originate from explicit project source, not synthetic progress', async t => {
+    const { store } = await fixture(t);
+    const snapshot: RemoteSnapshot = { at: '2026-12-06T00:00:00Z', managementSha: 'a'.repeat(40), index: '[系统](SYSTEM.md)', status: '当前目标 V1', issues: [], engines: [], receipts: [], errors: [], documents: [{ path: 'docs/SYSTEM.md', title: 'SYSTEM.md', text: '# 系统认知\n## 产品与目标\n实际项目目标\n\n## 已确定的版本目标\n| 版本 | 目标 |\n|---|---|\n| V1 基础功能 | 真实验证 |\n| V2 产品交付 | LCD |\n\n## 其他\n其他内容' }] };
+    const w = await store.importSnapshot('a', 'owner/repo', snapshot);
+    assert.equal(w.description, '实际项目目标');
+    assert.deepEqual(w.items.filter(x => x.kind === 'milestone').map(x => [x.title, x.status, x.body]), [['V1 基础功能','进行中','真实验证'], ['V2 产品交付','计划','LCD']]);
+    assert.ok(w.items.find(x => x.title === 'SYSTEM.md')?.source?.endsWith('/docs/SYSTEM.md'));
+});
+test('changing verified evidence cannot silently preserve delivery acceptance', async t => {
+    const { store } = await fixture(t);
+    const w = await store.put('a', { ...newItem('validation'), title: '构建', body: '实际日志', status: '通过', version: 'v1' });
+    const testRecord = w.items[0];
+    await store.put('a', { ...newItem('delivery'), title: '交付', version: 'v1', status: '已确认', links: [testRecord.id] });
+    await assert.rejects(store.put('a', { ...testRecord, status: '失败' }));
+    await assert.rejects(store.remove('a', testRecord.id));
+    assert.equal((await store.load('a')).items[0].status, '通过');
+});
+test('attachment points to the original selected file and is retained after note edits', async t => {
+    const { store, dir } = await fixture(t);
+    const file = path.join(dir, 'manual.txt'); await fs.writeFile(file, '原始资料');
+    let w = await store.importAttachment('a', '手册', '原始资料', file);
+    const item = w.items[0]; w = await store.put('a', { ...item, body: '补充阅读说明' });
+    assert.equal(w.items[0].attachment, file);
+    await store.remove('a', item.id);
+    assert.equal(await fs.readFile(file, 'utf8'), '原始资料');
+});
