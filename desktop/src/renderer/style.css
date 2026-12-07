@@ -1373,3 +1373,38 @@ footer {
         padding: 24px;
     }
 }
+
+/* 项目认识：正文和主题是视觉主体，资料与原始台账退到可追溯入口。 */
+.understanding-page { max-width: 1400px; width: 100%; margin: 0 auto; box-sizing: border-box; overflow-y: auto; }
+.understanding-page .page-heading { margin-bottom: 14px; }
+.understanding-status { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:var(--secondary); padding: 7px 0 13px; border-bottom:1px solid var(--line); }
+.view-warning { color:#9a5b13; font-weight:600; }
+.understanding-intro { padding: 19px 0 22px; border-bottom: 1px solid var(--line); }
+.understanding-intro h2,.understanding-section h2 { margin:0 0 12px; font-size:17px; }
+.understanding-intro p { max-width: 970px; font-size:15px; line-height:1.8; margin: 0 0 8px; color:#263449; white-space:pre-wrap; overflow-wrap:anywhere; }
+.understanding-section { margin: 24px 0; }
+.view-basis { margin:10px 0; font-size:12px; color:var(--secondary); overflow-wrap:anywhere; }
+.view-basis summary { cursor:pointer; }
+.topic-workspace { display:grid; grid-template-columns:minmax(190px,30%) minmax(0,1fr); border:1px solid var(--line); border-radius:6px; overflow:hidden; align-items:start; }
+.topic-list { background:#f7f9fc; min-width:0; height:100%; border-right:1px solid var(--line); }
+.topic-row { display:flex; flex-direction:column; gap:6px; text-align:left; align-items:flex-start; min-height:62px; padding:11px 12px; width:100%; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; white-space:normal; }
+.topic-row strong { font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.topic-row span { font-size:12px; color:var(--secondary); overflow-wrap:anywhere; }
+.topic-row.selected { background:var(--selected); box-shadow:inset 3px 0 var(--accent); color:var(--accent); }
+.topic-content { padding:19px 22px; min-width:0; overflow-wrap:anywhere; }
+.topic-content h3 { margin:0 0 12px; font-size:18px; }
+.topic-content h4 { margin:19px 0 7px; font-size:14px; }
+.topic-content p,.progress-action p { font-size:14px; line-height:1.7; white-space:pre-wrap; margin:0 0 8px; color:#344258; }
+.topic-goal { color:var(--secondary)!important; border-bottom:1px solid var(--line); padding-bottom:12px; }
+.topic-summary { display:block; text-align:left; background:none; border:0; border-bottom:1px solid var(--line); border-radius:0; width:100%; padding:10px 0; white-space:normal; }
+.topic-summary strong { display:block; margin-bottom:6px; font-size:14px; }
+.topic-summary strong span { color:var(--accent); }
+.topic-summary small { color:#77521e; line-height:1.6; display:block; white-space:normal; }
+.evidence-links { display:flex; flex-wrap:wrap; gap:4px 8px; margin:8px 0; }
+.evidence-links button { border:0; color:var(--accent); background:#f0f4fa; border-radius:4px; text-align:left; white-space:normal; font-size:12px; min-height:24px; overflow-wrap:anywhere; }
+.progress-action { border-bottom:1px solid var(--line); padding:12px 0; overflow-wrap:anywhere; }
+.progress-action small { display:block; color:var(--secondary); font-size:12px; margin:3px 0 6px; }
+.action-title { font-size:15px; font-weight:600; color:var(--accent); padding:0; background:none; border:0; text-align:left; white-space:normal; }
+.plain-records button { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:left; white-space:normal; padding:10px; border:0; border-bottom:1px solid var(--line); border-radius:0; }
+.plain-records small { color:var(--secondary); }
+@media(max-width:1050px) { .topic-workspace { grid-template-columns:minmax(165px,32%) minmax(0,1fr); } .topic-content { padding:14px; } .understanding-page { padding:18px; } }

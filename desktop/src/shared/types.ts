@@ -1,3 +1,4 @@
+import type { ProjectView } from './project-view.ts';
 import type { Workspace, ItemInput } from './workspace.ts';
 export type Engineering = {
     id: string;
@@ -94,6 +95,7 @@ export type RemoteSnapshot = {
     }[];
     documents?: { path: string; title: string; text: string }[];
     errors: string[];
+    projectView?: ProjectView;
 };
 export interface Bridge {
     projects(): Promise<Project[]>;
@@ -103,6 +105,7 @@ export interface Bridge {
     deleteItem(pid: string, itemId: string): Promise<Workspace>;
     importLocalText(pid: string): Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
+    importProjectView(pid: string): Promise<Workspace>;
     openLink(url: string): Promise<void>;
     copyText(text: string): Promise<void>;
     openAttachment(pid: string, id: string): Promise<void>;

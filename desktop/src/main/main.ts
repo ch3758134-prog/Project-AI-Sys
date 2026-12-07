@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { Projects, document } from './projects.ts';
 import { Workspaces } from './workspace.ts';
+import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource } from './files.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
 import type { Bridge } from '../shared/types.ts';
@@ -44,7 +45,12 @@ async function init() {
     const store = new Projects(path.join(app.getPath('userData'), 'workspace'));
     await store.load();
     const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
-    register('workspace', async pid => { store.project(pid); return workspaces.load(pid); });
+    register('workspace', async pid => {
+        const project = store.project(pid), existing = await workspaces.load(pid);
+        if (existing.projectView) return existing;
+        const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
+        return archived ? workspaces.installView(pid, project, archived, 'archive') : existing;
+    });
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
@@ -67,7 +73,17 @@ async function init() {
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
-    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); return workspaces.importSnapshot(pid, p.repo, snapshot, p.index); });
+    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index);
+        return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
+    });
+    register('importProjectView', async pid => {
+        const project = store.project(pid);
+        const selected = await dialog.showOpenDialog(win!, { title: '导入项目认识', properties: ['openFile'], filters: [{ name: '项目认识 JSON', extensions: ['json'] }] });
+        if (selected.canceled) return workspaces.load(pid);
+        const file = await fs.realpath(selected.filePaths[0]), stat = await fs.stat(file);
+        if (!stat.isFile() || stat.size > 2000000 || !/\.json$/i.test(file)) throw new Error('请选择 2 MB 以内的项目认识 JSON');
+        return workspaces.installView(pid, project, JSON.parse(await fs.readFile(file, 'utf8')), 'local');
+    });
     register('openLink', async url => { if (typeof url !== 'string' || url.length > 2048 || !/^https?:\/\//i.test(url)) throw new Error('仅允许 HTTP(S) 链接'); const u = new URL(url); if (u.username || u.password) throw new Error('无效链接'); await shell.openExternal(u.href); });
     register('projects', async () => store.list());
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));

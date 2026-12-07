@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EngineeringView } from './Engineering';
-import { Overview, RecordEditor, ItemList, ItemDetail } from './Management';
+import { RecordEditor, ItemList, ItemDetail } from './Management';
 import { emptyWorkspace, labels, newItem } from '../shared/workspace.ts';
 import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
 import type { Project, RemoteSnapshot } from '../shared/types.ts';
+import { ProjectUnderstanding } from './ProjectUnderstanding';
 import './style.css';
 
 const api = window.pais;
@@ -56,10 +57,8 @@ function WorkspaceView({ project, data, changed, updateProjects, onError, visibl
                 if (!live) return;
                 setSnapshot(cached);
                 // 从旧版本保留的真实快照首次导入，不要求用户再次关联项目。
-                if (!data.items.some(x => x.sourceKey)) {
-                    if (cached) { const w = await api.importWorkspace(pid); if (live) changed(w); }
-                    else await sync();
-                }
+                if (cached && (!data.items.some(x => x.sourceKey) || cached.projectView)) { const w = await api.importWorkspace(pid); if (live) changed(w); }
+                if (!cached) await sync();
             } catch (e) { if (live) onError(String(e)); }
         })();
         return () => { live = false; };
@@ -79,7 +78,7 @@ function WorkspaceView({ project, data, changed, updateProjects, onError, visibl
         {tabs.length > 0 && <div className="tabbar">{tabs.map(id => data.items.find(x => x.id === id)).filter((x): x is Item => !!x).map(x => <div className={'reader-tab ' + (x.id === active ? 'active' : '')} key={x.id}><button title={x.title} onClick={() => open(x)}>{x.title}</button><button title="关闭标签" onClick={() => { setTabs(v => v.filter(id => id !== x.id)); if (x.id === active) setActive(''); }}>×</button></div>)}</div>}
         {section === '计划与研发' && !item && <div className="subnav">{planKinds.map(k => <button className={plan === k ? 'active' : ''} key={k} onClick={() => setPlan(k)}>{labels[k]}</button>)}</div>}
         <div className="content-body" style={{ display: section === '工程' ? 'none' : 'flex' }}>
-            {item ? <ItemDetail item={item} data={data} open={open} edit={() => { setEditorError(''); setEditor({ ...item }); }} remove={() => { if (window.confirm('删除这条本地记录？原始工程文件不会受到影响。')) void run(async () => { changed(await api.deleteItem(pid, item.id)); setTabs(v => v.filter(id => id !== item.id)); setActive(''); }); }} createLinked={k => create(k, item.id)} close={() => setActive('')} onError={onError}/> : section === '总览' ? <Overview project={project} data={data} snapshot={snapshot} open={open} create={create} settings={() => { setDescription(data.description); setArchived(data.archived); setSetting(true); }} sync={() => void sync()}/> : <ItemList kind={kind} data={data} open={open} create={create} importText={() => void run(async () => { changed(await api.importLocalText(pid)); })}/>}
+            {item ? <ItemDetail item={item} data={data} open={open} edit={() => { setEditorError(''); setEditor({ ...item }); }} remove={() => { if (window.confirm('删除这条本地记录？原始工程文件不会受到影响。')) void run(async () => { changed(await api.deleteItem(pid, item.id)); setTabs(v => v.filter(id => id !== item.id)); setActive(''); }); }} createLinked={k => create(k, item.id)} close={() => setActive('')} onError={onError}/> : section === '总览' ? <ProjectUnderstanding project={project} data={data} snapshot={snapshot} open={open} settings={() => { setDescription(data.description); setArchived(data.archived); setSetting(true); }} sync={() => void sync()} importView={() => void run(async () => { changed(await api.importProjectView(pid)); })} browseRecords={() => { setPlan('work'); navigate('计划与研发'); }} onError={onError}/> : <ItemList kind={kind} data={data} open={open} create={create} importText={() => void run(async () => { changed(await api.importLocalText(pid)); })}/>}
         </div>
         <div className="content-body" style={{ display: section === '工程' ? 'flex' : 'none' }}><EngineeringView project={project} changed={updateProjects} onError={onError}/></div>
         </main>
@@ -99,9 +98,9 @@ function App() {
     const project = projects.find(p => p.id === pid);
     return <div className="app"><header className="app-header"><div className="brand"><div className="mark">P</div><span>Project-AI-Sys</span><small>研发工作台</small></div><button className="home-button" onClick={() => { setPid(''); remember('last.project', ''); }}>所有项目</button>{project && <select aria-label="切换项目" value={pid} onChange={e => enter(e.target.value)}>{projects.filter(p => !workspaces[p.id]?.archived || p.id === pid).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}<span className="grow"/><button onClick={() => { setFormError(''); setForm(true); }}>＋ 新建项目</button></header>
     {notice && <div role="alert" className="notice">{notice}<button title="关闭提示" onClick={() => setNotice('')}>×</button></div>}
-    {!pid && <div className="project-center"><div className="page-heading"><div><div className="eyebrow">个人工作空间</div><h1>我的项目</h1><p className="muted">管理实际研发项目和知识、工程、验证成果。</p></div><button className="primary" onClick={() => { setFormError(''); setForm(true); }}>＋ 新建项目</button></div><div className="list-filter"><button className={!showArchived ? 'chosen' : ''} onClick={() => setShowArchived(false)}>进行中</button><button className={showArchived ? 'chosen' : ''} onClick={() => setShowArchived(true)}>已归档</button><span className="grow"/><input placeholder="搜索项目" value={query} onChange={e => setQuery(e.target.value)}/></div><div className="project-list">{projects.filter(p => !!workspaces[p.id]?.archived === showArchived && (p.name + ' ' + (workspaces[p.id]?.description || '')).toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(p => { const w = workspaces[p.id]; return <button className="project-row" key={p.id} onClick={() => enter(p.id)}><div className="project-symbol">{p.name.slice(0, 1).toUpperCase()}</div><div><strong>{p.name}</strong><p>{w?.description || (p.repo ? p.repo : '本地研发项目')}</p></div><span className="muted">{w?.items.find(x => x.kind === 'milestone' && x.status === '进行中')?.title || '未设置阶段'}</span><span>进入 ›</span></button>; })}</div>{ready && !projects.length && <div className="empty-block">创建你的第一个研发项目。</div>}{!ready && <p>正在读取本地项目…</p>}</div>}
+    {!pid && <div className="project-center"><div className="page-heading"><div><div className="eyebrow">个人工作空间</div><h1>我的项目</h1><p className="muted">管理实际研发项目和知识、工程、验证成果。</p></div><button className="primary" onClick={() => { setFormError(''); setForm(true); }}>＋ 新建项目</button></div><div className="list-filter"><button className={!showArchived ? 'chosen' : ''} onClick={() => setShowArchived(false)}>进行中</button><button className={showArchived ? 'chosen' : ''} onClick={() => setShowArchived(true)}>已归档</button><span className="grow"/><input placeholder="搜索项目" value={query} onChange={e => setQuery(e.target.value)}/></div><div className="project-list">{projects.filter(p => !!workspaces[p.id]?.archived === showArchived && (p.name + ' ' + (workspaces[p.id]?.description || '')).toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(p => { const w = workspaces[p.id]; return <button className="project-row" key={p.id} onClick={() => enter(p.id)}><div className="project-symbol">{p.name.slice(0, 1).toUpperCase()}</div><div><strong>{p.name}</strong><p>{w?.projectView?.value.goal || w?.description || (p.repo ? p.repo : '本地研发项目')}</p></div><span className="muted">{w?.projectView ? '已有项目认识' : w?.items.find(x => x.kind === 'milestone' && x.status === '进行中')?.title || '未整理项目认识'}</span><span>进入 ›</span></button>; })}</div>{ready && !projects.length && <div className="empty-block">创建你的第一个研发项目。</div>}{!ready && <p>正在读取本地项目…</p>}</div>}
     {visited.map(id => { const p = projects.find(x => x.id === id); return p ? <WorkspaceView key={id} project={p} data={workspaces[id] || emptyWorkspace(id)} changed={update} updateProjects={setProjects} onError={setNotice} visible={id === pid}/> : null; })}
-    <footer><span>{project?.name || '项目中心'}</span><span className="grow"/><span>本地工作区 · 人工正式版本</span><span>Desktop 0.2 候选</span></footer>
+    <footer><span>{project?.name || '项目中心'}</span><span className="grow"/><span>本地工作区 · 人工正式版本</span><span>Desktop 0.3 候选</span></footer>
     {form && <ProjectForm error={formError} busy={busy} close={() => setForm(false)} add={(...args) => void add(...args)}/>}
     </div>;
 }

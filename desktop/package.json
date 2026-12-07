@@ -1,7 +1,7 @@
 {
   "name": "project-ai-sys-desktop",
   "productName": "Project-AI-Sys",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Local engineering workbench for human-directed AI development",
   "main": "dist/main.cjs",
   "private": true,

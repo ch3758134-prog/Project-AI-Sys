@@ -1,28 +1,7 @@
 import { useEffect, useState } from 'react';
 import { kinds, labels, newItem, statuses } from '../shared/workspace.ts';
 import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
-import type { Project, RemoteSnapshot } from '../shared/types.ts';
 import { Reader } from './Reader';
-
-export function Overview({ project, data, snapshot, open, create, settings, sync }: {
-    project: Project; data: Workspace; snapshot: RemoteSnapshot | null; open: (item: Item) => void; create: (kind: Kind) => void; settings: () => void; sync: () => void;
-}) {
-    const stages = data.items.filter(x => x.kind === 'milestone');
-    const active = stages.find(x => x.status === '进行中');
-    const work = data.items.filter(x => x.kind === 'work' && x.status !== '已完成');
-    const attention = data.items.filter(x => x.kind === 'decision' && x.status === '待决定' || x.kind === 'work' && ['待审查', '待验证'].includes(x.status) || x.kind === 'validation' && x.status === '失败');
-    const latest = data.items.filter(x => x.kind === 'knowledge').slice().sort((a,b) => b.updated.localeCompare(a.updated)).slice(0, 5);
-    const next = work.filter(x => x.status !== '远端记录');
-    return <div className="page overview">
-        <div className="page-heading"><div><div className="eyebrow">项目总览</div><h1>{project.name}</h1><p className="description">{data.description || '尚未填写项目简介与总体目标'}</p></div><button onClick={settings}>项目设置</button></div>
-        <section className="goal"><div className="section-heading"><h2>当前目标</h2><button className="text-button" onClick={() => create('milestone')}>＋ 新增阶段</button></div>{active ? <button className="goal-content" onClick={() => open(active)}><strong>{active.title}</strong><span>{active.body.slice(0, 180)}</span></button> : <p className="muted">尚未设定进行中的阶段。{stages.length ? '选择阶段以编辑其目标和状态。' : '添加研发阶段，明确本阶段交付目标。'}</p>}
-        {stages.length > 0 && <div className="roadmap">{stages.map((x,i) => <button key={x.id} className={'roadmap-step ' + (x.status === '进行中' ? 'current' : '')} onClick={() => open(x)}><span className="stage-number">{String(i+1).padStart(2,'0')}</span><strong>{x.title}</strong><span className="muted">{x.status}</span></button>)}</div>}</section>
-        <div className="overview-columns"><section><div className="section-heading"><h2>研发工作</h2><button className="text-button" onClick={() => create('work')}>＋ 新建事项</button></div>{work.length ? <div className="data-table"><div className="table-header"><span>工作事项</span><span>状态</span><span>下一步</span></div>{work.slice(0, 30).map(x => <button className="table-row" key={x.id} onClick={() => open(x)}><span><strong>{x.title}</strong><small>{data.items.find(a => a.id === x.areaId)?.title || (x.source ? 'GitHub 原始任务' : '未分类')}</small></span><span className="state-label">{x.status}</span><span>{x.next || '—'}</span></button>)}</div> : <div className="empty-block">没有工作事项。{project.repo && <button className="text-button" onClick={sync}>获取项目研发记录</button>}</div>}
-            {work.length > 0 && !next.length && <p className="muted small">远端原始任务并不等于实际执行状态；可在本地建立有明确目标和关联的工作事项。</p>}
-            {snapshot && <><div className="section-heading"><h2>实际工程</h2></div>{snapshot.engines.map(e => <div key={e.branch} className="asset-row"><div><strong>{e.name}</strong><small>{e.entry}</small></div><span className="mono">{e.sha?.slice(0, 10) || '未读取'}</span></div>)}{snapshot.errors.length > 0 && <details><summary>同步来源异常（{snapshot.errors.length}）</summary>{snapshot.errors.map((e,i) => <p key={i}>{e}</p>)}</details>}</>}
-        </section><aside className="overview-side"><div className="section-heading"><h2>需要处理</h2></div>{attention.length ? attention.map(x => <button key={x.id} className="compact-item" onClick={() => open(x)}><span>{x.title}</span><small>{x.status}</small></button>) : <p className="muted">未记录待决定、待审查或失败事项。</p>}<div className="section-heading"><h2>项目知识</h2><button className="text-button" onClick={() => create('knowledge')}>＋</button></div>{latest.length ? latest.map(x => <button className="compact-item" key={x.id} onClick={() => open(x)}>{x.title}</button>) : <p className="muted">尚无项目文档。</p>}<div className="section-heading"><h2>项目工程</h2></div>{project.engines.map(e => <div className="compact-item" key={e.id}><strong>{e.name}</strong><small title={e.root}>{e.root}</small></div>)}{!project.engines.length && <p className="muted">尚未关联本地工程。</p>}</aside></div>
-    </div>;
-}
 
 export function RecordEditor({ initial, data, save, close, error, busy }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean }) {
     const [value, setValue] = useState<ItemInput>(initial), [filter, setFilter] = useState('');

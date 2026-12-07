@@ -1,3 +1,4 @@
+import type { StoredProjectView } from './project-view.ts';
 /** 项目业务模型独立于 Git、文件目录与远端任务格式。 */
 export const kinds = ['milestone', 'area', 'work', 'knowledge', 'decision', 'validation', 'delivery'] as const;
 export type Kind = typeof kinds[number];
@@ -16,7 +17,7 @@ export type Item = {
     areaId: string; milestoneId: string; links: string[];
     version: string; next: string; updated: string; source?: string; sourceKey?: string; attachment?: string;
 };
-export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[] };
+export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView };
 export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment'> & { id?: string };
 export function emptyWorkspace(projectId: string): Workspace {
     return { schema: 1, projectId, description: '', archived: false, items: [] };

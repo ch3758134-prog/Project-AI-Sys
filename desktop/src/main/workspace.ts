@@ -3,6 +3,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { parseProjectView } from '../shared/project-view.ts';
+import type { ViewScope, StoredProjectView } from '../shared/project-view.ts';
 import type { RemoteSnapshot } from '../shared/types.ts';
 
 /** 独立数据文件，不迁移或覆盖原 projects.json、源码及远端缓存。 */
@@ -18,6 +20,13 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            if (value.projectView) {
+                const stored = value.projectView;
+                if (!['archive','remote','local'].includes(stored.origin)) throw new Error('项目认识来源无效，保留原文件');
+                const v = stored.value;
+                stored.value = parseProjectView(v, { name: v.project, repo: v.repo, managementRef: v.managementRef });
+                if (stored.value.sources.some(x => x.itemId && !value.items.some(i => i.id === x.itemId))) throw new Error('项目认识的本地引用已失效，保留原文件');
+            }
             return value;
         } catch (e) {
             if ((e as NodeJS.ErrnoException).code === 'ENOENT') return emptyWorkspace(id);
@@ -32,6 +41,15 @@ export class Workspaces {
             await fs.rename(temp, file);
         } finally { await fs.rm(temp, { force: true }); }
         return w;
+    }
+    /** 数据目录内保存综合认识，旧记录不删除。自动导入不得覆盖较新的本地认识。 */
+    async installView(id: string, scope: ViewScope, raw: unknown, origin: StoredProjectView['origin']): Promise<Workspace> {
+        const value = parseProjectView(raw, scope), w = await this.load(id);
+        if (value.sources.some(x => x.itemId && (origin !== 'local' || !w.items.some(i => i.id === x.itemId)))) throw new Error('本地资料引用不存在或来源不允许');
+        if (origin === 'archive' && w.projectView) return w;
+        if (origin === 'remote' && w.projectView && (w.projectView.origin === 'local' || Date.parse(w.projectView.value.asOf) > Date.parse(value.asOf))) return w;
+        if (origin === 'local' && w.projectView && Date.parse(w.projectView.value.asOf) > Date.parse(value.asOf)) throw new Error('导入资料早于当前认识，保留当前版本');
+        return this.save({ ...w, projectView: { value, origin } });
     }
     async update(id: string, description: string, archived: boolean): Promise<Workspace> {
         if (typeof description !== 'string' || description.length > 100000 || typeof archived !== 'boolean') throw new Error('项目设置无效');
@@ -56,6 +74,7 @@ export class Workspaces {
     async remove(id: string, itemId: string): Promise<Workspace> {
         const w = await this.load(id), item = w.items.find(x => x.id === itemId);
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
+        if (w.projectView?.value.sources.some(s => s.itemId === itemId)) throw new Error('该资料仍被项目认识引用');
         if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
             throw new Error('该事项仍被其他记录引用，请先解除关联');
         w.items = w.items.filter(x => x.id !== itemId);

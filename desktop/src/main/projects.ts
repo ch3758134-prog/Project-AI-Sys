@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import type { Project, Engineering, RemoteSnapshot, Source } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
+import { parseProjectView } from '../shared/project-view.ts';
+import type { ProjectView } from '../shared/project-view.ts';
 // 每个项目独立登记工程。已有 V0.7 数据不覆盖；由用户重新关联工作目录。
 const preset: Project = { id: 'brakesync', name: 'BrakeSync', repo: 'ch3758134-prog/sync_Brake', managementRef: 'management', index: 'docs/INDEX.md', engines: [], remoteEngines: [{ name: '固件', branch: 'firmware', entry: 'target/keil/BrakeSync.uvprojx' }, { name: '手机 App', branch: 'app', entry: 'app/package.json' }], receipts: [{ name: '固件研发', branch: 'evidence/bs-fw', path: 'evidence/BS-FW/BS-FW-01/status.json', engineeringBranch: 'firmware' }, { name: 'App 研发', branch: 'app', path: 'evidence/BS-APP/BS-APP-01/status.json', engineeringBranch: 'app' }] };
 export class Projects {
@@ -71,12 +73,21 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         errors.push(file + '：' + String(e));
         return '';
     } }
+    let projectView: ProjectView | undefined;
+    try {
+        const file = path.posix.join(path.posix.dirname(p.index), 'PROJECT_VIEW.json');
+        const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file)).text), p);
+        if (candidate.sources.some(x => x.itemId)) throw new Error('远程认识不得引用本机资料 ID');
+        projectView = candidate;
+    } catch (e) {
+        if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
+    }
     const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, 'docs/STATUS.md'), api(p.repo, '/issues?state=open&per_page=100').catch(e => { errors.push(String(e)); return null; })]);
-    if (!index || !Array.isArray(issuesRaw))
-        throw new Error('管理索引或任务未读取，保留旧缓存：' + errors.join('；'));
-    if (issuesRaw.length === 100)
+    if (!projectView && !index && !status && !Array.isArray(issuesRaw))
+        throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
+    if (Array.isArray(issuesRaw) && issuesRaw.length === 100)
         errors.push('仅查询前 100 条开放 Issue；列表可能不完整');
-    const issues = issuesRaw.filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state) }));
+    const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state) }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
     const links = new Map<string, string>();
     for (const m of index.matchAll(/\[([^\]]+)\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/gi)) {
@@ -125,5 +136,5 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
             receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
         }
     }
-    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors };
+    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors, projectView };
 }
