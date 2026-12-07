@@ -19,9 +19,10 @@ export type Item = {
     version: string; next: string; updated: string; source?: string; sourceKey?: string; attachment?: string;
     topicId?: string; suggestionId?: string; assignee?: string; priority?: '普通'|'重点'; due?: string;
     criteria?: string; review?: string; remoteState?: 'open'|'closed'; history?: ItemEvent[];
+    publicationRequested?: boolean; sharedIssue?: {number:number;url:string;title:string;body:string;state:'open'|'closed';observedAt:string};
 };
 export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView };
-export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history'> & { id?: string };
+export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history' | 'sharedIssue'> & { id?: string };
 export function emptyWorkspace(projectId: string): Workspace {
     return { schema: 1, projectId, description: '', archived: false, items: [] };
 }
@@ -42,6 +43,7 @@ export function validateItem(input: ItemInput, workspace: Workspace): void {
     if (input.suggestionId !== undefined && (typeof input.suggestionId !== 'string' || input.suggestionId.length > 120 || (input.suggestionId && !workspace.projectView?.value.actions.some(a => a.id === input.suggestionId) && workspace.items.find(i=>i.id===input.id)?.suggestionId !== input.suggestionId))) throw new Error('行动建议不存在');
     if (input.suggestionId && workspace.items.some(i=>i.id!==input.id && i.suggestionId===input.suggestionId)) throw new Error('该建议已关联工作');
     for (const [v,limit] of [[input.assignee,120],[input.criteria,10000],[input.review,10000]] as const) if(v!==undefined&&(typeof v!=='string'||v.length>limit)) throw new Error('工作字段无效');
+    if(input.publicationRequested!==undefined && typeof input.publicationRequested!=='boolean') throw new Error('发布状态无效');
     if(input.priority!==undefined && !['普通','重点'].includes(input.priority)) throw new Error('优先级无效');
     if(input.due!==undefined && (typeof input.due!=='string'||(input.due && !/^\d{4}-\d{2}-\d{2}$/.test(input.due)))) throw new Error('日期无效');
     if(input.kind==='area' && input.areaId) {
@@ -54,4 +56,12 @@ export function validateItem(input: ItemInput, workspace: Workspace): void {
         throw new Error('记录通过或失败时必须填写实际受测版本和验证过程');
     if (input.kind === 'delivery' && input.status === '已确认' && !input.links.some(id => workspace.items.some(x => x.id === id && x.kind === 'validation' && x.status === '通过' && x.version === input.version && !!x.version)))
         throw new Error('确认交付前需要对应版本的真实通过记录');
+}
+
+/** Only an explicitly prepared local work may be linked to a matching remote issue. */
+export function publicationMarker(id:string):string { return '<!-- pais-work:'+id+' -->'; }
+export function publicationMatches(work:Item,issues:{number:number;body:string}[]):number[] {
+    if(work.kind!=='work'||!work.publicationRequested||work.sourceKey||!(/^[a-zA-Z0-9_-]{1,120}$/.test(work.id)))return [];
+    const marker=publicationMarker(work.id);
+    return issues.filter(i=>i.body.includes(marker)).map(i=>i.number);
 }
