@@ -18,7 +18,7 @@ export function workLabel(i:Item):string {
     if(i.kind!=='work'||!i.sourceKey)return i.status;
     if(i.remoteState==='closed')return '远端已关闭';
     const o=observeIssue({number:0,title:i.title,body:i.body,state:i.remoteState||'open'});
-    return states[o.reportedState]?'报告'+states[o.reportedState].replace(/^报告/,''):'远端开放';
+    return Object.hasOwn(states,o.reportedState)?'报告'+states[o.reportedState].replace(/^报告/,''):'远端开放';
 }
 export function isActualWork(i:Item):boolean {return i.kind==='work'&&!isControl(i);}
 export function issueCoverage(s?:RemoteSnapshot|null):'unknown'|'partial'|'complete' {
