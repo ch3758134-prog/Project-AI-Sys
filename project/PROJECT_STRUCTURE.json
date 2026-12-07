@@ -1,0 +1,62 @@
+{
+  "schema": "project-ai-sys/structure/1",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "managementRef": "work/1-controlled-orchestration",
+  "nodes": [
+    {
+      "id": "product",
+      "title": "产品研究与设计",
+      "issues": [],
+      "documents": [
+        "desktop/docs/PRODUCT_MANAGEMENT_RESEARCH.md",
+        "desktop/docs/PRODUCT_BUSINESS_DESIGN.md",
+        "desktop/docs/WORKSPACE_REDESIGN.md",
+        "project/requirements/BASELINE.md"
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop 软件",
+      "issues": [],
+      "documents": [
+        "desktop/README.md",
+        "desktop/package.json"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "共享研发与协作",
+      "issues": [
+        1
+      ],
+      "documents": [
+        "desktop/docs/WEB_GITHUB_COLLABORATION.md",
+        "adapters/chatgpt-web.md",
+        "orchestration/WORK.md",
+        "github/GOVERNANCE.md"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "title": "项目知识与专业能力",
+      "issues": [],
+      "documents": [
+        "core/KNOWLEDGE.md",
+        "core/PROJECT_UNDERSTANDING.md",
+        "skills/INDEX.md"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "产品验证与交付",
+      "issues": [
+        1
+      ],
+      "documents": [
+        "desktop/README.md",
+        "project/verification/operating-environment.md",
+        "project/STATUS.md"
+      ]
+    }
+  ]
+}
