@@ -22,3 +22,5 @@
 - [项目初始化与管理重建](../core/INITIALIZATION.md)
 - [专业研发协作与成果通道](../orchestration/COLLABORATION.md) · [首次 BrakeSync 多会话反馈与整改验收](verification/brakesync-collaboration.md)
 - [嵌入式专业研发能力复审（研究候选）](research/embedded-capability-review.md)
+
+- [Desktop 产品研究](../desktop/docs/PRODUCT_MANAGEMENT_RESEARCH.md) · [业务设计 B1](../desktop/docs/PRODUCT_BUSINESS_DESIGN.md) · [协作设计 C1](../desktop/docs/WEB_GITHUB_COLLABORATION.md) · [当前候选和验收入口](../desktop/README.md)
