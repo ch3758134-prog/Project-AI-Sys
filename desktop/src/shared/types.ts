@@ -68,11 +68,13 @@ export type RemoteSnapshot = {
     managementSha: string;
     status: string;
     index: string;
+    issueCoverage?: 'complete'|'partial'|'unknown';
     issues: {
         number: number;
         title: string;
         body: string;
         state: string;
+        assignees?: string[];
     }[];
     engines: {
         name: string;
@@ -106,6 +108,7 @@ export interface Bridge {
     updateWorkspace(pid: string, description: string, archived: boolean): Promise<Workspace>;
     saveItem(pid: string, input: ItemInput): Promise<Workspace>;
     deleteItem(pid: string, itemId: string): Promise<Workspace>;
+    associateWork(pid:string,itemId:string,areaId:string,topicId:string):Promise<Workspace>;
     importLocalText(pid: string): Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
     importProjectView(pid: string): Promise<Workspace>;
