@@ -15,7 +15,7 @@ const states:Record<string,string>={planned:'计划',ready:'待开展',assigned:
 export function isControl(i:Item):boolean {return !!i.sourceKey&&i.kind==='work'&&observeIssue({number:0,title:i.title,body:i.body,state:i.remoteState||'open'}).kind==='control';}
 export function workFinished(i:Item):boolean {return i.sourceKey?i.remoteState==='closed':i.status==='已完成'||i.status==='已取消';}
 export function workLabel(i:Item):string {
-    if(!i.sourceKey)return i.status;
+    if(i.kind!=='work'||!i.sourceKey)return i.status;
     if(i.remoteState==='closed')return '远端已关闭';
     const o=observeIssue({number:0,title:i.title,body:i.body,state:i.remoteState||'open'});
     return states[o.reportedState]?'报告'+states[o.reportedState].replace(/^报告/,''):'远端开放';
@@ -27,9 +27,9 @@ export function issueCoverage(s?:RemoteSnapshot|null):'unknown'|'partial'|'compl
     return s.errors?.some(e=>e.startsWith('Issue 索引'))?'partial':'unknown';
 }
 export function emptyWorkMessage(w:Workspace,s:RemoteSnapshot|null,repo:string,scoped:boolean):string {
-    if(scoped)return '此内容下没有已关联工作';
+    if(repo&&issueCoverage(s)!=='complete')return scoped?'已关联工作尚未完整核对':'共享工作尚未完整核对';
+    if(scoped)return '此内容下没有符合筛选的已关联工作';
     if(!repo)return '尚未建立工作';
-    if(issueCoverage(s)!=='complete')return '共享工作尚未完整核对';
     if(w.items.some(isActualWork))return '没有符合当前筛选的工作';
     return '本次已核对的仓库没有工作记录';
 }
