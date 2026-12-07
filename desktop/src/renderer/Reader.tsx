@@ -12,7 +12,7 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
     const pane = useRef<HTMLDivElement>(null), article = useRef<HTMLElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const [font, setFont] = useState(() => Math.max(13, Math.min(24, readPref('reader.font', 16))));
-    const [wide, setWide] = useState(false), [outline, setOutline] = useState(true);
+    const [wide, setWide] = useState(false), [outline, setOutline] = useState(false);
     const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
     const [query, setQuery] = useState(''), [matches, setMatches] = useState<HTMLElement[]>([]), [match, setMatch] = useState(0);
     const [current, setCurrent] = useState('');
@@ -38,7 +38,7 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
         if (leaf.length) leaf[0].scrollIntoView({ block: 'center' });
         return () => leaf.forEach(el => el.classList.remove('search-hit'));
     }, [query, text, identity]);
-    useEffect(() => { const listener = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pane.current?.getClientRects().length) { e.preventDefault(); search.current?.focus(); } }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, []);
+    useEffect(() => { const listener = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && pane.current?.getClientRects().length && (pane.current.closest('.wb-pane')?.contains(document.activeElement) || document.querySelectorAll('.wb-pane .reader-scroll').length === 1 || (!document.activeElement?.closest('.wb-pane') && pane.current.closest('.wb-pane') === document.querySelector('.wb-pane')))) { e.preventDefault(); search.current?.focus(); } }; window.addEventListener('keydown', listener); return () => window.removeEventListener('keydown', listener); }, []);
     function scroll() {
         const p = pane.current, a = article.current;
         if (!p || !a) return;
@@ -67,7 +67,7 @@ export function Reader({ text, identity, source, onError, onDocument }: { text: 
     }
     return <div className="reader">
         <div className="toolbar reader-tools"><input ref={search} placeholder="在文档中查找 Ctrl+F" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') move(e.shiftKey ? -1 : 1); }}/>{query && <><span className="muted">{matches.length ? match + 1 : 0}/{matches.length} 段</span><button onClick={() => move(-1)}>↑</button><button onClick={() => move(1)}>↓</button></>}<span className="grow"/><button title="缩小正文" onClick={() => { const f = Math.max(13, font - 1); setFont(f); persist('reader.font', String(f)); }}>A−</button><button title="放大正文" onClick={() => { const f = Math.min(24, font + 1); setFont(f); persist('reader.font', String(f)); }}>A+</button><button onClick={() => setWide(!wide)}>{wide ? '标准宽度' : '宽屏'}</button><button onClick={() => setOutline(!outline)}>{outline ? '隐藏目录' : '显示目录'}</button></div>
-        <div className="reader-split"><div className="reader-scroll" ref={pane} onScroll={scroll}><article className={'document ' + (wide ? 'wide' : '')} ref={article} style={{ fontSize: font }}>
+        <div className="reader-split"><div className="reader-scroll" ref={pane} onScroll={scroll} tabIndex={0}><article className={'document ' + (wide ? 'wide' : '')} ref={article} style={{ fontSize: font }}>
             <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
                 a: ({ children, href }) => <a href={href || '#'} onClick={e => { e.preventDefault(); if (href) void openLink(href); }}>{children}</a>,
                 img: ({ alt, src }) => <button className="inline-link" onClick={() => { if (typeof src === 'string') void openLink(src); }}>{alt || '图片附件'}（打开原件）</button>,
