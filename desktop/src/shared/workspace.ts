@@ -1,3 +1,4 @@
+import type { StoredStructure } from './project-structure.ts';
 import type { StoredProjectView } from './project-view.ts';
 /** 项目业务模型独立于 Git、文件目录与远端任务格式。 */
 export const kinds = ['milestone', 'area', 'work', 'knowledge', 'decision', 'validation', 'delivery'] as const;
@@ -21,7 +22,7 @@ export type Item = {
     criteria?: string; review?: string; remoteState?: 'open'|'closed'; history?: ItemEvent[];
     publicationRequested?: boolean; sharedIssue?: {number:number;url:string;title:string;body:string;state:'open'|'closed';observedAt:string};
 };
-export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView };
+export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView; structure?: StoredStructure; structureIssue?: string };
 export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history' | 'sharedIssue'> & { id?: string };
 export function emptyWorkspace(projectId: string): Workspace {
     return { schema: 1, projectId, description: '', archived: false, items: [] };
@@ -39,7 +40,7 @@ export function validateItem(input: ItemInput, workspace: Workspace): void {
         if (typeof id !== 'string' || (id && !workspace.items.some(x => x.id === id && x.kind === kind))) throw new Error('关联对象不存在');
     if (!Array.isArray(input.links) || input.links.length > 100 || input.links.some(id => typeof id !== 'string' || id === input.id || !workspace.items.some(x => x.id === id)))
         throw new Error('无效关联');
-    if (input.topicId !== undefined && (typeof input.topicId !== 'string' || input.topicId.length > 120 || (input.topicId && !workspace.projectView?.value.topics.some(t => t.id === input.topicId) && workspace.items.find(i => i.id === input.id)?.topicId !== input.topicId))) throw new Error('项目主题不存在');
+    if (input.topicId !== undefined && (typeof input.topicId !== 'string' || input.topicId.length > 120 || (input.topicId && !workspace.projectView?.value.topics.some(t => t.id === input.topicId) && !workspace.structure?.value.nodes.some(t => t.id === input.topicId) && workspace.items.find(i => i.id === input.id)?.topicId !== input.topicId))) throw new Error('项目主题不存在');
     if (input.suggestionId !== undefined && (typeof input.suggestionId !== 'string' || input.suggestionId.length > 120 || (input.suggestionId && !workspace.projectView?.value.actions.some(a => a.id === input.suggestionId) && workspace.items.find(i=>i.id===input.id)?.suggestionId !== input.suggestionId))) throw new Error('行动建议不存在');
     if (input.suggestionId && workspace.items.some(i=>i.id!==input.id && i.suggestionId===input.suggestionId)) throw new Error('该建议已关联工作');
     for (const [v,limit] of [[input.assignee,120],[input.criteria,10000],[input.review,10000]] as const) if(v!==undefined&&(typeof v!=='string'||v.length>limit)) throw new Error('工作字段无效');
