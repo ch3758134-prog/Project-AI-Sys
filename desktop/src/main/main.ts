@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { Projects, document } from './projects.ts';
 import { Workspaces } from './workspace.ts';
+import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource } from './files.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
@@ -45,6 +46,7 @@ async function init() {
     const store = new Projects(path.join(app.getPath('userData'), 'workspace'));
     await store.load();
     const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
+    const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
     register('workspace', async pid => {
         const project = store.project(pid), existing = await workspaces.load(pid);
         if (existing.projectView) return existing;
@@ -54,14 +56,14 @@ async function init() {
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
-    const attachmentExt = /\.(md|txt|log|pdf|docx|xlsx|pptx|png|jpe?g|bmp|webp)$/i;
+    const attachmentExt = /\.(md|markdown|txt|log|html|htm|pdf|docx|xlsx|pptx|png|jpe?g|bmp|webp)$/i;
     register('importLocalText', async pid => {
         store.project(pid);
-        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','txt','log','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp'] }] });
+        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','markdown','txt','log','html','htm','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp'] }] });
         if (result.canceled) return workspaces.load(pid);
         const file = await fs.realpath(result.filePaths[0]), stat = await fs.stat(file);
         if (!stat.isFile() || !attachmentExt.test(file)) throw new Error('不支持该资料格式');
-        const body = /\.(md|txt|log)$/i.test(file) && stat.size <= 1000000 ? decodeSource(path.basename(file), await fs.readFile(file)).text : '已关联原始资料。请使用“打开原件”阅读完整内容。';
+        const body = /\.(md|markdown|txt|log|html|htm)$/i.test(file) && stat.size <= 1000000 ? decodeSource(path.basename(file), await fs.readFile(file)).text : '已关联原始资料。请使用“打开原件”阅读完整内容。';
         return workspaces.importAttachment(pid, path.basename(file), body, file);
     });
     register('openAttachment', async (pid, id) => {
@@ -120,7 +122,7 @@ async function init() {
         throw new Error('只允许已登记的 IDE 工程文件；其他项目请打开目录'); const err = await shell.openPath(p); if (err)
         throw new Error(err); });
     register('snapshot', async (pid, refresh) => refresh ? store.sync(pid) : store.cached(pid), false);
-    register('document', async (pid, sha, file) => document(store.project(pid).repo, sha, file));
+    register('document', async (pid, sha, file) => { const repo = store.project(pid).repo; return documents.read(repo, sha, file, () => document(repo, sha, file)); });
     win = new BrowserWindow({ width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
