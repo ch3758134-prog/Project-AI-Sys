@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { Project, Engineering, RemoteSnapshot, Source } from '../shared/types.ts';
+import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
 import { parseProjectView } from '../shared/project-view.ts';
@@ -158,4 +158,22 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
     return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors, projectView, files, filesTruncated };
+}
+
+/** Read actual issue comments only on request; never infer acceptance from a comment. */
+export async function issueDiscussion(repo:string, number:number):Promise<IssueDiscussion>{
+    if(!Number.isSafeInteger(number)||number<1)throw new Error('无效 Issue 编号');
+    const comments:IssueDiscussion['comments']=[];
+    let truncated=false;
+    for(let page=1;page<=5;page++){
+        const rows=await api(repo,'/issues/'+number+'/comments?per_page=100&page='+page);
+        if(!Array.isArray(rows))throw new Error('未取得有效 Issue 评论');
+        for(const row of rows){
+            if(!Number.isSafeInteger(row.id)||typeof row.body!=='string'||typeof row.created_at!=='string'||typeof row.updated_at!=='string')throw new Error('Issue 评论格式无效');
+            comments.push({id:row.id,author:typeof row.user?.login==='string'?row.user.login:'未知账号',body:row.body,createdAt:row.created_at,updatedAt:row.updated_at,url:'https://github.com/'+repo+'/issues/'+number+'#issuecomment-'+row.id});
+        }
+        if(rows.length<100)break;
+        if(page===5)truncated=true;
+    }
+    return {observedAt:new Date().toISOString(),truncated,comments};
 }
