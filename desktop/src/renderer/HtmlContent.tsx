@@ -1,4 +1,4 @@
-import { createElement, useMemo } from 'react';
+import { createElement, Fragment, useMemo } from 'react';
 import type { ReactNode } from 'react';
 
 // Parse into an inert template, then reconstruct only semantic markup as React
@@ -30,7 +30,7 @@ export function HtmlContent({text,open}:{text:string;open:(href:string)=>void}) 
             const src=el.getAttribute('src'),alt=el.getAttribute('alt')||'图片附件';
             return src?<button key={key} className="inline-link" onClick={()=>open(src)}>{alt}（打开原件）</button>:<span key={key}>{alt}</span>;
         }
-        if(!allowed.has(tag))return createElement('span',props,children());
+        if(!allowed.has(tag))return anchor?createElement('div',props,children()):createElement(Fragment,{key},children());
         if(tag==='td'||tag==='th')for(const [attribute,prop] of [['colspan','colSpan'],['rowspan','rowSpan']]){
             const v=Number(el.getAttribute(attribute));
             if(Number.isInteger(v)&&v>0&&v<=100)props[prop]=v;
