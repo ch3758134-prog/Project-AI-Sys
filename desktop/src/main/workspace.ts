@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { parseStructure, mergeStructure } from '../shared/project-structure.ts';
 import { observeIssue, newerObservation } from '../shared/project-assets.ts';
 import { parseProjectView } from '../shared/project-view.ts';
 import type { ViewScope, StoredProjectView } from '../shared/project-view.ts';
@@ -21,6 +22,7 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            if(value.structure){const v=value.structure;if(!/^[a-f0-9]{40}$/.test(v.sha)||!Number.isFinite(Date.parse(v.observedAt)))throw Error('项目结构版本无效');v.value=parseStructure(v.value,v.value.repo,v.value.managementRef);}
             if (value.projectView) {
                 const stored = value.projectView;
                 if (!['archive','remote','local'].includes(stored.origin)) throw new Error('项目认识来源无效，保留原文件');
@@ -112,6 +114,7 @@ export class Workspaces {
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md'): Promise<Workspace> {
         const w = await this.load(id);
         if(!Number.isFinite(Date.parse(s.at)))throw new Error('远端观测时间无效');
+        if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
         const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
             if(old&&!newerObservation(old.updated,s.at))return;
@@ -134,7 +137,7 @@ export class Workspaces {
             const observation=observeIssue(issue);
             upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录', assignee:observation.responsibility }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
         }
-        if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/docs/STATUS.md');
+        if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + (s.statusPath || 'docs/STATUS.md'));
         if (s.index) upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
         for (const engine of s.engines) if (engine.sha && engine.readme)
             upsert(repo + ':readme:' + engine.branch, { ...newItem('knowledge'), status: '已记录', title: engine.name + ' · 工程说明', body: engine.readme, version: engine.sha }, 'https://github.com/' + repo + '/blob/' + engine.sha + '/README.md');
