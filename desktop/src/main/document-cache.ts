@@ -6,7 +6,8 @@ import type { Source } from '../shared/types.ts';
 
 /** Immutable remote document cache. The key includes repo, exact commit and path. */
 export class DocumentCache {
-    constructor(private readonly root: string) {}
+    private readonly root: string;
+    constructor(root: string) { this.root = root; }
     async read(repo: string, sha: string, relative: string, fetchSource: () => Promise<Source>): Promise<Source> {
         if (!/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/.test(repo) || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('无效资料来源');
         validateRelative(relative);
