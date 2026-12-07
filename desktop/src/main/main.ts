@@ -48,13 +48,22 @@ async function init() {
     const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
     register('workspace', async pid => {
-        const project = store.project(pid), existing = await workspaces.load(pid);
+        const project = store.project(pid);
+        let existing = await workspaces.load(pid);
+        // Reconcile real cached assets for every project, including the global workbench.
+        const cached = project.repo ? await store.cached(pid) : null;
+        if(cached){
+            existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index);
+            if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
+        }
         if (existing.projectView) return existing;
+        // Legacy archive only supplies a historical reading reference, never live work.
         const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
         return archived ? workspaces.installView(pid, project, archived, 'archive') : existing;
     });
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
+    register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
     const attachmentExt = /\.(md|markdown|txt|log|html|htm|pdf|docx|xlsx|pptx|png|jpe?g|bmp|webp)$/i;
     register('importLocalText', async pid => {
