@@ -1,3 +1,18 @@
+# Desktop V0.8 — 真实项目资产接入候选
+
+本轮依据 V0.7 Windows 实际反馈（项目综述误作当前状态、已存在研发工作却显示暂无工作）重构远端接入和呈现。对 BrakeSync 实际 management 文档、开放 Issue 3–8 及现有源码作只读核查；其仓库、工程分支和固定框架不修改。V0.7 保留为上一可运行候选。
+
+## 实现
+- 启动时所有已登记项目重新对账已有远端缓存并保留真实 Issue ID；原生开放/关闭与任务正文报告状态分开；[CONTROL] 约定的控制入口不进入实际工作计数。未完整读取 Issue 时不显示“暂无工作”作为事实；旧缓存没有完整性标记时进入项目自动尝试刷新。部分读取不删旧工作，旧缓存不得覆盖更新观测，本地笔记与工作归属保持。
+- 项目首页优先展示已记录的实际工作及共享观测来源；综述、近期变化和建议归入带日期的整理记录，不再作为实时进展。普通非框架 Issue 保持真实状态和实际 GitHub assignee。框架任务正文首行约定仅是自报状态，不视为验收；不按专业标题推断任务。
+- 项目可选在已登记知识索引同目录提供 PROJECT_STRUCTURE.json（[接入规则](docs/PROJECT_ASSET_INTEGRATION.md)）。只记录稳定节点 ID、层级和原生 Issue 编号、管理分支内文档路径；不复制任务正文、状态、报告。已读取的实际结构优先于历史整理；旧记录保留；原有节点 ID 删除需显式迁移，异常保留旧结构。实际工作可从多个节点引用或在本地明确归属；未绑定工作仍在全部工作中。历史项目视图仍兼容，不要求任何项目重建。
+- Project-AI-Sys 自身试用结构位于 project/PROJECT_STRUCTURE.json；对应候选分支及 project/INDEX.md，包含经连接器确认存在的 15 份文档和已有 Issue #1。STATUS.md 读取改为已登记索引目录下的同级文件，取消固定 docs 路径。
+- 保留 V0.7 的资料阅读、工程安全操作、浏览器确认发布及本地管理能力；本轮无新增依赖、无新的后台服务。共享结构目前由获准的网页 AI 或负责人通过 GitHub 管理，Desktop 读取并支持本地工作归属，尚未完成自动共享写回、并发冲突合并及私库授权。
+
+## 实际验证边界
+Node 22.16 实际运行 tests/project-assets.test.ts：7/7 通过；三个测试与模块的 Git blob SHA 核对一致（project-assets.ts 938e5785eb0084b6e13fadc09035d35e4f4b68cb、project-structure.ts ed2b2a0df8df193971eba6d659a23bcda0122e59、project-assets.test.ts 632a4c1a9b83f0ab1e1fa0ac0db8e2c9bd011516）。另新增三项持久化/对账回归测试 tests/asset-reconciliation.test.ts，待完整环境执行。GitHub API 实际只读调查通过网页连接器完成，不能替代 Desktop 的实际网络与权限测试。当前容器不能解析 GitHub 域名，未克隆全工程、运行全量 typecheck/test/build 或 Windows 实机；不可沿用旧版本成绩。
+本地验证：备份现有 Electron userData，隔离获取交付通知中的确切候选 SHA，使用真实依赖锁/缓存，执行 npm run typecheck、npm test、npm run build，全部通过后直接启动 npx --no-install electron . 或打包 EXE。先进入已有 BrakeSync，观察真实工作列表、同步、重启恢复、原 Issue 正文和报告状态、工作归属和历史整理；再关联 Project-AI-Sys 自身（仓库 ch3758134-prog/Project-AI-Sys，管理 ref work/1-controlled-orchestration，索引 project/INDEX.md），检查实际结构、Issue #1 与资料；最后用纯本地项目和历史研究验证兼容。对远端工作计数只按实际同步结果核对，网络/限额失败不声称同步成功。不要求用户重新登记现有项目或修改其仓库。执行端不修业务源码。
+
 # Desktop V0.7 — 真实资料阅读与协作反馈候选
 
 在远端已有 V0.6 的基础上实施已讨论的 [B1 业务设计](docs/PRODUCT_BUSINESS_DESIGN.md)、[C1 协作设计](docs/WEB_GITHUB_COLLABORATION.md)。不重新建立业务台账或改变项目数据格式；保留原项目 ID、用户数据、项目内容树、工作状态、共享 Issue 关联、工程入口及 V0.6 阅读偏好。保留正式 main 和其他项目不动，不新增依赖。本轮设计选择：仍使用 Electron/React 与现有 IPC；读取、管理、工程写入分离；按需读取真实对象，离线优先。候选未经 Windows 实测，不是正式发布。
