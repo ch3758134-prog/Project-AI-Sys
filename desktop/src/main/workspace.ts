@@ -64,7 +64,18 @@ export class Workspaces {
         if (old?.sourceKey) throw new Error('远端原文不可直接覆盖，请建立本地工作或笔记');
         const item: Item = { id: old?.id ?? randomUUID(), kind: input.kind, title: input.title.trim(), body: input.body,
             status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
-            version: input.version, next: input.next, updated: new Date().toISOString() };
+            version: input.version, next: input.next, updated: new Date().toISOString(),
+            topicId: input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
+            due: input.due, criteria: input.criteria, review: input.review, history: old?.history || [] };
+        if (!old || old.status !== item.status || old.review !== item.review || old.next !== item.next || old.assignee !== item.assignee || old.priority !== item.priority || old.due !== item.due) {
+            item.history = [...(old?.history || []), {at:item.updated, status:item.status, note: [
+                old && old.status !== item.status ? old.status + ' → ' + item.status : !old ? '新建' : '更新',
+                old?.assignee !== item.assignee && item.assignee ? '责任：'+item.assignee : '',
+                old?.priority !== item.priority && item.priority ? '优先级：'+item.priority : '',
+                old?.due !== item.due && item.due ? '期限：'+item.due : '',
+                old?.review !== item.review ? item.review : '', old?.next !== item.next ? item.next : ''
+            ].filter(Boolean).join('；')}];
+        }
         if (old?.attachment) item.attachment = old.attachment;
         if (old) w.items = w.items.map(x => x.id === old.id ? item : x); else w.items.push(item);
         for (const delivery of w.items.filter(x => x.kind === 'delivery' && x.status === '已确认'))
@@ -90,13 +101,13 @@ export class Workspaces {
     /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md'): Promise<Workspace> {
         const w = await this.load(id);
-        const upsert = (key: string, input: ItemInput, url: string) => {
+        const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
-            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key };
+            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key, remoteState, topicId: old?.topicId, history: old?.history };
             if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
         };
         for (const issue of s.issues) {
-            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录' }, 'https://github.com/' + repo + '/issues/' + issue.number);
+            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录' }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
         }
         if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/docs/STATUS.md');
         if (s.index) upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
@@ -105,20 +116,7 @@ export class Workspaces {
         for (const d of s.documents ?? []) {
             upsert(repo + ':document:' + d.path, { ...newItem('knowledge'), status: '已记录', title: d.title, body: d.text, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + d.path);
         }
-        // 项目资料适配：只从明确的产品目标表与当前状态恢复路线，不能猜测完成度。
-        const system = s.documents?.find(d => d.path === 'docs/SYSTEM.md');
-        if (system) {
-            const source = 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + system.path;
-            const intro = system.text.match(/## 产品与目标\s*\n([^\n#]+)/)?.[1];
-            if (!w.description && intro) w.description = intro.trim();
-            const table = system.text.match(/## 已确定的版本目标\s*\n([\s\S]*?)(?=\n## |$)/)?.[1] ?? '';
-            const current = s.status.match(/当前目标\s*(V\d+)/i)?.[1];
-            for (const m of table.matchAll(/^\|\s*(V\d+[^|]*)\|\s*([^|]+)\|/gm)) {
-                const name = m[1].trim(), code = name.match(/^V\d+/)?.[0];
-                if (!code) continue;
-                upsert(repo + ':milestone:' + code, { ...newItem('milestone'), title: name, body: m[2].trim(), status: code === current ? '进行中' : '计划', version: s.managementSha }, source);
-            }
-        }
+        // 不从专业文档的标题或版本表猜测通用项目目标和阶段。
         for (const e of s.engines) if (e.sha) {
             upsert(repo + ':area:' + e.branch, { ...newItem('area'), title: e.name, body: e.readme || e.entry, status: '已登记', version: e.sha }, 'https://github.com/' + repo + '/tree/' + e.sha);
         }
