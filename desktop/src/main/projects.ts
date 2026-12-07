@@ -146,5 +146,13 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
             receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
         }
     }
-    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors, projectView };
+    let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
+    try {
+        const tree=await api(p.repo,'/git/trees/'+managementSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number}[];truncated?:boolean};
+        if(!Array.isArray(tree.tree)) throw new Error('目录索引格式无效');
+        files=tree.tree.filter(x=>x.type==='blob'&&typeof x.path==='string').map(x=>({path:x.path,size:x.size||0}));
+        filesTruncated=!!tree.truncated;
+        if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
+    }catch(e){errors.push('仓库文件索引：'+String(e));}
+    return { at: new Date().toISOString(), managementSha, index, status, issues, engines, receipts, documents, errors, projectView, files, filesTruncated };
 }
