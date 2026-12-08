@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {parseStructure} from '../src/shared/project-structure.ts';
 import {projectPicture,domainsForWork,pictureContext} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
@@ -36,4 +37,23 @@ test('local content works without a remote view, and mixed ancestry cannot intro
  const area=(id:string,areaId:string):Item=>({id,kind:'area',title:id,body:'已有资料',status:'进行中',areaId,milestoneId:'',links:[],version:'',next:'',updated:'2026-12-07'});
  data.items=[area('x','y'),area('y','x'),{...area('record','x'),kind:'knowledge',status:'已记录'}];const r=projectPicture({...p,repo:'',managementRef:''},data,state);
  assert.equal(r.domains.length,2);assert.ok(r.domains.some(d=>!d.parent));assert.equal(r.domains.find(d=>d.route==='area:x')?.records[0].id,'record');assert.equal(r.unassigned.length,4);
+});
+
+test('formal work IDs associate without legacy Issues and remain validated',()=>{
+ const {data,state}=fixture();const n=data.structure!.value.nodes[0];n.workIds=['other','other'];
+ data.structure!.value=parseStructure(data.structure!.value,p.repo,p.managementRef);
+ assert.deepEqual(data.structure!.value.nodes[0].workIds,['other']);
+ const r=projectPicture(p,data,state);assert.deepEqual(domainsForWork(r,'other').map(d=>d.route),['topic:firmware']);assert.equal(r.unassigned.length,0);
+ data.structure!.value.nodes[0].workIds=['../outside'];assert.throws(()=>parseStructure(data.structure!.value,p.repo,p.managementRef));
+});
+test('current submission is visible independently of historical knowledge and remains linked to its work',()=>{
+ const {data,state}=fixture();const w=state.works[0];w.state='submitted';w.submission={id:'sub',note:'提交历史',version:'v2',reference:'https://github.com/a/b/blob/'+b+'/README.md'};
+ let r=projectPicture(p,data,state);
+ assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.deepEqual(r.domains[0].submissions.map(w=>w.id),['w']);assert.match(pictureContext(r,'FW',false),/当前提交（非自动验收）：w · v2/);
+ data.projectView=undefined;r=projectPicture(p,data,state);assert.match(pictureContext(r,'FW',false),/原件索引/);assert.match(pictureContext(r,'FW',false),/README.md/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);
+ w.state='cancelled';assert.equal(projectPicture(p,data,state).domains[0].submissions.length,0);
+});
+test('explicit domain references override an outdated issue association',()=>{
+ const {data,state}=fixture();data.projectView!.value.topics[1].evidence=['i6'];
+ const r=projectPicture(p,data,state);assert.deepEqual(domainsForWork(r,'w').map(d=>d.route),['topic:firmware']);
 });
