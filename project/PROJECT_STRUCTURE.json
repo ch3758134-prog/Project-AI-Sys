@@ -14,7 +14,9 @@
         "project/requirements/BASELINE.md",
         "project/research/controlled-autonomy-lifecycle.md",
         "project/design/MANAGEMENT_CONTRACT_M1.md",
-        "project/PROJECT_PLAN.json"
+        "project/PROJECT_PLAN.json",
+        "project/design/MANAGEMENT_SYSTEM_M2.md",
+        "project/PROJECT_MANAGEMENT.json"
       ]
     },
     {
