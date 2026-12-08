@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { parseRegistry } from './profile.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
@@ -16,7 +17,7 @@ export class Projects {
     private readonly directory: string;
     constructor(directory: string) { this.directory = directory; }
     async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
-        const obj: unknown = JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8'));
+        const obj = parseRegistry(JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8')));
         if (!Array.isArray(obj) || obj.some(p => !p || typeof p.id !== 'string' || (p.repo !== '' && (!validRepo(p.repo) || !validBranch(p.managementRef))) || !Array.isArray(p.engines) || !Array.isArray(p.remoteEngines) || !Array.isArray(p.receipts)))
             throw new Error('项目配置无效，请备份后修复');
         this.records = obj as Project[];
