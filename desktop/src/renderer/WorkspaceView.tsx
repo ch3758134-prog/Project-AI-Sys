@@ -7,6 +7,7 @@ import { localWorkActions } from '../shared/local-work.ts';
 import type { PlanEvent } from '../shared/local-plan.ts';
 import { PlanView } from './PlanView';
 import { ManagedPanel } from './ManagedPanel';
+import type { ReviewCursor } from '../shared/change-review.ts';
 import { ChatOrganization } from './ChatOrganization';
 import { emptyChats, routedChat } from '../shared/chat-routing.ts';
 import type { Chats, ChatCommand } from '../shared/chat-routing.ts';
@@ -49,7 +50,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const [editor,setEditor]=useState<ItemInput|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
     const [settings,setSettings]=useState(false),[description,setDescription]=useState(data.description),[archived,setArchived]=useState(data.archived),[chat]=useState(()=>pref(key+'chat'));
     const [snapshot,setSnapshot]=useState<RemoteSnapshot|null>(null),[syncing,setSyncing]=useState(false);
-    const syncingRef=useRef(false);
+    const syncingRef=useRef(false),managementRefreshing=useRef(false);
+    const [reviewed,setReviewed]=useState<ReviewCursor|undefined>(()=>{try{return JSON.parse(pref(key+'reviewed','null'))||undefined;}catch{return undefined;}});
+    function acknowledge(c:ReviewCursor){try{localStorage.setItem(key+'reviewed',JSON.stringify(c));setReviewed(c);}catch(e){onError('无法保存本机已阅位置：'+String(e));}}
     const [chats,setChats]=useState<Chats>(emptyChats),[chatError,setChatError]=useState(''),[chatsLoaded,setChatsLoaded]=useState(false);
     const managed=management.journal?replay(management.journal):undefined;
     const observedRoles=[...new Set((management.journal?.entries||[]).flatMap(e=>e.command.kind==='assign'?[e.command.responsible]:[]))];
@@ -113,7 +116,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     async function run(f:()=>Promise<void>){setBusy(true);try{await f();}catch(e){onError(String(e));}finally{setBusy(false);}}
     async function save(input:ItemInput){setBusy(true);setError('');try{const w=await api.saveItem(pid,input);changed(w);const i=input.id?w.items.find(x=>x.id===input.id):w.items.at(-1);setEditor(null);if(i){go(i.kind==='area'?'area:'+i.id:'item:'+i.id,i.kind==='area'?'area:'+i.id:itemScope(i));}}catch(e){setError(String(e));}finally{setBusy(false);}}
     async function transition(i:Item,state:string){if(i.sourceKey)return;if(state==='已完成'&&(i.criteria||i.milestoneId)&&!i.review||state==='等待'&&!i.next||state==='已取消'){setEditor({...i,status:state});setError(state==='等待'?'请填写等待条件':state==='已取消'?'请填写取消原因':'请填写成果检查结果');return;}await run(async()=>changed(await api.saveItem(pid,{...i,status:state})));}
-    async function refreshManagement(){try{managementChanged(await api.managementRead(pid,true));}catch(e){onError(String(e));}}
+    async function refreshManagement(){if(managementRefreshing.current)return;managementRefreshing.current=true;try{managementChanged(await api.managementRead(pid,true));}catch(e){onError(String(e));}finally{managementRefreshing.current=false;}}
     useEffect(()=>{if(visible)void refreshManagement();},[pid,visible]);
     async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);await refreshManagement();}catch(e){onError(String(e));}finally{syncingRef.current=false;setSyncing(false);}}
     function discuss(i?:Item){
@@ -140,7 +143,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     }
     useEffect(()=>{keep(key+'route',route);keep(key+'pinned',JSON.stringify(pinned));keep(key+'collapsed',JSON.stringify(collapsed));keep(key+'scope',scope);keep(key+'resourceMode',resourceMode);},[key,route,pinned,collapsed,scope,resourceMode]);
     useEffect(()=>{if(requested){setRoute(requested.route);const i=requested.route.startsWith('item:')?item(requested.route):undefined;const a=requested.route.startsWith('suggestion:')?suggestion(requested.route):undefined;setScope(i?itemScope(i):a?'topic:'+a.topic:'');setSearch(false);setQuery('');}},[requested?.sequence]);
-    useEffect(()=>{let live=true;if(project.repo)void api.snapshot(pid,false).then(s=>{if(live){setSnapshot(s);if(!s||issueCoverage(s)!=='complete'||!s.plan)void sync();}}).catch(e=>{if(live)onError(String(e));});return()=>{live=false;};},[pid,project.repo]);
+    useEffect(()=>{let live=true;if(project.repo)void api.snapshot(pid,false).then(s=>{if(live){setSnapshot(s);if(!s||issueCoverage(s)!=='complete')void sync();}}).catch(e=>{if(live)onError(String(e));});return()=>{live=false;};},[pid,project.repo]);
     useEffect(()=>{if(!visible)return;function h(e:KeyboardEvent){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearch(true);}if(e.key==='Escape'){setSearch(false);setFocus(false);}}window.addEventListener('keydown',h);return()=>window.removeEventListener('keydown',h);},[visible]);
     function refs(ids:string[]){return <div className="v6-links">{ids.map(id=>{const s=src(id);return s&&<button key={id} onClick={()=>openSource(s)}>{s.title}</button>;})}</div>;}
     function tree(parent:string,depth=0,seen=new Set<string>()):ReactNode{return nodes.filter(n=>n.parent===parent&&!seen.has(n.id)).map(n=><div key={n.id}><div className={'v6-tree-line '+(current===n.id?'active':'')} style={{paddingLeft:6+Math.min(depth,8)*13}}>{nodes.some(x=>x.parent===n.id)?<button className="v6-caret" onClick={()=>toggle(n.id)} title="展开或折叠">{collapsed.includes(n.id)?'▸':'▾'}</button>:<span className="v6-caret"/>}<button className="v6-tree-name" title={n.title} onClick={()=>go(n.id)}>{n.title}</button></div>{!collapsed.includes(n.id)&&tree(n.id,depth+1,new Set([...seen,n.id]))}</div>);}
@@ -171,7 +174,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     function showPlan(compact=false){return <PlanView project={project} data={data} compact={compact} openWork={open} openPlan={()=>go('plan','')} openEvidence={url=>{if(!follow(url)){if(url.startsWith('https://github.com/'))void run(()=>api.openLink(url));else {const match=/^local:([^@]+)@([^@]+)$/.exec(url);const e=match?data.localPlan?.events.find(x=>x.id===match[2]&&(match[1]==='decision'||x.record?.id===match[1])):undefined;if(e)setPlanEvidence(e);else onError('未找到确切本地证据：'+url);}}}}/>;}
     function content(r:string){
         if(r==='organization')return <ChatOrganization project={project} chats={chats} works={managed?.works||[]} observedRoles={observedRoles} legacy={chat} change={changeChat} open={openChatRole} openUrl={url=>void run(()=>api.openChat(url))} copy={id=>copyChatContext(id)} recovery={id=>chatContext(id)} goWork={id=>go('managed-work:'+id,'')} error={chatError||(!chatsLoaded?'正在读取本地对话关联…':undefined)}/>;
-        if(['home','plan','works','results','history'].includes(r)||r.startsWith('managed-work:'))return <ManagedPanel project={project} data={data} view={management} page={r.startsWith('managed-work:')?'works':r} initialWork={r.startsWith('managed-work:')?r.slice(13):undefined} chats={chats} chatReady={chatsLoaded} openRole={openChatRole} copyRole={copyChatContext} refresh={refreshManagement} go={x=>go(x,'')} chat={()=>openChatRole()} openEvidence={url=>{if(!follow(url))void run(()=>api.openLink(url));}} change={async(rev,token,cmd)=>{const v=await api.managementChange(pid,rev,token,cmd);managementChanged(v);return v;}}/>;
+        if(['home','plan','works','results','history'].includes(r)||r.startsWith('managed-work:'))return <ManagedPanel project={project} data={data} view={management} page={r.startsWith('managed-work:')?'works':r} initialWork={r.startsWith('managed-work:')?r.slice(13):undefined} chats={chats} chatReady={chatsLoaded} reviewed={reviewed} acknowledge={acknowledge} openRole={openChatRole} copyRole={copyChatContext} refresh={refreshManagement} go={x=>go(x,'')} chat={()=>openChatRole()} openEvidence={url=>{if(!follow(url))void run(()=>api.openLink(url));}} change={async(rev,token,cmd)=>{const v=await api.managementChange(pid,rev,token,cmd);managementChanged(v);return v;}}/>;
         if(r==='contents')return <div className="v6-content"><div className="v6-heading"><h1>项目内容</h1><button onClick={()=>create('area','')}>＋ 内容</button></div><div className="m2-content-tree">{tree('')}{nodes.filter(n=>n.parent&&!node(n.parent)).map(n=><button className="v6-nav" key={n.id} onClick={()=>go(n.id)}>{n.title}</button>)}</div>{!nodes.length&&<p className="v6-muted">尚未组织项目内容。</p>}</div>;
         const legacyRoute=r==='raw-works'||r==='raw-results'?r:undefined;
         if(r==='raw-works')r='works';if(r==='raw-results')r='results';
