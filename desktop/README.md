@@ -1,3 +1,13 @@
+# Desktop V0.10 — 研发组织及原对话接续候选
+
+保持 V0.9 M2 项目管理权威与已接入项目不变。本轮新增研发组织页面、按责任绑定实际 ChatGPT 对话、明确总管理入口、换代历史及探索分支；未绑定时进入组织页，删除原空白网页 fallback。链接默认只保存在本机 userData/private-chats，原单链接可明确导入，不上传 GitHub。工作详情可直接打开对应原对话，复制接续信息是独立操作；系统浏览器负责现有登录。总览改为目标路线、组织、待检查、推进工作及已接受成果，验收条件折叠，原始记录折叠。无新依赖，不改共享管理数据格式。详见 [设计](docs/CONVERSATION_ROUTING.md)。
+
+实际验证：Node 22.16 执行新增 tests/chat-routing.test.ts 6/6，通过真实临时文件持久化及重启恢复测试；核心 chat-routing.ts 独立严格 TypeScript 检查通过。被测 chat-routing.ts d19e158860ae52cc578de591cb3e88abc6848dc5、chat-store.ts decaaf771ab48ec6494fca8f0ef55ff0b543af26、chat-routing.test.ts d71b144b1f1c43d24f8f67b6e4bb5741a73eba96 的 Git blob 均与远端一致。未完成完整 Electron/React 构建及实机浏览器跳转验证。未实现网页聊天自动发现/历史读取/发消息、强制远端授权撤销或直接将已登记探索分支提升为当前代次。对话绑定不是远端授权。既有工作状态、成熟度评价及滚动规划机制仍有待改善。
+
+本地：备份原软件及 userData，获取交付的确切候选提交；执行 npm run typecheck、npm test、npm run build，通过后启动并给出 EXE 入口。本地不改业务源码。已有 BrakeSync 刷新后进入研发组织，按实际责任绑定原网页地址，明确总管理；验证三角色跳转、工作详情直达、关闭重启及换代/分支保留。不需要重建项目或改其他仓库。
+
+---
+
 # Desktop V0.9 — M2 整体管理重构候选
 
 负责人已要求整体研究、设计并直接实施供本地体验。本轮依据 [M2 总体设计](../project/design/MANAGEMENT_SYSTEM_M2.md)，不是再添加一个计划面板：同一管理业务内核供本地项目与 GitHub 项目使用，正式项目状态由单一 PROJECT_MANAGEMENT.json 事件记录重放确定。旧项目数据、原 Issue、旧计划、资料、工程保留为原始记录；不自动接入、不升级其他项目固定框架。Project-AI-Sys 自身已建立真实候选记录（6 个初始事件：定义、3 个目标、当前关注、原 Issue #1 关联工作）；它是草拟，不冒充负责人批准。
