@@ -55,6 +55,7 @@ async function init() {
     register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
     register('chatsChange',async(pid,revision,command)=>{store.project(pid);return chats.change(pid,revision,command);});
     register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
+    register('managementRetry',async pid=>management.retry(store.project(pid),async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'重试尚未确认的共享操作？',detail,buttons:['取消','重试原操作'],defaultId:0,cancelId:0});return r.response===1;}));
     register('managementRead',async(pid,refresh)=>management.read(store.project(pid),refresh));
     register('managementChange',async(pid,revision,token,command)=>management.change(store.project(pid),revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;}));
     register('workspace', async pid => {
