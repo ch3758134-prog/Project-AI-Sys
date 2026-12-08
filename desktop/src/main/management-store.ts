@@ -58,7 +58,7 @@ export class ManagementStore{
   const e:Entry={id:randomUUID(),at:new Date().toISOString(),actor:{name:actor,role:'owner'},command};
   const next=append(journal,expected,e);
   const payload=JSON.stringify(next,null,2)+'\n';if(Buffer.byteLength(payload)>limit)throw Error('管理历史达到容量上限，需先设计归档迁移');
-  const labels:Record<Command['kind'],string>={define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',reviseWork:'调整工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
+  const labels:Record<Command['kind'],string>={enablePlanning:'启用滚动规划（旧版本不兼容）',checkpoint:'记录实际进展',priorities:'调整近期重点',define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',reviseWork:'调整工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
   if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   if(!p.repo)return this.save(p,{state:'available',journal:next,token:e.id,observedAt:e.at});
   const endpoint='/repos/'+p.repo+'/contents/'+target(p);
