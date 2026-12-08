@@ -9,11 +9,11 @@ import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
-import { AssetReader } from './asset-read.ts';
+import { AssetReader,digest } from './asset-read.ts';
 import { assetFormat } from '../shared/asset-format.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
-import { scoped, tree, readSource, decodeSource } from './files.ts';
+import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
 import type { Bridge } from '../shared/types.ts';
 // 唯一窗口，私有协议加载打包资源；不开放本地 HTTP 服务。
@@ -85,7 +85,7 @@ async function init() {
     register('manageLocalPlan', async (pid,revision,command)=>{const p=store.project(pid);if(p.repo)throw Error('共享计划由 GitHub 权威来源维护');return workspaces.manageLocalPlan(pid,p.name,revision,command);});
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
-    register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command);});
+    register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command,p.engines.map(e=>e.id));});
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
     const attachmentSupported = (file:string)=>assetFormat(file)!=='external'||/\.(docx|xlsx|pptx)$/i.test(file);
@@ -104,10 +104,15 @@ async function init() {
         if (!item?.attachment || !attachmentSupported(item.attachment)) throw new Error('原始资料未关联');
         const actual = await fs.realpath(item.attachment);
         if (!attachmentSupported(actual) || !(await fs.stat(actual)).isFile()) throw new Error('资料位置已变更');
+        if(assetFormat(actual)==='code'){shell.showItemInFolder(actual);return;}
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
     register('readAttachment',async(pid,id,revision)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');if(revision!==undefined)return assets.localVersion(pid,id,item.attachment,revision);const actual=await fs.realpath(item.attachment);if(assetFormat(actual)!==assetFormat(item.attachment))throw Error('资料位置或格式已变更');return assets.local(pid,id,actual);});
     register('attachmentVersions',async(pid,id)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');return assets.versions(pid,id);});
+    const engineeringCacheId=(eid:string,file:string)=>{validateRelative(file);return digest(Buffer.from(JSON.stringify([eid,file])));};
+    register('readEngineeringAsset',async(pid,eid,file,revision)=>{const m=store.engineering(pid,eid),cacheId=engineeringCacheId(eid,file);return revision===undefined?assets.local(pid,cacheId,await scoped(m.root,file)):assets.localVersion(pid,cacheId,file,revision);});
+    register('engineeringVersions',async(pid,eid,file)=>{store.engineering(pid,eid);return assets.versions(pid,engineeringCacheId(eid,file));});
+    register('revealEngineeringAsset',async(pid,eid,file)=>{const m=store.engineering(pid,eid);validateRelative(file);const actual=await scoped(m.root,file);if(!(await fs.stat(actual)).isFile())throw Error('不是普通文件');shell.showItemInFolder(actual);});
     register('readAsset',async(pid,sha,file)=>assets.remote(store.project(pid).repo,sha,file),false);
     register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
