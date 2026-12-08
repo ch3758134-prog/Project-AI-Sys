@@ -70,11 +70,13 @@ async function init() {
                 existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index,project.managementRef);
                 if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
             }
-        } catch(e) { return {...existing,restoreIssue:'缓存恢复失败，保留本地记录：'+String(e)}; }
+        } catch(e) { existing={...existing,restoreIssue:'缓存恢复失败，保留本地记录：'+String(e)}; }
         if (existing.projectView) return existing;
-        // Existing content structure and historical understanding are independent; a structure never suppresses the historical reference. The archive is not live work.
+        // History is independent of structure and remote-cache recovery. Never mask a cache failure.
         const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
-        return archived ? workspaces.installView(pid, project, archived, 'archive') : existing;
+        if(!archived)return existing;
+        try{const restored=await workspaces.installView(pid,project,archived,'archive');return existing.restoreIssue?{...restored,restoreIssue:existing.restoreIssue}:restored;}
+        catch(e){return {...existing,restoreIssue:[existing.restoreIssue,'历史认识恢复失败：'+String(e)].filter(Boolean).join('；')};}
     });
     register('manageLocalPlan', async (pid,revision,command)=>{const p=store.project(pid);if(p.repo)throw Error('共享计划由 GitHub 权威来源维护');return workspaces.manageLocalPlan(pid,p.name,revision,command);});
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
