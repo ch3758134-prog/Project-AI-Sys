@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { EngineeringView } from './Engineering';
 import { RecordEditor } from './Management';
 import { Reader } from './Reader';
-import { AssetView } from './AssetView';
+import { AssetView,LocalAssetView } from './AssetView';
 import { pinnedAsset,assetFormat } from '../shared/asset-format.ts';
 import { localWorkActions } from '../shared/local-work.ts';
 import type { PlanEvent } from '../shared/local-plan.ts';
@@ -25,7 +25,6 @@ import { labels, newItem, publicationMarker, publicationMatches } from '../share
 import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
 import type { Project, RemoteSnapshot } from '../shared/types.ts';
 import type { ViewSource, ViewAction } from '../shared/project-view.ts';
-import { pinnedText } from '../shared/desk.ts';
 import { structureIssueScopes } from '../shared/project-structure.ts';
 import { isActualWork, isControl, workFinished, workLabel, issueCoverage, emptyWorkMessage } from '../shared/project-assets.ts';
 
@@ -79,7 +78,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const allSources=[...new Map([...indexedSources,...relatedSources].map(s=>[s.id,s])).values()];
     function src(id:string):ViewSource|undefined {
         const key=id.replace(/^source:/,'');
-        const found=allSources.find(s=>s.id===key);if(found)return found;
+        const found=allSources.find(s=>s.id===key);if(found&&!key.startsWith('file:'))return found;
         const m=key.match(/^file:([a-f0-9]{40}):(.+)$/);
         if(m&&project.repo){try{const path=decodeURIComponent(m[2]);if(path.split('/').some(x=>!x||x==='.'||x==='..'||x.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(x)))return undefined;return {id:key,title:path,url:'https://github.com/'+project.repo+'/blob/'+m[1]+'/'+path.split('/').map(encodeURIComponent).join('/')+(anchors[key]||'')};}catch{return undefined;}}
         return undefined;
@@ -158,10 +157,10 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     function suggestionRows(where:string,compact=false){const rows=suggestions.filter(a=>inScope('topic:'+a.topic,where)&&(!compact||a.actor==='负责人'));return rows.length?<section className="v6-section"><div className="v6-section-head"><h3>{compact?viewLabel+'中的负责人建议':viewLabel+' · 未关联建议'}</h3></div>{rows.slice(0,compact?5:rows.length).map(a=><button className="v6-line" key={a.id} onClick={()=>go('suggestion:'+a.id,'topic:'+a.topic)}><span>{a.title}</span><small>{a.actor} · {a.kind}</small></button>)}</section>:null;}
     function browseDirectory(){
         const versions=[...new Map([...(snapshot?.managementSha?[{sha:snapshot.managementSha,label:'管理分支 · '+project.managementRef}]:[]),...(snapshot?.engines||[]).filter(e=>e.sha).map(e=>({sha:e.sha,label:e.name+' · '+e.branch})),...relatedSources.flatMap(s=>{const p=s.url?pinnedAsset(s.url,project.repo):null;return p?[{sha:p.sha,label:'关联成果 · '+p.sha.slice(0,10)}]:[];})].map(x=>[x.sha,x])).values()];
-        const sha=treeSha||snapshot?.managementSha||'',observed=sha===snapshot?.managementSha&&snapshot.files?{files:snapshot.files,truncated:!!snapshot.filesTruncated}:trees[sha];
+        const sha=treeSha||snapshot?.managementSha||'',observed=sha===snapshot?.managementSha&&snapshot?.files?{files:snapshot.files,truncated:!!snapshot.filesTruncated}:trees[sha];
         const entries=directoryEntries(observed?.files||[],directory,query);
-        async function loadTree(target:string){if(!target||trees[target]||target===snapshot?.managementSha&&snapshot.files)return;setTreeBusy(true);setTreeError('');try{const v=await api.assetTree(pid,target);setTrees(old=>({...old,[target]:v}));}catch(e){setTreeError(String(e));}finally{setTreeBusy(false);}}
-        return <div className="v7-directory"><div className="toolbar asset-tools"><select aria-label="仓库版本" value={sha} onChange={e=>{setTreeSha(e.target.value);setDirectory('');setQuery('');setTreeError('');void loadTree(e.target.value);}}>{!sha&&<option value="">请选择版本</option>}{versions.map(v=><option key={v.sha} value={v.sha}>{v.label} · {v.sha.slice(0,8)}</option>)}</select>{!observed&&sha&&<button disabled={treeBusy} onClick={()=>void loadTree(sha)}>读取目录</button>}<small>{sha.slice(0,12)}</small></div>
+        async function loadTree(target:string){if(!target||trees[target]||target===snapshot?.managementSha&&snapshot?.files)return;setTreeBusy(true);setTreeError('');try{const v=await api.assetTree(pid,target);setTrees(old=>({...old,[target]:v}));}catch(e){setTreeError(String(e));}finally{setTreeBusy(false);}}
+        return <div className="v7-directory"><div className="toolbar asset-tools"><select aria-label="仓库版本" value={sha} onChange={e=>{setTreeSha(e.target.value);setDirectory('');setQuery('');setTreeError('');void loadTree(e.target.value);}}>{!sha&&<option value="">请选择版本</option>}{sha&&!versions.some(v=>v.sha===sha)&&<option value={sha}>固定历史 · {sha.slice(0,8)}</option>}{versions.map(v=><option key={v.sha} value={v.sha}>{v.label} · {v.sha.slice(0,8)}</option>)}</select>{!observed&&sha&&<button disabled={treeBusy} onClick={()=>void loadTree(sha)}>读取目录</button>}<small>{sha.slice(0,12)}</small></div>
         <div className="v7-path"><button onClick={()=>{setDirectory('');setQuery('');}}>仓库</button>{directory.split('/').filter(Boolean).map((p,j,parts)=><span key={j}> / <button onClick={()=>{setDirectory(parts.slice(0,j+1).join('/'));setQuery('');}}>{p}</button></span>)}</div>
         {treeError&&<p className="inline-error">{treeError}</p>}{!observed?<p className="v6-muted">{treeBusy?'正在读取目录…':'选择管理或实际成果版本后读取目录。'}</p>:<><div className="v6-muted">{entries.length} 项{observed.truncated?' · 索引不完整':''}{entries.length>500?' · 使用筛选定位其余文件':''}</div>{entries.slice(0,500).map(f=><button className="v6-line" key={f.path} onClick={()=>{if(f.kind==='dir'){setDirectory(f.path);setQuery('');}else{const file=src('source:file:'+sha+':'+encodeURIComponent(f.path));if(file)openSource(file);}}}><span>{f.kind==='dir'?'▸':'▤'}　{f.name}</span><small>{f.kind==='file'?Math.ceil(f.size/1024)+' KB':'目录'}</small></button>)}{!entries.length&&<p className="v6-muted">没有匹配的文件。</p>}</>}
         </div>;
@@ -183,7 +182,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const codeCompare=!!split&&split!==current&&sameCodeVersion(current,split);
     function read(r:string){
       const i=r.startsWith('item:')?item(r):undefined,s=remoteOf(r),remote=s?.url?pinnedAsset(s.url,project.repo):null,before=r===current&&codeCompare?remoteOf(split):undefined;
-      if(i?.attachment&&assetFormat(i.attachment)!=='external')return <AssetView key={i.id} identity={pid+':attachment:'+i.id} name={i.title} load={()=>api.readAttachment(pid,i.id)} onError={onError} follow={follow} excerpt={(q,h,v)=>excerpt(q,h,i,undefined,v)} openOriginal={()=>void run(()=>api.openAttachment(pid,i.id))}/>;
+      if(i?.attachment&&assetFormat(i.attachment)!=='external')return <LocalAssetView key={i.id} pid={pid} itemId={i.id} identity={pid+':attachment:'+i.id} name={i.title} onError={onError} follow={follow} excerpt={(q,h,v)=>excerpt(q,h,i,undefined,v)} openOriginal={()=>void run(()=>api.openAttachment(pid,i.id))}/>;
       if(remote&&s){const cachedBody=i?.body||cached(s)?.body;return <RemoteReader key={s.id} project={project} source={s} onError={onError} follow={follow} excerpt={(q,h,v)=>excerpt(q,h,i,s,v)} fallback={cachedBody} before={before}/>;}
       if(i?.attachment)return <div className="v6-content"><h2>{i.title}</h2><button onClick={()=>void run(()=>api.openAttachment(pid,i.id))}>打开原件</button><p className="v6-muted">此格式使用原始应用阅读。</p></div>;
       if(i)return <Reader key={i.id} identity={pid+':'+i.id+':'+(i.version||i.updated)} text={i.body} source={i.source} onError={onError} onDocument={follow} onExcerpt={(q,h)=>excerpt(q,h,i)}/>;
