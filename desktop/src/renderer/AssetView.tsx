@@ -33,6 +33,12 @@ function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string
  useEffect(()=>{const blob=new Blob([new Uint8Array(bytes)],{type:mime}),value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[bytes,mime]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button onClick={()=>setZoom(z=>Math.max(25,z-25))}>−</button><span>{zoom}%</span><button onClick={()=>setZoom(z=>Math.min(400,z+25))}>＋</button><button onClick={()=>setZoom(100)}>适合窗口</button></div><div className="asset-image-scroll">{url&&<img alt={name} src={url} style={{width:zoom===100?'auto':zoom+'%',maxWidth:zoom===100?'100%':'none'}}/>}</div></div>;
 }
+export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,openOriginal}:{pid:string;itemId:string;identity:string;name:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void}){
+ const [version,setVersion]=useState(''),[versions,setVersions]=useState<string[]>([]);
+ async function refresh(){try{setVersions(await window.pais.attachmentVersions(pid,itemId));}catch(e){onError(String(e));}}
+ useEffect(()=>{void refresh();},[pid,itemId]);
+ return <div className="asset-reader"><div className="toolbar asset-tools"><select aria-label="本地资料版本" value={version} onChange={e=>setVersion(e.target.value)}><option value="">当前原件</option>{versions.map(v=><option key={v} value={v}>已保存版本 · {v.slice(0,12)}</option>)}</select><button onClick={()=>void refresh()}>查看已保存版本</button></div><AssetView key={version} identity={identity+':'+(version||'current')} name={name} load={async()=>{const result=await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal}/></div>;
+}
 export function AssetView({identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,before}:Props){
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
@@ -42,7 +48,7 @@ export function AssetView({identity,name,source,load,onError,follow,excerpt,open
  if(!asset)return <div className="v6-content">正在读取原件…</div>;
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
- return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name}</strong><span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span>{openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}</div>
+ return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name}</strong><span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span><button onClick={()=>setRetry(n=>n+1)}>重读</button>{openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}</div>
  {before?<>{compareError?<p className="inline-error">{compareError}</p>:!old?<p className="v6-muted">正在读取比较版本…</p>:asset.kind==='code'&&old.kind==='code'&&'source' in asset&&'source' in old?<><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>:<p>仅同一源码的明确版本支持差异对照。</p>}</>:asset.kind==='pdf'?<Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} onExcerpt={quote}/></Suspense>:asset.kind==='image'?<ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>:asset.kind==='code'?<CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>:asset.kind==='html'?<HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote}/>:'source' in asset?<Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote}/>:null}
  </div>;
 }
