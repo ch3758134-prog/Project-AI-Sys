@@ -1704,3 +1704,13 @@ footer {
 .m5-invalid{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e2e6ed}
 .m5-invalid>strong{color:#8a5627;font-size:13px}
 .m5-review details>summary{cursor:pointer;font-weight:500}
+
+/* Project development: actual evidence before administrative history. */
+.v1-development{padding:12px 0;border-top:1px solid #e2e8f0}
+.v1-dev-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.v1-dev-heading small,.v1-dev-fields small{color:#64748b;font-size:12px}
+.v1-work-link{font-weight:600;text-align:left;border:0!important;background:transparent!important;padding:0!important;color:#245b91!important}
+.v1-dev-fields{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:8px 0}
+.v1-dev-fields p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:13px}
+.v1-role-links{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:900px){.v1-dev-fields{grid-template-columns:1fr;gap:6px}}
