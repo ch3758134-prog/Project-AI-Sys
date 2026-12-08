@@ -1,0 +1,40 @@
+import {useState} from 'react';
+import type {FormEvent} from 'react';
+import type {Command,State} from '../shared/management.ts';
+import type {WorkLink} from '../shared/work-context.ts';
+import type {ManagementView} from '../main/management-store.ts';
+import type {Project} from '../shared/types.ts';
+import type {Workspace} from '../shared/workspace.ts';
+
+export type WorkDraft={title:string;requirements:string;links:Omit<WorkLink,'workId'>[];source?:string;issue?:number;revision:number;token?:string};
+type Props={draft:WorkDraft;project:Project;state:State;data:Workspace;save:(draft:WorkDraft,command:Extract<Command,{kind:'work'}>)=>Promise<'saved'|'pending'|'cancelled'>;close:()=>void;view:ManagementView};
+/** The only creation form for formal work. Local relation notes stay local. */
+export function WorkComposer({draft,project,state,data,save,close,view}:Props){
+ const [error,setError]=useState(''),[busy,setBusy]=useState(false),[req,setReq]=useState(draft.requirements);
+ const stale=(view.journal?.entries.length||0)!==draft.revision||view.token!==draft.token;
+ const issueOptions=data.items.filter(i=>i.kind==='work'&&i.sourceKey?.startsWith(project.repo+':issue:')&&!state.works.some(w=>w.issue===Number(i.sourceKey!.split(':').at(-1))));
+ async function submit(e:FormEvent<HTMLFormElement>){
+  e.preventDefault();if(stale||busy||view.pending||view.state!=='available')return;
+  const f=new FormData(e.currentTarget),get=(k:string)=>String(f.get(k)||'').trim(),issue=get('issue');
+  const requirement=[get('requirements'),f.has('shareSource')&&draft.source?'原件：'+draft.source:''].filter(Boolean).join('\n\n');
+  const command:Extract<Command,{kind:'work'}>={kind:'work',title:get('title'),goalId:get('goal'),requirements:requirement,expected:get('expected'),completion:get('completion'),dependsOn:f.getAll('depends').map(String),...(issue?{issue:Number(issue)}:{})};
+  setBusy(true);setError('');
+  try{const result=await save(draft,command);if(result!=='cancelled')close();}catch(e){setError(String(e));}finally{setBusy(false);}
+ }
+ return <div className="overlay"><form className="modal record-editor" onSubmit={submit}>
+ <div className="v6-heading"><h2>新建正式工作</h2><button type="button" disabled={busy} onClick={close}>×</button></div>
+ {stale&&<p className="inline-error">管理记录已更新，关闭后重新发起，以免使用旧目标或授权。</p>}{error&&<p className="inline-error">{error}</p>}
+ <label>名称<input autoFocus name="title" required maxLength={200} defaultValue={draft.title}/></label>
+ <label>所属目标<select name="goal" defaultValue={state.focus[0]||state.goals[0]?.id||''} required>{state.goals.map(g=><option key={g.id} value={g.id}>{g.title}</option>)}</select></label>
+ <label>工作要求<textarea name="requirements" rows={4} required maxLength={15000} value={req} onChange={e=>setReq(e.target.value)}/></label>
+ <label>预期成果<textarea name="expected" rows={2} required maxLength={10000}/></label>
+ <label>完成标准<textarea name="completion" rows={2} required maxLength={10000}/></label>
+ {!!draft.links.length&&<details open><summary>关联当前对象（本机关系，不改变共享授权）</summary>{draft.links.map(l=><div key={l.route}><small>{l.route}{l.revision?' · '+l.revision.slice(0,12):''}{l.location?' · '+l.location:''}</small>{l.quote&&<p className="context-quote">{l.quote}</p>}</div>)}
+ {draft.links.some(l=>l.quote)&&<button type="button" onClick={()=>setReq(v=>[v,...draft.links.filter(l=>l.quote).map(l=>[l.location,l.quote].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n').slice(0,15000))}>将引文加入工作要求{project.repo?'（会随工作共享）':''}</button>}
+ {project.repo&&draft.source&&<label className="check-row"><input type="checkbox" name="shareSource" defaultChecked/>在工作要求中共享已固定版本的 GitHub 原件链接</label>}</details>}
+ {project.repo&&issueOptions.length>0&&<label>原始 Issue（可选）<select name="issue" defaultValue={draft.issue||''}><option value="">不关联</option>{issueOptions.map(i=><option key={i.id} value={i.sourceKey!.split(':').at(-1)}>{i.title}</option>)}</select></label>}
+ {state.works.length>0&&<details><summary>前置工作（可选）</summary>{state.works.map(w=><label className="check-row" key={w.id}><input type="checkbox" name="depends" value={w.id}/>{w.title}</label>)}</details>}
+ {project.repo&&<small className="muted">确认后向当前管理分支提交正式工作，原文选区默认仅保存在本机。尚未取得写入确认时不可重复创建。</small>}
+ <div className="actions"><button type="button" onClick={close} disabled={busy}>取消</button><button type="submit" className="primary" disabled={busy||stale||!!view.pending||view.state!=='available'}>{busy?'正在提交…':'建立工作'}</button></div>
+ </form></div>;
+}
