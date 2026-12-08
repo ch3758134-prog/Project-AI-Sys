@@ -116,6 +116,127 @@
         "issue": 1,
         "dependsOn": []
       }
+    },
+    {
+      "id": "v1-convergence-start",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "项目负责人明确授权（网页 AI 据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "lifecycle",
+        "target": "active",
+        "note": "负责人本轮明确要求依据研究直接逐步整体研究设计收敛到1.0，由本地验收。此处登记已明确的开展授权；V1.0正式接受及发布仍需本地真实验收和负责人确认。不代表历史成果已通过。依据 project/design/V1_RELEASE_ROADMAP.md @ d8f88773691b5d4141bd034f423c5a408aae0daf。"
+      }
+    },
+    {
+      "id": "s0-revision",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "integration-m2",
+        "requirements": "以V0.12为已知候选，进行S0稳定性收敛。核对真实构建、项目数据保护、共享操作恢复、旧版本冲突、对话及项目隔离；保留既有记录与工程。",
+        "expected": "V0.13稳定性候选源码、实际回归测试与完整Windows构建/验收记录。",
+        "completion": "完整类型检查、全部自动测试、Electron构建及Windows实际启动、关闭重开、旧数据及对话恢复；共享写入恢复有故障测试。无已知P0，验收与受测SHA一致。",
+        "dependsOn": [],
+        "note": "收敛路线获负责人开展授权；原M2工作身份保留，收敛优先处理真实稳定性缺口。"
+      }
+    },
+    {
+      "id": "s0-assignment",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "integration-m2",
+        "responsible": "PAIS-MGR",
+        "boundary": "网页端AI负责实际研究设计、候选分支源码、测试和知识维护；本地Codex仅获取、构建、启动与真实验证；不修改main、其他项目、用户本地文件，不擅自升级共享协议或正式发布。",
+        "start": true
+      }
+    },
+    {
+      "id": "s1-collaboration",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "shared-collaboration",
+        "title": "S1 人机协同研发真实闭环",
+        "requirements": "验证真实对话接续、共享读写、冲突恢复、授权与角色换代；统一协议与操作入口。",
+        "expected": "真实多对话、Desktop与GitHub往返及退回再提交的可核对证据。",
+        "completion": "至少两次真实往返、一次换代和一次并行冲突验证；权限、固定框架、旧授权、断网及回读行为明确。",
+        "dependsOn": [
+          "integration-m2"
+        ]
+      }
+    },
+    {
+      "id": "s2-assets",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "desktop-closed-loop",
+        "title": "S2 知识、成果及版本管理收敛",
+        "requirements": "统一现有内容、原件、成果、版本、证据及有效性关联；完善必要阅读、容量、备份与恢复。",
+        "expected": "能够追溯、阅读、比较实际项目资产的完整使用路径。",
+        "completion": "真实目标到原件/版本/验证与决定可追溯；历史研究场景可用；容量限制、备份、恢复和版本差异已验证。",
+        "dependsOn": [
+          "s1-collaboration"
+        ]
+      }
+    },
+    {
+      "id": "s3-product",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "desktop-closed-loop",
+        "title": "S3 产品交互与综合验收",
+        "requirements": "围绕实际日常四条路径收敛整体交互、迁移与多项目管理；验证四类项目。",
+        "expected": "V1.0 RC候选及完整综合验收证据。",
+        "completion": "无P0/P1开放缺陷，实际项目全流程、故障恢复与本地负责人体验通过。",
+        "dependsOn": [
+          "s2-assets"
+        ]
+      }
+    },
+    {
+      "id": "s4-release",
+      "at": "2026-12-08T05:15:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "shared-collaboration",
+        "title": "S4 V1.0正式交付准备",
+        "requirements": "固定候选源码、构建依赖、EXE、框架说明、迁移回滚与实际版本；未获正式接受前不发布。",
+        "expected": "可复现构建、实际Windows交付物及正式接受依据。",
+        "completion": "准确版本回归及负责人正式接受，授权后方可合并正式基线或发布。",
+        "dependsOn": [
+          "s3-product"
+        ]
+      }
     }
   ]
 }
