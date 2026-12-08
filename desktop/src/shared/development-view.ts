@@ -7,8 +7,10 @@ export function developmentRows(s:State):DevelopmentRow[]{
  const p=currentPriorities(s),ordered=[...p,...s.works.filter(w=>!p.some(x=>x.id===w.id))];
  return ordered.filter(w=>w.state!=='cancelled').map(w=>{
   const progress=w.progress,submission=w.submission;
+  const reference=progress?progress.reference:submission?.reference;
+  const version=progress?progress.version:submission?.version;
   const valid=workValid(s,w),dependencies=missingDependencies(s,w,workValid).map(d=>d.title);
-  return {work:w,finding:progress?.finding||submission?.note,gap:progress?.gap,next:progress?.next,reference:progress?.reference||submission?.reference,version:progress?.reference?progress.version:submission?.version,basis:progress?'observation':submission?'submission':'none',reviewNeeded:['submitted','review','blocked'].includes(w.state)||w.state==='accepted'&&!valid,dependencies};
+  return {work:w,finding:progress?.finding||submission?.note,gap:progress?.gap,next:progress?.next,reference,version,basis:progress?'observation':submission?'submission':'none',reviewNeeded:['submitted','review','blocked'].includes(w.state)||w.state==='accepted'&&!valid,dependencies};
  });
 }
 export function developmentView(s:State){
