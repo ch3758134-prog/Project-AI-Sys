@@ -4,6 +4,7 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { selectProfile, prepareProfile } from './profile.ts';
+import { backupProfile, restoreProfile } from './profile-backup.ts';
 import { Projects, document, issueDiscussion, assetTree } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
@@ -60,6 +61,35 @@ async function init() {
     const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'),fetch,credential);
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
+    let backingUp=false;
+    const cacheOperations=new Set<Promise<unknown>>();
+    async function cacheOperation<T>(run:()=>Promise<T>):Promise<T>{
+        if(backingUp)throw Error('正在备份资料，请稍后重试读取');
+        const p=run();cacheOperations.add(p);
+        try{return await p;}finally{cacheOperations.delete(p);}
+    }
+    async function chooseCopyParent(title:string):Promise<string|undefined>{
+        const r=await dialog.showOpenDialog(win!,{title,properties:['openDirectory','createDirectory']});
+        if(r.canceled)return undefined;
+        const parent=await fs.realpath(r.filePaths[0]),active=await fs.realpath(app.getPath('userData'));
+        const rel=path.relative(active,parent);
+        if(!rel||(!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep)))throw Error('请选择当前数据目录之外的位置');
+        return parent;
+    }
+    register('backupProfile',async()=>{
+        const parent=await chooseCopyParent('选择备份存放目录（将新建独立文件夹）');
+        if(!parent)return null;
+        backingUp=true;
+        try{await Promise.allSettled([...cacheOperations]);return await backupProfile(app.getPath('userData'),parent);}
+        finally{backingUp=false;}
+    });
+    register('restoreProfile',async()=>{
+        const source=await dialog.showOpenDialog(win!,{title:'选择含备份清单的 PAIS 备份目录',properties:['openDirectory']});
+        if(source.canceled)return null;
+        const parent=await chooseCopyParent('选择恢复副本存放目录（不会覆盖当前数据）');
+        if(!parent)return null;
+        return restoreProfile(source.filePaths[0],parent);
+    });
     register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
     register('chatsChange',async(pid,revision,command)=>{store.project(pid);return chats.change(pid,revision,command);});
     register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
@@ -130,7 +160,7 @@ async function init() {
     register('readEngineeringAsset',async(pid,eid,file,revision)=>{const m=store.engineering(pid,eid),cacheId=engineeringCacheId(eid,file);return revision===undefined?assets.local(pid,cacheId,await scoped(m.root,file)):assets.localVersion(pid,cacheId,file,revision);});
     register('engineeringVersions',async(pid,eid,file)=>{store.engineering(pid,eid);return assets.versions(pid,engineeringCacheId(eid,file));});
     register('revealEngineeringAsset',async(pid,eid,file)=>{const m=store.engineering(pid,eid);validateRelative(file);const actual=await scoped(m.root,file);if(!(await fs.stat(actual)).isFile())throw Error('不是普通文件');shell.showItemInFolder(actual);});
-    register('readAsset',async(pid,sha,file)=>assets.remote(store.project(pid).repo,sha,file),false);
+    register('readAsset',async(pid,sha,file)=>cacheOperation(()=>assets.remote(store.project(pid).repo,sha,file)),false);
     register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
@@ -180,7 +210,7 @@ async function init() {
     register('open', async (pid, eid, entry) => { const m = store.engineering(pid, eid); const p = await scoped(m.root, entry ? m.entry : ''); if (entry && !/\.(uvprojx|uvproj|sln|slnx|code-workspace)$/i.test(p))
         throw new Error('只允许已登记的 IDE 工程文件；其他项目请打开目录'); const err = await shell.openPath(p); if (err)
         throw new Error(err); });
-    register('snapshot', async (pid, refresh) => refresh ? store.sync(pid) : store.cached(pid), false);
+    register('snapshot', async (pid, refresh) => cacheOperation(()=>refresh ? store.sync(pid) : store.cached(pid)), false);
     register('issueDiscussion', async (pid, itemId) => {
         const p=store.project(pid), item=(await workspaces.load(pid)).items.find(i=>i.id===itemId);
         if(!p.repo||!item||item.kind!=='work')throw new Error('工作未关联共享 Issue');
