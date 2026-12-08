@@ -1,5 +1,9 @@
 # Project-AI-Sys 自身项目知识入口
 
+## 当前研发入口
+- [候选项目计划](PROJECT_PLAN.json)：当前目标、接受条件与实际工作引用，不是已批准基线。
+- [M1 管理合同与实施顺序](design/MANAGEMENT_CONTRACT_M1.md) · [管理方法研究](research/controlled-autonomy-lifecycle.md)。
+
 - 项目定位和原始需求：[README](../README.md)
 - 当前框架设计：[运行协议](../core/OPERATING.md)、[知识规范](../core/KNOWLEDGE.md)、[治理规则](../core/GOVERNANCE.md)
 - [能力目录](../skills/INDEX.md)、[接入协议](../adapters/chatgpt-web.md)
