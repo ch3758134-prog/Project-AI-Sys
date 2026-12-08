@@ -103,6 +103,7 @@ export type RemoteSnapshot = {
         next: string;
         sequence: number | null;
         aligned: boolean | null;
+        worker?:string;assignment?:string;epoch?:number;revision?:number;state?:string;recordedAt?:string;artifactPaths?:string[];
         error?: string;
     }[];
     documents?: { path: string; title: string; text: string }[];
@@ -140,6 +141,7 @@ export interface Bridge {
     revealEngineeringAsset(pid:string,eid:string,file:string):Promise<void>;
     readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
     assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
+    setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
     associate(pid: string, name: string, candidateBranch: string, entry: string): Promise<Project[]>;
     removeAssociation(pid: string, eid: string): Promise<Project[]>;
