@@ -1,0 +1,46 @@
+import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
+import type {ReadAsset} from '../main/asset-read.ts';
+import {Reader} from './Reader';
+import {CodeView} from './CodeView';
+const PdfReader=lazy(()=>import('./PdfReader'));
+
+type Excerpt=(quote:string,location:string,revision:string)=>void;
+type Props={identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number};
+
+/** Inert, offline static preview. It retains inline style and vector drawings,
+ * but no script, form, external resource or privileged navigation is allowed. */
+function staticHtml(text:string):string{
+ const t=document.createElement('template');t.innerHTML=text;
+ t.content.querySelectorAll('script,meta,base,link,iframe,frame,frameset,object,embed,applet,form,input,textarea,select,button,audio,video,source,track,foreignObject,animate,animateMotion,animateTransform,set,template').forEach(e=>e.remove());
+ for(const el of t.content.querySelectorAll('*')){
+  for(const attr of [...el.attributes]){
+   const n=attr.name.toLowerCase(),v=attr.value.trim();
+   if(n.startsWith('on')||['srcdoc','srcset','target','action','formaction','ping','background','poster','download'].includes(n)){el.removeAttribute(attr.name);continue;}
+   if(n==='href'||n==='xlink:href'){if(!v.startsWith('#'))el.removeAttribute(attr.name);continue;}
+   if(n==='src'&&!/^data:image\/(?:png|jpeg|gif|webp|bmp);base64,/i.test(v))el.removeAttribute(attr.name);
+  }
+ }
+ return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:16px;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body>'+t.innerHTML+'</body></html>';
+}
+function HtmlReader({text,identity,source,onError,follow,excerpt}:{text:string;identity:string;source?:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:(q:string,h:string)=>void}){
+ const [original,setOriginal]=useState(false);
+ const html=useMemo(()=>original?staticHtml(text):'',[original,text]);
+ return <div className="asset-reader"><div className="toolbar asset-tools"><button className={!original?'chosen':''} onClick={()=>setOriginal(false)}>正文阅读</button><button className={original?'chosen':''} onClick={()=>setOriginal(true)}>原版排版</button>{original&&<small>离线静态预览 · 不执行脚本或加载外部资源</small>}</div>
+ {original?<iframe title="HTML 原版静态预览" className="asset-html-frame" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>:<Reader text={text} identity={identity} source={source} html onError={onError} onDocument={follow} onExcerpt={excerpt}/>}</div>;
+}
+function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string}){
+ const [url,setUrl]=useState(''),[zoom,setZoom]=useState(100);
+ useEffect(()=>{const blob=new Blob([new Uint8Array(bytes)],{type:mime}),value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[bytes,mime]);
+ return <div className="asset-reader"><div className="toolbar asset-tools"><button onClick={()=>setZoom(z=>Math.max(25,z-25))}>−</button><span>{zoom}%</span><button onClick={()=>setZoom(z=>Math.min(400,z+25))}>＋</button><button onClick={()=>setZoom(100)}>适合窗口</button></div><div className="asset-image-scroll">{url&&<img alt={name} src={url} style={{width:zoom===100?'auto':zoom+'%',maxWidth:zoom===100?'100%':'none'}}/>}</div></div>;
+}
+export function AssetView({identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine}:Props){
+ const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+ useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live)setAsset(value);}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
+ if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links"><button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
+ if(!asset)return <div className="v6-content">正在读取原件…</div>;
+ const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
+ const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
+ return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name}</strong><span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span>{openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}</div>
+ {asset.kind==='pdf'?<Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} onExcerpt={quote}/></Suspense>:asset.kind==='image'?<ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>:asset.kind==='code'?<CodeView source={asset.source} identity={key} line={initialLine}/>:asset.kind==='html'?<HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote}/>:<Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote}/>}
+ </div>;
+}
