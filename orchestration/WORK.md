@@ -1,5 +1,7 @@
 # 研发活动组织与调度协议
 
+> 本协议的 Issue 权威规则适用于仍采用原框架的项目。明确接入 M2 的项目以登记索引同级 PROJECT_MANAGEMENT.json 的管理事件为正式工作、目标、验收状态唯一权威；Issue 是关联原件与讨论载体，不重复更新两套状态。见 [M2 设计](../project/design/MANAGEMENT_SYSTEM_M2.md) 与 `desktop/src/shared/management.ts`。专业分工、真实证据、授权边界、成果通道仍适用。其他项目固定 ref 不自动升级。
+
 GitHub Issue 是工作包及任务状态的权威记录；Git 版本化文档是正式工程知识；PR 是候选变更、审查与整合的权威记录。Projects 如可用仅作为视图/调度辅助，不复制任务状态。不要再建立第二套 TASKS.md 台账。
 
 ## 管理 AI 的工作方法
