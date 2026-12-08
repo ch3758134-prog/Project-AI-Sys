@@ -2,7 +2,9 @@
 
 V0.13.1 实机反馈：固定数据目录及已有 BrakeSync 可见；项目总览只展开任务的进展/提交，已有领域认识被忽略。V0.14 删除总览任务展开式呈现，基于已有 PROJECT_VIEW、PROJECT_STRUCTURE、workspace 资料和 M2 工作派生同一只读内容视图：按稳定 ID、明确 Issue 关联与实际来源组织领域，保持真实工作及正式验收仍以 M2 为权威。总览显示综合认识、领域基础和差距、正式近期重点（若没有则明确显示历史研究建议）、待决定与检查。项目内容、具体领域、工作详情、成果及资料双向导航；接续材料加入相关领域认识和来源；“更新项目认识”复制更新现有 PROJECT_VIEW 的请求并打开已绑定原总管理对话，需用户发送，不自动写 GitHub。启动不再因已有内容结构而跳过原历史认识；历史来源日期及观察版本差异明确标注，不冒充当前状态。最新阶段记录与旧认识分开。保留原数据目录、所有管理历史、对话及权限，不新增共享事件协议、不修改其他项目。无 Issue 或明确关联的正式工作保持未归类；不自动猜测或另造任务表。
 
-验证：Node 22.16 运行新增 project-picture.test.ts 5/5（实际被测模块 blob 5a4dbff4afadef6969994fb4383169f4e5a8e7ee、测试 636652946520ba34d1a19ba2c28332cef550761e）；回读 BrakeSync 真实共享结构七领域、正式工作五项及 18 事件，已有明确关联；未修改该仓库。完整 React/Electron typecheck/build、Windows UI、真实协作未复验；不宣称 V1.0 通过。复用固定源码目录和用户数据目录，只执行 npm run build，再 npm run launch -- "--pais-data-dir=实际固定数据目录"，日常不打包、不再复制 profile。
+本轮进一步贯通实际提交与阶段依据进入同一领域资料索引；正式工作通过现有结构的可选 workIds 关联，无需旧 Issue，旧 Issue 关联继续使用；明确结构关联优先于历史推断。不自动修改任何项目的结构文件。纯本地正式工作无明确领域关联时仍在未归类列表，不冒充已建立关联。即使资料缓存失败也保留独立历史认识恢复机会，刷新先核对正式管理记录，资料失败不阻断。概况标出整理日期/历史状态，领域展示当前提交和固定原件，完整长文仍在工作/领域详情。
+
+验证：Node 22.16 实际运行 project-picture.test.ts 8/8，三个被测文件 Git blob 核对一致：project-picture.ts 5e3f44e3086cea3f53d0c1c5edecdb68a9adcf00、project-structure.ts c955e5bac74205bb62f78cf4ef26a6c5e174fe3e、project-picture.test.ts 384bdd21c35e825a17b37b96507ecf74a0a949e8。另从 BrakeSync management@44660e3fe93efc7b59b04d1a31ba0655e78fe9f5 的真实结构及 18 事件、既有 catalog 提取投影字段（非完整 journal replay）运行被测 projectPicture，得到七领域均有历史认识及差距、五个不同正式工作均关联、两个不同提交、零未关联工作；历史认识仍标历史。共享 PROJECT_VIEW.json 不存在，未虚构实时综合认识、未修改该仓库。完整 React/Electron typecheck/build、Windows UI、真实协作未复验；不宣称 V1.0 通过。复用固定源码目录和用户数据目录，只执行 npm run build，再 npm run launch -- "--pais-data-dir=实际固定数据目录"，日常不打包、不再复制 profile。
 
 ---
 
