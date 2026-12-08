@@ -1,5 +1,8 @@
 # Project-AI-Sys 自身项目知识入口
 
+## M2 整体重构候选
+- [统一管理记录](PROJECT_MANAGEMENT.json) · [M2 整体设计](design/MANAGEMENT_SYSTEM_M2.md)。候选初始项目、目标及原 Issue 关联；未获得正式阶段验收。M1 原计划保留历史，不再作为新管理界面的有效状态。
+
 ## 当前研发入口
 - [候选项目计划](PROJECT_PLAN.json)：当前目标、接受条件与实际工作引用，不是已批准基线。
 - [M1 管理合同与实施顺序](design/MANAGEMENT_CONTRACT_M1.md) · [管理方法研究](research/controlled-autonomy-lifecycle.md)。
