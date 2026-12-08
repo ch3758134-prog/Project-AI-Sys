@@ -106,8 +106,8 @@ async function init() {
     });
     register('readAttachment',async(pid,id,revision)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');if(revision!==undefined)return assets.localVersion(pid,id,item.attachment,revision);const actual=await fs.realpath(item.attachment);if(assetFormat(actual)!==assetFormat(item.attachment))throw Error('资料位置或格式已变更');return assets.local(pid,id,actual);});
     register('attachmentVersions',async(pid,id)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');return assets.versions(pid,id);});
-    register('readAsset',async(pid,sha,file)=>assets.remote(store.project(pid).repo,sha,file));
-    register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha));
+    register('readAsset',async(pid,sha,file)=>assets.remote(store.project(pid).repo,sha,file),false);
+    register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
         return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
