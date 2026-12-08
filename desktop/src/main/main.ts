@@ -3,6 +3,8 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { Projects, document, issueDiscussion } from './projects.ts';
+import { ChatStore } from './chat-store.ts';
+import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
 import { DocumentCache } from './document-cache.ts';
@@ -49,6 +51,10 @@ async function init() {
     const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
     const management = new ManagementStore(path.join(app.getPath('userData'),'workspace'));
+    const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
+    register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
+    register('chatsChange',async(pid,revision,command)=>{store.project(pid);return chats.change(pid,revision,command);});
+    register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
     register('managementRead',async(pid,refresh)=>management.read(store.project(pid),refresh));
     register('managementChange',async(pid,revision,token,command)=>management.change(store.project(pid),revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;}));
     register('workspace', async pid => {
