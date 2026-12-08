@@ -1673,3 +1673,17 @@ footer {
 .m2-editor{max-height:85vh;overflow:auto}
 .m2-page button+button{margin-left:4px}
 @media(max-width:1000px){.m2-work-grid{grid-template-columns:1fr}.m2-work-grid>div:first-child{border-right:0}}
+
+/* V0.10: concise project overview and persistent conversation routing. */
+.m3-goal-route{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.m3-goal-route>button{flex:1 1 150px;text-align:left;padding:12px!important;min-height:64px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;margin:0!important;border:1px solid #dce3eb;background:#f8fafc}
+.m3-goal-route>button.m3-current{background:#eaf2fc;border-color:#97b8dd}
+.m3-goal-route small,.m3-role-row small{color:#64748b;font-size:12px}
+.m3-condition-summary{font-size:13px;color:#475569;padding:5px 0}
+.m3-role-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid #e4e9ef}
+.m3-role-row>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.chat-role .v6-links,.chat-work-actions{flex-wrap:wrap;margin:8px 0}
+.chat-work-list{margin:8px 0 12px}
+.chat-handoff{white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-legacy{font-size:12px;color:#64748b;padding:4px 0}
+.chat-legacy>summary{cursor:pointer;padding:6px 12px}
