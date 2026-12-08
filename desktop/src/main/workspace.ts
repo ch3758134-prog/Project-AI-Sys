@@ -3,6 +3,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import {RecordHistory,recordSnapshot,isRecordRevision} from './record-history.ts';
+import type {RecordRevision} from './record-history.ts';
 import { parseWorkLinks,changeWorkLinks,stageWorkLinks,recoverWorkLinks } from '../shared/work-context.ts';
 import type { LinkCommand,WorkLink } from '../shared/work-context.ts';
 import type { State } from '../shared/management.ts';
@@ -20,7 +22,8 @@ import type { RemoteSnapshot } from '../shared/types.ts';
 /** 独立数据文件，不迁移或覆盖原 projects.json、源码及远端缓存。 */
 export class Workspaces {
     private readonly directory: string;
-    constructor(directory: string) { this.directory = directory; }
+    private readonly records:RecordHistory;
+    constructor(directory: string) { this.directory = directory; this.records=new RecordHistory(path.join(directory,'record-revisions')); }
     private filename(id: string) {
         if (typeof id !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(id)) throw new Error('无效项目 ID');
         return path.join(this.directory, id + '.workspace.json');
@@ -102,7 +105,7 @@ export class Workspaces {
         validateLocalWork(input,old);
         const item: Item = { id: old?.id ?? randomUUID(), kind: input.kind, title: input.title.trim(), body: input.body,
             status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
-            version: input.version, next: input.next, updated: new Date().toISOString(),
+            version: input.version, next: input.next, updated: new Date(Math.max(Date.now(),old&&Number.isFinite(Date.parse(old.updated))?Date.parse(old.updated)+1:0)).toISOString(),
             topicId: input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
             due: input.due, criteria: input.criteria, review: old?.status==='已完成'&&input.status==='进行中'?undefined:input.review, history: old?.history || [],
             publicationRequested: old?.publicationRequested || input.publicationRequested, sharedIssue: old?.sharedIssue };
@@ -119,11 +122,27 @@ export class Workspaces {
         if (old) w.items = w.items.map(x => x.id === old.id ? item : x); else w.items.push(item);
         for (const delivery of w.items.filter(x => x.kind === 'delivery' && x.status === '已确认'))
             validateItem(delivery, w);
+        if(old&&!old.attachment&&isRecordRevision(old.updated))await this.records.capture(id,old);
         return this.save(w);
+    }
+    async readRecordRevision(id:string,itemId:string,revision:string):Promise<RecordRevision>{
+        const w=await this.load(id),item=w.items.find(x=>x.id===itemId);
+        if(!item||item.attachment)throw Error('原始记录未登记或为外部附件');
+        if(!isRecordRevision(revision))throw Error('需要确切记录版本，产品版本不能代替正文版本');
+        if(item.updated===revision)return recordSnapshot(item);
+        return this.records.read(id,itemId,revision);
+    }
+    private async captureLinkedRecord(w:Workspace,link:Omit<WorkLink,'workId'>){
+        if(!link.route.startsWith('item:')||!isRecordRevision(link.revision))return;
+        const item=w.items.find(i=>i.id===link.route.slice(5));
+        if(!item||item.attachment)return;
+        if(item.updated===link.revision)await this.records.capture(w.projectId,item);
+        else await this.records.read(w.projectId,item.id,link.revision);
     }
     async stageFormalLinks(id:string,workId:string,links:Omit<WorkLink,'workId'>[],repo:string,engineIds:readonly string[]):Promise<void>{
         const w=await this.load(id);
         w.pendingWorkLinks=stageWorkLinks(w,workId,links,repo,engineIds);
+        for(const link of links)await this.captureLinkedRecord(w,link);
         await this.save(w);
     }
     async recoverFormalLinks(id:string,state:State,repo:string,engineIds:readonly string[]):Promise<Workspace>{
@@ -135,6 +154,7 @@ export class Workspaces {
     async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand,engineIds:readonly string[]=[]):Promise<Workspace>{
         const w=await this.load(id);
         w.workLinks=changeWorkLinks(w,state,repo,command,engineIds);
+        if(command.kind==='attach')await this.captureLinkedRecord(w,command.link);
         return this.save(w);
     }
     async associateWork(id:string,itemId:string,areaId:string,topicId:string):Promise<Workspace> {

@@ -124,6 +124,7 @@ async function init() {
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
     register('readAttachment',async(pid,id,revision)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');if(revision!==undefined)return assets.localVersion(pid,id,item.attachment,revision);const actual=await fs.realpath(item.attachment);if(assetFormat(actual)!==assetFormat(item.attachment))throw Error('资料位置或格式已变更');return assets.local(pid,id,actual);});
+    register('readRecordRevision',async(pid,id,revision)=>{store.project(pid);return workspaces.readRecordRevision(pid,id,revision);});
     register('attachmentVersions',async(pid,id)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');return assets.versions(pid,id);});
     const engineeringCacheId=(eid:string,file:string)=>{validateRelative(file);return digest(Buffer.from(JSON.stringify([eid,file])));};
     register('readEngineeringAsset',async(pid,eid,file,revision)=>{const m=store.engineering(pid,eid),cacheId=engineeringCacheId(eid,file);return revision===undefined?assets.local(pid,cacheId,await scoped(m.root,file)):assets.localVersion(pid,cacheId,file,revision);});
