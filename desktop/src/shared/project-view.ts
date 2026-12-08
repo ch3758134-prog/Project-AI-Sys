@@ -68,7 +68,7 @@ export function parseProjectView(input: unknown, scope: ViewScope): ProjectView 
     }
     const topics: ViewTopic[] = arr(v.topics, 'topics', 300).map(x => {
         const r = record(x);
-        return { id: identifier(r.id), title: str(r.title, 'title', 200), parent: r.parent === undefined ? undefined : identifier(r.parent), related: arr(r.related, 'related', 100).map(identifier), goal: str(r.goal, 'goal'), understanding: str(r.understanding, 'understanding'), state: str(r.state, 'state', 100), gap: str(r.gap, 'gap', 20000, true), evidence: evidence(r.evidence) };
+        return { id: identifier(r.id), title: str(r.title, 'title', 200), ...(r.parent === undefined ? {} : {parent:identifier(r.parent)}), related: arr(r.related, 'related', 100).map(identifier), goal: str(r.goal, 'goal'), understanding: str(r.understanding, 'understanding'), state: str(r.state, 'state', 100), gap: str(r.gap, 'gap', 20000, true), evidence: evidence(r.evidence) };
     });
     const topicIds = unique(topics, 'topics'), byId = new Map(topics.map(x => [x.id, x]));
     for (const t of topics) {
