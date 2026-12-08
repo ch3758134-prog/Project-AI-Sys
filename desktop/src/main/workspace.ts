@@ -3,6 +3,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { validateLocalWork } from '../shared/local-work.ts';
 import { parsePlan } from '../shared/project-plan.ts';
 import { observePlan } from '../shared/plan-observation.ts';
 import { parseStructure, mergeStructure } from '../shared/project-structure.ts';
@@ -72,11 +73,12 @@ export class Workspaces {
         if (input.id && (!old || old.kind !== input.kind)) throw new Error('事项不存在或类型已变更');
         if (input.status === '远端记录') throw new Error('远端记录状态由来源导入');
         if (old?.sourceKey) throw new Error('远端原文不可直接覆盖，请建立本地工作或笔记');
+        validateLocalWork(input,old);
         const item: Item = { id: old?.id ?? randomUUID(), kind: input.kind, title: input.title.trim(), body: input.body,
             status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
             version: input.version, next: input.next, updated: new Date().toISOString(),
             topicId: input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
-            due: input.due, criteria: input.criteria, review: input.review, history: old?.history || [],
+            due: input.due, criteria: input.criteria, review: old?.status==='已完成'&&input.status==='进行中'?undefined:input.review, history: old?.history || [],
             publicationRequested: old?.publicationRequested || input.publicationRequested, sharedIssue: old?.sharedIssue };
         if (!old || old.status !== item.status || old.review !== item.review || old.next !== item.next || old.assignee !== item.assignee || old.priority !== item.priority || old.due !== item.due) {
             item.history = [...(old?.history || []), {at:item.updated, status:item.status, note: [
