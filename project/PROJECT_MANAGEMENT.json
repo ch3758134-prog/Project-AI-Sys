@@ -237,6 +237,343 @@
           "s3-product"
         ]
       }
+    },
+    {
+      "id": "v1-w01",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W01 核心业务及独立管理",
+        "goalId": "management-core",
+        "requirements": "现有 management.ts + continuity.ts、management-store.ts、ManagedPanel.tsx、旧 local-plan/workspace。审查所有状态转换、项目简易建立、目标可选复杂程度、工作分解/等待/责任/期限、接受与返工、决定影响；普通本地小工作可低成本完成，正式成果保持条件、版本与权限；区分风险/问题/待决定，消除 M1/M2 双状态编辑。梳理定义变更与依赖失效，明确管理者日常检查与负责人重大决定。滚动优先级根据真实差距；旧扩展不自动开启。交付：统一命令与操作路径、回归覆盖权限/状态/恢复/依赖。验收：离线项目从创建到结束、重新打开/返工；普通工作少量操作，复杂工作按证据检查；已读不等于接受。无真实数据不生成百分比。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w01；不得把源码存在当成验收。",
+        "expected": "统一可操作管理内核、本地完整生命周期及状态/权限/依赖回归",
+        "completion": "纯本地新建→工作→成果→检查→结束→重开与重启；普通工作低成本，重大决定与实际证据不混同。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w02",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W02 项目接管、内容结构和规范",
+        "goalId": "desktop-closed-loop",
+        "requirements": "现有 Projects、Workspaces、project-structure/project-picture/catalog、AGENTS/INDEX/Skills。完成已有文件夹或仓库只读发现、确认实际项目身份/来源/固定 ref/内容与工程入口、缺项及重复提示；从根直接增加/调整领域、稳定 ID、移动/归档，保留历史引用；在本地与共享中将正式 workIds、真实原件、当前有效文档关联，解决无 Issue 工作不能直接归类。将旧历史认识显式标时，不以 catalog 取代共享权威；维护知识、规范与研发问题，不要求每项目填写统一综述。交付：可操作接管、结构编辑和关联；验收：普通本地、真实工程、研究项目三种接入，不丢数据、不硬编码 BrakeSync、不上传私有路径。项目迁移/新 schema 需明确决策。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w02；不得把源码存在当成验收。",
+        "expected": "实际项目发现、稳定内容树、正式工作与原件关联及规范入口",
+        "completion": "本地、工程和研究项目真实接入；稳定 ID、来源、历史和私有数据不丢失，领域可操作而非硬编码。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w03",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W03 日常计划与推进",
+        "goalId": "management-core",
+        "requirements": "现有 work/goal/focus/priorities、ChangeReview、development-view/project-picture。把目标差距、当前研究问题、可开始工作、依赖、责任、等待原因和后续方向串成实际操作。支持项目/主题发起工作、待整理意见关联/拒绝/转换、轻量排序和筛选；日期/资源/风险按实际需要，不强制填表；同一工作只一份。区分建议、正式计划、已实际开始、已接受；上游返工触发复核而非重写历史。交付：实际计划调整、工作列表与详情、真实跨范围筛选；验收：从一个新问题组织后续工作，调整重点、退回、重排、结束后可检索，操作直接进入原对象。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w03；不得把源码存在当成验收。",
+        "expected": "目标差距到滚动计划、工作分解、等待、优先级与筛选的操作闭环",
+        "completion": "实际组织新问题、调整重点和责任、返工、重排；原对象及历史可追溯，不以工作数替代发展。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w04",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W04 研发组织、授权与工作分配",
+        "goalId": "management-core",
+        "requirements": "复用 organization/ROLES、WORKERS、WORK、COLLABORATION 与 chat-routing。十类职责可组合，不创建十个固定 Agent；区分长期 role、skill、实际 session、work。明确角色职责/授权、输入基线、成果通道、审查者、epoch/revision；总管理可指定分配或在既有授权内协调自主领取（无原子认领则单写分配，不宣称锁），实际接收与开始有回执。旧代逻辑授权不再适用；同账号不是强身份隔离。设计单写与 CAS 的衔接、试验中的旧授权/并发校验，私有链接只存本地。交付：角色到任务、会话及共享授权的可执行合同与 UI；验收：两专项分离路径、冲突拒绝、接替不丢成果、无授权不可写。若修改共享协议或新增服务先确认。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w04；不得把源码存在当成验收。",
+        "expected": "长期职责、会话、工作、基线与代次/授权合同及实际操作",
+        "completion": "两个专项隔离路径、实际分配或受权认领、接替及冲突校验；无授权不可写，不声称同账号强隔离。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w05",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W05 双向协作与对话连续性",
+        "goalId": "shared-collaboration",
+        "requirements": "现有 management-store 挂起写恢复、ChatOrganization、recovery-text、原网页跳转、回执协议。建立完整操作：Desktop 意见/任务/决定/实测先存本地→明确发布至同一正式工作/获准通道→实际远端版本回读→打开原对话并提供最小接管请求→AI 读取当前规范及授权、写实际成果→管理者回读→Desktop 更新同一对象→检查/退回/继续。聊天直接提出重大决定时按实际授权同步，不默认用户搬运全文。验证并发、无 gh/权限不足、失败和未知结果、会话代次、源状态刷新；不能自动唤醒/发送/读任意聊天。交付：真实协作日志、固定 SHA、受测对话/角色关系（私有 URL 不上传）；验收：正常与返工两次真实往返、一次换代、一次并行冲突。先本项目获准试验路径或独立测试仓库，不碰其他业务仓库。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w05；不得把源码存在当成验收。",
+        "expected": "实际共享往返、原对话入口、接管及回执证据",
+        "completion": "两次真实往返（含退回）、一次接替、一次并行冲突；具体固定版本、回读、授权、无重复管理记录。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w06",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W06 统一资产、知识与引用",
+        "goalId": "desktop-closed-loop",
+        "requirements": "复用 asset-format/read、workspace item、project-picture、result-history、document cache。稳定资源身份与版本分开，明确同源映射；一个原件可多用途、多领域、多个工作，不复制正文。支持本地登记/复制或外链、仓库目录、主题/类型/最近/收藏/未归类、搜索覆盖范围；版本、观察时间、有效/草稿/历史/待核实、当前接受与最新候选区别。选区笔记自动关联实际 resource/revision/location，原文位置可返回；私有笔记明确分享才写远端；多个产物及证据关系，不能用单一说明冒充全部依据。交付：统一资产索引及关联操作、版本历史；验收：同原件多处使用仍同身份、修改不覆盖旧引用、历史可读、找不到原件有真实提示。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w06；不得把源码存在当成验收。",
+        "expected": "原件/身份/版本/关系统一索引，引用、笔记及有效知识维护",
+        "completion": "同一原件多关系、旧版本可查、引用可返回、私有记录不自动共享，真实来源/缺失明确。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w07",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W07 专业阅读与审查",
+        "goalId": "desktop-closed-loop",
+        "requirements": "以 V0.15 AssetView、PdfReader、Reader、CodeView 及实际原件读取为基线。先验证依赖版本可安装、全量 TS/build、PDF worker/cmaps/字体、静态 HTML 隔离，修复全部阻断。完善长文目录/搜索/跳转/阅读恢复、代码本地及远端统一树/查找/行号/精确版本差异、PDF 页码/书签/缩放/全文搜索/引用及必要笔记、HTML 静态原版/语义及安全本地资源、图片和表格可读、双对象分屏。Office 至少可靠原件入口，安全 DOCX/表格预览按既有设计与实际必要性决定，不自研 Office；脚本默认不执行，动态报告不冒充完整还原。对大小上限、私库、LFS、扫描件及密码情况明确行为；不静默丢原件。验收：真实100+页PDF、长HTML/Markdown、C/C#/其他源码、图片，双版本比较、跨格式分屏、关闭重开、引用准确返回；实测外部网络/脚本隔离。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w07；不得把源码存在当成验收。",
+        "expected": "完整可构建的统一长文/源码/PDF/HTML/图片阅读与版本对照",
+        "completion": "真实100+页PDF、长HTML/Markdown、源码和图片、分屏/版本/位置/引用验证；安全隔离和明确格式限制。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w08",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W08 成果、决定、实验和证据",
+        "goalId": "desktop-closed-loop",
+        "requirements": "现有 M2 提交/接受/条件评价、result-history、local receipts。实际工作可多轮候选，保留旧接受版本、新候选及退回理由；对确切原件集合评价，受影响条件需复核。重要决定记录选项、依据、适用范围、实际确认及替代影响；小决定轻量关联。真实实验记录版本/环境/工具/条件/步骤/观察、原日志、通过/失败/未执行/不适用；不强制普通研究有编译，不自动执行设备。交付：工作/资料中直接提交意见、检查、实验、决定并可追溯；验收：同一成果退回再提交、旧证据保留、相关接受复核；历史研究证据与工程实测采用同一引用语义。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w08；不得把源码存在当成验收。",
+        "expected": "版本化成果审查、多原件依据、重要决定及实际实验回执",
+        "completion": "退回再提交与旧证据保留，返工影响复核；实验结果/环境/受测版本清楚，研究无需工程工具。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w09",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W09 实际工程工作环境",
+        "goalId": "shared-collaboration",
+        "requirements": "现有 Engineering、files/git、Projects/engines、bridge fetch/apply/open、CodeView。实际关联工程目录、工具链和项目入口；远端目标/候选 SHA、已接受版本、本地 HEAD、dirty/untracked、实际受测版本分开。安全获取/更新明确版本，原工作树不静默覆盖、无强制 reset/clean/stash；打开实际 IDE/目录/已有受权构建入口，验证日志与对应工作/版本关联。网页负责源码，本地只真实构建和测试；不强制 CI/Forge/Publish、不自动执行未知命令或设备动作。交付：候选准备、版本审查、打开工程、回执和失败跟进闭环；验收：获准隔离工程的脏工作区保护、准确候选获取及本地失败/通过回执；非工程项目无多余入口。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w09；不得把源码存在当成验收。",
+        "expected": "准确候选/本地工程/工具入口、版本审查与构建实测回执",
+        "completion": "真实获准隔离工程安全准备、dirty保护、精确版本和工具/日志，失败跟进；不自动操作设备。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w10",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W10 项目工作空间整体重构",
+        "goalId": "desktop-closed-loop",
+        "requirements": "现有 WorkspaceView/ManagedPanel/ProjectPicture/AssetView/CodeView、style。落实左侧稳定项目内容树与少量常用场景入口（不是九页/十二项研发分类堆叠）；根页简洁、节点页可操作知识/工作/成果，中央预览与固定标签、分屏、返回/前进/位置恢复，按需右侧对象关系/目录/版本/笔记，能折叠/调整宽度。实际工作详情直接操作，长文不弹窗，统一搜索和跳转、保留跨项目上下文；删除重复标题、空栏目、重复入口，中文菜单/快捷键、统一浅色视觉。保持旧数据、原件与既有可用能力；技术架构不改，重大产品取舍先讨论。交付：全量页面和跨对象操作统一；验收：真实项目连续管理阅读、分屏返回，1280×720/1440×900/1600×900 无遮挡、关键操作不因刷新丢失。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w10；不得把源码存在当成验收。",
+        "expected": "稳定内容树、统一对象操作/标签/分屏/上下文和全量交互收敛",
+        "completion": "实际连续管理阅读、返回及重启恢复，三个目标分辨率无关键遮挡，删除重复入口和无意义空白。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w11",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W11 多项目工作台及独立项目控制",
+        "goalId": "desktop-closed-loop",
+        "requirements": "现有 index、projects registry、ChangeReview、project settings。实际汇总待本人决定、管理者检查、个人任务、重要变化和最近对象；未阅与待办分开，缓存取得时间真实，快速进入具体工作/角色/原件；可新建/切换/归档/恢复、快速记录，不强制所有项目集中管理。支持纯本地、共享或有工程项目；默认只显示适用能力，不强制专业组织、阶段或期限。交付：全局与项目空间统一操作；验收：4类项目切换、跨项目搜索和待处理准确定位、独立故障不阻断其他项目；不泄露跨项目私有数据。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w11；不得把源码存在当成验收。",
+        "expected": "真实跨项目待办与变化、最近对象和独立项目管理",
+        "completion": "四类项目实际切换、定位、归档恢复、故障隔离；无 Git/AI 可用，不串私有数据。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-w12",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "W12 数据、权限、容量与长期可靠性",
+        "goalId": "management-core",
+        "requirements": "复用 V0.13/0.13.1 profile、原子存储、pending 重试、固定 SHA 缓存。完成可靠依赖锁定、完整原测试修复、读写失败处理、共享历史改写/错项目/旧表单/重复命令校验、缓存损坏及权限、数据迁移与备份/恢复。现有 2000事件/900KB 边界及资产缓存无限增长需容量告警、可安全导出/清理和归档迁移设计，先保护历史；未决操作与私有对话不被清理；必要共享迁移先确认。正式发行打包可复现、错误明确，不将 Forge 挂起当成功；日常固定源码/数据目录、仅构建直接启动。验收：真实故障注入、退出重启、多项目隔离、旧数据保护、备份恢复、完整构建/全部测试/打包退出码，保持与受测 SHA 一致。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w12；不得把源码存在当成验收。",
+        "expected": "可靠依赖、异常处理、数据保护、容量和备份恢复、可复现交付",
+        "completion": "真实故障注入、长历史、权限冲突、数据恢复、完整构建/测试/正式打包；未决数据及旧原件不丢失。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "v1-gate-s1-collaboration",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "s1-collaboration",
+        "requirements": "验证真实对话接续、共享读写、冲突恢复、授权与角色换代；统一协议与操作入口。\n作为综合验收关口，具体实施由 W01–W12 承担；不阻断独立研究实施。",
+        "expected": "真实多对话、Desktop与GitHub往返及退回再提交的可核对证据。",
+        "completion": "综合关口 S1：核心、计划、组织与协作真实成果有效接受；S0 可运行基线通过。按原 C1/M2 真实场景验证两次共享往返（含退回再提交）、一次换代与并行冲突。",
+        "dependsOn": [
+          "integration-m2",
+          "v1-w01",
+          "v1-w03",
+          "v1-w04",
+          "v1-w05"
+        ],
+        "note": "依据已确认的原产品范围细化正式工作；保留原 ID、目标与历史，不提前接受。"
+      }
+    },
+    {
+      "id": "v1-gate-s2-assets",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "s2-assets",
+        "requirements": "统一现有内容、原件、成果、版本、证据及有效性关联；完善必要阅读、容量、备份与恢复。\n作为综合验收关口，具体实施由 W01–W12 承担；不阻断独立研究实施。",
+        "expected": "能够追溯、阅读、比较实际项目资产的完整使用路径。",
+        "completion": "综合关口 S2：接管、资产、阅读、成果及实验依据贯通，按真实工程/开放研究实际原件验收。容量方案由 W12 联合验证，正式交付前完成。",
+        "dependsOn": [
+          "s1-collaboration",
+          "v1-w02",
+          "v1-w06",
+          "v1-w07",
+          "v1-w08"
+        ],
+        "note": "依据已确认的原产品范围细化正式工作；保留原 ID、目标与历史，不提前接受。"
+      }
+    },
+    {
+      "id": "v1-gate-s3-product",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "s3-product",
+        "requirements": "围绕实际日常四条路径收敛整体交互、迁移与多项目管理；验证四类项目。\n作为综合验收关口，具体实施由 W01–W12 承担；不阻断独立研究实施。",
+        "expected": "V1.0 RC候选及完整综合验收证据。",
+        "completion": "综合关口 S3：整体工作空间、工程现场、多项目、可靠性通过；完整四类实际项目场景、无 P0/P1 未决。",
+        "dependsOn": [
+          "s2-assets",
+          "v1-w09",
+          "v1-w10",
+          "v1-w11",
+          "v1-w12"
+        ],
+        "note": "依据已确认的原产品范围细化正式工作；保留原 ID、目标与历史，不提前接受。"
+      }
+    },
+    {
+      "id": "v1-gate-s4-release",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "s4-release",
+        "requirements": "固定候选源码、构建依赖、EXE、框架说明、迁移回滚与实际版本；未获正式接受前不发布。\n作为综合验收关口，具体实施由 W01–W12 承担；不阻断独立研究实施。",
+        "expected": "可复现构建、实际Windows交付物及正式接受依据。",
+        "completion": "综合关口 S4：固定正式候选、完整构建及真实Windows验收、EXE/入口、依赖、使用与恢复文档。负责人正式接受、明确授权后方可正式发布。",
+        "dependsOn": [
+          "s3-product"
+        ],
+        "note": "依据已确认的原产品范围细化正式工作；保留原 ID、目标与历史，不提前接受。"
+      }
+    },
+    {
+      "id": "v1-assign-w01",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "v1-w01",
+        "responsible": "PAIS-MGR",
+        "boundary": "当前网页总管理 AI 负责前期全量审查、接口与实际实施准备；普通授权内修改候选分支，不改 main、其他项目或用户本地数据。重大设计及共享协议变化仍按治理确认。尚未声明实际开始或接受。",
+        "start": false
+      }
+    },
+    {
+      "id": "v1-assign-w04",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "v1-w04",
+        "responsible": "PAIS-MGR",
+        "boundary": "当前网页总管理 AI 负责前期全量审查、接口与实际实施准备；普通授权内修改候选分支，不改 main、其他项目或用户本地数据。重大设计及共享协议变化仍按治理确认。尚未声明实际开始或接受。",
+        "start": false
+      }
+    },
+    {
+      "id": "v1-assign-w10",
+      "at": "2026-12-08T08:55:51.172Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "v1-w10",
+        "responsible": "PAIS-MGR",
+        "boundary": "当前网页总管理 AI 负责前期全量审查、接口与实际实施准备；普通授权内修改候选分支，不改 main、其他项目或用户本地数据。重大设计及共享协议变化仍按治理确认。尚未声明实际开始或接受。",
+        "start": false
+      }
     }
   ]
 }
