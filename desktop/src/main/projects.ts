@@ -168,13 +168,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     }
     let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
     try {
-        const commit=await api(p.repo,'/git/commits/'+managementSha) as {tree?:{sha?:string}};
-        const treeSha=commit.tree?.sha;
-        if(!treeSha||!shaPattern.test(treeSha))throw new Error('无法确定管理版本的文件树');
-        const tree=await api(p.repo,'/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number}[];truncated?:boolean};
-        if(!Array.isArray(tree.tree)) throw new Error('目录索引格式无效');
-        files=tree.tree.filter(x=>x.type==='blob'&&typeof x.path==='string').map(x=>({path:x.path,size:x.size||0}));
-        filesTruncated=!!tree.truncated;
+        const observed=await assetTree(p.repo,managementSha);files=observed.files;filesTruncated=observed.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
     return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
@@ -196,4 +190,15 @@ export async function issueDiscussion(repo:string, number:number):Promise<IssueD
         if(page===5)truncated=true;
     }
     return {observedAt:new Date().toISOString(),truncated,comments};
+}
+
+/** Indexed file tree for an explicit immutable project version. */
+export async function assetTree(repo:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
+ if(!shaPattern.test(sha))throw Error('目录需要固定提交');
+ const commit=await api(repo,'/git/commits/'+sha) as {tree?:{sha?:string}};
+ const treeSha=commit.tree?.sha;if(!treeSha||!shaPattern.test(treeSha))throw Error('无法确定文件树');
+ const tree=await api(repo,'/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
+ if(!Array.isArray(tree.tree))throw Error('目录索引格式无效');
+ const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
+ return {files,truncated:!!tree.truncated};
 }
