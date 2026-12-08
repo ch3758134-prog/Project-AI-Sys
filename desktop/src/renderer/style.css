@@ -1748,3 +1748,5 @@ footer {
 .picture-work p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
 .picture-domain .v6-section{margin-top:18px}
 @media(max-width:1150px){.picture-main{grid-template-columns:1fr;gap:10px}.picture-focus{border-left:0;padding-left:0;display:grid;grid-template-columns:1fr 1fr;gap:18px}.picture-focus section+section{margin-top:0}}
+
+.picture-update{display:block!important;margin-top:5px;font-size:11px!important}
