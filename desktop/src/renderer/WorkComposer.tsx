@@ -13,14 +13,17 @@ export function WorkComposer({draft,project,state,data,save,close,view}:Props){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[req,setReq]=useState(draft.requirements);
  const stale=(view.journal?.entries.length||0)!==draft.revision||view.token!==draft.token;
  const issueOptions=data.items.filter(i=>i.kind==='work'&&i.sourceKey?.startsWith(project.repo+':issue:')&&!state.works.some(w=>w.issue===Number(i.sourceKey!.split(':').at(-1))));
+ function commandFrom(form:HTMLFormElement):Extract<Command,{kind:'work'}>{
+  const f=new FormData(form),get=(k:string)=>String(f.get(k)||'').trim(),issue=get('issue');
+  const requirement=[get('requirements'),f.has('shareSource')&&draft.source?'原件：'+draft.source:''].filter(Boolean).join('\n\n');
+  return {kind:'work',title:get('title'),goalId:get('goal'),requirements:requirement,expected:get('expected'),completion:get('completion'),dependsOn:f.getAll('depends').map(String),...(issue?{issue:Number(issue)}:{})};
+ }
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(stale||busy||view.pending||view.state!=='available')return;
-  const f=new FormData(e.currentTarget),get=(k:string)=>String(f.get(k)||'').trim(),issue=get('issue');
-  const requirement=[get('requirements'),f.has('shareSource')&&draft.source?'原件：'+draft.source:''].filter(Boolean).join('\n\n');
-  const command:Extract<Command,{kind:'work'}>={kind:'work',title:get('title'),goalId:get('goal'),requirements:requirement,expected:get('expected'),completion:get('completion'),dependsOn:f.getAll('depends').map(String),...(issue?{issue:Number(issue)}:{})};
-  setBusy(true);setError('');
+  const command=commandFrom(e.currentTarget);setBusy(true);setError('');
   try{const result=await save(draft,command);if(result!=='cancelled')close();}catch(e){setError(String(e));}finally{setBusy(false);}
  }
+ async function copy(form:HTMLFormElement){if(!form.reportValidity()||stale||view.pending)return;try{const command=commandFrom(form);await window.pais.copyText('接续项目 '+project.name+'；仓库 '+project.repo+'；管理分支 '+project.managementRef+'；索引 '+project.index+'。先回读实际管理记录及授权，仅在预期修订 '+draft.revision+'、blob '+(draft.token||'未知')+' 匹配时处理合法命令。不伪造批准或成果。\n'+JSON.stringify(command,null,2));setError('请求已复制，尚未写入共享管理记录。关闭窗口后进入总管理对话发送。');}catch(e){setError(String(e));}}
  return <div className="overlay"><form className="modal record-editor" onSubmit={submit}>
  <div className="v6-heading"><h2>新建正式工作</h2><button type="button" disabled={busy} onClick={close}>×</button></div>
  {stale&&<p className="inline-error">管理记录已更新，关闭后重新发起，以免使用旧目标或授权。</p>}{error&&<p className="inline-error">{error}</p>}
@@ -35,6 +38,6 @@ export function WorkComposer({draft,project,state,data,save,close,view}:Props){
  {project.repo&&issueOptions.length>0&&<label>原始 Issue（可选）<select name="issue" defaultValue={draft.issue||''}><option value="">不关联</option>{issueOptions.map(i=><option key={i.id} value={i.sourceKey!.split(':').at(-1)}>{i.title}</option>)}</select></label>}
  {state.works.length>0&&<details><summary>前置工作（可选）</summary>{state.works.map(w=><label className="check-row" key={w.id}><input type="checkbox" name="depends" value={w.id}/>{w.title}</label>)}</details>}
  {project.repo&&<small className="muted">确认后向当前管理分支提交正式工作，原文选区默认仅保存在本机。尚未取得写入确认时不可重复创建。</small>}
- <div className="actions"><button type="button" onClick={close} disabled={busy}>取消</button><button type="submit" className="primary" disabled={busy||stale||!!view.pending||view.state!=='available'}>{busy?'正在提交…':'建立工作'}</button></div>
+ <div className="actions"><button type="button" onClick={close} disabled={busy}>取消</button>{project.repo&&<button type="button" disabled={busy||stale||!!view.pending} onClick={e=>{const f=e.currentTarget.form;if(f)void copy(f);}}>复制网页协作请求</button>}<button type="submit" className="primary" disabled={busy||stale||!!view.pending||view.state!=='available'}>{busy?'正在提交…':'建立工作'}</button></div>
  </form></div>;
 }
