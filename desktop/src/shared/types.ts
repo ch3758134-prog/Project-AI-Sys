@@ -1,3 +1,4 @@
+import type { ReadAsset } from '../main/asset-read.ts';
 import type { Chats, ChatCommand } from './chat-routing.ts';
 import type { Command } from './management.ts';
 import type { ManagementView } from '../main/management-store.ts';
@@ -131,6 +132,8 @@ export interface Bridge {
     openLink(url: string): Promise<void>;
     copyText(text: string): Promise<void>;
     openAttachment(pid: string, id: string): Promise<void>;
+    readAttachment(pid: string, id: string): Promise<ReadAsset>;
+    readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
     associate(pid: string, name: string, candidateBranch: string, entry: string): Promise<Project[]>;
     removeAssociation(pid: string, eid: string): Promise<Project[]>;
