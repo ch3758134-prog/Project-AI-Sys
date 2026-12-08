@@ -71,8 +71,8 @@ async function init() {
                 if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
             }
         } catch(e) { return {...existing,restoreIssue:'缓存恢复失败，保留本地记录：'+String(e)}; }
-        if (existing.projectView || existing.structure) return existing;
-        // Legacy archive only supplies a historical reading reference, never live work.
+        if (existing.projectView) return existing;
+        // Existing content structure and historical understanding are independent; a structure never suppresses the historical reference. The archive is not live work.
         const archived = catalog.find(x => x.repo === project.repo && x.managementRef === project.managementRef);
         return archived ? workspaces.installView(pid, project, archived, 'archive') : existing;
     });
