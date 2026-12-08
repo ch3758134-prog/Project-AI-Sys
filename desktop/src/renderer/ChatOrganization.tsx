@@ -6,7 +6,7 @@ import type {Work} from '../shared/management.ts';
 
 type Mode='role'|'bind'|'replace'|'branch';
 type Props={project:Project;chats:Chats;works:Work[];observedRoles:string[];legacy:string;change:(rev:number,cmd:ChatCommand)=>Promise<void>;open:(role:string)=>void;openUrl:(url:string)=>void;copy:(role:string)=>void;goWork:(id:string)=>void;error?:string};
-export function ChatOrganization({project,chats,works,observedRoles,legacy,change,open,openUrl,copy,goWork,error:loadError}:Props){
+export function ChatOrganization({chats,works,observedRoles,legacy,change,open,openUrl,copy,goWork,error:loadError}:Props){
  const [mode,setMode]=useState<Mode|null>(null),[role,setRole]=useState(''),[base,setBase]=useState(0),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const roles:ChatRole[]=[...chats.roles,...[...new Set(observedRoles)].filter(id=>id&&!chats.roles.some(r=>r.id===id)).map(id=>({id,title:id,scope:'',history:[],branches:[]}))];
  const selected=roles.find(r=>r.id===role);
@@ -34,8 +34,8 @@ export function ChatOrganization({project,chats,works,observedRoles,legacy,chang
  {error&&<p className="inline-error">{error}</p>}
  {mode==='role'?<>{!role&&<label>稳定角色标识<input required name="id" placeholder="例如：研发总管理"/></label>}<label>角色名称<input name="title" required defaultValue={selected?.title||role}/></label><label>长期职责<textarea name="scope" rows={3} defaultValue={selected?.scope||''}/></label></>:<>
  <p>{selected?.title||role}</p>{mode==='bind'&&<label>显示名称<input name="title" required defaultValue={selected?.title||role}/></label>}
- <label>原对话链接<input name="url" type="url" required placeholder="https://chatgpt.com/c/…" defaultValue={mode==='bind'&&!chats.manager?legacy:''}/></label>
- <p className="v6-muted">从正在使用的 ChatGPT 对话地址栏复制地址，不使用分享链接或项目首页。</p>
+ <label>原对话链接<input name="url" type="url" required placeholder="https://chatgpt.com/c/…" defaultValue=""/></label>
+ {mode==='bind'&&legacy&&<button type="button" onClick={e=>{const input=e.currentTarget.form?.elements.namedItem('url');if(input instanceof HTMLInputElement)input.value=legacy;}}>使用原项目已保存链接</button>}<p className="v6-muted">从正在使用的 ChatGPT 对话地址栏复制地址，不使用分享链接或项目首页。</p>
  {mode==='bind'&&<label className="check-row"><input name="manager" type="checkbox" defaultChecked={!chats.manager&&roles.length===1}/>作为项目总管理对话</label>}
  {mode!=='bind'&&<label>{mode==='replace'?'换代理由':'探索目的'}<textarea name="note" required rows={2}/></label>}
  {mode==='replace'&&<><label>交接内容或实际交接记录位置<textarea name="handoff" required rows={5} placeholder="有效目标、当前工作、真实成果版本、未决问题、授权与恢复入口"/></label><p className="v6-muted">旧对话仍可阅读；此操作只更改本地默认入口，不撤销远端授权。请在原管理协议中完成实际责任交接。</p></>}
