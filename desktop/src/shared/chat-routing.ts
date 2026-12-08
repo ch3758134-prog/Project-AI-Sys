@@ -5,7 +5,7 @@ export type Chats={schema:1;revision:number;manager:string;roles:ChatRole[]};
 export type ChatCommand=
  |{kind:'role';id:string;title:string;scope:string}
  |{kind:'manager';id:string}
- |{kind:'bind'|'replace'|'branch';id:string;url:string;note:string;handoff?:string};
+ |{kind:'bind'|'replace'|'branch';id:string;url:string;note:string;handoff?:string;title?:string;manager?:boolean};
 export const emptyChats=():Chats=>({schema:1,revision:0,manager:'',roles:[]});
 function check(ok:unknown,message:string):asserts ok{if(!ok)throw Error(message);}
 function value(x:unknown,max=2000,empty=false):string{check(typeof x==='string'&&x.length<=max&&(empty||x.trim()),'必要信息缺失或过长');return x.trim();}
@@ -26,17 +26,19 @@ export function parseChats(raw:unknown):Chats{
 }
 export function changeChats(old:Chats,revision:number,cmd:ChatCommand,versionId:string,at:string):Chats{
  check(old.revision===revision,'对话关联已变化，请刷新');const next=structuredClone(old);
- const id=value(cmd.id,120),r=next.roles.find(x=>x.id===id);
+ const id=value(cmd.id,120);let r=next.roles.find(x=>x.id===id);
  switch(cmd.kind){
  case 'role':{const title=value(cmd.title,200),scope=value(cmd.scope,2000,true);if(r){r.title=title;r.scope=scope;}else next.roles.push({id,title,scope,history:[],branches:[]});break;}
  case 'manager':check(r,'先登记角色');next.manager=id;break;
  case 'bind':case 'replace':case 'branch':{
+ if(!r&&cmd.kind==='bind'){r={id,title:value(cmd.title,200),scope:'',history:[],branches:[]};next.roles.push(r);}
  check(r,'先登记角色');check(cmd.kind==='bind'?!r.current:!!r.current,'请使用对应的首次绑定或换代操作');
  const note=value(cmd.note,2000,cmd.kind==='bind'),url=chatUrl(cmd.url);
  const v:ChatVersion={id:versionId,url,at,note,parent:r.current?.id};
  if(cmd.kind==='replace'){v.handoff=value(cmd.handoff,10000);r.history.push(r.current!);r.current=v;}
  else if(cmd.kind==='branch'){r.branches.push(v);}
  else r.current=v;
+ if(cmd.manager===true&&cmd.kind==='bind')next.manager=id;
  break;}
  default:throw Error('未知对话操作');
  }
