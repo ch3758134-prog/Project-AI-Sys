@@ -1,7 +1,7 @@
 {
   "name": "project-ai-sys-desktop",
   "productName": "Project-AI-Sys",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Local project management and knowledge workbench for human-AI collaboration",
   "main": "dist/main.cjs",
   "private": true,
@@ -24,7 +24,8 @@
     "react-dom": "19.1.1",
     "monaco-editor": "0.52.2",
     "react-markdown": "10.1.0",
-    "remark-gfm": "4.0.1"
+    "remark-gfm": "4.0.1",
+    "pdfjs-dist": "6.5.438"
   },
   "devDependencies": {
     "@electron-forge/cli": "7.10.2",
