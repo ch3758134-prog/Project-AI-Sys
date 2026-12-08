@@ -2,6 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session,
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { selectProfile, prepareProfile } from './profile.ts';
 import { Projects, document, issueDiscussion } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
@@ -46,11 +47,12 @@ async function init() {
     } });
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
-    const store = new Projects(path.join(app.getPath('userData'), 'workspace'));
+    const profile = prepareProfile(app.getPath('userData'));
+    const store = new Projects(profile.workspace);
     await store.load();
-    const workspaces = new Workspaces(path.join(app.getPath('userData'), 'workspace'));
+    const workspaces = new Workspaces(profile.workspace);
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
-    const management = new ManagementStore(path.join(app.getPath('userData'),'workspace'));
+    const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
     register('chatsChange',async(pid,revision,command)=>{store.project(pid);return chats.change(pid,revision,command);});
@@ -155,17 +157,27 @@ async function init() {
         return issueDiscussion(p.repo,n);
     }, false);
     register('document', async (pid, sha, file) => { const repo = store.project(pid).repo; return documents.read(repo, sha, file, () => document(repo, sha, file)); });
-    win = new BrowserWindow({ width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
+    win = new BrowserWindow({ title: 'Project-AI-Sys · '+app.getPath('userData'), width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
+    win.on('page-title-updated', e=>e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
     win.webContents.on('will-attach-webview', e => e.preventDefault());
     win.on('closed', () => { win = null; });
     await win.loadURL(origin + '/index.html');
 }
-if (!app.requestSingleInstanceLock())
-    app.quit();
-else {
-    app.on('second-instance', () => { win?.focus(); });
-    app.whenReady().then(init).catch(e => { dialog.showErrorBox('启动失败', String(e)); app.quit(); });
-    app.on('window-all-closed', () => app.quit());
+try {
+    const profile = selectProfile(app.getPath('appData'), process.argv);
+    app.setPath('userData', profile.root);
+    app.setPath('sessionData', profile.root);
+    if(app.getPath('userData')!==profile.root||app.getPath('sessionData')!==profile.root)throw Error('无法确认实际数据路径，已停止启动');
+    console.info('[Project-AI-Sys] userData: '+profile.root);
+    if (!app.requestSingleInstanceLock()) app.quit();
+    else {
+        app.on('second-instance', () => { win?.focus(); });
+        app.whenReady().then(init).catch(e => { dialog.showErrorBox('启动失败', String(e)); app.quit(); });
+        app.on('window-all-closed', () => app.quit());
+    }
+} catch(e) {
+    dialog.showErrorBox('数据目录错误',String(e));
+    app.exit(1);
 }
