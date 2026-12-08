@@ -3,6 +3,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { parsePlan } from '../shared/project-plan.ts';
+import { observePlan } from '../shared/plan-observation.ts';
 import { parseStructure, mergeStructure } from '../shared/project-structure.ts';
 import { observeIssue, newerObservation } from '../shared/project-assets.ts';
 import { parseProjectView } from '../shared/project-view.ts';
@@ -22,6 +24,11 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            if(value.plan){
+                const p=value.plan;
+                if(!['available','absent','failed'].includes(p.state)||!p.observedAt||!Number.isFinite(Date.parse(p.observedAt))||p.value&&!/^[a-f0-9]{40}$/.test(p.sha||'')||p.state==='available'&&!p.value)throw Error('项目计划缓存格式无效，保留原文件');
+                if(p.value)p.value=parsePlan(p.value);
+            }
             if(value.structure){const v=value.structure;if(!/^[a-f0-9]{40}$/.test(v.sha)||!Number.isFinite(Date.parse(v.observedAt)))throw Error('项目结构版本无效');v.value=parseStructure(v.value,v.value.repo,v.value.managementRef);}
             if (value.projectView) {
                 const stored = value.projectView;
@@ -114,6 +121,7 @@ export class Workspaces {
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md', managementRef?:string): Promise<Workspace> {
         const w = await this.load(id);
         if(!Number.isFinite(Date.parse(s.at))||!(/^[a-f0-9]{40}$/.test(s.managementSha)))throw new Error('远端观测时间或版本无效');
+        if(s.plan&&managementRef)w.plan=observePlan(w.plan,s.plan,repo,managementRef,s.managementSha,s.at);
         if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,managementRef||s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
         const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
