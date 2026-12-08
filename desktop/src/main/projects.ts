@@ -36,6 +36,15 @@ export class Projects {
     private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
+    async setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>{
+        const p=this.project(pid);if(!p.repo)throw Error('本地项目没有共享仓库');
+        if(!Array.isArray(engines)||!Array.isArray(receipts)||engines.length>100||receipts.length>100)throw Error('远端资源登记格式无效');
+        const name=(v:unknown)=>{if(typeof v!=='string'||!v.trim()||v.length>120)throw Error('资源名称无效');return v.trim();};
+        const checkedEngines=engines.map(e=>{if(!e||typeof e.branch!=='string'||!validBranch(e.branch))throw Error('工程分支无效');validateRelative(e.entry,true);return {name:name(e.name),branch:e.branch,entry:e.entry};});
+        const checkedReceipts=receipts.map(r=>{if(!r||typeof r.branch!=='string'||!validBranch(r.branch)||typeof r.engineeringBranch!=='string'||r.engineeringBranch&&!checkedEngines.some(e=>e.branch===r.engineeringBranch))throw Error('回执分支或工程关联无效');validateRelative(r.path);return {name:name(r.name),branch:r.branch,path:r.path,engineeringBranch:r.engineeringBranch};});
+        if(new Set(checkedEngines.map(e=>e.branch)).size!==checkedEngines.length||new Set(checkedReceipts.map(r=>r.name)).size!==checkedReceipts.length||new Set(checkedReceipts.map(r=>r.branch+'\n'+r.path)).size!==checkedReceipts.length)throw Error('重复登记资源');
+        await this.save(this.records.map(x=>x.id===pid?{...x,remoteEngines:checkedEngines,receipts:checkedReceipts}:x));return this.list();
+    }
     async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
         throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
         throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,engines:[...x.engines,engine]}:x)); return this.list(); }
@@ -139,7 +148,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     for (const m of p.remoteEngines) {
         try {
             const sha = await head(p.repo, m.branch);
-            await document(p.repo, sha, m.entry);
+            if(m.entry){const observed=await assetTree(p.repo,sha);if(!observed.files.some(f=>f.path===m.entry))throw Error(observed.truncated?'索引不完整，未核对工程入口':'该版本不存在工程入口');}
             const detail = await api(p.repo, '/commits/' + sha) as {
                 commit: {
                     message: string;
@@ -160,7 +169,8 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
                 throw new Error('回执格式无效');
             const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
             const codeRef = matches.at(-1) ?? null, actual = engines.find(m => m.branch === r.engineeringBranch)?.sha;
-            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence: v.sequence, aligned: actual && codeRef ? actual === codeRef : null });
+            const artifactPaths:string[]=[];if(Array.isArray(v.artifacts))for(const raw of v.artifacts.slice(0,100)){const f=typeof raw==='string'?raw:raw?.path;if(typeof f==='string'){try{validateRelative(f);artifactPaths.push(f);}catch{/* untrusted receipt path is not opened */}}}
+            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence: v.sequence, aligned: actual && codeRef ? actual === codeRef : null,worker:typeof v.worker==='string'?v.worker.slice(0,120):undefined,assignment:typeof v.assignment==='string'?v.assignment.slice(0,120):undefined,epoch:Number.isSafeInteger(v.epoch)&&v.epoch>0?v.epoch:undefined,revision:Number.isSafeInteger(v.revision)&&v.revision>0?v.revision:undefined,state:['active','blocked','awaiting_decision','submitted'].includes(v.state)?v.state:undefined,recordedAt:typeof v.recorded_at==='string'&&Number.isFinite(Date.parse(v.recorded_at))?v.recorded_at:undefined,artifactPaths });
         }
         catch (e) {
             receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
