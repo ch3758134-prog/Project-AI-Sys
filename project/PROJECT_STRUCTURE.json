@@ -11,7 +11,10 @@
         "desktop/docs/PRODUCT_MANAGEMENT_RESEARCH.md",
         "desktop/docs/PRODUCT_BUSINESS_DESIGN.md",
         "desktop/docs/WORKSPACE_REDESIGN.md",
-        "project/requirements/BASELINE.md"
+        "project/requirements/BASELINE.md",
+        "project/research/controlled-autonomy-lifecycle.md",
+        "project/design/MANAGEMENT_CONTRACT_M1.md",
+        "project/PROJECT_PLAN.json"
       ]
     },
     {
