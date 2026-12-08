@@ -5,7 +5,7 @@ import {CodeView} from './CodeView';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
-type Props={identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number};
+type Props={identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;before?:{identity:string;load:()=>Promise<ReadAsset>}};
 
 /** Inert, offline static preview. It retains inline style and vector drawings,
  * but no script, form, external resource or privileged navigation is allowed. */
@@ -33,7 +33,9 @@ function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string
  useEffect(()=>{const blob=new Blob([new Uint8Array(bytes)],{type:mime}),value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[bytes,mime]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button onClick={()=>setZoom(z=>Math.max(25,z-25))}>−</button><span>{zoom}%</span><button onClick={()=>setZoom(z=>Math.min(400,z+25))}>＋</button><button onClick={()=>setZoom(100)}>适合窗口</button></div><div className="asset-image-scroll">{url&&<img alt={name} src={url} style={{width:zoom===100?'auto':zoom+'%',maxWidth:zoom===100?'100%':'none'}}/>}</div></div>;
 }
-export function AssetView({identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine}:Props){
+export function AssetView({identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,before}:Props){
+ const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
+ useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live)setAsset(value);}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
  if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links"><button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
@@ -41,6 +43,6 @@ export function AssetView({identity,name,source,load,onError,follow,excerpt,open
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
  return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name}</strong><span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span>{openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}</div>
- {asset.kind==='pdf'?<Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} onExcerpt={quote}/></Suspense>:asset.kind==='image'?<ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>:asset.kind==='code'?<CodeView source={asset.source} identity={key} line={initialLine}/>:asset.kind==='html'?<HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote}/>:<Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote}/>}
+ {before?<>{compareError?<p className="inline-error">{compareError}</p>:!old?<p className="v6-muted">正在读取比较版本…</p>:asset.kind==='code'&&old.kind==='code'&&'source' in asset&&'source' in old?<><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>:<p>仅同一源码的明确版本支持差异对照。</p>}</>:asset.kind==='pdf'?<Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} onExcerpt={quote}/></Suspense>:asset.kind==='image'?<ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>:asset.kind==='code'?<CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>:asset.kind==='html'?<HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote}/>:'source' in asset?<Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote}/>:null}
  </div>;
 }
