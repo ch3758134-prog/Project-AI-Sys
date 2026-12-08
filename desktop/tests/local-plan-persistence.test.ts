@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {Workspaces} from '../src/main/workspace.ts';
+import {newItem} from '../src/shared/workspace.ts';
+import {projectProgress} from '../src/shared/project-plan.ts';
+
+test('local plan and records persist together through reopening, completion and archival',async t=>{
+    const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-local-plan-'));
+    t.after(()=>fs.rm(root,{recursive:true,force:true}));
+    let store=new Workspaces(root);
+    let w=await store.put('p',{...newItem('work'),title:'调查',body:'实际调查结果'});
+    const workId=w.items[0].id;
+    w=await store.manageLocalPlan('p','项目',0,{kind:'define',purpose:'完成报告',scope:'史料调查',owner:'本人',constraints:[]});
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'goal',title:'专题',expected:'结论',criteria:[{description:'核对原件'}],dependsOn:[],workIds:[workId]});
+    const g=w.localPlan!.value.goals[0];
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'focus',ids:[g.id]});
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'lifecycle',target:'active',reason:'批准'});
+    await assert.rejects(store.remove('p',workId),/目标关联/);
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'review',goalId:g.id,criterionId:g.criteria[0].id,result:'met',itemId:workId,reason:'核对实际内容'});
+    const revision=w.localPlan!.revision;
+    store=new Workspaces(root);w=await store.load('p');
+    assert.equal(w.localPlan?.revision,revision);assert.equal(w.items[0].id,workId);
+    assert.equal(w.localPlan?.events.at(-1)?.record?.body,'实际调查结果');
+    await assert.rejects(store.manageLocalPlan('p','项目',revision-1,{kind:'focus',ids:[]}),/计划已变化/);
+    w=await store.manageLocalPlan('p','项目',revision,{kind:'accept',goalId:g.id,reason:'接受'});
+    assert.equal(projectProgress(w.localPlan!.value)[0].status,'accepted');
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'lifecycle',target:'ended',outcome:'completed',reason:'目标达成'});
+    await assert.rejects(store.put('p',{...newItem('work'),title:'不允许新增'}),/项目已结束/);
+    w=await store.manageLocalPlan('p','项目',w.localPlan!.revision,{kind:'lifecycle',target:'archived',reason:'归档'});
+    assert.equal(w.archived,true);assert.equal((await new Workspaces(root).load('p')).localPlan?.lifecycle,'archived');
+    await assert.rejects(store.update('p','',false),/生命周期/);
+});
