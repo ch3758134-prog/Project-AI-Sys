@@ -4,6 +4,8 @@ import { randomUUID } from 'node:crypto';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
+import { parsePlan } from '../shared/project-plan.ts';
+import type { PlanObservation } from '../shared/plan-observation.ts';
 import { parseStructure } from '../shared/project-structure.ts';
 import type { ProjectStructure } from '../shared/project-structure.ts';
 import { parseProjectView } from '../shared/project-view.ts';
@@ -83,6 +85,15 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     } catch (e) {
         if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
     }
+    let plan:PlanObservation;
+    try {
+        const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'))).text));
+        if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
+        plan={kind:'available',value};
+    }catch(e){
+        plan=String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};
+        if(plan.kind==='failed')errors.push('项目计划：'+plan.reason);
+    }
     let structure: ProjectStructure | undefined;
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
     try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'))).text),p.repo,p.managementRef); }
@@ -103,7 +114,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
     }
     const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, statusPath), issuePages()]);
-    if (!structure && !projectView && !index && !status && !Array.isArray(issuesRaw))
+    if (plan.kind!=='available' && !structure && !projectView && !index && !status && !Array.isArray(issuesRaw))
         throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
@@ -165,7 +176,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         filesTruncated=!!tree.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
-    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
+    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */
