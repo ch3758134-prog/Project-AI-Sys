@@ -1,3 +1,4 @@
+import type { Chats, ChatCommand } from './chat-routing.ts';
 import type { Command } from './management.ts';
 import type { ManagementView } from '../main/management-store.ts';
 import type { PlanCommand } from './local-plan.ts';
@@ -111,6 +112,9 @@ export type RemoteSnapshot = {
 };
 export type IssueDiscussion = { observedAt:string; truncated:boolean; comments:{id:number;author:string;body:string;createdAt:string;updatedAt:string;url:string}[] };
 export interface Bridge {
+    chatsRead(pid:string):Promise<Chats>;
+    chatsChange(pid:string,revision:number,command:ChatCommand):Promise<Chats>;
+    openChat(url:string):Promise<void>;
     projects(): Promise<Project[]>;
     workspace(pid: string): Promise<Workspace>;
     managementRead(pid:string,refresh:boolean):Promise<ManagementView>;
