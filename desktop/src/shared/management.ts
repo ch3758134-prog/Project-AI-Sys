@@ -52,7 +52,7 @@ export function replay(j:Journal):State{
   check(s.definition||c.kind==='define','先定义项目');
   check(!['ended','archived'].includes(s.lifecycle)||c.kind==='lifecycle','项目已结束，请先恢复');
   switch(c.kind){
-   case 'define':owner();str(c.purpose);str(c.scope);str(c.success);str(c.owner);str(c.constraints,true);if(s.definition){for(const g of s.goals){g.evaluations=[];invalidate(g);}if(s.lifecycle==='active')s.lifecycle='paused';}s.definition={...c};break;
+   case 'define':if(s.definition)owner();else manager();str(c.purpose);str(c.scope);str(c.success);str(c.owner);str(c.constraints,true);if(s.definition){for(const g of s.goals){g.evaluations=[];invalidate(g);}if(s.lifecycle==='active')s.lifecycle='paused';}s.definition={...c};break;
    case 'goal':{manager();const old=c.id?goal(c.id):undefined;if(old)owner();str(c.title);str(c.expected);const conditions=arr(c.conditions,x=>str(x));check(conditions.length&&new Set(conditions).size===conditions.length,'需要明确且不重复的接受条件');const g:Goal={id:old?.id||e.id,title:c.title,expected:c.expected,conditions,dependsOn:ids(c.dependsOn),evaluations:[]};if(old)s.goals=s.goals.map(x=>x.id===old.id?g:x);else s.goals.push(g);acyclic(s.goals);break;}
    case 'focus':manager();s.focus=ids(c.ids);s.focus.forEach(goal);break;
    case 'work':manager();goal(c.goalId);str(c.title);str(c.requirements);str(c.expected);str(c.completion);if(c.issue!==undefined)check(Number.isSafeInteger(c.issue)&&c.issue>0&&!s.works.some(w=>w.issue===c.issue),'Issue 编号无效或已关联');s.works.push({id:e.id,title:c.title,goalId:c.goalId,requirements:c.requirements,expected:c.expected,completion:c.completion,issue:c.issue,dependsOn:ids(c.dependsOn),responsible:'',boundary:'',state:'planned',note:''});acyclic(s.works);break;
