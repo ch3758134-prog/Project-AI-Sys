@@ -1,5 +1,5 @@
 /** Shared project structure: references to real assets, never another task ledger. */
-export type ScopeNode={id:string;title:string;parent?:string;issues:number[];documents:string[]};
+export type ScopeNode={id:string;title:string;parent?:string;issues:number[];documents:string[];workIds?:string[]};
 export type ProjectStructure={schema:'project-ai-sys/structure/1';repo:string;managementRef:string;nodes:ScopeNode[]};
 export type StoredStructure={value:ProjectStructure;sha:string;observedAt:string};
 function record(x:unknown):Record<string,unknown>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('项目结构对象无效');return x as Record<string,unknown>;}
@@ -15,7 +15,8 @@ export function parseStructure(input:unknown,repo:string,ref:string):ProjectStru
     const nodes:ScopeNode[]=v.nodes.map(x=>{
         const n=record(x);
         if(!Array.isArray(n.issues)||n.issues.length>500||n.issues.some(i=>!Number.isSafeInteger(i)||i<1)||!Array.isArray(n.documents)||n.documents.length>500)throw Error('内容关联无效');
-        return {id:id(n.id),title:text(n.title),parent:n.parent===undefined?undefined:id(n.parent),issues:[...new Set(n.issues as number[])],documents:[...new Set(n.documents.map(documentPath))]};
+        if(n.workIds!==undefined&&(!Array.isArray(n.workIds)||n.workIds.length>500))throw Error('正式工作关联无效');
+        return {id:id(n.id),title:text(n.title),parent:n.parent===undefined?undefined:id(n.parent),issues:[...new Set(n.issues as number[])],documents:[...new Set(n.documents.map(documentPath))],...(n.workIds===undefined?{}:{workIds:[...new Set(n.workIds.map(id))]})};
     });
     const byId=new Map(nodes.map(n=>[n.id,n]));
     if(byId.size!==nodes.length)throw Error('内容 ID 重复');
