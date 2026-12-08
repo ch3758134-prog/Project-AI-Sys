@@ -12,7 +12,7 @@ async function pageText(doc:PDFDocumentProxy,page:number){
  const content=await (await doc.getPage(page)).getTextContent();
  return content.items.map(item=>'str' in item?item.str+(item.hasEOL?'\n':' '):'').join('').trim();
 }
-export default function PdfReader({bytes,identity,onExcerpt}:{bytes:Uint8Array;identity:string;onExcerpt?:(quote:string,location:string)=>void}){
+export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:Uint8Array;identity:string;initialPage?:number;onExcerpt?:(quote:string,location:string)=>void}){
  const [doc,setDoc]=useState<PDFDocumentProxy>(),[error,setError]=useState(''),[pageError,setPageError]=useState(''),[page,setPage]=useState(1),[scale,setScale]=useState(1.2);
  const [outline,setOutline]=useState<OutlineEntry[]>([]),[outlineOpen,setOutlineOpen]=useState(false),[text,setText]=useState(''),[textOpen,setTextOpen]=useState(false);
  const [query,setQuery]=useState(''),[hits,setHits]=useState<Hit[]>([]),[searching,setSearching]=useState(false),[searched,setSearched]=useState(false),[scanned,setScanned]=useState(0),[searchError,setSearchError]=useState('');
@@ -23,7 +23,7 @@ export default function PdfReader({bytes,identity,onExcerpt}:{bytes:Uint8Array;i
   const base=new URL('./pdf-assets/',document.baseURI);
   const task=getDocument({data:new Uint8Array(bytes),cMapUrl:new URL('cmaps/',base).href,cMapPacked:true,standardFontDataUrl:new URL('standard_fonts/',base).href,useWorkerFetch:false,useWasm:false,disableWorkerRendering:true,enableXfa:false,maxImageSize:32000000,stopAtErrors:true});
   void task.promise.then(async d=>{
-   if(!live)return;setDoc(d);setPage(Math.min(d.numPages,Math.max(1,Math.floor(position(key,1)))));setScale(Math.max(.5,Math.min(3,position(key+'.scale',1.2))));
+   if(!live)return;setDoc(d);setPage(Math.min(d.numPages,Math.max(1,Math.floor(initialPage||position(key,1)))));setScale(Math.max(.5,Math.min(3,position(key+'.scale',1.2))));
    try{
     const entries:OutlineEntry[]=[];
     async function walk(nodes:NonNullable<Awaited<ReturnType<PDFDocumentProxy['getOutline']>>>,depth:number){
