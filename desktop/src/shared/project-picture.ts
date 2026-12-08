@@ -3,7 +3,7 @@ import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
-export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[]};
+export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work};
 export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string};
 const fullSha=/^[a-f0-9]{40}$/;
 function issueNumber(url:string|undefined,repo:string):number|undefined{
@@ -36,9 +36,10 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
    if(!w.issue)return false;
    return !!n?.issues.includes(w.issue)||d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
   });
+  d.latest=d.works.filter(w=>w.progress&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
  }
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
- const observed:Record<string,string>={};
+ const observed:Record<string,string>=Object.create(null);
  if(snapshot){
   if(fullSha.test(snapshot.managementSha))observed[p.managementRef]=snapshot.managementSha;
   for(const e of snapshot.engines)if(!e.error&&fullSha.test(e.sha))observed[e.branch]=e.sha;
@@ -54,5 +55,5 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  if(!view)return '';
  const chosen=picture.domains.filter(d=>manager||d.works.some(w=>w.id===workId||w.responsible===role));
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
- return ['项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）',cap(view.summary),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+ return ['项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）',cap(view.summary),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 }
