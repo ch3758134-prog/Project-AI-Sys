@@ -44,3 +44,10 @@ test('review identity cannot be reused to silently change evidence or conclusion
     const q=parsePlan({...raw,goals:[{...goal,assessments:[{...review,reason:'不同的评价'}]},next]});
     assert.throws(()=>checkPlanRevision(p,q),/新评价/);
 });
+test('new upstream acceptance does not automatically restore a dependent acceptance',()=>{
+    const accepted={...goal,assessments:[review],acceptance:{decisionRef:ref,reviewIds:['r1']}};
+    const dependent={...accepted,id:'g2',dependsOn:['g1'],acceptance:{...accepted.acceptance,prerequisiteDecisions:{g1:ref}}};
+    assert.equal(projectProgress(parsePlan({...raw,goals:[accepted,dependent]}))[1].status,'accepted');
+    const renewed={...accepted,acceptance:{...accepted.acceptance,decisionRef:ref.replace(/a{40}$/,'b'.repeat(40))}};
+    assert.equal(projectProgress(parsePlan({...raw,goals:[renewed,dependent]}))[1].status,'decision_outdated');
+});
