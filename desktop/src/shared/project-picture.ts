@@ -1,0 +1,58 @@
+import type {Project,RemoteSnapshot} from './types.ts';
+import type {Workspace,Item} from './workspace.ts';
+import type {State,Work} from './management.ts';
+import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
+
+export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[]};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string};
+const fullSha=/^[a-f0-9]{40}$/;
+function issueNumber(url:string|undefined,repo:string):number|undefined{
+ const prefix='https://github.com/'+repo+'/issues/';
+ if(!repo||!url?.startsWith(prefix))return;
+ const n=Number(url.slice(prefix.length));return Number.isSafeInteger(n)&&n>0&&url===prefix+n?n:undefined;
+}
+function addSource(list:ViewSource[],source:ViewSource){if(!list.some(s=>s.id===source.id||!!source.url&&s.url===source.url||!!source.itemId&&s.itemId===source.itemId))list.push(source);}
+export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:RemoteSnapshot|null):Picture{
+ const stored=data.projectView,v=stored?.value;
+ const view=v&&v.repo===p.repo&&v.managementRef===p.managementRef&&(p.repo||v.project===p.name)?stored:undefined;
+ const structure=data.structure?.value,shared=structure?.repo===p.repo&&structure.managementRef===p.managementRef?structure.nodes:[];
+ const topics=view?.value.topics||[],sources=view?.value.sources||[];
+ const domains:Domain[]=shared.map(n=>({route:'topic:'+n.id,title:n.title,parent:n.parent?'topic:'+n.parent:'',topic:topics.find(t=>t.id===n.id),works:[],records:[],sources:[],actions:[]}));
+ for(const t of topics)if(!domains.some(d=>d.route==='topic:'+t.id))domains.push({route:'topic:'+t.id,title:t.title,parent:t.parent?'topic:'+t.parent:'',topic:t,works:[],records:[],sources:[],actions:[]});
+ for(const i of data.items.filter(i=>i.kind==='area'))domains.push({route:'area:'+i.id,title:i.title,parent:i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'',area:i,works:[],records:[],sources:[],actions:[]});
+ // Imported historical trees and current trees may have different ancestry.
+ // Keep current structure authoritative; detach dangling or cyclic older links.
+ for(const d of domains){
+  const seen=new Set([d.route]);let parent=d.parent;
+  while(parent){const node=domains.find(x=>x.route===parent);if(!node||seen.has(parent)){d.parent='';break;}seen.add(parent);parent=node.parent;}
+ }
+ for(const d of domains){
+  const n=shared.find(n=>'topic:'+n.id===d.route);
+  for(const id of d.topic?.evidence||[]){const src=sources.find(s=>s.id===id);if(src)addSource(d.sources,src);}
+  if(n&&data.structure&&fullSha.test(data.structure.sha))for(const file of n.documents)addSource(d.sources,{id:'file:'+data.structure.sha+':'+encodeURIComponent(file),title:file,url:'https://github.com/'+p.repo+'/blob/'+data.structure.sha+'/'+file.split('/').map(encodeURIComponent).join('/')});
+  d.actions=(view?.value.actions||[]).filter(a=>'topic:'+a.topic===d.route);
+  d.records=data.items.filter(i=>i.kind!=='area'&&(i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'')===d.route);
+  d.works=(s?.works||[]).filter(w=>{
+   if(!w.issue)return false;
+   return !!n?.issues.includes(w.issue)||d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
+  });
+ }
+ const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
+ const observed:Record<string,string>={};
+ if(snapshot){
+  if(fullSha.test(snapshot.managementSha))observed[p.managementRef]=snapshot.managementSha;
+  for(const e of snapshot.engines)if(!e.error&&fullSha.test(e.sha))observed[e.branch]=e.sha;
+  for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error&&fullSha.test(r.head))observed[matches[0].branch]=r.head;}
+ }
+ const basis=view?.value.basis||[],changed=basis.filter(b=>!!observed[b.ref]&&observed[b.ref]!==b.sha).map(b=>b.ref),unknown=basis.filter(b=>!observed[b.ref]).map(b=>b.ref);
+ const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
+ return {view,domains,unassigned,changed,unknown,label};
+}
+export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
+export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string):string{
+ const view=picture.view?.value;
+ if(!view)return '';
+ const chosen=picture.domains.filter(d=>manager||d.works.some(w=>w.id===workId||w.responsible===role));
+ const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
+ return ['项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）',cap(view.summary),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+}
