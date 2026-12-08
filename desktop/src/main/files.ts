@@ -25,9 +25,9 @@ export async function scoped(root: string, relative: string): Promise<string> {
         throw new Error('路径超出工程范围');
     return actual;
 }
-export function decodeSource(relative: string, bytes: Buffer): Source {
-    if (bytes.length > 2 * 1024 * 1024)
-        throw new Error('文件超过 2 MiB 阅读上限，请用 IDE 打开');
+export function decodeSource(relative: string, bytes: Buffer, maxBytes = 2 * 1024 * 1024): Source {
+    if (bytes.length > maxBytes)
+        throw new Error('文件超过阅读上限，请打开原件');
     let encoding = 'UTF-8', text: string;
     const warnings: string[] = [];
     if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
