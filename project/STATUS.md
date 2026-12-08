@@ -1,5 +1,20 @@
 # 当前研发状态
 
+## V1.0 全范围实施：关联事务、版本证据与数据保护（2026-12-08）
+延续原实施合同 W01–W12，不新建范围、不改变正式管理记录的实施中状态、不接受 S0–S4。实际源码候选 c6bf5d3c23a89dc674ffe5132daee98782723688。
+
+- 2e1dee48dd52151444ce1bd736c90733c7bb1cd3：正式工作创建前在主进程持久化本机对象关联，按真实事件 ID 分组恢复；远端结果未确认时保留选区和关系，不按标题猜测。新增固定提交私库原件认证回退，凭据只交 GitHub API，不跟随重定向。
+- 5cebf9f0aa8da1ae8f5de32b39951153bf586f0d：本地正文修订与产品版本分离，修改前保存历史原文、引用确切记录时间，阅读器可读取该历史，缺失历史时不以当前正文冒充。旧版已经丢失的正文不能重建。
+- c6bf5d3c23a89dc674ffe5132daee98782723688：全局数据备份入口、选定目录的独立备份与恢复副本，文件大小和 SHA-256 清单，拒绝越界和符号链接；不覆盖当前 profile、不复制 Chromium 凭据或外部原件；备份期间等待已有非串行缓存操作。未自动切换当前 profile，恢复副本通过已有显式数据目录启动参数检查。
+
+实际隔离验证：Node v22.16.0，23/23 通过（work-context 8、asset-read 9、record-history 2、profile-backup 4），真实临时文件系统与注入 HTTP 传输。源码/测试 Git blob SHA 回读：
+- work-context.ts / work-context.test.ts：9aac1c7a459328e1892931145545f41161b380d7 / ed6dda777df04dcda901bed40d15a0334640d9c1
+- asset-read.ts / asset-read.test.ts：b61e5f9f10bedbd56587abe77807ece22236a4b8 / 2c61507e5f0f2b89475b9a2915fbeaddcd38f705
+- record-history.ts / record-history.test.ts：56810166c0172a53a9736078163aa3fe968c9139 / d2758a98bbc293ff5bb08deb419f6d8a9d0afdb2
+- profile-backup.ts / profile-backup.test.ts：05515def74acc6b89080539918d23890ad6803aa / 243ecc6289ac19985800306e677e4c1d51ddf267
+
+仍未关闭：完整依赖安装、全量 typecheck/build/test、Windows 渲染及真实恢复启动（当前容器 GitHub/npm DNS 不通）；真实共享事务往返、私库真实认证、未确认关联最终拒绝后的显式处置、容量清理归档、四类真实项目与多会话协作、全部布局及资产评价/工程保护集成验证。此次未修改专业 Skill 库、其他业务项目或 main，未发布新版本。23 项核心回归不能作为整机验收或全范围完成证据。
+
 ## V1.0 全范围实施中的首批统一工作空间（2026-12-08）
 实际源码与测试提交：960b6af206633de8fc85bbda12a9be3f2ae9f91c。正式记录已追加 W01–W12 开展事件（32→44），全部为实施中、未提交或接受，S0–S4 原关口继续生效。此处记录实现证据而非新计划或新产品版本。
 
