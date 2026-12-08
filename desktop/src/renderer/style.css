@@ -1698,3 +1698,9 @@ footer {
 .m4-plan-note{white-space:pre-wrap;overflow-wrap:anywhere;color:#475569;margin:6px 0 10px}
 .m4-priority-edit{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #e5e9ef}
 .m4-priority-edit>span{flex:1;min-width:0;overflow-wrap:anywhere}
+
+.m5-review .m2-caption{margin:5px 0 10px}
+.m5-detail{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.m5-invalid{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #e2e6ed}
+.m5-invalid>strong{color:#8a5627;font-size:13px}
+.m5-review details>summary{cursor:pointer;font-weight:500}
