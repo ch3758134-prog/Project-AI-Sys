@@ -8,10 +8,12 @@ import {append,parseJournal,sameHistory} from '../shared/management.ts';
 import type {Command,Journal,Entry} from '../shared/management.ts';
 import {validRepo,validBranch} from './git.ts';
 
-export type ManagementView={state:'available'|'missing'|'failed';journal?:Journal;token?:string;error?:string;observedAt?:string};
+export type PendingWrite={baseToken?:string;proposal:Journal};
+export type ManagementView={pending?:PendingWrite;state:'available'|'missing'|'failed';journal?:Journal;token?:string;error?:string;observedAt?:string};
 const run=promisify(execFile);
 const sha=/^[a-f0-9]{40}$/;
 const limit=900000;
+export type ManagementTransport={credential:()=>Promise<string|undefined>;request:(endpoint:string,token?:string,body?:unknown)=>Promise<Response>};
 async function credential():Promise<string|undefined>{
  try{const r=await run('gh',['auth','token','--hostname','github.com'],{timeout:5000,windowsHide:true,maxBuffer:8192});const t=r.stdout.trim();return t&&!/\s/.test(t)?t:undefined;}catch{return undefined;}
 }
@@ -25,48 +27,78 @@ async function request(endpoint:string,token?:string,body?:unknown){
 }
 export class ManagementStore{
  private readonly root:string;
- constructor(root:string){this.root=root;}
+ private readonly transport:ManagementTransport;
+ constructor(root:string,transport:ManagementTransport={credential,request}){this.root=root;this.transport=transport;}
  private file(p:Project){if(!/^[A-Za-z0-9_-]{1,120}$/.test(p.id))throw Error('项目身份无效');return path.join(this.root,p.id+'.management.json');}
- private async cache(p:Project):Promise<ManagementView>{try{const v=JSON.parse(await fs.readFile(this.file(p),'utf8')) as ManagementView;if(v.journal){v.journal=parseJournal(v.journal);this.identity(p,v.journal);}return v;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return {state:'missing'};throw e;}}
+ private async cache(p:Project):Promise<ManagementView>{try{const v=JSON.parse(await fs.readFile(this.file(p),'utf8')) as ManagementView;if(!v||!['available','missing','failed'].includes(v.state)||v.state==='available'&&!v.journal||v.state==='missing'&&v.journal)throw Error('管理缓存格式无效，保留原文件');if(v.journal){v.journal=parseJournal(v.journal);this.identity(p,v.journal);if(typeof v.token!=='string'||!v.token)throw Error('管理缓存版本缺失');}if(v.pending){const n=v.pending;n.proposal=parseJournal(n.proposal);this.identity(p,n.proposal);if(!p.repo||n.baseToken!==v.token||n.proposal.entries.length!==(v.journal?.entries.length||0)+1||v.journal&&!sameHistory(v.journal,n.proposal))throw Error('待核对的共享操作无效，保留原文件');}return v;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return {state:'missing'};throw e;}}
  private identity(p:Project,j:Journal){if(p.repo?j.source?.repo!==p.repo||j.source?.ref!==p.managementRef:!!j.source||j.projectId!==p.id)throw Error('管理记录与登记项目不符');}
  private async save(p:Project,v:ManagementView){await fs.mkdir(this.root,{recursive:true});const f=this.file(p),t=f+'.'+randomUUID()+'.tmp';try{await fs.writeFile(t,JSON.stringify(v,null,2),{flag:'wx'});await fs.rename(t,f);}finally{await fs.rm(t,{force:true});}return v;}
  private async remote(p:Project,token?:string):Promise<ManagementView>{
-  const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await request(endpoint+'?ref='+encodeURIComponent(p.managementRef),token);
-  if(r.status===404){const branch=await request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');return {state:'missing',observedAt:new Date().toISOString()};}
+  const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await this.transport.request(endpoint+'?ref='+encodeURIComponent(p.managementRef),token);
+  if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error('GitHub HTTP '+r.status);
-  const v=await r.json() as {sha:string;content:string;encoding:string;size:number};
-  if(v.encoding!=='base64'||!sha.test(v.sha)||typeof v.content!=='string'||v.size>limit)throw Error('管理记录格式或大小无效');
+  const v=await r.json() as {type?:string;sha:string;content:string;encoding:string;size:number};
+  if(v.type!=='file'||v.encoding!=='base64'||!sha.test(v.sha)||typeof v.content!=='string'||v.size>limit)throw Error('管理记录格式或大小无效');
   const bytes=Buffer.from(v.content,'base64');if(bytes.length>limit)throw Error('管理记录超过安全上限');
   const journal=parseJournal(JSON.parse(bytes.toString('utf8')));this.identity(p,journal);
   return {state:'available',journal,token:v.sha,observedAt:new Date().toISOString()};
  }
+ /** Save the proposal before PUT; refresh never performs a network mutation. */
+ private async reconcile(p:Project,old:ManagementView,next:ManagementView):Promise<ManagementView>{
+  if(old.journal&&(!next.journal||!sameHistory(old.journal,next.journal)))throw Error('远端历史删除或改写，保留已知记录，不自动接受');
+  if(!old.pending)return this.save(p,next);
+  const pending=old.pending;
+  if(next.journal&&sameHistory(pending.proposal,next.journal))return this.save(p,next);
+  if(next.token!==pending.baseToken)return this.save(p,{...next,error:'原待核对操作未进入当前远端历史；已取得其他更新，请重新审查后决定。'});
+  return this.save(p,{...next,state:'failed',pending,error:'上次共享写入尚未确认。可刷新核对，或明确重试同一操作；不会创建第二条事件。'});
+ }
  async read(p:Project,refresh:boolean):Promise<ManagementView>{
   const old=await this.cache(p);if(!p.repo||!refresh)return old;
-  try{const next=await this.remote(p,await credential());if(old.journal&&(!next.journal||!sameHistory(old.journal,next.journal)))throw Error('远端历史删除或改写，保留已知记录，不自动接受');
-   return await this.save(p,next);
-  }catch(e){const failed:ManagementView={...old,state:'failed',error:String(e)};try{return await this.save(p,failed);}catch{return {...failed,error:failed.error+'；本机缓存状态未能保存'};}}
+  try{return await this.reconcile(p,old,await this.remote(p,await this.transport.credential()));}
+  catch(e){const failed:ManagementView={...old,state:'failed',error:String(e)};try{return await this.save(p,failed);}catch{return {...failed,error:failed.error+'；本机缓存状态未能保存'};}}
+ }
+ private async writePending(p:Project,old:ManagementView,auth:string,retry:boolean):Promise<ManagementView>{
+  const pending=old.pending;if(!pending)throw Error('没有待核对操作');
+  const proposal=pending.proposal,e=proposal.entries.at(-1)!;
+  const endpoint='/repos/'+p.repo+'/contents/'+target(p);
+  let problem='',definite=false;
+  try{
+   const response=await this.transport.request(endpoint,auth,{message:'Project management: '+e.command.kind+' '+e.id,content:Buffer.from(JSON.stringify(proposal,null,2)+'\n').toString('base64'),branch:p.managementRef,...(pending.baseToken?{sha:pending.baseToken}:{})});
+   if(!response.ok){problem='GitHub HTTP '+response.status;definite=[400,401,403,404,409,422].includes(response.status);}
+  }catch{problem='共享写入结果尚未确定';}
+  let observed:ManagementView;
+  try{observed=await this.remote(p,auth);}catch{return this.save(p,{...old,state:'failed',error:(problem||'写后回读失败')+'；待核对操作已保存，刷新或重试同一操作。'});}
+  if(!retry&&definite&&observed.token===pending.baseToken&&!(observed.journal&&sameHistory(proposal,observed.journal))){
+   return this.save(p,{...observed,error:problem+'；未写入。'});
+  }
+  return this.reconcile(p,old,observed);
+ }
+ async retry(p:Project,confirm:(detail:string)=>Promise<boolean>):Promise<ManagementView>{
+  const old=await this.cache(p);if(!p.repo||!old.pending)throw Error('没有待核对的共享操作');
+  const auth=await this.transport.credential();if(!auth)throw Error('共享写入需要本机 GitHub CLI 已登录');
+  const current=await this.reconcile(p,old,await this.remote(p,auth));
+  if(!current.pending)return current;
+  const e=current.pending.proposal.entries.at(-1)!;
+  if(!await confirm(p.repo+' / '+p.managementRef+'\n重试原操作 '+e.id+'，保留同一事件身份及原文件版本，不创建新的管理事件。'))return current;
+  return this.writePending(p,current,auth,true);
  }
  async change(p:Project,expected:number,expectedToken:string|undefined,command:Command,confirm:(detail:string)=>Promise<boolean>):Promise<ManagementView>{
-  const old=await this.cache(p),auth=p.repo?await credential():undefined;
+  const old=await this.cache(p),auth=p.repo?await this.transport.credential():undefined;
+  if(old.pending)throw Error('存在待核对的共享写入，请先刷新或重试原操作');
   if(p.repo&&!auth)throw Error('共享写入需要本机 GitHub CLI 已登录；可复制操作请求交给网页 AI。');
   const current=p.repo?await this.remote(p,auth):old;
   if(old.journal&&(!current.journal||!sameHistory(old.journal,current.journal)))throw Error('共享历史冲突，禁止覆盖');
   if(current.token!==expectedToken||expected!==(current.journal?.entries.length||0))throw Error('管理记录已变化，请刷新后操作');
   const journal:Journal=current.journal||{schema:'project-ai-sys/management/1',projectId:p.repo?'project-'+randomUUID():p.id,name:p.name,source:p.repo?{repo:p.repo,ref:p.managementRef}:undefined,entries:[]};
   let actor='本地负责人';
-  if(p.repo){const u=await request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login)throw Error('GitHub 账号无效');actor=login+'（本地操作者）';}
+  if(p.repo){const u=await this.transport.request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login)throw Error('GitHub 账号无效');actor=login+'（本地操作者）';}
   const e:Entry={id:randomUUID(),at:new Date().toISOString(),actor:{name:actor,role:'owner'},command};
   const next=append(journal,expected,e);
-  const payload=JSON.stringify(next,null,2)+'\n';if(Buffer.byteLength(payload)>limit)throw Error('管理历史达到容量上限，需先设计归档迁移');
+  const payload=JSON.stringify(next,null,2)+'\n';if(Buffer.byteLength(payload)>limit)throw Error('管理历史达到容量上限，请先导出并安排归档迁移');
   const labels:Record<Command['kind'],string>={enablePlanning:'启用滚动规划（旧版本不兼容）',checkpoint:'记录实际进展',priorities:'调整近期重点',define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',reviseWork:'调整工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
   if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   if(!p.repo)return this.save(p,{state:'available',journal:next,token:e.id,observedAt:e.at});
-  const endpoint='/repos/'+p.repo+'/contents/'+target(p);
-  let problem='';
-  try{const response=await request(endpoint,auth,{message:'Project management: '+command.kind+' '+e.id,content:Buffer.from(payload).toString('base64'),branch:p.managementRef,...(current.token?{sha:current.token}:{})});if(!response.ok)problem='GitHub HTTP '+response.status;}catch{problem='共享写入结果尚未确定';}
-  // Verify whether the actual remote journal contains the exact event; never retry by blind overwrite.
-  const observed=await this.remote(p,auth).catch(()=>null);
-  if(observed?.journal&&sameHistory(next,observed.journal))return this.save(p,observed);
-  throw Error((problem||'远端回读未确认写入')+'；请刷新核对，勿重复提交。');
+  const pending=await this.save(p,{...current,state:'failed',pending:{baseToken:current.token,proposal:next},error:'共享操作待写后核对'});
+  return this.writePending(p,pending,auth!,false);
  }
 }
