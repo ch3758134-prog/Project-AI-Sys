@@ -40,6 +40,8 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
    return d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
   });
   d.submissions=d.works.filter(w=>!!w.submission&&w.state!=='cancelled');
+  for(const w of d.submissions){const sub=w.submission!;if(sub.reference.startsWith('https://github.com/'))addSource(d.sources,{id:'submission:'+sub.id,title:w.title+' · 成果原件',url:sub.reference});}
+  for(const w of d.works){const obs=w.progress;if(w.state!=='cancelled'&&obs?.reference?.startsWith('https://github.com/'))addSource(d.sources,{id:'observation:'+obs.id,title:w.title+' · 进展依据',url:obs.reference});}
   d.latest=d.works.filter(w=>w.progress&&w.state!=='cancelled'&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
  }
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
