@@ -3,6 +3,8 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { applyLocalPlan } from '../shared/local-plan.ts';
+import type { PlanCommand } from '../shared/local-plan.ts';
 import { validateLocalWork } from '../shared/local-work.ts';
 import { parsePlan } from '../shared/project-plan.ts';
 import { observePlan } from '../shared/plan-observation.ts';
@@ -25,6 +27,11 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            if(value.localPlan){
+                const p=value.localPlan;
+                p.value=parsePlan(p.value);
+                if(p.value.source||p.value.projectId!==id||!Number.isSafeInteger(p.revision)||p.revision<1||!Array.isArray(p.events)||p.events.length!==p.revision||!['draft','active','paused','ended','archived'].includes(p.lifecycle)||value.archived!==(p.lifecycle==='archived'))throw Error('本地计划数据无效，保留原文件');
+            }
             if(value.plan){
                 const p=value.plan;
                 if(!['available','absent','failed'].includes(p.state)||!p.observedAt||!Number.isFinite(Date.parse(p.observedAt))||p.value&&!/^[a-f0-9]{40}$/.test(p.sha||'')||p.state==='available'&&!p.value)throw Error('项目计划缓存格式无效，保留原文件');
@@ -62,12 +69,24 @@ export class Workspaces {
         if (origin === 'local' && w.projectView && Date.parse(w.projectView.value.asOf) > Date.parse(value.asOf)) throw new Error('导入资料早于当前认识，保留当前版本');
         return this.save({ ...w, projectView: { value, origin } });
     }
+    async manageLocalPlan(id:string,name:string,revision:number,command:PlanCommand):Promise<Workspace>{
+        const w=await this.load(id);
+        if(w.plan)throw Error('共享计划不能通过本地操作修改');
+        if(w.archived&&!w.localPlan)throw Error('请先恢复旧项目');
+        w.localPlan=applyLocalPlan(w.localPlan,revision,command,{projectId:id,name,items:w.items,eventId:randomUUID(),at:new Date().toISOString()});
+        w.archived=w.localPlan.lifecycle==='archived';
+        return this.save(w);
+    }
+    private assertWritable(w:Workspace){if(w.localPlan&&['ended','archived'].includes(w.localPlan.lifecycle))throw Error('项目已结束，请先恢复项目');}
     async update(id: string, description: string, archived: boolean): Promise<Workspace> {
         if (typeof description !== 'string' || description.length > 100000 || typeof archived !== 'boolean') throw new Error('项目设置无效');
-        return this.save({ ...await this.load(id), description, archived });
+        const w=await this.load(id);
+        if(w.localPlan&&w.archived!==archived)throw Error('请在目标与计划中管理项目生命周期');
+        return this.save({ ...w, description, archived });
     }
     async put(id: string, input: ItemInput): Promise<Workspace> {
         const w = await this.load(id);
+        this.assertWritable(w);
         validateItem(input, w);
         const old = input.id ? w.items.find(x => x.id === input.id) : undefined;
         if (input.id && (!old || old.kind !== input.kind)) throw new Error('事项不存在或类型已变更');
@@ -105,6 +124,8 @@ export class Workspaces {
     }
     async remove(id: string, itemId: string): Promise<Workspace> {
         const w = await this.load(id), item = w.items.find(x => x.id === itemId);
+        this.assertWritable(w);
+        if(w.localPlan?.value.goals.some(g=>g.workRefs.includes('local:'+itemId)))throw Error('工作仍被目标关联，请先解除关联');
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
         if (w.projectView?.value.sources.some(s => s.itemId === itemId)) throw new Error('该资料仍被项目认识引用');
         if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
@@ -114,6 +135,7 @@ export class Workspaces {
     }
     async importAttachment(id: string, title: string, body: string, attachment: string): Promise<Workspace> {
         const w = await this.load(id);
+        this.assertWritable(w);
         const input = { ...newItem('knowledge'), title, body, status: '已记录' };
         validateItem(input, w);
         w.items.push({ ...input, id: randomUUID(), updated: new Date().toISOString(), attachment });
