@@ -125,6 +125,7 @@ export interface Bridge {
     updateWorkspace(pid: string, description: string, archived: boolean): Promise<Workspace>;
     saveItem(pid: string, input: ItemInput): Promise<Workspace>;
     deleteItem(pid: string, itemId: string): Promise<Workspace>;
+    linkFormalWork(pid:string,command:import('./work-context.ts').LinkCommand):Promise<Workspace>;
     associateWork(pid:string,itemId:string,areaId:string,topicId:string):Promise<Workspace>;
     importLocalText(pid: string): Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
