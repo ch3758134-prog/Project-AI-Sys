@@ -1,3 +1,4 @@
+import { replay } from '../shared/management.ts';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -84,6 +85,7 @@ async function init() {
     register('manageLocalPlan', async (pid,revision,command)=>{const p=store.project(pid);if(p.repo)throw Error('共享计划由 GitHub 权威来源维护');return workspaces.manageLocalPlan(pid,p.name,revision,command);});
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
+    register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command);});
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
     const attachmentSupported = (file:string)=>assetFormat(file)!=='external'||/\.(docx|xlsx|pptx)$/i.test(file);
