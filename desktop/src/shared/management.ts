@@ -1,9 +1,12 @@
 /** One authoritative management journal, shared by local and remote projects. */
+import {applyContinuity} from './continuity.ts';
+import type {ContinuityCommand,Progress,Priorities} from './continuity.ts';
 export type Role='owner'|'manager'|'worker';
 export type Lifecycle='draft'|'active'|'paused'|'ended'|'archived';
 export type WorkState='planned'|'ready'|'assigned'|'active'|'blocked'|'submitted'|'review'|'accepted'|'cancelled';
 export type Actor={name:string;role:Role};
 export type Command=
+ |ContinuityCommand
  |{kind:'define';purpose:string;scope:string;success:string;owner:string;constraints:string}
  |{kind:'goal';id?:string;title:string;expected:string;conditions:string[];dependsOn:string[]}
  |{kind:'focus';ids:string[]}
@@ -20,9 +23,9 @@ export type Entry={id:string;at:string;actor:Actor;command:Command};
 export type Journal={schema:'project-ai-sys/management/1';projectId:string;name:string;source?:{repo:string;ref:string};entries:Entry[]};
 type Evaluation={condition:number;workId:string;acceptance:string;result:'met'|'partial'|'not_met';note:string};
 export type Goal={id:string;title:string;expected:string;conditions:string[];dependsOn:string[];evaluations:Evaluation[];acceptance?:{id:string;prerequisites:Record<string,string>}};
-export type Work={id:string;title:string;goalId:string;requirements:string;expected:string;completion:string;issue?:number;dependsOn:string[];responsible:string;boundary:string;state:WorkState;note:string;submission?:{id:string;reference:string;version:string;note:string};acceptance?:string;prerequisites?:Record<string,string>};
+export type Work={progress?:Progress;id:string;title:string;goalId:string;requirements:string;expected:string;completion:string;issue?:number;dependsOn:string[];responsible:string;boundary:string;state:WorkState;note:string;submission?:{id:string;reference:string;version:string;note:string};acceptance?:string;prerequisites?:Record<string,string>};
 export type Decision={id:string;title:string;note:string;state:'pending'|'approved'|'rejected';resolution?:string};
-export type State={definition?:Extract<Command,{kind:'define'}>;lifecycle:Lifecycle;outcome?:'completed'|'terminated';goals:Goal[];focus:string[];works:Work[];decisions:Decision[]};
+export type State={planning?:true;priorities?:Priorities;definition?:Extract<Command,{kind:'define'}>;lifecycle:Lifecycle;outcome?:'completed'|'terminated';goals:Goal[];focus:string[];works:Work[];decisions:Decision[]};
 function check(ok:unknown,msg:string):asserts ok{if(!ok)throw Error(msg);}
 function obj(x:unknown):Record<string,unknown>{check(x&&typeof x==='object'&&!Array.isArray(x),'管理记录格式错误');return x as Record<string,unknown>;}
 function str(x:unknown,empty=false):string{check(typeof x==='string'&&x.length<=20000&&(empty||x.trim()),'必要信息缺失或过长');return x;}
@@ -53,12 +56,13 @@ export function replay(j:Journal):State{
   check(s.definition||c.kind==='define','先定义项目');
   check(!['ended','archived'].includes(s.lifecycle)||c.kind==='lifecycle','项目已结束，请先恢复');
   switch(c.kind){
-   case 'define':if(s.definition)owner();else manager();str(c.purpose);str(c.scope);str(c.success);str(c.owner);str(c.constraints,true);if(s.definition){for(const g of s.goals){g.evaluations=[];invalidate(g);}if(s.lifecycle==='active')s.lifecycle='paused';}s.definition={...c};break;
+   case 'enablePlanning':case 'checkpoint':case 'priorities':applyContinuity(s,e,c,!!j.source);break;
+   case 'define':if(s.definition)owner();else manager();str(c.purpose);str(c.scope);str(c.success);str(c.owner);str(c.constraints,true);if(s.definition){s.priorities=undefined;for(const w of s.works)w.progress=undefined;for(const g of s.goals){g.evaluations=[];invalidate(g);}if(s.lifecycle==='active')s.lifecycle='paused';}s.definition={...c};break;
    case 'goal':{manager();const old=c.id?goal(c.id):undefined;if(old)owner();str(c.title);str(c.expected);const conditions=arr(c.conditions,x=>str(x));check(conditions.length&&new Set(conditions).size===conditions.length,'需要明确且不重复的接受条件');const g:Goal={id:old?.id||e.id,title:c.title,expected:c.expected,conditions,dependsOn:ids(c.dependsOn),evaluations:[]};if(old)s.goals=s.goals.map(x=>x.id===old.id?g:x);else {s.goals.push(g);if(!s.focus.length)s.focus=[g.id];}acyclic(s.goals);break;}
    case 'focus':manager();s.focus=ids(c.ids);s.focus.forEach(goal);break;
    case 'work':manager();goal(c.goalId);str(c.title);str(c.requirements);str(c.expected);str(c.completion);if(c.issue!==undefined)check(Number.isSafeInteger(c.issue)&&c.issue>0&&!s.works.some(w=>w.issue===c.issue),'Issue 编号无效或已关联');s.works.push({id:e.id,title:c.title,goalId:c.goalId,requirements:c.requirements,expected:c.expected,completion:c.completion,issue:c.issue,dependsOn:ids(c.dependsOn),responsible:'',boundary:'',state:'planned',note:''});acyclic(s.works);break;
-   case 'reviseWork':{manager();const w=work(c.id);check(['planned','ready','assigned','active','blocked'].includes(w.state),'先退回或重开已提交工作');w.requirements=str(c.requirements);w.expected=str(c.expected);w.completion=str(c.completion);w.dependsOn=ids(c.dependsOn);acyclic(s.works);w.note=str(c.note);w.responsible='';w.boundary='';w.state='planned';w.submission=undefined;w.acceptance=undefined;w.prerequisites=undefined;break;}
-   case 'assign':{manager();const w=work(c.id);check(['planned','ready','assigned'].includes(w.state),'先准备工作或明确返工');check(w.dependsOn.every(d=>workValid(s,work(d))),'前置工作尚未接受');w.responsible=str(c.responsible);w.boundary=str(c.boundary);check(c.start===undefined||typeof c.start==='boolean','开展选项无效');if(c.start){check(s.lifecycle==='active','项目未正式开展');w.state='active';}else w.state='assigned';break;}
+   case 'reviseWork':{manager();const w=work(c.id);check(['planned','ready','assigned','active','blocked'].includes(w.state),'先退回或重开已提交工作');w.requirements=str(c.requirements);w.expected=str(c.expected);w.completion=str(c.completion);w.dependsOn=ids(c.dependsOn);acyclic(s.works);w.note=str(c.note);w.progress=undefined;w.responsible='';w.boundary='';w.state='planned';w.submission=undefined;w.acceptance=undefined;w.prerequisites=undefined;break;}
+   case 'assign':{manager();const w=work(c.id);check(['planned','ready','assigned'].includes(w.state),'先准备工作或明确返工');check(w.dependsOn.every(d=>workValid(s,work(d))),'前置工作尚未接受');w.progress=undefined;w.responsible=str(c.responsible);w.boundary=str(c.boundary);check(c.start===undefined||typeof c.start==='boolean','开展选项无效');if(c.start){check(s.lifecycle==='active','项目未正式开展');w.state='active';}else w.state='assigned';break;}
    case 'transition':{const w=work(c.id);str(c.note);const allowed=(...states:WorkState[])=>check(states.includes(w.state),'当前工作状态不允许此操作');const assigned=()=>{check(role!=='worker'||w.responsible===e.actor.name,'专项未被分配此工作');check(w.responsible&&w.boundary,'缺少实际分配及授权');};switch(c.action){
     case 'prepare':manager();allowed('planned');check(w.dependsOn.every(d=>workValid(s,work(d))),'前置工作尚未接受');w.state='ready';break;
     case 'start':assigned();allowed('assigned');check(s.lifecycle==='active','项目未正式开展');check(w.dependsOn.every(d=>workValid(s,work(d))),'前置工作尚未接受');w.state='active';break;
@@ -67,9 +71,9 @@ export function replay(j:Journal):State{
     case 'submit':assigned();allowed('active');const reference=str(c.reference),version=str(c.version);if(j.source)check(/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/(?:commit\/[a-f0-9]{40}|blob\/[a-f0-9]{40}\/.+)$/.test(reference),'共享成果须引用确切 Git 提交或文件版本');w.submission={id:e.id,reference,version,note:c.note};w.acceptance=undefined;w.state='submitted';break;
     case 'review':manager();allowed('submitted');w.state='review';break;
     case 'reviewAccept':case 'accept':manager();if(c.action==='reviewAccept')allowed('submitted');else allowed('review');check(w.submission&&w.dependsOn.every(d=>workValid(s,work(d))),'缺少成果或前置工作失效');w.acceptance=e.id;w.prerequisites=Object.fromEntries(w.dependsOn.map(d=>[d,work(d).acceptance!]));w.state='accepted';break;
-    case 'return':manager();allowed('submitted','review');w.acceptance=undefined;w.state='assigned';break;
+    case 'return':manager();allowed('submitted','review');w.progress=undefined;w.acceptance=undefined;w.state='assigned';break;
     case 'cancel':manager();allowed('planned','ready','assigned','active','blocked','submitted','review');w.acceptance=undefined;w.state='cancelled';break;
-    case 'reopen':manager();allowed('accepted','cancelled');w.acceptance=undefined;w.state=w.responsible?'assigned':'planned';break;
+    case 'reopen':manager();allowed('accepted','cancelled');w.progress=undefined;w.acceptance=undefined;w.state=w.responsible?'assigned':'planned';break;
     default:throw Error('未知工作操作');
    }w.note=c.note;break;}
    case 'evaluate':{manager();const g=goal(c.goalId),w=work(c.workId);check(Number.isInteger(c.condition)&&c.condition>=0&&c.condition<g.conditions.length,'接受条件不存在');check(w.goalId===g.id&&workValid(s,w)&&w.acceptance,'请选择该目标已接受的实际工作成果');g.evaluations=g.evaluations.filter(x=>x.condition!==c.condition);g.evaluations.push({condition:c.condition,workId:w.id,acceptance:w.acceptance,result:one(c.result,['met','partial','not_met'] as const),note:str(c.note)});invalidate(g);break;}
