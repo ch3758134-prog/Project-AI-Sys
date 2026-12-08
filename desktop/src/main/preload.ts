@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { Bridge } from '../shared/types.ts';
-const methods = ['workspace', 'managementRead', 'managementChange', 'manageLocalPlan', 'updateWorkspace', 'saveItem', 'deleteItem', 'associateWork', 'importLocalText', 'importWorkspace', 'importProjectView', 'openLink', 'copyText', 'openAttachment', 'projects', 'addProject', 'associate', 'removeAssociation', 'tree', 'read', 'search', 'gitState', 'changes', 'fetch', 'apply', 'open', 'snapshot', 'document', 'issueDiscussion'] as const;
+const methods = ['chatsRead','chatsChange','openChat','workspace', 'managementRead', 'managementChange', 'manageLocalPlan', 'updateWorkspace', 'saveItem', 'deleteItem', 'associateWork', 'importLocalText', 'importWorkspace', 'importProjectView', 'openLink', 'copyText', 'openAttachment', 'projects', 'addProject', 'associate', 'removeAssociation', 'tree', 'read', 'search', 'gitState', 'changes', 'fetch', 'apply', 'open', 'snapshot', 'document', 'issueDiscussion'] as const;
 const api = Object.fromEntries(methods.map(name => [name, (...args: unknown[]) => ipcRenderer.invoke('pais:' + name, ...args)])) as unknown as Bridge;
 contextBridge.exposeInMainWorld('pais', api);
