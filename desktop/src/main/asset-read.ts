@@ -1,0 +1,70 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash,randomUUID} from 'node:crypto';
+import {assetFormat,assetLimit,imageMime} from '../shared/asset-format.ts';
+import {decodeSource,validateRelative} from './files.ts';
+import type {Source} from '../shared/types.ts';
+
+export type ReadAsset={kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array};
+export const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+export function parseAsset(file:string,bytes:Uint8Array,revision:string):ReadAsset{
+ const kind=assetFormat(file);
+ if(kind==='external')throw Error('此格式请打开原件');
+ if(bytes.length>assetLimit(kind))throw Error('资料超过内置阅读上限，请打开原件');
+ const data=Buffer.from(bytes);
+ if(data.subarray(0,128).toString('ascii').startsWith('version https://git-lfs.github.com/spec/v1'))throw Error('该版本是 Git LFS 指针，请打开原件获取实际资料');
+ if(kind==='pdf'){
+  if(!data.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('不是有效的 PDF 文件');
+  return {kind,revision,path:file,mime:'application/pdf',bytes:new Uint8Array(data)};
+ }
+ if(kind==='image'){
+  const mime=imageMime(file),isPng=data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])),isJpeg=data[0]===255&&data[1]===216,isGif=/^GIF8[79]a$/.test(data.subarray(0,6).toString('ascii')),isWebp=data.subarray(0,4).toString('ascii')==='RIFF'&&data.subarray(8,12).toString('ascii')==='WEBP',isBmp=data.subarray(0,2).toString('ascii')==='BM';
+  if(!(mime==='image/png'&&isPng||mime==='image/jpeg'&&isJpeg||mime==='image/gif'&&isGif||mime==='image/webp'&&isWebp||mime==='image/bmp'&&isBmp))throw Error('图片格式与实际内容不符');
+  return {kind,revision,path:file,mime,bytes:new Uint8Array(data)};
+ }
+ return {kind,revision,source:decodeSource(file,data,assetLimit(kind))};
+}
+export async function limitedFile(file:string,limit:number):Promise<Buffer>{
+ const handle=await fs.open(file,'r');
+ try{const st=await handle.stat();if(!st.isFile()||st.size>limit)throw Error('资料过大或不是普通文件');
+  const data=Buffer.alloc(st.size+1);let offset=0;
+  while(offset<data.length){const {bytesRead}=await handle.read(data,offset,data.length-offset,offset);if(!bytesRead)break;offset+=bytesRead;}
+  if(offset!==st.size||(await handle.stat()).mtimeMs!==st.mtimeMs)throw Error('读取期间文件发生变化，请重试');
+  return data.subarray(0,offset);
+ }finally{await handle.close();}
+}
+export async function limitedResponse(response:Response,limit:number):Promise<Buffer>{
+ if(!response.ok)throw Error('GitHub 原件 HTTP '+response.status);
+ if(Number(response.headers.get('content-length'))>limit){await response.body?.cancel();throw Error('资料超过内置阅读上限');}
+ if(!response.body)throw Error('未取得实际资料');
+ const reader=response.body.getReader(),chunks:Uint8Array[]=[];let total=0;
+ try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;if(total>limit){await reader.cancel();throw Error('资料超过内置阅读上限');}chunks.push(value);}}
+ finally{reader.releaseLock();}
+ return Buffer.concat(chunks,total);
+}
+export class AssetReader{
+ constructor(private readonly root:string,private readonly request:typeof fetch=fetch){}
+ async remote(repo:string,sha:string,file:string):Promise<ReadAsset>{
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
+  validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
+  const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
+  try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，请清除该资料缓存后重试');return parseAsset(file,data,sha);}
+  catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+  const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+file.split('/').map(encodeURIComponent).join('/');
+  const data=await limitedResponse(await this.request(url,{redirect:'error',signal:AbortSignal.timeout(60000)}),limit),asset=parseAsset(file,data,sha);
+  await fs.mkdir(dir,{recursive:true});const temp=name+'.'+randomUUID()+'.tmp';
+  try{await fs.writeFile(temp,data,{flag:'wx'});await fs.rename(temp,name);await fs.writeFile(temp,digest(data),{flag:'wx'});await fs.rename(temp,name+'.sha256');}
+  finally{await fs.rm(temp,{force:true});}
+  return asset;
+ }
+ async local(projectId:string,itemId:string,file:string):Promise<ReadAsset>{
+  if(!/^[A-Za-z0-9_-]{1,120}$/.test(projectId)||! /^[A-Za-z0-9_-]{1,120}$/.test(itemId))throw Error('资料身份无效');
+  const name=path.basename(file),format=assetFormat(name);if(format==='external')throw Error('此格式请打开原件');
+  const data=await limitedFile(file,assetLimit(format)),hash=digest(data),asset=parseAsset(name,data,hash);
+  // Preserve the exact bytes used for local references, without changing the original.
+  const dir=path.join(this.root,'local',projectId,itemId);await fs.mkdir(dir,{recursive:true});const target=path.join(dir,hash+'.asset'),temp=target+'.'+randomUUID()+'.tmp';
+  try{await fs.writeFile(temp,data,{flag:'wx'});try{await fs.link(temp,target);}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;if(digest(await limitedFile(target,assetLimit(format)))!==hash)throw Error('本地资料版本缓存校验失败');}}
+  finally{await fs.rm(temp,{force:true});}
+  return asset;
+ }
+}
