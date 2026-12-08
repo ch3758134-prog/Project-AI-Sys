@@ -1654,3 +1654,22 @@ footer {
 .local-plan-tools{align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .local-plan-tools strong{font-size:13px;margin-right:6px}
 .plan-evidence-body{white-space:pre-wrap;overflow:auto;max-height:55vh;line-height:1.65;user-select:text}
+
+/* M2 fixed navigation, compact management pages, original reading workspace retained. */
+.m2-page{max-width:1400px;width:100%;margin:0 auto}
+.m2-caption{font-size:12px;color:#64748b;margin:4px 0 12px}
+.m2-block{border-top:1px solid #e2e6ed;padding:12px 0;margin:4px 0}
+.m2-block h2{font-size:18px;margin:0 0 7px}
+.m2-block h4{font-size:13px;margin:12px 0 2px}
+.m2-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.m2-line>span,.m2-line>small{font-size:12px;color:#64748b;flex:none}
+.m2-condition{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 12px;padding:7px 0;border-top:1px solid #edf0f4;font-size:13px;align-items:center}
+.m2-condition>p{grid-column:1/-1;margin:0;font-size:12px;color:#64748b}
+.m2-work-grid{display:grid;grid-template-columns:minmax(210px,35%) minmax(0,1fr);gap:18px;align-items:start}
+.m2-work-grid>div:first-child{border-right:1px solid #e2e6ed;padding-right:10px}
+.m2-work-grid .v6-line{text-align:left;white-space:normal}
+.m2-content-tree{margin-top:12px;max-width:800px}
+.m2-content-tree .v6-tree-line{min-height:34px}
+.m2-editor{max-height:85vh;overflow:auto}
+.m2-page button+button{margin-left:4px}
+@media(max-width:1000px){.m2-work-grid{grid-template-columns:1fr}.m2-work-grid>div:first-child{border-right:0}}
