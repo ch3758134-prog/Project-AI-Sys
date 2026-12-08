@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as monaco from 'monaco-editor';
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker.js?worker';
 import JsonWorker from 'monaco-editor/esm/vs/language/json/json.worker.js?worker';
@@ -33,10 +33,12 @@ function language(file: string): string {
     return known[ext] ?? 'plaintext';
 }
 
-export function CodeView({ source, before, line, identity }: { source: Source; before?: Source; line?: number; identity?: string }) {
+export function CodeView({ source, before, line, identity, onExcerpt }: { source: Source; before?: Source; line?: number; identity?: string; onExcerpt?:(quote:string,location:string)=>void }) {
     const host = useRef<HTMLDivElement>(null);
+    const [selected,setSelected]=useState<{quote:string;location:string}>();
     useEffect(() => {
         if (!host.current) return;
+        setSelected(undefined);
         const model = monaco.editor.createModel(source.text, language(source.path));
         const options = {
             theme: 'vs', readOnly: true, automaticLayout: true, fontSize: 14,
@@ -56,15 +58,16 @@ export function CodeView({ source, before, line, identity }: { source: Source; b
             dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } editor.dispose(); old.dispose(); };
         } else {
             const editor = monaco.editor.create(host.current, { ...options, model });
+            const listener=editor.onDidChangeCursorSelection(()=>{const sel=editor.getSelection();setSelected(sel&&!sel.isEmpty()?{quote:model.getValueInRange(sel).slice(0,4000),location:source.path+' : '+sel.startLineNumber+'–'+sel.endLineNumber}:undefined);});
             const key = 'code.view.' + identity;
             try { const saved = identity && localStorage.getItem(key); if (saved && !line) editor.restoreViewState(JSON.parse(saved)); } catch { /* 仅恢复阅读位置。 */ }
             if (line) {
-                editor.revealLineInCenter(line);
-                editor.setPosition({ lineNumber: line, column: 1 });
+                const target=Math.max(1,Math.min(model.getLineCount(),line));editor.revealLineInCenter(target);
+                editor.setPosition({ lineNumber: target, column: 1 });
             }
-            dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } editor.dispose(); };
+            dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } listener.dispose();editor.dispose(); };
         }
         return () => { dispose(); model.dispose(); };
     }, [source, before, line, identity]);
-    return <div className="code-host" ref={host} />;
+    return onExcerpt&&!before?<div className="asset-reader"><div className="toolbar asset-tools"><span className="muted">只读 · Ctrl+F 查找</span><button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>选区跟进</button></div><div className="code-host" ref={host}/></div>:<div className="code-host" ref={host} />;
 }
