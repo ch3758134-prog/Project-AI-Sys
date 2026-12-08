@@ -58,7 +58,7 @@ export class Workspaces {
             await fs.writeFile(temp, JSON.stringify(w, null, 2) + '\n', { flag: 'wx' });
             await fs.rename(temp, file);
         } finally { await fs.rm(temp, { force: true }); }
-        return w;
+        return JSON.parse(JSON.stringify(w)) as Workspace;
     }
     /** 数据目录内保存综合认识，旧记录不删除。自动导入不得覆盖较新的本地认识。 */
     async installView(id: string, scope: ViewScope, raw: unknown, origin: StoredProjectView['origin']): Promise<Workspace> {
