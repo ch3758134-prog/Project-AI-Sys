@@ -3,6 +3,9 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatches } from '../shared/workspace.ts';
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
+import { parseWorkLinks,changeWorkLinks } from '../shared/work-context.ts';
+import type { LinkCommand } from '../shared/work-context.ts';
+import type { State } from '../shared/management.ts';
 import { applyLocalPlan } from '../shared/local-plan.ts';
 import type { PlanCommand } from '../shared/local-plan.ts';
 import { validateLocalWork } from '../shared/local-work.ts';
@@ -27,6 +30,7 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            if(value.workLinks!==undefined)value.workLinks=parseWorkLinks(value.workLinks);
             if(value.localPlan){
                 const p=value.localPlan;
                 p.value=parsePlan(p.value);
@@ -116,6 +120,11 @@ export class Workspaces {
             validateItem(delivery, w);
         return this.save(w);
     }
+    async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand):Promise<Workspace>{
+        const w=await this.load(id);
+        w.workLinks=changeWorkLinks(w,state,repo,command);
+        return this.save(w);
+    }
     async associateWork(id:string,itemId:string,areaId:string,topicId:string):Promise<Workspace> {
         const w=await this.load(id), i=w.items.find(x=>x.id===itemId);
         if(!i||i.kind!=='work'||!i.sourceKey)throw new Error('请选择远端工作');
@@ -129,6 +138,7 @@ export class Workspaces {
         this.assertWritable(w);
         if(w.localPlan?.value.goals.some(g=>g.workRefs.includes('local:'+itemId)))throw Error('工作仍被目标关联，请先解除关联');
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
+        if(w.workLinks?.some(l=>l.route==='item:'+itemId||l.route==='area:'+itemId))throw Error('该对象仍关联正式工作，请先解除关联');
         if (w.projectView?.value.sources.some(s => s.itemId === itemId)) throw new Error('该资料仍被项目认识引用');
         if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
             throw new Error('该事项仍被其他记录引用，请先解除关联');
