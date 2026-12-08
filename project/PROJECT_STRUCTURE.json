@@ -16,7 +16,13 @@
         "project/design/MANAGEMENT_CONTRACT_M1.md",
         "project/PROJECT_PLAN.json",
         "project/design/MANAGEMENT_SYSTEM_M2.md",
-        "project/PROJECT_MANAGEMENT.json"
+        "project/PROJECT_MANAGEMENT.json",
+        "project/design/V1_RELEASE_ROADMAP.md",
+        "project/design/V1_IMPLEMENTATION_PLAN.md"
+      ],
+      "workIds": [
+        "v1-w01",
+        "v1-w03"
       ]
     },
     {
@@ -26,6 +32,12 @@
       "documents": [
         "desktop/README.md",
         "desktop/package.json"
+      ],
+      "workIds": [
+        "v1-w07",
+        "v1-w09",
+        "v1-w10",
+        "v1-w11"
       ]
     },
     {
@@ -39,6 +51,11 @@
         "adapters/chatgpt-web.md",
         "orchestration/WORK.md",
         "github/GOVERNANCE.md"
+      ],
+      "workIds": [
+        "v1-w04",
+        "v1-w05",
+        "s1-collaboration"
       ]
     },
     {
@@ -49,6 +66,11 @@
         "core/KNOWLEDGE.md",
         "core/PROJECT_UNDERSTANDING.md",
         "skills/INDEX.md"
+      ],
+      "workIds": [
+        "v1-w02",
+        "v1-w06",
+        "s2-assets"
       ]
     },
     {
@@ -61,6 +83,13 @@
         "desktop/README.md",
         "project/verification/operating-environment.md",
         "project/STATUS.md"
+      ],
+      "workIds": [
+        "integration-m2",
+        "v1-w08",
+        "v1-w12",
+        "s3-product",
+        "s4-release"
       ]
     }
   ]
