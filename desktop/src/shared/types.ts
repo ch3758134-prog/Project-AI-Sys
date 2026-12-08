@@ -1,3 +1,4 @@
+import type { PlanObservation } from './plan-observation.ts';
 import type { ProjectStructure } from './project-structure.ts';
 import type { ProjectView } from './project-view.ts';
 import type { Workspace, ItemInput } from './workspace.ts';
@@ -70,6 +71,7 @@ export type RemoteSnapshot = {
     status: string;
     statusPath?: string;
     structure?: ProjectStructure;
+    plan?: PlanObservation;
     index: string;
     issueCoverage?: 'complete'|'partial'|'unknown';
     issues: {
