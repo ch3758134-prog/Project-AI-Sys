@@ -1,7 +1,7 @@
 /** Management plan: goal and review authority, not a duplicate work ledger. */
 export type Criterion = { id:string; revision:number; description:string };
 export type Assessment = { id:string; criterionId:string; revision:number; result:'met'|'partial'|'not_met'; assessor:string; evidence:string[]; reason:string };
-export type Goal = { id:string; title:string; expected:string; criteria:Criterion[]; dependsOn:string[]; workRefs:string[]; assessments:Assessment[]; acceptance?:{decisionRef:string; reviewIds:string[]} };
+export type Goal = { id:string; title:string; expected:string; criteria:Criterion[]; dependsOn:string[]; workRefs:string[]; assessments:Assessment[]; acceptance?:{decisionRef:string; reviewIds:string[]; prerequisiteDecisions?:Record<string,string>} };
 export type Plan = { schema:'project-ai-sys/plan/1'; projectId:string; name:string; purpose:string; scope:string; owner:string; constraints:string[]; baseline:'candidate'|'approved'; approvalRef?:string; source?:{repo:string;ref:string}; focus:string[]; goals:Goal[] };
 export type GoalStatus = 'conditions_pending'|'ready_for_decision'|'accepted'|'decision_outdated';
 function requireValue(ok:unknown, message:string):asserts ok { if(!ok)throw new Error(message); }
@@ -30,7 +30,7 @@ export function parsePlan(input:unknown):Plan{
         const a=g.acceptance===undefined?undefined:object(g.acceptance);
         const workRefs=unique(list(g.workRefs,string));
         for(const w of workRefs)requireValue(source?/^issue:[1-9]\d*$/.test(w):/^local:[A-Za-z0-9_.-]+$/.test(w),'工作引用与项目来源不匹配');
-        return {id:id(g.id),title:string(g.title),expected:string(g.expected),criteria,dependsOn:unique(list(g.dependsOn,id)),workRefs,assessments,acceptance:a?{decisionRef:evidence(a.decisionRef),reviewIds:unique(list(a.reviewIds,id))}:undefined};
+        return {id:id(g.id),title:string(g.title),expected:string(g.expected),criteria,dependsOn:unique(list(g.dependsOn,id)),workRefs,assessments,acceptance:a?{decisionRef:evidence(a.decisionRef),reviewIds:unique(list(a.reviewIds,id)),prerequisiteDecisions:a.prerequisiteDecisions===undefined?undefined:Object.fromEntries(Object.entries(object(a.prerequisiteDecisions)).map(([k,v])=>[id(k),evidence(v)]))}:undefined};
     });
     unique(goals.map(g=>g.id));const byId=new Map(goals.map(g=>[g.id,g]));
     const visited=new Set<string>();const visiting=new Set<string>();
@@ -45,11 +45,11 @@ export function goalStatus(goal:Goal):GoalStatus{
     if(!goal.acceptance)return allMet?'ready_for_decision':'conditions_pending';
     return allMet&&goal.acceptance.reviewIds.length===valid.length&&valid.every(a=>goal.acceptance!.reviewIds.includes(a!.id))?'accepted':'decision_outdated';
 }
-/** A goal is actionable only after every declared prerequisite is accepted. */
+/** Dependencies gate acceptance, not exploratory work within existing authorization. */
 export function projectProgress(plan:Plan){
     const byId=new Map(plan.goals.map(g=>[g.id,g]));
     const statuses=new Map<string,GoalStatus>();
-    function effective(key:string):GoalStatus{const old=statuses.get(key);if(old)return old;const g=byId.get(key)!;const own=goalStatus(g);const state=own==='accepted'&&g.dependsOn.some(d=>effective(d)!=='accepted')?'decision_outdated':own;statuses.set(key,state);return state;}
+    function effective(key:string):GoalStatus{const old=statuses.get(key);if(old)return old;const g=byId.get(key)!;const own=goalStatus(g);const state=own==='accepted'&&(g.dependsOn.some(d=>effective(d)!=='accepted'||g.acceptance?.prerequisiteDecisions?.[d]!==byId.get(d)?.acceptance?.decisionRef)||Object.keys(g.acceptance?.prerequisiteDecisions||{}).length!==g.dependsOn.length)?'decision_outdated':own;statuses.set(key,state);return state;}
     return plan.goals.map(g=>({id:g.id,focused:plan.focus.includes(g.id),status:effective(g.id),waitingFor:g.dependsOn.filter(d=>effective(d)!=='accepted'),unmet:g.criteria.filter(c=>!g.assessments.some(a=>a.criterionId===c.id&&a.revision===c.revision&&a.result==='met')).map(c=>c.id)}));
 }
 /** A revised condition cannot inherit a previous review by silently changing its text. */
@@ -59,5 +59,6 @@ export function checkPlanRevision(previous:Plan,next:Plan):void{
         const n=next.goals.find(x=>x.id===g.id);requireValue(n,'移除目标需要显式迁移');
         for(const c of g.criteria){const nc=n.criteria.find(x=>x.id===c.id);requireValue(nc,'移除接受条件需要显式迁移');requireValue(nc.revision>=c.revision&&((nc.description===c.description&&n.expected===g.expected)||nc.revision>c.revision),'修改目标或接受条件必须更新版本');}
         for(const a of g.assessments){const same=n.assessments.find(x=>x.id===a.id);requireValue(!same||JSON.stringify(a)===JSON.stringify(same),'评价内容变化须使用新评价 ID');}
+        if(g.acceptance&&n.acceptance?.decisionRef===g.acceptance.decisionRef)requireValue(JSON.stringify(g.acceptance)===JSON.stringify(n.acceptance),'重新接受须引用新决定');
     }
 }
