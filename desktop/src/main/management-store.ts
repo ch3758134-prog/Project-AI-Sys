@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import type {Project} from '../shared/types.ts';
-import {append,parseJournal,replay,sameHistory} from '../shared/management.ts';
+import {append,parseJournal,sameHistory} from '../shared/management.ts';
 import type {Command,Journal,Entry} from '../shared/management.ts';
 import {validRepo,validBranch} from './git.ts';
 
@@ -56,9 +56,10 @@ export class ManagementStore{
   let actor='本地负责人';
   if(p.repo){const u=await request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login)throw Error('GitHub 账号无效');actor=login+'（本地操作者）';}
   const e:Entry={id:randomUUID(),at:new Date().toISOString(),actor:{name:actor,role:'owner'},command};
-  const next=append(journal,expected,e),state=replay(next);
+  const next=append(journal,expected,e);
   const payload=JSON.stringify(next,null,2)+'\n';if(Buffer.byteLength(payload)>limit)throw Error('管理历史达到容量上限，需先设计归档迁移');
-  if(!await confirm((p.repo?p.repo+' / '+p.managementRef:'本地项目：'+p.name)+'\n操作者：'+actor+'\n操作：'+command.kind+'\n'+JSON.stringify(command,null,2).slice(0,3000)+'\n项目状态：'+state.lifecycle))return current;
+  const labels:Record<Command['kind'],string>={define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
+  if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   if(!p.repo)return this.save(p,{state:'available',journal:next,token:e.id,observedAt:e.at});
   const endpoint='/repos/'+p.repo+'/contents/'+target(p);
   let problem='';
