@@ -20,6 +20,7 @@ export function applyContinuity(s:State,e:Entry,c:ContinuityCommand,shared:boole
   for(const id of c.ids){const w=s.works.find(w=>w.id===id);check(w&&!['accepted','cancelled'].includes(w.state),'请选择尚未结束的实际工作');}
   s.priorities={id:e.id,at:e.at,ids:[...c.ids],note:str(c.note)};return;
  }
+ check(s.lifecycle==='active'||s.lifecycle==='paused','项目尚未开展');
  const w=s.works.find(w=>w.id===c.id);
  check(w&&['active','blocked','submitted','review'].includes(w.state),'当前工作不能记录研发进展');
  check(w.responsible&&w.boundary,'工作缺少当前授权');
