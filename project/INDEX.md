@@ -1,6 +1,7 @@
 # Project-AI-Sys 自身项目知识入口
 
 ## V1.0 收敛主线（负责人已授权开展）
+- [全范围详细实施计划（W01–W12）](design/V1_IMPLEMENTATION_PLAN.md)：以 V0.15 实际基线为起点，继承原 R01–R12、B1、C1 与工作空间设计；十二个具体工作与原五个验收关口均在正式管理记录中。不以本文件替代状态或另建台账。
 - [总体迭代及正式交付路线](design/V1_RELEASE_ROADMAP.md)：以 V0.12 为起点，先验证可运行基线，再贯通真实协作、资产阅读、综合验收和正式发布。不代表现有项目目标已接受，不自动启用其他项目扩展。
 - [S0 真实验收及回滚](verification/V1_S0_ACCEPTANCE.md)。自身项目实际管理以 [统一管理记录](PROJECT_MANAGEMENT.json) 为准。
 
@@ -20,7 +21,7 @@
 - [验证方案](verification/scenarios.md)
 - [研发组织职责模型](../organization/ROLES.md)：已确认的十类职责
 
-自身研发以 main 当前 Git 版本为依据；采用本框架通用规则。尚未形成发布标签和外部项目固定引用，不宣称已有外部部署。
+自身正式基线 main 保留；当前 V1.0 实施在 work/1-controlled-orchestration。未获正式接受或发布，不自动改变其他项目固定引用。
 - [组织责任](../organization/CONTROL.md) · [工作包与调度](../orchestration/WORK.md) · [GitHub 治理](../github/GOVERNANCE.md) · [平台启用](../github/ACTIVATION.md)
 - [治理参考研究](research/github-governance.md) · [协作验收](verification/governance.md)
 - [用户需求基线](requirements/BASELINE.md) · [网页环境研究](research/operating-environment.md) · [全系统验收](verification/operating-environment.md)
