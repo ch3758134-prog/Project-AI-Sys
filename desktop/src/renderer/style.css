@@ -1803,3 +1803,5 @@ footer {
 .v6-tabs .preview-tab button:first-child{font-style:italic}
 .m2-work-list .v6-line{min-height:44px}
 @media(max-width:1150px){.desk-inspector{width:196px}.desk-content-tree .v6-tree-name{font-size:12px}}
+
+.organization-combined>.v6-content{padding:0;overflow:visible;flex:none}.organization-combined>.m2-block{margin-top:14px}
