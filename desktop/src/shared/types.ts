@@ -121,7 +121,7 @@ export interface Bridge {
     workspace(pid: string): Promise<Workspace>;
     managementRetry(pid:string):Promise<ManagementView>;
     managementRead(pid:string,refresh:boolean):Promise<ManagementView>;
-    managementChange(pid:string,revision:number,token:string|undefined,command:Command):Promise<ManagementView>;
+    managementChange(pid:string,revision:number,token:string|undefined,command:Command,links?:Omit<import('./work-context.ts').WorkLink,'workId'>[]):Promise<ManagementView>;
     manageLocalPlan(pid:string,revision:number,command:PlanCommand):Promise<Workspace>;
     updateWorkspace(pid: string, description: string, archived: boolean): Promise<Workspace>;
     saveItem(pid: string, input: ItemInput): Promise<Workspace>;

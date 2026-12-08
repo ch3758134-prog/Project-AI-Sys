@@ -57,3 +57,28 @@ export function changeWorkLinks(data:Workspace,state:State,repo:string,command:L
 }
 export function linksAt(data:Workspace,route:string){return (data.workLinks||[]).filter(l=>l.route===route);}
 export function linksFor(data:Workspace,workId:string){return (data.workLinks||[]).filter(l=>l.workId===workId);}
+
+/** Persist private context before the formal event is written. Never infer identity from title. */
+export function stageWorkLinks(data:Workspace,workId:string,links:Omit<WorkLink,'workId'>[],repo:string,engineIds:readonly string[]=[]):WorkLink[]{
+ const pending=parseWorkLinks(data.pendingWorkLinks);
+ if(!Array.isArray(links)||links.length>100)throw Error('工作关联数量无效');
+ const next=parseWorkLinks(links.map(l=>({...l,workId})));
+ if(next.some(l=>!hasObject(data,l.route,repo,engineIds)))throw Error('关联对象已变化，请重新选择');
+ if(pending.some(l=>l.workId===workId))throw Error('关联事件已存在');
+ return parseWorkLinks([...pending,...next]);
+}
+/** Promote an entire event group atomically, or preserve it for recovery. */
+export function recoverWorkLinks(data:Workspace,state:State,repo:string,engineIds:readonly string[]=[]):{workLinks:WorkLink[];pendingWorkLinks:WorkLink[];changed:boolean}{
+ let workLinks=parseWorkLinks(data.workLinks);
+ const pending=parseWorkLinks(data.pendingWorkLinks),remaining:WorkLink[]=[];
+ for(const workId of new Set(pending.map(l=>l.workId))){
+  const group=pending.filter(l=>l.workId===workId);
+  if(!state.works.some(w=>w.id===workId)){remaining.push(...group);continue;}
+  try{
+   let next=workLinks;
+   for(const link of group)next=changeWorkLinks({...data,workLinks:next},state,repo,{kind:'attach',link},engineIds);
+   workLinks=next;
+  }catch{remaining.push(...group);}
+ }
+ return {workLinks,pendingWorkLinks:remaining,changed:remaining.length!==pending.length};
+}

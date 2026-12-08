@@ -59,3 +59,18 @@ test('corrupt remote cache fails without silently replacing the fixed revision',
  await reader.remote(repo,sha,'main.c');const files=await fs.readdir(path.join(root,'remote'));const file=path.join(root,'remote',files.find(f=>f.endsWith('.asset'))!);await fs.writeFile(file,'int b;');
  await assert.rejects(reader.remote(repo,sha,'main.c'),/缓存校验失败/);assert.equal(calls,1);assert.equal(await fs.readFile(file,'utf8'),'int b;');
 });
+
+test('private fixed-version fallback authenticates only to GitHub API, not raw host',async t=>{
+ const root=await fixture(t),calls:{url:string;authorization:string|null;redirect?:RequestRedirect}[]=[];
+ const reader=new AssetReader(root,async(input,init)=>{
+  calls.push({url:String(input),authorization:new Headers(init?.headers).get('Authorization'),redirect:init?.redirect});
+  return calls.length===1?new Response('missing',{status:404}):new Response('int private_value;');
+ },async()=> 'test-token');
+ const value=await reader.remote(repo,sha,'src/main.c');assert.ok('source' in value&&value.source.text==='int private_value;');
+ assert.deepEqual(calls,[{url:'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c',authorization:null,redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'}]);
+});
+test('missing credentials do not invent a private original',async t=>{
+ const root=await fixture(t);let calls=0;
+ const reader=new AssetReader(root,async()=>{calls++;return new Response('missing',{status:404});});
+ await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404/);assert.equal(calls,1);
+});

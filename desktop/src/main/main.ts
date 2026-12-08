@@ -7,7 +7,7 @@ import { selectProfile, prepareProfile } from './profile.ts';
 import { Projects, document, issueDiscussion, assetTree } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
-import { ManagementStore } from './management-store.ts';
+import { ManagementStore,credential } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
 import { AssetReader,digest } from './asset-read.ts';
 import { assetFormat } from '../shared/asset-format.ts';
@@ -15,6 +15,8 @@ import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
+import type { ManagementView } from './management-store.ts';
+import type { Project } from '../shared/types.ts';
 import type { Bridge } from '../shared/types.ts';
 // 唯一窗口，私有协议加载打包资源；不开放本地 HTTP 服务。
 protocol.registerSchemesAsPrivileged([{ scheme: 'pais', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true } }]);
@@ -55,15 +57,29 @@ async function init() {
     await store.load();
     const workspaces = new Workspaces(profile.workspace);
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
-    const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'));
+    const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'),fetch,credential);
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
     register('chatsChange',async(pid,revision,command)=>{store.project(pid);return chats.change(pid,revision,command);});
     register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
-    register('managementRetry',async pid=>management.retry(store.project(pid),async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'重试尚未确认的共享操作？',detail,buttons:['取消','重试原操作'],defaultId:0,cancelId:0});return r.response===1;}));
-    register('managementRead',async(pid,refresh)=>management.read(store.project(pid),refresh));
-    register('managementChange',async(pid,revision,token,command)=>management.change(store.project(pid),revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;}));
+    async function withRelations(p:Project,v:ManagementView):Promise<ManagementView>{
+        try{
+            const w=v.journal?await workspaces.recoverFormalLinks(p.id,replay(v.journal),p.repo,p.engines.map(e=>e.id)):await workspaces.load(p.id);
+            return {...v,localLinks:w.workLinks||[],localPendingLinks:w.pendingWorkLinks||[]};
+        }catch(e){return {...v,localRelationError:'本机关联恢复失败，原记录保留：'+String(e)};}
+    }
+    register('managementRetry',async pid=>{const p=store.project(pid);return withRelations(p,await management.retry(p,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'重试尚未确认的共享操作？',detail,buttons:['取消','重试原操作'],defaultId:0,cancelId:0});return r.response===1;}));});
+    register('managementRead',async(pid,refresh)=>{const p=store.project(pid);return withRelations(p,await management.read(p,refresh));});
+    register('managementChange',async(pid,revision,token,command,links)=>{
+        const p=store.project(pid);let operationId:string|undefined;
+        if(links!==undefined&&(!Array.isArray(links)||command.kind!=='work'))throw Error('仅新建正式工作可以提交本机关联');
+        const v=await management.change(p,revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;},async entry=>{
+            if(links?.length)await workspaces.stageFormalLinks(pid,entry.id,links,p.repo,p.engines.map(e=>e.id));
+            operationId=entry.id;
+        });
+        return {...await withRelations(p,v),operationId};
+    });
     register('workspace', async pid => {
         const project = store.project(pid);
         let existing = await workspaces.load(pid);

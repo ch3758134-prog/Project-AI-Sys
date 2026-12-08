@@ -132,12 +132,13 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         setDraft({title:suggested?.title|| (origin?'跟进：'+title(origin):where?'研发：'+title(where):''),requirements:suggested?.reason||(!project.repo&&quote?quote.text:!project.repo&&linkedItem?.kind==='work'?linkedItem.body.slice(0,15000):''),links,source:safeSource,issue:issue&&!managed.works.some(w=>w.issue===issue)?issue:undefined,revision:management.journal?.entries.length||0,token:management.token});
     }
     async function saveFormal(d:WorkDraft,command:Extract<Command,{kind:'work'}>):Promise<'saved'|'pending'|'cancelled'>{
-        const v=await api.managementChange(pid,d.revision,d.token,command);managementChanged(v);
+        const v=await api.managementChange(pid,d.revision,d.token,command,d.links);managementChanged(v);
         if(v.pending){onError('共享操作待核对；请在管理页刷新或重试原操作，不要重复创建。');return 'pending';}
         if(v.error)throw Error(v.error);
-        const e=v.journal?.entries[d.revision];if(!e)return 'cancelled';
+        if(!v.operationId)return 'cancelled';
+        const e=v.journal?.entries.find(x=>x.id===v.operationId);if(!e)throw Error('正式操作尚未回读确认');
         if(e.command.kind!=='work'||e.command.title!==command.title||e.command.goalId!==command.goalId||e.command.requirements!==command.requirements||e.command.expected!==command.expected||e.command.completion!==command.completion||e.command.issue!==command.issue||JSON.stringify(e.command.dependsOn)!==JSON.stringify(command.dependsOn))throw Error('返回的记录不匹配本次工作，请核对管理历史。');
-        try{for(const l of d.links)changed(await api.linkFormalWork(pid,{kind:'attach',link:{...l,workId:e.id}}));}catch(err){onError('正式工作已建立；部分本机关联未保存，可在工作详情重新关联。'+String(err));}
+        if(v.localRelationError)onError(v.localRelationError);
         pinIfNeeded(e.id);go('managed-work:'+e.id,'');return 'saved';
     }
     function pinIfNeeded(id:string){setPinned(v=>v.includes('managed-work:'+id)?v:[...v.slice(-99),'managed-work:'+id]);}
