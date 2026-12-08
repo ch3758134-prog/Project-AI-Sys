@@ -1773,3 +1773,33 @@ footer {
 .asset-outline button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:3px 0}
 .asset-page-text{border-right:0;border-left:1px solid var(--line);width:280px}
 .asset-page-text pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:inherit;line-height:1.6}
+
+/* Shared object workbench: tree, preview tabs and contextual actions. */
+.desk-nav-group{padding:8px 0;border-top:1px solid #e2e7ee}
+.desk-nav-group>span{display:block;padding:3px 12px;font-size:11px;color:#64748b;font-weight:600}
+.desk-nav-group .v6-nav{padding-left:20px}
+.desk-nav-heading{display:flex;align-items:center;border-top:1px solid #e2e7ee;padding-right:8px}
+.desk-nav-heading .v6-nav{flex:1;font-weight:600}
+.desk-nav-heading>button:last-child{border:0;background:none;padding:3px 6px}
+.desk-content-tree{padding:2px 4px 8px}
+.desk-content-tree .v6-tree-line{min-height:29px}
+.desk-content-tree .v6-tree-name{min-height:29px}
+.desk-inspector{width:238px;flex:none;min-height:0;overflow:auto;border-left:1px solid var(--line);background:#f8fafc;padding:10px;font-size:12px;box-sizing:border-box}
+.desk-inspector-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.desk-inspector section{padding:10px 0;border-bottom:1px solid var(--line)}
+.desk-inspector h4{font-size:13px;margin:0 0 8px;overflow-wrap:anywhere}
+.desk-inspector small{display:block;color:#64748b;line-height:1.6;overflow-wrap:anywhere}
+.context-title{display:block;max-width:100%;text-align:left;white-space:normal;border:0;background:none;color:#245da9;padding:3px 0;overflow-wrap:anywhere}
+.context-work{padding:5px 0 9px;border-bottom:1px solid #e2e8f0}
+.context-work>button:last-child:not(.context-title){margin-top:5px}
+.context-action{margin:8px 0;width:100%}
+.context-attach{display:flex;gap:3px}.context-attach select{flex:1;min-width:0}
+.context-relations{margin:10px 0;padding:10px 0;border-block:1px solid #e2e8f0}
+.context-relations select{max-width:100%}
+.context-link-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0}
+.context-link-row>button:first-child{flex:1;text-align:left;overflow-wrap:anywhere;white-space:normal;min-width:0}
+.context-link-row details{width:100%}
+.context-quote,.context-link-row p{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+.v6-tabs .preview-tab button:first-child{font-style:italic}
+.m2-work-list .v6-line{min-height:44px}
+@media(max-width:1150px){.desk-inspector{width:196px}.desk-content-tree .v6-tree-name{font-size:12px}}
