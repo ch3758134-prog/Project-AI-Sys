@@ -120,9 +120,9 @@ export class Workspaces {
             validateItem(delivery, w);
         return this.save(w);
     }
-    async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand):Promise<Workspace>{
+    async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand,engineIds:readonly string[]=[]):Promise<Workspace>{
         const w=await this.load(id);
-        w.workLinks=changeWorkLinks(w,state,repo,command);
+        w.workLinks=changeWorkLinks(w,state,repo,command,engineIds);
         return this.save(w);
     }
     async associateWork(id:string,itemId:string,areaId:string,topicId:string):Promise<Workspace> {
