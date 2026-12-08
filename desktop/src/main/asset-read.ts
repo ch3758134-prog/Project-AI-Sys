@@ -45,10 +45,10 @@ export async function limitedResponse(response:Response,limit:number):Promise<Bu
 export class AssetReader{
  constructor(private readonly root:string,private readonly request:typeof fetch=fetch){}
  async remote(repo:string,sha:string,file:string):Promise<ReadAsset>{
-  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
-  try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，请清除该资料缓存后重试');return parseAsset(file,data,sha);}
+  try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');return parseAsset(file,data,sha);}
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+file.split('/').map(encodeURIComponent).join('/');
   const data=await limitedResponse(await this.request(url,{redirect:'error',signal:AbortSignal.timeout(60000)}),limit),asset=parseAsset(file,data,sha);
@@ -57,12 +57,22 @@ export class AssetReader{
   finally{await fs.rm(temp,{force:true});}
   return asset;
  }
+ private localDir(projectId:string,itemId:string){
+  if(!/^[A-Za-z0-9_-]{1,120}$/.test(projectId)||! /^[A-Za-z0-9_-]{1,120}$/.test(itemId))throw Error('资料身份无效');
+  return path.join(this.root,'local',projectId,itemId);
+ }
+ async versions(projectId:string,itemId:string):Promise<string[]>{try{return (await fs.readdir(this.localDir(projectId,itemId))).filter(s=>/^[a-f0-9]{64}\.asset$/.test(s)).map(s=>s.slice(0,64)).sort();}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return [];throw e;}}
+ async localVersion(projectId:string,itemId:string,file:string,revision:string):Promise<ReadAsset>{
+  if(!/^[a-f0-9]{64}$/.test(revision))throw Error('资料版本无效');
+  const name=path.basename(file),format=assetFormat(name),data=await limitedFile(path.join(this.localDir(projectId,itemId),revision+'.asset'),assetLimit(format));
+  if(digest(data)!==revision)throw Error('历史资料版本校验失败');return parseAsset(name,data,revision);
+ }
  async local(projectId:string,itemId:string,file:string):Promise<ReadAsset>{
   if(!/^[A-Za-z0-9_-]{1,120}$/.test(projectId)||! /^[A-Za-z0-9_-]{1,120}$/.test(itemId))throw Error('资料身份无效');
   const name=path.basename(file),format=assetFormat(name);if(format==='external')throw Error('此格式请打开原件');
   const data=await limitedFile(file,assetLimit(format)),hash=digest(data),asset=parseAsset(name,data,hash);
   // Preserve the exact bytes used for local references, without changing the original.
-  const dir=path.join(this.root,'local',projectId,itemId);await fs.mkdir(dir,{recursive:true});const target=path.join(dir,hash+'.asset'),temp=target+'.'+randomUUID()+'.tmp';
+  const dir=this.localDir(projectId,itemId);await fs.mkdir(dir,{recursive:true});const target=path.join(dir,hash+'.asset'),temp=target+'.'+randomUUID()+'.tmp';
   try{await fs.writeFile(temp,data,{flag:'wx'});try{await fs.link(temp,target);}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST')throw e;if(digest(await limitedFile(target,assetLimit(format)))!==hash)throw Error('本地资料版本缓存校验失败');}}
   finally{await fs.rm(temp,{force:true});}
   return asset;
