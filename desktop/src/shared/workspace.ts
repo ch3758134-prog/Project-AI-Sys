@@ -1,3 +1,4 @@
+import type { PlanCache } from './plan-observation.ts';
 import type { StoredStructure } from './project-structure.ts';
 import type { StoredProjectView } from './project-view.ts';
 /** 项目业务模型独立于 Git、文件目录与远端任务格式。 */
@@ -22,7 +23,7 @@ export type Item = {
     criteria?: string; review?: string; remoteState?: 'open'|'closed'; history?: ItemEvent[];
     publicationRequested?: boolean; sharedIssue?: {number:number;url:string;title:string;body:string;state:'open'|'closed';observedAt:string};
 };
-export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView; structure?: StoredStructure; structureIssue?: string; restoreIssue?: string };
+export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; projectView?: StoredProjectView; structure?: StoredStructure; structureIssue?: string; plan?: PlanCache; restoreIssue?: string };
 export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history' | 'sharedIssue'> & { id?: string };
 export function emptyWorkspace(projectId: string): Workspace {
     return { schema: 1, projectId, description: '', archived: false, items: [] };
