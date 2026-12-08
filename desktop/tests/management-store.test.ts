@@ -1,0 +1,46 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {createHash} from 'node:crypto';
+import {ManagementStore} from '../src/main/management-store.ts';
+import type {ManagementTransport} from '../src/main/management-store.ts';
+import type {Project} from '../src/shared/types.ts';
+import type {Journal,Command} from '../src/shared/management.ts';
+
+const p:Project={id:'p',name:'项目',repo:'a/b',managementRef:'management',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+const define:Command={kind:'define',purpose:'实际研究',scope:'调查',success:'报告',owner:'负责人',constraints:''};
+const approve=async()=>true;
+class Remote{
+ journal?:Journal;
+ mode:'ok'|'lost-before'|'lost-after'|'denied'='ok';
+ offline=false;
+ login='owner';
+ puts:string[]=[];
+ token(){if(!this.journal)return undefined;const b=Buffer.from(JSON.stringify(this.journal,null,2)+'\n');return createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');}
+ transport:ManagementTransport={credential:async()=>this.login?'test-token':undefined,request:async(endpoint,_,body)=>{
+  if(this.offline)throw Error('offline');
+  if(endpoint==='/user')return Response.json({login:this.login});
+  if(endpoint.includes('/commits/'))return Response.json({});
+  if(body!==undefined){
+   const b=body as {sha?:string;content:string};const proposal=JSON.parse(Buffer.from(b.content,'base64').toString()) as Journal;this.puts.push(proposal.entries.at(-1)!.id);
+   if(this.mode==='denied')return new Response('',{status:403});
+   if(b.sha!==this.token())return new Response('',{status:409});
+   if(this.mode==='lost-before'){this.offline=true;throw Error('request lost');}
+   this.journal=proposal;
+   if(this.mode==='lost-after'){this.offline=true;throw Error('response lost');}
+   return Response.json({});
+  }
+  if(!this.journal)return new Response('',{status:404});
+  const b=Buffer.from(JSON.stringify(this.journal,null,2)+'\n');return Response.json({type:'file',encoding:'base64',sha:this.token(),size:b.length,content:b.toString('base64')});
+ }};
+}
+async function fixture(t:import('node:test').TestContext){const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-management-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));const remote=new Remote();return {dir,remote,store:new ManagementStore(dir,remote.transport)};}
+test('local management persists and stale writes do not mutate it',async t=>{const {dir,store,remote}=await fixture(t),local={...p,repo:'',managementRef:'',index:''};const a=await store.change(local,0,undefined,define,approve);assert.equal(a.journal?.entries.length,1);assert.deepEqual(await new ManagementStore(dir,remote.transport).read(local,false),a);await assert.rejects(store.change(local,0,undefined,define,approve),/已变化/);assert.equal(remote.puts.length,0);});
+test('successful shared write has verified remote event and no pending proposal',async t=>{const {store,remote}=await fixture(t);const a=await store.change(p,0,undefined,define,approve);assert.equal(a.state,'available');assert.equal(a.pending,undefined);assert.equal(remote.puts.length,1);assert.equal(a.journal?.entries[0].id,remote.puts[0]);});
+test('lost response after remote commit survives restart, refresh never repeats PUT',async t=>{const {dir,store,remote}=await fixture(t);remote.mode='lost-after';const a=await store.change(p,0,undefined,define,approve);assert.equal(a.state,'failed');assert.ok(a.pending);const reopened=new ManagementStore(dir,remote.transport);assert.equal((await reopened.read(p,false)).pending?.proposal.entries[0].id,remote.puts[0]);remote.offline=false;const b=await reopened.read(p,true);assert.equal(b.state,'available');assert.equal(b.pending,undefined);assert.equal(b.journal?.entries.length,1);assert.equal(remote.puts.length,1);});
+test('lost request blocks new operation, explicit retry reuses event and account',async t=>{const {dir,store,remote}=await fixture(t);remote.mode='lost-before';const a=await store.change(p,0,undefined,define,approve);assert.ok(a.pending);const reopened=new ManagementStore(dir,remote.transport);remote.offline=false;remote.mode='ok';await assert.rejects(reopened.change(p,0,undefined,define,approve),/待核对/);const checked=await reopened.read(p,true);assert.ok(checked.pending);remote.login='other';await assert.rejects(reopened.retry(p,approve),/原操作不同/);remote.login='owner';assert.ok((await reopened.retry(p,async()=>false)).pending);assert.equal(remote.puts.length,1);const b=await reopened.retry(p,approve);assert.equal(b.state,'available');assert.equal(b.pending,undefined);assert.deepEqual(remote.puts,[remote.puts[0],remote.puts[0]]);assert.equal(b.journal?.entries.length,1);});
+test('definite permission rejection leaves original state and allows explicit correction',async t=>{const {store,remote}=await fixture(t);remote.mode='denied';const a=await store.change(p,0,undefined,define,approve);assert.equal(a.state,'missing');assert.match(a.error||'',/403/);assert.equal(a.pending,undefined);remote.mode='ok';assert.equal((await store.change(p,0,undefined,define,approve)).state,'available');});
+test('competing creation is preserved rather than replaying old pending command',async t=>{const {store,remote}=await fixture(t);remote.mode='lost-before';const a=await store.change(p,0,undefined,define,approve);remote.offline=false;remote.journal=structuredClone(a.pending!.proposal);remote.journal.projectId='another-project';remote.journal.entries[0].id='different';const b=await store.read(p,true);assert.equal(b.state,'available');assert.equal(b.pending,undefined);assert.equal(b.journal?.projectId,'another-project');assert.match(b.error||'',/其他更新/);assert.equal(remote.puts.length,1);});
+test('remote history rewrite and broken cache never overwrite last trusted record',async t=>{const {dir,store,remote}=await fixture(t);const a=await store.change(p,0,undefined,define,approve);remote.journal!.entries[0].id='rewritten';const b=await store.read(p,true);assert.equal(b.state,'failed');assert.equal(b.journal?.entries[0].id,a.journal?.entries[0].id);const file=path.join(dir,'p.management.json');await fs.writeFile(file,'not json');await assert.rejects(store.read(p,true));assert.equal(await fs.readFile(file,'utf8'),'not json');});
