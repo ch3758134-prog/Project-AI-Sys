@@ -117,6 +117,7 @@ export interface Bridge {
     openChat(url:string):Promise<void>;
     projects(): Promise<Project[]>;
     workspace(pid: string): Promise<Workspace>;
+    managementRetry(pid:string):Promise<ManagementView>;
     managementRead(pid:string,refresh:boolean):Promise<ManagementView>;
     managementChange(pid:string,revision:number,token:string|undefined,command:Command):Promise<ManagementView>;
     manageLocalPlan(pid:string,revision:number,command:PlanCommand):Promise<Workspace>;
