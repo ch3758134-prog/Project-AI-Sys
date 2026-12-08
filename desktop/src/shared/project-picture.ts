@@ -3,7 +3,7 @@ import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
-export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work};
+export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
 export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string};
 const fullSha=/^[a-f0-9]{40}$/;
 function issueNumber(url:string|undefined,repo:string):number|undefined{
@@ -17,9 +17,9 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  const view=v&&v.repo===p.repo&&v.managementRef===p.managementRef&&(p.repo||v.project===p.name)?stored:undefined;
  const structure=data.structure?.value,shared=structure?.repo===p.repo&&structure.managementRef===p.managementRef?structure.nodes:[];
  const topics=view?.value.topics||[],sources=view?.value.sources||[];
- const domains:Domain[]=shared.map(n=>({route:'topic:'+n.id,title:n.title,parent:n.parent?'topic:'+n.parent:'',topic:topics.find(t=>t.id===n.id),works:[],records:[],sources:[],actions:[]}));
- for(const t of topics)if(!domains.some(d=>d.route==='topic:'+t.id))domains.push({route:'topic:'+t.id,title:t.title,parent:t.parent?'topic:'+t.parent:'',topic:t,works:[],records:[],sources:[],actions:[]});
- for(const i of data.items.filter(i=>i.kind==='area'))domains.push({route:'area:'+i.id,title:i.title,parent:i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'',area:i,works:[],records:[],sources:[],actions:[]});
+ const domains:Domain[]=shared.map(n=>({submissions:[],route:'topic:'+n.id,title:n.title,parent:n.parent?'topic:'+n.parent:'',topic:topics.find(t=>t.id===n.id),works:[],records:[],sources:[],actions:[]}));
+ for(const t of topics)if(!domains.some(d=>d.route==='topic:'+t.id))domains.push({submissions:[],route:'topic:'+t.id,title:t.title,parent:t.parent?'topic:'+t.parent:'',topic:t,works:[],records:[],sources:[],actions:[]});
+ for(const i of data.items.filter(i=>i.kind==='area'))domains.push({submissions:[],route:'area:'+i.id,title:i.title,parent:i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'',area:i,works:[],records:[],sources:[],actions:[]});
  // Imported historical trees and current trees may have different ancestry.
  // Keep current structure authoritative; detach dangling or cyclic older links.
  for(const d of domains){
@@ -33,10 +33,14 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   d.actions=(view?.value.actions||[]).filter(a=>'topic:'+a.topic===d.route);
   d.records=data.items.filter(i=>i.kind!=='area'&&(i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'')===d.route);
   d.works=(s?.works||[]).filter(w=>{
-   if(!w.issue)return false;
-   return !!n?.issues.includes(w.issue)||d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
+   // Explicit shared references win over an earlier view's inferred Issue links.
+   const explicit=shared.filter(x=>x.workIds?.includes(w.id)||(w.issue!==undefined&&x.issues.includes(w.issue)));
+   if(explicit.length)return explicit.some(x=>'topic:'+x.id===d.route);
+   if(w.issue===undefined)return false;
+   return d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
   });
-  d.latest=d.works.filter(w=>w.progress&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
+  d.submissions=d.works.filter(w=>!!w.submission&&w.state!=='cancelled');
+  d.latest=d.works.filter(w=>w.progress&&w.state!=='cancelled'&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
  }
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
  const observed:Record<string,string>=Object.create(null);
@@ -52,8 +56,8 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string):string{
  const view=picture.view?.value;
- if(!view)return '';
+ if(!view&&!picture.domains.length)return '';
  const chosen=picture.domains.filter(d=>manager||d.works.some(w=>w.id===workId||w.responsible===role));
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
- return ['项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）',cap(view.summary),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+ return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 }
