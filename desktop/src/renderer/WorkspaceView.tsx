@@ -73,7 +73,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const indexedSources:ViewSource[]=(snapshot?.files||[]).map(f=>({id:'file:'+snapshot!.managementSha+':'+encodeURIComponent(f.path),title:f.path,url:'https://github.com/'+project.repo+'/blob/'+snapshot!.managementSha+'/'+f.path.split('/').map(encodeURIComponent).join('/')}));
     const structureSource=(file:string):ViewSource=>({id:'file:'+data.structure!.sha+':'+encodeURIComponent(file),title:file,url:'https://github.com/'+project.repo+'/blob/'+data.structure!.sha+'/'+file.split('/').map(encodeURIComponent).join('/')});
     const structuredSources:ViewSource[]=data.structure?[...new Set(sharedNodes.flatMap(n=>n.documents))].map(structureSource):[];
-    const relatedSources=[...structuredSources,...(view?.sources||[])];
+    const relatedSources=[...new Map([...structuredSources,...(picture.view?.value.sources||[]),...picture.domains.flatMap(d=>d.sources)].map(s=>[s.id,s])).values()];
     const allSources=[...new Map([...indexedSources,...relatedSources].map(s=>[s.id,s])).values()];
     function src(id:string):ViewSource|undefined {
         const key=id.replace(/^source:/,'');
@@ -121,7 +121,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     async function transition(i:Item,state:string){if(i.sourceKey)return;if(state==='已完成'&&(i.criteria||i.milestoneId)&&!i.review||state==='等待'&&!i.next||state==='已取消'){setEditor({...i,status:state});setError(state==='等待'?'请填写等待条件':state==='已取消'?'请填写取消原因':'请填写成果检查结果');return;}await run(async()=>changed(await api.saveItem(pid,{...i,status:state})));}
     async function refreshManagement(){if(managementRefreshing.current)return;managementRefreshing.current=true;try{managementChanged(await api.managementRead(pid,true));}catch(e){onError(String(e));}finally{managementRefreshing.current=false;}}
     useEffect(()=>{if(visible)void refreshManagement();},[pid,visible]);
-    async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);await refreshManagement();}catch(e){onError(String(e));}finally{syncingRef.current=false;setSyncing(false);}}
+    async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{await refreshManagement();try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);}catch(e){onError('共享资料读取失败：'+String(e));}}finally{syncingRef.current=false;setSyncing(false);}}
     function discuss(i?:Item){
         if(!i){openChatRole();return;}
         const number=i.sharedIssue?.number||(i.sourceKey?.startsWith(project.repo+':issue:')?Number(i.sourceKey.split(':').at(-1)):undefined);
