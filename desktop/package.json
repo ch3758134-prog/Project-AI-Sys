@@ -1,7 +1,7 @@
 {
   "name": "project-ai-sys-desktop",
   "productName": "Project-AI-Sys",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Local project management and knowledge workbench for human-AI collaboration",
   "main": "dist/main.cjs",
   "private": true,
