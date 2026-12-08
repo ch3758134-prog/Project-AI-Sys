@@ -132,7 +132,8 @@ export interface Bridge {
     openLink(url: string): Promise<void>;
     copyText(text: string): Promise<void>;
     openAttachment(pid: string, id: string): Promise<void>;
-    readAttachment(pid: string, id: string): Promise<ReadAsset>;
+    readAttachment(pid: string, id: string, revision?:string): Promise<ReadAsset>;
+    attachmentVersions(pid:string,id:string):Promise<string[]>;
     readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
     assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
