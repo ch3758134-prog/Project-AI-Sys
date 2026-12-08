@@ -134,6 +134,7 @@ export interface Bridge {
     openAttachment(pid: string, id: string): Promise<void>;
     readAttachment(pid: string, id: string): Promise<ReadAsset>;
     readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
+    assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
     associate(pid: string, name: string, candidateBranch: string, entry: string): Promise<Project[]>;
     removeAssociation(pid: string, eid: string): Promise<Project[]>;
