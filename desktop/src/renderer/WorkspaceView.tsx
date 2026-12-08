@@ -183,7 +183,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         if(!project.repo){await run(async()=>changed(await api.importProjectView(pid)));return;}
         const root=project.index.split('/').slice(0,-1).join('/');
         const file=(root?root+'/':'')+'PROJECT_VIEW.json';
-        const request=chatContext()+'\n\n请核对最新真实项目资料、工程/证据版本与管理记录，维护 '+file+'（现有 project-ai-sys/project-view/1 格式；先阅读项目现有文件及框架 desktop/src/shared/project-view.ts）。以稳定内容 ID 组织长期专业领域的认识、实际差距、可定位原件和研究建议，不按任务数量推断完成度；引用实际 commit，不把历史研究当成最新事实。只更新有依据的综合认识，不自动改目标、授权或成果接受；按项目权限提交并回读。';
+        const request=chatContext()+'\n\n请核对最新真实项目资料、工程/证据版本与管理记录，维护 '+file+'（现有 project-ai-sys/project-view/1 格式；先阅读项目现有文件及框架 desktop/src/shared/project-view.ts）。以稳定内容 ID 组织长期专业领域的认识、实际差距、可定位原件和研究建议，不按任务数量推断完成度；引用实际 commit，不把历史研究当成最新事实。只更新有依据的综合认识，不自动改目标、授权或成果接受；已有 PROJECT_STRUCTURE.json 如需关联不带 Issue 的正式工作，可在相应稳定领域节点的可选 workIds 数组中引用真实 M2 工作 ID，保持旧字段和现有 ID，不另建工作台账；按项目权限提交并回读。';
         await run(async()=>{await api.copyText(request);openChatRole();});
     }
     const roleLinks=<div className="v1-role-links"><button onClick={()=>void updatePicture()}>{project.repo?'更新项目认识 ↗':'导入项目认识'}</button>{roleIds.map(id=><button key={id} onClick={()=>openChatRole(id)}>{chats.roles.find(r=>r.id===id)?.title||id} · {chats.roles.find(r=>r.id===id)?.current?'继续对话 ↗':'绑定对话'}</button>)}<button onClick={()=>go('organization','')}>研发组织 ›</button></div>;
