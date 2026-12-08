@@ -32,13 +32,13 @@ export class Projects {
         throw new Error('项目不存在'); return p; }
     engineering(pid: string, eid: string): Engineering { const m = this.project(pid).engines.find(x => x.id === eid); if (!m)
         throw new Error('工程未关联'); return m; }
-    private async save(): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; await fs.writeFile(tmp, JSON.stringify(this.records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); }
+    private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
-        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); this.records.push({ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }); await this.save(); return this.list(); }
+        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&p.index===index))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
     async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
         throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
-        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); p.engines.push({ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }); await this.save(); return this.list(); }
-    async remove(pid: string, eid: string): Promise<Project[]> { const p = this.project(pid); this.engineering(pid, eid); p.engines = p.engines.filter(x => x.id !== eid); await this.save(); return this.list(); }
+        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,engines:[...x.engines,engine]}:x)); return this.list(); }
+    async remove(pid: string, eid: string): Promise<Project[]> { const p = this.project(pid); this.engineering(pid, eid); await this.save(this.records.map(x=>x.id===p.id?{...x,engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
     async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
         return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
     }
@@ -47,7 +47,7 @@ export class Projects {
             return null;
         throw e;
     } }
-    async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); await fs.writeFile(temp, JSON.stringify(s, null, 2)); await fs.rename(temp, file); return s; }
+    async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); try { await fs.writeFile(temp, JSON.stringify(s, null, 2),{flag:'wx'}); await fs.rename(temp, file); } finally { await fs.rm(temp,{force:true}); } return s; }
 }
 async function api(repo: string, endpoint: string): Promise<unknown> { if (!validRepo(repo))
     throw new Error('无效仓库'); const r = await fetch('https://api.github.com/repos/' + repo + endpoint, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Project-AI-Sys-Desktop/0.1', 'X-GitHub-Api-Version': '2022-11-28' }, signal: AbortSignal.timeout(20000), redirect: 'error' }); if (!r.ok)
