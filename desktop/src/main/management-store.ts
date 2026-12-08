@@ -44,7 +44,7 @@ export class ManagementStore{
   const old=await this.cache(p);if(!p.repo||!refresh)return old;
   try{const next=await this.remote(p,await credential());if(old.journal&&(!next.journal||!sameHistory(old.journal,next.journal)))throw Error('远端历史删除或改写，保留已知记录，不自动接受');
    return await this.save(p,next);
-  }catch(e){return {...old,state:'failed',error:String(e)};}
+  }catch(e){const failed:ManagementView={...old,state:'failed',error:String(e)};try{return await this.save(p,failed);}catch{return {...failed,error:failed.error+'；本机缓存状态未能保存'};}}
  }
  async change(p:Project,expected:number,expectedToken:string|undefined,command:Command,confirm:(detail:string)=>Promise<boolean>):Promise<ManagementView>{
   const old=await this.cache(p),auth=p.repo?await credential():undefined;
