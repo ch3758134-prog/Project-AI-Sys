@@ -129,6 +129,7 @@ async function init() {
     });
     register('openLink', async url => { if (typeof url !== 'string' || url.length > 2048 || !/^https?:\/\//i.test(url)) throw new Error('仅允许 HTTP(S) 链接'); const u = new URL(url); if (u.username || u.password) throw new Error('无效链接'); await shell.openExternal(u.href); });
     register('projects', async () => store.list());
+    register('setRemoteSources',async(pid,engines,receipts)=>store.setRemoteSources(pid,engines,receipts));
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));
     register('associate', async (pid, name, branch, entry) => { const result = await dialog.showOpenDialog(win!, { title: '选择本地工程目录', properties: ['openDirectory'] }); return result.canceled ? store.list() : store.associate(pid, name, result.filePaths[0], branch, entry); });
     register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
