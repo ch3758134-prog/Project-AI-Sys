@@ -1,3 +1,4 @@
+import type { PlanCommand } from './local-plan.ts';
 import type { PlanObservation } from './plan-observation.ts';
 import type { ProjectStructure } from './project-structure.ts';
 import type { ProjectView } from './project-view.ts';
@@ -110,6 +111,7 @@ export type IssueDiscussion = { observedAt:string; truncated:boolean; comments:{
 export interface Bridge {
     projects(): Promise<Project[]>;
     workspace(pid: string): Promise<Workspace>;
+    manageLocalPlan(pid:string,revision:number,command:PlanCommand):Promise<Workspace>;
     updateWorkspace(pid: string, description: string, archived: boolean): Promise<Workspace>;
     saveItem(pid: string, input: ItemInput): Promise<Workspace>;
     deleteItem(pid: string, itemId: string): Promise<Workspace>;
