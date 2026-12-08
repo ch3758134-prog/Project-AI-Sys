@@ -1,13 +1,14 @@
 # Project-AI-Sys 自身项目知识入口
 
-## V1.0 收敛规划（待负责人确认）
+## V1.0 收敛主线（负责人已授权开展）
 - [总体迭代及正式交付路线](design/V1_RELEASE_ROADMAP.md)：以 V0.12 为起点，先验证可运行基线，再贯通真实协作、资产阅读、综合验收和正式发布。不代表现有项目目标已接受，不自动启用其他项目扩展。
+- [S0 真实验收及回滚](verification/V1_S0_ACCEPTANCE.md)。自身项目实际管理以 [统一管理记录](PROJECT_MANAGEMENT.json) 为准。
 
 ## M2 整体重构候选
-- [统一管理记录](PROJECT_MANAGEMENT.json) · [M2 整体设计](design/MANAGEMENT_SYSTEM_M2.md)。候选初始项目、目标及原 Issue 关联；未获得正式阶段验收。M1 原计划保留历史，不再作为新管理界面的有效状态。
+- [统一管理记录](PROJECT_MANAGEMENT.json) · [M2 整体设计](design/MANAGEMENT_SYSTEM_M2.md)。项目已开展 V1.0 收敛，S0–S4 正式工作已组织；未获得正式阶段验收。M1 原计划保留历史，不再作为新管理界面的有效状态。
 
 ## 当前研发入口
-- [候选项目计划](PROJECT_PLAN.json)：当前目标、接受条件与实际工作引用，不是已批准基线。
+- [候选项目计划](PROJECT_PLAN.json)：原 M1 历史目标、接受条件与工作引用，不是当前管理权威。
 - [M1 管理合同与实施顺序](design/MANAGEMENT_CONTRACT_M1.md) · [管理方法研究](research/controlled-autonomy-lifecycle.md)。
 
 - 项目定位和原始需求：[README](../README.md)
