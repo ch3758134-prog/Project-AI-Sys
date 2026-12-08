@@ -43,7 +43,7 @@ export function selectProfile(appData:string,argv:readonly string[]):{root:strin
         const root=directory(requested), workspace=checkedWorkspace(root);
         if(!exists(path.join(workspace,registry))&&!exists(path.join(root,registry)))throw Error('所选目录没有项目登记文件，未初始化：'+root);
         // Refuse malformed data before Electron opens the selected profile.
-        readRegistry(path.join(workspace,registry));readRegistry(path.join(root,registry));
+        if(!readRegistry(path.join(workspace,registry))?.length)readRegistry(path.join(root,registry));
         return {root,explicit:true};
     }
     const root=path.join(appData,'Project-AI-Sys');
@@ -61,8 +61,8 @@ export function prepareProfile(root:string):{workspace:string;migrated:boolean}{
     const files=exists(workspace)?fs.readdirSync(workspace):[];
     const dataFiles=files.filter(f=>/\.(?:workspace|management|snapshot)\.json$/.test(f));
     if(!old?.length){
-        if(dataFiles.length)throw Error('项目登记为空或缺失，但已有项目数据；请选择正确的完整数据目录：'+root);
-        if(!existing&&!old&&['private-chats','document-revisions'].some(d=>{const p=path.join(root,d);return exists(p)&&fs.readdirSync(p).length>0;}))
+        if(dataFiles.length||fs.readdirSync(root).some(f=>/\.(?:workspace|management|snapshot)\.json$/.test(f)))throw Error('项目登记为空或缺失，但已有项目数据；请选择正确的完整数据目录：'+root);
+        if(['private-chats','document-revisions'].some(d=>{const p=path.join(root,d);return exists(p)&&fs.readdirSync(p).length>0;}))
             throw Error('项目登记缺失，但已有对话或文档记录；未初始化：'+root);
         return {workspace,migrated:false};
     }
