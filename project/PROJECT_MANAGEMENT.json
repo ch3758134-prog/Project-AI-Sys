@@ -1,0 +1,121 @@
+{
+  "schema": "project-ai-sys/management/1",
+  "projectId": "project-ai-sys",
+  "name": "Project-AI-Sys",
+  "source": {
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "ref": "work/1-controlled-orchestration"
+  },
+  "entries": [
+    {
+      "id": "project-definition",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "define",
+        "purpose": "形成能够由负责人实际使用、支持自主研究和研发的通用项目管理产品。",
+        "scope": "独立本地项目管理、知识资料与成果阅读、ChatGPT 网页研发协作、GitHub 共享资产及可选工程管理；不限定专业领域，不以部署 AI 服务为前置条件。",
+        "success": "负责人可以通过 Desktop 实际掌握和管理项目；纯本地、工程研发及历史研究均支持稳定管理；网页 AI 与 GitHub 共享操作真实可核对。",
+        "owner": "项目负责人",
+        "constraints": "网页端 AI 承担研究设计和源码研发，本地执行构建、启动和实际验证。\n重要设计、架构与正式交付由负责人确认；保护已有用户数据、正式分支与其他项目。\n不以任务数、文档数或提交数证明目标完成。"
+      }
+    },
+    {
+      "id": "management-core",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "稳定的项目管理内核",
+        "expected": "AI、GitHub 与 Desktop 使用统一的目标、工作和成果管理语义，并可从真实记录恢复。",
+        "conditions": [
+          "统一计划、目标、接受条件和原工作引用；校验身份、状态、依赖、版本和变更，不重复维护 Issue 状态。",
+          "明确并验证管理者、执行者和负责人权限及正式工作状态转换，区分自报、检查和接受。",
+          "Desktop 与网页研发从同一权威信息恢复项目，真实缺项及同步冲突可辨识，不依赖 AI 临时综述。"
+        ],
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "desktop-closed-loop",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "本地独立项目管理闭环",
+        "expected": "负责人能在 Desktop 中建立并恢复项目、管理计划工作、阅读原件、检查成果及调整项目。",
+        "conditions": [
+          "无 GitHub 或 AI 条件下完整管理一项实际工作和对应成果，重启后可恢复。",
+          "实际接入工程研发及历史研究两类项目，不丢失原始资产、身份和历史，可靠阅读长文档。",
+          "Windows 实际构建运行，负责人实际使用并确认管理与阅读体验满足需要。"
+        ],
+        "dependsOn": [
+          "management-core"
+        ]
+      }
+    },
+    {
+      "id": "shared-collaboration",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "goal",
+        "title": "网页 AI 与 GitHub 真实协作闭环",
+        "expected": "用户可从聊天或 Desktop 发起工作，网页 AI 自主开展研发并共享实际成果，用户本地直接管理和审查。",
+        "conditions": [
+          "在获准项目真实完成一个工作发布、接管、执行、成果回读、审查或退回的往返。",
+          "新会话从现有目标、规范、实际工作及成果接续；并行与过期授权冲突不静默覆盖。",
+          "工程项目候选版本与本地实际受测版本和回执准确对应；非工程项目无需工程工具。"
+        ],
+        "dependsOn": [
+          "management-core",
+          "desktop-closed-loop"
+        ]
+      }
+    },
+    {
+      "id": "focus-initial",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "focus",
+        "ids": [
+          "management-core"
+        ]
+      }
+    },
+    {
+      "id": "integration-m2",
+      "at": "2026-12-07T00:00:00Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "title": "M2 整体管理机制重构与本地体验",
+        "goalId": "management-core",
+        "requirements": "统一管理操作与存储权威，接入固定 Desktop 视图；保留历史资料、实际 Issue、原工程，不擅自改变其他项目。",
+        "expected": "一套可本地构建的整体候选软件和真实操作验证记录。",
+        "completion": "业务规则测试、完整构建、Windows 实际管理操作及共享读写验证；未取得结果不得接受。",
+        "issue": 1,
+        "dependsOn": []
+      }
+    }
+  ]
+}
