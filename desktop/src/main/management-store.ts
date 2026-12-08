@@ -79,6 +79,7 @@ export class ManagementStore{
   const current=await this.reconcile(p,old,await this.remote(p,auth));
   if(!current.pending)return current;
   const e=current.pending.proposal.entries.at(-1)!;
+  const u=await this.transport.request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login||e.actor.name!==login+'（本地操作者）')throw Error('当前 GitHub 账号与原操作不同，请切回原账号核对');
   if(!await confirm(p.repo+' / '+p.managementRef+'\n重试原操作 '+e.id+'，保留同一事件身份及原文件版本，不创建新的管理事件。'))return current;
   return this.writePending(p,current,auth,true);
  }
