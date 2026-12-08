@@ -8,6 +8,8 @@ import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
+import { AssetReader } from './asset-read.ts';
+import { assetFormat } from '../shared/asset-format.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource } from './files.ts';
@@ -52,6 +54,7 @@ async function init() {
     await store.load();
     const workspaces = new Workspaces(profile.workspace);
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
+    const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'));
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     register('chatsRead',async pid=>{store.project(pid);return chats.read(pid);});
@@ -83,24 +86,26 @@ async function init() {
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
-    const attachmentExt = /\.(md|markdown|txt|log|html|htm|pdf|docx|xlsx|pptx|png|jpe?g|bmp|webp)$/i;
+    const attachmentSupported = (file:string)=>assetFormat(file)!=='external'||/\.(docx|xlsx|pptx)$/i.test(file);
     register('importLocalText', async pid => {
         store.project(pid);
-        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','markdown','txt','log','html','htm','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp'] }] });
+        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','markdown','txt','log','html','htm','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp','gif','c','h','cpp','hpp','cs','ts','tsx','js','py','json','xml','dbc','csv','uvprojx','yaml','yml']},{name:'所有文件（仅支持登记的格式）',extensions:['*'] }] });
         if (result.canceled) return workspaces.load(pid);
         const file = await fs.realpath(result.filePaths[0]), stat = await fs.stat(file);
-        if (!stat.isFile() || !attachmentExt.test(file)) throw new Error('不支持该资料格式');
+        if (!stat.isFile() || !attachmentSupported(file)) throw new Error('不支持该资料格式');
         const body = /\.(md|markdown|txt|log|html|htm)$/i.test(file) && stat.size <= 1000000 ? decodeSource(path.basename(file), await fs.readFile(file)).text : '已关联原始资料。请使用“打开原件”阅读完整内容。';
         return workspaces.importAttachment(pid, path.basename(file), body, file);
     });
     register('openAttachment', async (pid, id) => {
         store.project(pid);
         const item = (await workspaces.load(pid)).items.find(x => x.id === id);
-        if (!item?.attachment || !attachmentExt.test(item.attachment)) throw new Error('原始资料未关联');
+        if (!item?.attachment || !attachmentSupported(item.attachment)) throw new Error('原始资料未关联');
         const actual = await fs.realpath(item.attachment);
-        if (!attachmentExt.test(actual) || !(await fs.stat(actual)).isFile()) throw new Error('资料位置已变更');
+        if (!attachmentSupported(actual) || !(await fs.stat(actual)).isFile()) throw new Error('资料位置已变更');
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
+    register('readAttachment',async(pid,id)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');const actual=await fs.realpath(item.attachment);if(assetFormat(actual)!==assetFormat(item.attachment))throw Error('资料位置或格式已变更');return assets.local(pid,id,actual);});
+    register('readAsset',async(pid,sha,file)=>assets.remote(store.project(pid).repo,sha,file));
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
         return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
