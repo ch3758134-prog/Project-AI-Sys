@@ -13,7 +13,7 @@ function matches(i:Item,ref:string,repo:string){
 }
 export function PlanView({project,data,compact=false,openWork,openEvidence,openPlan}:Props){
     const stored=data.plan,plan=stored?.value;
-    if(!plan)return <section className="v6-section plan-view"><div className="v6-section-head"><h3>目标与计划</h3></div><p className="v6-muted">{stored?.state==='failed'?'计划读取失败，尚无可用记录':stored?.state==='absent'?'尚未找到共享计划':project.repo?'尚未核对共享计划':'尚未建立项目计划'}</p>{stored?.reason&&<p className="v6-muted">{stored.reason}</p>}</section>;
+    if(!stored||!plan)return <section className="v6-section plan-view"><div className="v6-section-head"><h3>目标与计划</h3></div><p className="v6-muted">{stored?.state==='failed'?'计划读取失败，尚无可用记录':stored?.state==='absent'?'尚未找到共享计划':project.repo?'尚未核对共享计划':'尚未建立项目计划'}</p>{stored?.reason&&<p className="v6-muted">{stored.reason}</p>}</section>;
     const progress=projectProgress(plan);
     const current=compact?plan.goals.filter(g=>plan.focus.includes(g.id)):plan.goals;
     function showGoal(g:Goal){
@@ -27,7 +27,7 @@ export function PlanView({project,data,compact=false,openWork,openEvidence,openP
         </section>;
     }
     return <section className="v6-section plan-view"><div className="v6-section-head"><h3>{compact?'当前目标':'目标与计划'}</h3>{compact&&<button onClick={openPlan}>全部计划 ›</button>}</div>
-        <div className="plan-caption">{plan.baseline==='candidate'?'候选计划 · 尚未正式批准':'来源记录为已批准 · 审批身份未独立核验'}{stored.state!=='available'?' · 保留上次读到的版本':''}{stored.sha?' · '+stored.sha.slice(0,10):''}</div>
+        <div className="plan-caption">{plan.baseline==='candidate'?'候选计划 · 尚未正式批准':'来源记录为已批准 · 审批身份未独立核验'}{stored.state!=='available'||data.restoreIssue?' · 保留上次读到的版本':''}{stored.sha?' · '+stored.sha.slice(0,10):''}</div>
         {stored.state!=='available'&&<p className="v6-muted">{stored.state==='absent'?'当前版本未找到计划文件':stored.reason||'计划读取失败'}</p>}
         {!compact&&<><p>{plan.purpose}</p><details><summary>项目定义与约束</summary><p>范围：{plan.scope}</p><p>责任：{plan.owner}</p>{plan.constraints.map((c,j)=><p key={j}>{c}</p>)}{plan.approvalRef&&<button onClick={()=>openEvidence(plan.approvalRef!)}>批准依据</button>}</details><p className="v6-muted">以下为已记录的条件评价，不代替对实际证据和批准身份的核验。</p></>}
         {current.length?current.map(showGoal):<p className="v6-muted">尚未指定当前关注目标</p>}
