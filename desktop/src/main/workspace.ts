@@ -86,7 +86,7 @@ export class Workspaces {
                 old?.assignee !== item.assignee && item.assignee ? '责任：'+item.assignee : '',
                 old?.priority !== item.priority && item.priority ? '优先级：'+item.priority : '',
                 old?.due !== item.due && item.due ? '期限：'+item.due : '',
-                old?.review !== item.review ? item.review : '', old?.next !== item.next ? item.next : ''
+                old?.status==='已完成'&&item.status==='进行中'&&old.review?'原检查结论：'+old.review:old?.review !== item.review ? item.review : '', old?.next !== item.next ? item.next : ''
             ].filter(Boolean).join('；')}];
         }
         if (old?.attachment) item.attachment = old.attachment;
