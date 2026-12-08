@@ -9,7 +9,7 @@ import type {Command,Journal,Entry} from '../shared/management.ts';
 import {validRepo,validBranch} from './git.ts';
 
 export type PendingWrite={baseToken?:string;proposal:Journal};
-export type ManagementView={pending?:PendingWrite;state:'available'|'missing'|'failed';journal?:Journal;token?:string;error?:string;observedAt?:string};
+export type ManagementView={pending?:PendingWrite;conflict?:{entry:Entry;reason:string};state:'available'|'missing'|'failed';journal?:Journal;token?:string;error?:string;observedAt?:string};
 const run=promisify(execFile);
 const sha=/^[a-f0-9]{40}$/;
 const limit=900000;
@@ -46,11 +46,11 @@ export class ManagementStore{
  /** Save the proposal before PUT; refresh never performs a network mutation. */
  private async reconcile(p:Project,old:ManagementView,next:ManagementView):Promise<ManagementView>{
   if(old.journal&&(!next.journal||!sameHistory(old.journal,next.journal)))throw Error('远端历史删除或改写，保留已知记录，不自动接受');
-  if(!old.pending)return this.save(p,next);
+  if(!old.pending)return this.save(p,{...next,conflict:old.conflict});
   const pending=old.pending;
-  if(next.journal&&sameHistory(pending.proposal,next.journal))return this.save(p,next);
-  if(next.token!==pending.baseToken)return this.save(p,{...next,error:'原待核对操作未进入当前远端历史；已取得其他更新，请重新审查后决定。'});
-  return this.save(p,{...next,state:'failed',pending,error:'上次共享写入尚未确认。可刷新核对，或明确重试同一操作；不会创建第二条事件。'});
+  if(next.journal&&sameHistory(pending.proposal,next.journal))return this.save(p,{...next,conflict:old.conflict});
+  if(next.token!==pending.baseToken)return this.save(p,{...next,conflict:{entry:pending.proposal.entries.at(-1)!,reason:'原操作未进入当前远端历史；已取得其他更新，请重新审查后决定。'},error:'共享操作冲突，已保留原操作供核对。'});
+  return this.save(p,{...next,state:'failed',pending,conflict:old.conflict,error:'上次共享写入尚未确认。可刷新核对，或明确重试同一操作；不会创建第二条事件。'});
  }
  async read(p:Project,refresh:boolean):Promise<ManagementView>{
   const old=await this.cache(p);if(!p.repo||!refresh)return old;
@@ -69,7 +69,7 @@ export class ManagementStore{
   let observed:ManagementView;
   try{observed=await this.remote(p,auth);}catch{return this.save(p,{...old,state:'failed',error:(problem||'写后回读失败')+'；待核对操作已保存，刷新或重试同一操作。'});}
   if(!retry&&definite&&observed.token===pending.baseToken&&!(observed.journal&&sameHistory(proposal,observed.journal))){
-   return this.save(p,{...observed,error:problem+'；未写入。'});
+   return this.save(p,{...observed,conflict:old.conflict,error:problem+'；未写入。'});
   }
   return this.reconcile(p,old,observed);
  }
@@ -99,7 +99,7 @@ export class ManagementStore{
   const labels:Record<Command['kind'],string>={enablePlanning:'启用滚动规划（旧版本不兼容）',checkpoint:'记录实际进展',priorities:'调整近期重点',define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',reviseWork:'调整工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
   if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   if(!p.repo)return this.save(p,{state:'available',journal:next,token:e.id,observedAt:e.at});
-  const pending=await this.save(p,{...current,state:'failed',pending:{baseToken:current.token,proposal:next},error:'共享操作待写后核对'});
+  const pending=await this.save(p,{...current,conflict:old.conflict,state:'failed',pending:{baseToken:current.token,proposal:next},error:'共享操作待写后核对'});
   return this.writePending(p,pending,auth!,false);
  }
 }
