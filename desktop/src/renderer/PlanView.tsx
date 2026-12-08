@@ -13,7 +13,7 @@ function matches(i:Item,ref:string,repo:string){
 }
 export function PlanView({project,data,compact=false,openWork,openEvidence,openPlan}:Props){
     const stored=data.plan,local=data.localPlan,plan=local?.value||stored?.value;
-    if(!plan)return <section className="v6-section plan-view"><div className="v6-section-head"><h3>目标与计划</h3></div><p className="v6-muted">{stored?.state==='failed'?'计划读取失败，尚无可用记录':stored?.state==='absent'?'尚未找到共享计划':project.repo?'尚未核对共享计划':'尚未建立项目计划'}</p>{stored?.reason&&<p className="v6-muted">{stored.reason}</p>}</section>;
+    if(!plan)return <section className="v6-section plan-view"><div className="v6-section-head"><h3>目标与计划</h3>{compact&&<button onClick={openPlan}>{project.repo?'查看计划':'建立计划'} ›</button>}</div><p className="v6-muted">{stored?.state==='failed'?'计划读取失败，尚无可用记录':stored?.state==='absent'?'尚未找到共享计划':project.repo?'尚未核对共享计划':'尚未建立项目计划'}</p>{stored?.reason&&<p className="v6-muted">{stored.reason}</p>}</section>;
     const progress=projectProgress(plan);
     const current=compact?plan.goals.filter(g=>plan.focus.includes(g.id)):plan.goals;
     function showGoal(g:Goal){
