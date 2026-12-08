@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { kinds, labels, newItem, statuses } from '../shared/workspace.ts';
 import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
 import { localWorkActions } from '../shared/local-work.ts';
+import type {Work} from '../shared/management.ts';
 import { Reader } from './Reader';
 
-export function RecordEditor({ initial, data, save, close, error, busy }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean }) {
+export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void }) {
     const [value, setValue] = useState<ItemInput>(initial), [filter, setFilter] = useState('');
     const previous=data.items.find(i=>i.id===value.id);
     const choices=value.kind==='work'&&previous?[previous.status,...localWorkActions(previous)]:statuses[value.kind];
@@ -17,10 +18,11 @@ export function RecordEditor({ initial, data, save, close, error, busy }: { init
         {<label>{value.kind === 'area' ? '上级内容' : '所属内容'}<select value={value.areaId} onChange={e => patch({ areaId: e.target.value })}><option value="">未指定</option>{data.items.filter(x => x.kind === 'area' && x.id !== value.id).map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
         {!['milestone','area'].includes(value.kind) && <label>阶段目标<select value={value.milestoneId} onChange={e => patch({ milestoneId: e.target.value })}><option value="">未指定</option>{data.items.filter(x => x.kind === 'milestone').map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
         {['validation','delivery'].includes(value.kind) && <label>实际版本 / 文件指纹<input value={value.version} onChange={e => patch({ version: e.target.value })} placeholder="与验证或交付的实际版本一致"/></label>}</div>
-        {!!data.projectView?.value.topics.length && !value.areaId && <label>关联共享主题<select value={value.topicId || ''} onChange={e => patch({topicId:e.target.value})}><option value="">不指定</option>{data.projectView.value.topics.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>}
+        {!!(data.structure?.value.nodes.length||data.projectView?.value.topics.length) && !value.areaId && <label>关联共享主题<select value={value.topicId || ''} onChange={e => patch({topicId:e.target.value})}><option value="">不指定</option>{[...new Map([...(data.projectView?.value.topics||[]),...(data.structure?.value.nodes||[])].map(t=>[t.id,t])).values()].map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>}
         {value.kind==='work' && <><div className="form-grid"><label>责任<input value={value.assignee||''} onChange={e=>patch({assignee:e.target.value})} placeholder="本人或参与者"/></label><label>优先级<select value={value.priority||'普通'} onChange={e=>patch({priority:e.target.value as '普通'|'重点'})}><option>普通</option><option>重点</option></select></label><label>期限（可选）<input type="date" value={value.due||''} onChange={e=>patch({due:e.target.value})}/></label></div><label>完成条件（可选）<textarea rows={2} value={value.criteria||''} onChange={e=>patch({criteria:e.target.value})}/></label><label>成果检查 / 处理结论<textarea rows={2} value={value.review||''} onChange={e=>patch({review:e.target.value})}/></label></>}
         <label>{value.kind === 'validation' ? '实际验证环境、方法及结果（Markdown）' : value.kind === 'milestone' ? '阶段目标、验收条件（Markdown）' : value.kind === 'decision' ? '问题、依据及决定（Markdown）' : '正文（Markdown）'}<textarea rows={5} value={value.body} onChange={e => patch({ body: e.target.value })}/></label>
         {value.kind !== 'knowledge' && <label>{value.status==='已取消'?'取消原因':'下一步 / 等待条件'}<input value={value.next} onChange={e => patch({ next: e.target.value })}/></label>}
+        {!!formalWorks?.length&&chooseWork&&<label>关联正式工作（本机关系）<select value={formalWork||''} onChange={e=>chooseWork(e.target.value)}><option value="">不关联</option>{formalWorks.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}</select></label>}
         <details className="link-editor"><summary>关联记录（{value.links.length}）</summary><input placeholder="查找可关联事项" value={filter} onChange={e => setFilter(e.target.value)}/><div>{data.items.filter(x => x.id !== value.id && (x.title.includes(filter) || value.links.includes(x.id))).map(x => <label key={x.id} className="check-row"><input type="checkbox" checked={value.links.includes(x.id)} onChange={e => patch({ links: e.target.checked ? [...value.links, x.id] : value.links.filter(id => id !== x.id) })}/>{labels[x.kind]} · {x.title}</label>)}</div></details>
         <div className="actions"><button type="button" disabled={busy} onClick={close}>取消</button><button className="primary" disabled={busy}>{busy ? '保存中…' : '保存'}</button></div>
     </form></div>;
