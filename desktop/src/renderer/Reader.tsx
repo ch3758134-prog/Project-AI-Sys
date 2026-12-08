@@ -9,7 +9,7 @@ function readPref(key: string, fallback: number): number {
 function persist(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* 阅读缓存失败不影响正文。 */ } }
 
 /** Markdown 正文、目录与查找共用实际渲染后的 DOM；不执行外部 HTML。 */
-export function Reader({ text, identity, source, onError, onDocument, html = false, onExcerpt }: { text: string; identity: string; source?: string; onDocument?: (url: string) => boolean; onError: (s: string) => void; html?: boolean; onExcerpt?: (quote:string, heading:string) => void }) {
+export function Reader({ text, identity, source, onError, onDocument, html = false, onExcerpt, initialHeading }: { text: string; identity: string; source?: string; onDocument?: (url: string) => boolean; onError: (s: string) => void; html?: boolean; onExcerpt?: (quote:string, heading:string) => void; initialHeading?:string }) {
     const pane = useRef<HTMLDivElement>(null), article = useRef<HTMLElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const [font, setFont] = useState(() => Math.max(13, Math.min(24, readPref('reader.font', 16))));
@@ -26,7 +26,8 @@ export function Reader({ text, identity, source, onError, onDocument, html = fal
             return { id: el.id, text: el.textContent || '', level: Number(el.tagName.slice(1)) };
         }));
         if (pane.current) pane.current.scrollTop = readPref('reader.position.' + identity, 0);
-    }, [identity, text, html]);
+        if(initialHeading){const target=elements.find(el=>el.textContent===initialHeading);if(target)target.scrollIntoView({block:'start'});}
+    }, [identity, text, html, initialHeading]);
     useEffect(() => {
         const root = article.current;
         if (!root) return;
