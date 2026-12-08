@@ -18,7 +18,7 @@ export function pinnedAsset(url:string,repo:string):{sha:string;path:string;form
   const u=new URL(url);if(u.origin!=='https://github.com'||u.username||u.password)return null;
   const p=u.pathname.slice(1).split('/').map(decodeURIComponent);
   if(!repo||p.slice(0,2).join('/').toLowerCase()!==repo.toLowerCase()||p[2]!=='blob'||! /^[a-f0-9]{40}$/.test(p[3]||''))return null;
-  if(p.length<5||p.slice(4).some(x=>!x||x==='.'||x==='..'||x.toLowerCase()==='.git'||/[\\/:\x00-\x1f]/.test(x)))return null;
+  if(p.length<5||p.slice(4).some(x=>!x||x==='.'||x==='..'||x.toLowerCase()==='.git'||x.includes('/')||/[\\/:\x00-\x1f]/.test(x)))return null;
   const file=p.slice(4).join('/'),format=assetFormat(file);
   return format==='external'?null:{sha:p[3],path:file,format};
  }catch{return null;}
