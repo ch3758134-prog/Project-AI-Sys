@@ -50,10 +50,12 @@ test('different observed versions and unobserved versions never mean verified',(
 test('archive adds understanding without overwriting existing records and survives restart',async t=>{
     const {dir,w}=await store(t), v=fixture();await w.update('p','我的原有说明',false);
     const original=await w.put('p',{...newItem('knowledge'),title:'本地资料',body:'内容'});
+    assert.deepEqual((await new Workspaces(dir).load('p')).items,original.items);
     const result=await w.installView('p',scope(v),v,'archive');
     assert.equal(result.description,original.description);assert.deepEqual(result.items,original.items);
     assert.deepEqual((await new Workspaces(dir).load('p')).projectView,result.projectView);
     assert.equal((await w.load('other')).projectView,undefined);
+    assert.deepEqual(result.projectView?.value,JSON.parse(JSON.stringify(result.projectView?.value)));
 });
 test('older remote view never overwrites more recent view; local import is protected from auto sync',async t=>{
     const {w}=await store(t),v=fixture();await w.installView('p',scope(v),v,'archive');
