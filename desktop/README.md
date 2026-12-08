@@ -1,3 +1,18 @@
+# Desktop V0.13.1 — 启动及数据接续修复
+
+本版本继承 bd12c636 的项目总览改造。负责人反馈 9fe48c84 本机 typecheck/build 通过，全部测试有 project-view.test.ts:54 一项失败，Forge 已产出文件但挂起，错误隔离参数使 Electron 仍进入原 %APPDATA% 目录。现修复启动前路径选择、旧目录接续、记录持久化结构，并分离日常启动与发布打包。
+
+## 日常体验（不用每次重新打包）
+- 固定使用一个完整的工作 profile。当前用户的较新 V0.12 profile 已有独立备份；首次选择其中实际含 workspace/projects.json、已有管理和对话关联的完整数据目录，复制到长期固定的工作目录（原备份保留；不要将两套历史合并，不使用临时目录作长期数据）。之后始终使用同一工作 profile，不重复寻找、复制或初始化。不要同时运行使用同一数据目录的旧版和新版。
+- Windows 默认数据目录固定为 %APPDATA%/Project-AI-Sys；自定义已有数据目录使用一个专属参数 `--pais-data-dir=绝对路径`。程序在 ready 及单实例锁前设置 userData/sessionData，启动窗口标题显示实际路径。显式选错、缺少项目登记、无效格式或传入旧 Chromium 路径参数时拒绝启动，不另建空项目。正确已有 workspace/projects.json 优先；同一 profile 内旧根目录 registry 非空而 workspace registry 缺失/为空时，按项目 ID 安全复制已有根目录项目文件，再发布 registry；已存在非空现代 registry 不合并，冲突文件不覆盖，旧根目录保留。不会搜索其他备份或自动接续不同 profile。
+- 在稳定本地源码目录 desktop 内执行 `npm run build`（自带 typecheck），随后 `npm run launch -- "--pais-data-dir=实际固定数据目录"`。已有依赖继续使用；不需要运行 package/make。可把 node_modules/electron/dist/electron.exe 的快捷方式参数固定为应用 desktop 绝对路径和同一个 --pais-data-dir，后续只更新同一源码目录中的构建产物。若使用默认正确数据目录可省略参数。首次确认标题和已有项目，后续无需逐版本恢复或重选 profile。
+- 正式发行打包仍使用 npm run package，Forge 挂起原因未查明；日常启动不依赖它。没有生成新的独立发布 EXE。
+- 修复 Workspaces.save 返回 item 的未定义可选字段和实际 JSON 不一致，规范化 project-view 可选 parent；原失败断言保留并加强。新增 profile.test.ts 八项实际临时文件测试通过，profile 模块及测试严格 TS 检查通过。已测源码 blob 7f67c95259bc3b0b9576aee08b4abbe4ebc53498、测试 a466aaf8fcdf71b573a9a3dd9378df83590cf506。当前容器没有完整 Electron 依赖且无法克隆 GitHub，完整原测试套件、Windows 实际路径选择及原数据恢复尚未复验。不能把 8 项测试当作 S0 通过。未改其他项目和共享协议。
+
+以下为旧版本研发记录。日常体验按本节，不执行历史版本的整套发布验收。
+
+---
+
 # Desktop V0.13 — V1.0 收敛 S0 候选
 
 按负责人要求进入 V1.0 收敛路线。保持 V0.12 业务、共享协议和现有项目，优先修复共享写入未决状态持久化/原事件重试/冲突意图保留、项目登记事务一致性、重复登记及单项目工作区故障隔离。实际核心五组回归35/35（新增 management-store 七项，实际临时文件及注入 HTTP 传输；源文件与测试哈希核对一致）。完整 Electron 构建/全部测试/Windows/真实 GitHub 仍未验证，未宣布 S0 通过或 V1.0 交付。
