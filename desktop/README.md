@@ -1,3 +1,13 @@
+# Desktop V0.12 — 管理变化与真实检查路径候选
+
+继承 V0.11 持续研发、滚动规划、完整接续材料及探索分支接替。新增从 M2 权威事件派生的变化视图，项目总览展示最近管理变化，管理历史按工作/目标/决定/项目查看未阅记录与原始依据，明确标记已阅位置，完整历史保留。已阅仅为本地 UI 偏好，不是成果接受；上游失效独立提醒。工作台提供刷新所有未归档共享项目，显示最后取得时间及失败状态；待检查直接进入实际工作详情，区别负责人决定与管理检查。共享刷新失败持久保留最后已知记录及失败标记。未接入规划的旧 M2 可直接使用变化视图，无新共享事件、无新依赖；不更改 BrakeSync 或其他项目、不自动升级固定框架。
+
+实际验证：Node 22.16 四组核心回归 28/28（新增 change-review 5、原 management 10、chat-routing 6、continuity 7）；新 change-review.ts 严格 TS 检查通过。实际被测 change-review.ts blob a58e9bc1eafb9196d5d2c57193fe669a421c6f8b、change-review.test.ts f127fcab73b650e3c71df97cac20759f6f89115f 与远端一致。完整 React/Electron typecheck、构建、Windows 运行、UI 已阅持久化及实际 GitHub 共享往返尚未验证。见 [设计](docs/MANAGEMENT_REVIEW.md)。
+
+体验：备份 userData 和旧软件，获取交付确切 commit；npm run typecheck、npm test、npm run build，通过后启动并给出实际 EXE。已有 BrakeSync 不重新建项目、不升级共享协议。先刷新、检查真实管理变化，标记已阅后重新打开，确认原工作和验收状态不变；检查工作台跨项目刷新与工作详情直达原对话。V0.11 的阶段观察和近期重点扩展仍只在明确授权升级后启用，可用独立本地项目体验。本地不改业务源码。
+
+---
+
 # Desktop V0.11 — 持续研发、近期规划与对话交接候选
 
 本轮保留 M2 同一权威管理记录及 V0.10 私有原对话绑定。没有另建任务/进度账本，没有改 BrakeSync 或其他项目。
