@@ -43,7 +43,9 @@ export async function limitedResponse(response:Response,limit:number):Promise<Bu
  return Buffer.concat(chunks,total);
 }
 export class AssetReader{
- constructor(private readonly root:string,private readonly request:typeof fetch=fetch){}
+ private readonly root:string;
+ private readonly request:typeof fetch;
+ constructor(root:string,request:typeof fetch=fetch){this.root=root;this.request=request;}
  async remote(repo:string,sha:string,file:string):Promise<ReadAsset>{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
