@@ -54,11 +54,13 @@ export class Workspaces {
     private async save(w: Workspace): Promise<Workspace> {
         await fs.mkdir(this.directory, { recursive: true });
         const file = this.filename(w.projectId), temp = file + '.' + randomUUID() + '.tmp';
+        const json = JSON.stringify(w, null, 2) + '\n';
         try {
-            await fs.writeFile(temp, JSON.stringify(w, null, 2) + '\n', { flag: 'wx' });
+            await fs.writeFile(temp, json, { flag: 'wx' });
             await fs.rename(temp, file);
         } finally { await fs.rm(temp, { force: true }); }
-        return JSON.parse(JSON.stringify(w)) as Workspace;
+        // Item records have the same optional fields in memory and after reload.
+        return { ...w, items: (JSON.parse(json) as Workspace).items };
     }
     /** 数据目录内保存综合认识，旧记录不删除。自动导入不得覆盖较新的本地认识。 */
     async installView(id: string, scope: ViewScope, raw: unknown, origin: StoredProjectView['origin']): Promise<Workspace> {
