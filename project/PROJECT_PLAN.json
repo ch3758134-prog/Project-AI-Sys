@@ -83,7 +83,20 @@
         "management-core"
       ],
       "workRefs": [],
-      "assessments": []
+      "assessments": [
+        {
+          "id": "local-commands-initial",
+          "criterionId": "local",
+          "revision": 1,
+          "result": "partial",
+          "assessor": "网页研发 AI（技术自查）",
+          "evidence": [
+            "https://github.com/ch3758134-prog/Project-AI-Sys/commit/47387090588b797220b0eaaafdc06c6e1e8bf175",
+            "https://github.com/ch3758134-prog/Project-AI-Sys/commit/78514d27377d42485bc0218572772a5c41245a8f"
+          ],
+          "reason": "本地项目定义、目标、条件、评价、接受和生命周期命令已接入现有工作区、IPC 与界面；7 项隔离业务测试通过。持久化集成测试已提交未执行，尚缺完整构建、重启恢复及负责人实际使用验证。仅为部分满足，不作阶段接受。"
+        }
+      ]
     },
     {
       "id": "shared-collaboration",
