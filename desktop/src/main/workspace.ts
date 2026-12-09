@@ -108,7 +108,7 @@ export class Workspaces {
         const item: Item = { id: old?.id ?? randomUUID(), kind: input.kind, title: input.title.trim(), body: input.body,
             status: input.status, areaId: input.areaId, milestoneId: input.milestoneId, links: [...new Set(input.links)],
             version: input.version, next: input.next, updated: new Date(Math.max(Date.now(),old&&Number.isFinite(Date.parse(old.updated))?Date.parse(old.updated)+1:0)).toISOString(),
-            topicId: input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
+            topicId: input.areaId?undefined:input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
             due: input.due, criteria: input.criteria, review: old?.status==='已完成'&&input.status==='进行中'?undefined:input.review, history: old?.history || [],
             publicationRequested: old?.publicationRequested || input.publicationRequested, sharedIssue: old?.sharedIssue };
         if (!old || old.status !== item.status || old.review !== item.review || old.next !== item.next || old.assignee !== item.assignee || old.priority !== item.priority || old.due !== item.due) {

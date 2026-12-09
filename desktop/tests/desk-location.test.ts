@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition} from '../src/shared/desk-location.ts';
+test('same object at different versions and scopes has distinct history',()=>{
+ const a=locationFor('item:a','area:one',{revision:'old',location:'Heading'});
+ const b=locationFor('item:a','area:one',{revision:'new',location:'Heading'});
+ const c=locationFor('item:a','area:two',{revision:'new',location:'Heading'});
+ assert.equal(sameLocation(a,b),false);assert.equal(sameLocation(b,c),false);
+ assert.deepEqual(appendLocation(appendLocation([a],b),c),[a,b,c]);
+ assert.deepEqual(appendLocation([a],a),[a]);
+ assert.equal(sameLocation(b,locationFor('item:a','area:one')),false);
+});
+test('persisted exact position survives JSON and ordinary navigation clears it',()=>{
+ const a=locationFor('item:a','area:one',{revision:'2026-12-08T01:00:00.000Z',location:'Result'});
+ assert.deepEqual(parseLocation(JSON.parse(JSON.stringify(a))),a);
+ assert.deepEqual(locationFor(a.route,a.scope),{route:a.route,scope:a.scope});
+ assert.deepEqual(locationFor('home','area:one'),{route:'home',scope:''});
+ assert.equal(parseLocation({route:'item:a',scope:'',position:{revision:7}}),undefined);
+ assert.equal(parseLocation({route:'',scope:''}),undefined);
+});
+test('history is bounded and reference anchors are specific to each open',()=>{
+ let h=Array.from({length:100},(_,i)=>locationFor('item:'+i,''));
+ h=appendLocation(h,locationFor('item:100',''));assert.equal(h.length,100);assert.equal(h[0].route,'item:1');
+ assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/a.c#L19-L27','a.c'),{location:'a.c : 19'});
+ assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/a.pdf#page=12','a.pdf'),{location:'PDF 第 12 页'});
+ assert.equal(sourcePosition('https://github.com/x/y/blob/abc/a.c','a.c'),undefined);
+});
