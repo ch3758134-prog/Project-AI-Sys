@@ -11,3 +11,9 @@ test('explicit context preserves selected sources only and disclaims unfixed ver
  const t=researchContext('测试','初始化',[hits[0]]);assert.match(t,/item:b/);assert.doesNotMatch(t,/item:a/);assert.match(t,/版本：未固定/);assert.match(t,/不是完整原件/);
  assert.throws(()=>researchContext('测试','问题',Array(21).fill(hits[0])));
 });
+
+test('matching a quotation keeps original identity separate from the note version',()=>{
+ const evidence={route:'source:file:'+ 'a'.repeat(40)+':spec.md',revision:'a'.repeat(40),title:'原始资料',location:'#gpio'};
+ const note={route:'item:note',title:'个人认识',kind:'研究笔记',revision:'2026-01-01T00:00:00.000Z',fields:[{label:'引用原文',text:'GPIO 外设',evidence}]};
+ const h=findEntries([note],'GPIO').hits[0];assert.deepEqual(h.evidence,evidence);assert.equal(h.revision,note.revision);assert.match(researchContext('测试','问题',[h]),/摘录原件：原始资料/);assert.match(researchContext('测试','问题',[h]),/#gpio/);
+});
