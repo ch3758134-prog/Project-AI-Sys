@@ -48,7 +48,32 @@ export function AssetView({identity,name,source,load,onError,follow,excerpt,open
  if(!asset)return <div className="v6-content">正在读取原件…</div>;
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
- return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name}</strong><span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span><button onClick={()=>setRetry(n=>n+1)}>重读</button>{openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}</div>
- {before?<>{compareError?<p className="inline-error">{compareError}</p>:!old?<p className="v6-muted">正在读取比较版本…</p>:asset.kind==='code'&&old.kind==='code'&&'source' in asset&&'source' in old?<><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>:<p>仅同一源码的明确版本支持差异对照。</p>}</>:asset.kind==='pdf'?<Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote}/></Suspense>:asset.kind==='image'?<ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>:asset.kind==='code'?<CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>:asset.kind==='html'?<HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading}/>'source' in asset?<Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading}/>:null}
+ function renderAsset(asset:ReadAsset){
+  if(before){
+   if(compareError)return <p className="inline-error">{compareError}</p>;
+   if(!old)return <p className="v6-muted">正在读取比较版本…</p>;
+   if(asset.kind==='code'&&old.kind==='code'&&'source' in asset&&'source' in old){
+    return <><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>;
+   }
+   return <p>仅同一源码的明确版本支持差异对照。</p>;
+  }
+  if('bytes' in asset){
+   if(asset.kind==='pdf'){
+    return <Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote}/></Suspense>;
+   }
+   return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
+  }
+  if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
+  if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading}/>;
+  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading}/>;
+ }
+ return <div className="asset-reader">
+  <div className="asset-version">
+   <strong title={name}>{name}</strong>
+   <span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span>
+   <button onClick={()=>setRetry(n=>n+1)}>重读</button>
+   {openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}
+  </div>
+  {renderAsset(asset)}
  </div>;
 }
