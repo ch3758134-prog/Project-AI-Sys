@@ -16,7 +16,8 @@ import { assetFormat } from '../shared/asset-format.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
-import { state, comparison, versionSource, fetchCandidate, applyCandidate } from './git.ts';
+import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
+import {prepareCandidateWorktree} from './candidate-worktree.ts';
 import type { ManagementView } from './management-store.ts';
 import type { Project } from '../shared/types.ts';
 import type { Bridge } from '../shared/types.ts';
@@ -217,6 +218,28 @@ async function init() {
         throw new Error('未知比较类型'); return comparison(store.engineering(pid, eid), target); });
     register('fetch', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '获取远程候选？', detail: m.repo + ' / ' + m.candidateBranch + '\n只更新本地候选引用，不修改工作区或正式分支。', buttons: ['取消', '获取'], defaultId: 0, cancelId: 0 }); if (choice.response !== 1)
         return state(m); return fetchCandidate(m); });
+    register('prepareCandidate',async(pid,eid,target)=>{
+        const engine=store.engineering(pid,eid);
+        if(!/^[a-f0-9]{40}$/.test(target))throw Error('需要固定候选提交');
+        const picked=await dialog.showOpenDialog(win!,{title:'选择验证工程存放位置（将创建独立目录）',properties:['openDirectory','createDirectory']});
+        if(picked.canceled)return null;
+        const parent=await fs.realpath(picked.filePaths[0]);
+        for(const root of [app.getPath('userData'),...store.list().flatMap(p=>p.engines.map(e=>e.root))]){
+            const rel=path.relative(path.resolve(root),parent);
+            if(!rel||(!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep)))throw Error('请选择现有工程及项目数据目录之外的位置');
+        }
+        const choice=await dialog.showMessageBox(win!,{type:'question',message:'准备独立验证工程？',detail:engine.name+'\n候选：'+target+'\n不会覆盖日常源码、索引或分支；会增加 Git 工作树登记。不自动下载 LFS、子模块或执行构建。',buttons:['取消','准备工程'],defaultId:0,cancelId:0});
+        if(choice.response!==1)return null;
+        const result=await prepareCandidateWorktree(engine,parent,target,git);
+        let entry='';
+        if(engine.entry){try{const actual=await scoped(result.root,engine.entry);if((await fs.stat(actual)).isFile())entry=engine.entry;}catch{/* no IDE entry in this version */}}
+        try{
+            const projects=await store.associate(pid,(engine.name+' · 验证 '+target.slice(0,10)).slice(0,120),result.root,'',entry);
+            const e=projects.find(p=>p.id===pid)?.engines.find(e=>path.relative(e.root,result.root)==='');
+            if(!e)throw Error('未取得验证工程登记');
+            return {projects,engineeringId:e.id,sha:result.sha,root:result.root};
+        }catch(e){throw Error('候选已经检出至 '+result.root+'，登记失败：'+String(e));}
+    });
     register('apply', async (pid, eid, base, target) => { const m = store.engineering(pid, eid); const c = await comparison(m, 'candidate'); if (!c.canApply || c.base !== base || c.target !== target)
         throw new Error('候选或工作区已变化'); const choice = await dialog.showMessageBox(win!, { type: 'warning', message: '将候选差异写入本地工作区？', detail: `${m.root}\n${base.slice(0, 12)} → ${target.slice(0, 12)}\n${c.changes.length} 个文件；不会暂存、提交、合并或推送。请先关闭正在修改该工程的工具。`, buttons: ['取消', '应用到工作区'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? applyCandidate(m, base, target) : state(m); });
     register('open', async (pid, eid, entry) => { const m = store.engineering(pid, eid); const p = await scoped(m.root, entry ? m.entry : ''); if (entry && !/\.(uvprojx|uvproj|sln|slnx|code-workspace)$/i.test(p))
