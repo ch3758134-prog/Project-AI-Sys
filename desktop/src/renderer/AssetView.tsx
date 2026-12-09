@@ -73,9 +73,9 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
   if(asset.kind==='code'&&/\.csv$/i.test(asset.source.path||name))return <CsvReader key={key} source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
-  if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
+  if(asset.kind==='code'||asset.kind==='text')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
-  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} plain={asset.kind==='text'} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
+  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
  return <div className="asset-reader">
   <div className="asset-version">

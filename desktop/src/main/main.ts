@@ -281,7 +281,7 @@ async function init() {
         engineeringDrafts.delete(pid);
         return {projects,engineeringId:id};
     });
-    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid);if((await workspaces.load(pid)).items.some(i=>i.references?.some(r=>r.route.startsWith('engine-file:'+eid+':'))))throw Error('工程仍被研究笔记引用，请保留工程关联'); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
+    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid);if((await workspaces.load(pid)).items.some(i=>i.references?.some(r=>r.route.startsWith('engine-file:'+eid+':')))||await workspaces.historicalReference(pid,'engine-file:'+eid+':',true))throw Error('工程仍被研究笔记或其历史版本引用，请保留工程关联'); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });

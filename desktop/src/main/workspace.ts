@@ -188,13 +188,14 @@ export class Workspaces {
         i.areaId=areaId;i.topicId=topicId;
         return this.save(w);
     }
+    async historicalReference(id:string,route:string,prefix=false):Promise<boolean>{const w=await this.load(id);return this.records.referencesTo(id,w.items.filter(i=>i.kind==='knowledge'&&!i.attachment).map(i=>i.id),route,prefix);}
     async remove(id: string, itemId: string): Promise<Workspace> {
         const w = await this.load(id), item = w.items.find(x => x.id === itemId);
         this.assertWritable(w);
         if(w.localPlan?.value.goals.some(g=>g.workRefs.includes('local:'+itemId)))throw Error('工作仍被目标关联，请先解除关联');
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
         if([...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route==='item:'+itemId||l.route==='area:'+itemId))throw Error('该对象仍关联正式工作，请先解除关联');
-        if(notesReferencing(w.items,'item:'+itemId).some(n=>n.id!==itemId))throw Error('该原件仍被研究笔记引用');
+        if(notesReferencing(w.items,'item:'+itemId).some(n=>n.id!==itemId)||await this.records.referencesTo(id,w.items.filter(i=>i.id!==itemId&&i.kind==='knowledge'&&!i.attachment).map(i=>i.id),'item:'+itemId))throw Error('该原件仍被研究笔记或其历史版本引用');
         if (w.projectView?.value.sources.some(s => s.itemId === itemId)) throw new Error('该资料仍被项目认识引用');
         if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
             throw new Error('该事项仍被其他记录引用，请先解除关联');
