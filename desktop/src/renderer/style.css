@@ -1851,3 +1851,12 @@ footer {
 .code-status{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex:none;padding:3px 8px;background:#f7f9fc;border-top:1px solid var(--line);color:#536274;font-size:12px}
 .code-status button{border:0;background:transparent;padding:3px 5px;font-size:12px}
 .code-status button.chosen{background:#dceafb;color:#174e95}
+
+.resource-nav-row{display:block;text-align:left;width:100%;border:0;border-radius:0;border-bottom:1px solid #e5eaf0;background:transparent;padding:7px 8px}
+.resource-nav-row strong,.resource-nav-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resource-nav-row strong{font-size:13px;font-weight:500}.resource-nav-row small{font-size:11px;color:#64748b;margin-top:3px}
+.resource-nav-row.selected-file{background:#dceafb;color:#174e95}
+.sidebar-modes button{font-size:12px}
+.v6-pane.v6-split{border-left:0}
+.app:has(.v6-shell[data-active="true"][data-focus="true"])>.app-header,.app:has(.v6-shell[data-active="true"][data-focus="true"])>footer{display:none}
+@media(max-width:960px){.desk-read-actions{flex:1;flex-wrap:wrap}.v6-top .v6-crumb{min-width:150px}.code-status{gap:4px}}
