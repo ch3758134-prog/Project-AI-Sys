@@ -14,7 +14,8 @@
     "make": "npm run build && electron-forge make",
     "check:env": "node scripts/check-env.mjs",
     "make:win": "npm run build && electron-forge make --platform=win32 --arch=x64",
-    "launch": "electron ."
+    "launch": "electron .",
+    "verify:candidate": "node scripts/verify-candidate.mjs"
   },
   "engines": {
     "node": "^22.16.0 || ^24.0.0"
