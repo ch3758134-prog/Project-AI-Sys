@@ -1956,3 +1956,6 @@ footer {
 .pdf-reader .asset-tools input[placeholder="搜索全文"]{flex:1;min-width:100px;max-width:220px}
 .asset-pdf-scroll:focus-visible{outline:2px solid #8bb6e8;outline-offset:-2px}
 .pdf-reader .asset-page{min-width:0}
+
+.resource-breadcrumb{display:flex;align-items:center;gap:4px;padding:5px 8px;border-bottom:1px solid var(--line);min-width:0;font-size:12px}
+.resource-breadcrumb button{flex:none;padding:3px 6px;font-size:12px}.resource-breadcrumb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#526174}.resource-index-note{padding:4px 8px;color:#785b2a}
