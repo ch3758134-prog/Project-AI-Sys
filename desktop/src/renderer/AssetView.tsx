@@ -1,11 +1,12 @@
 import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
+import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
 import {Reader} from './Reader';
 import {CodeView} from './CodeView';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
-type Props={identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
+type Props={tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
 
 /** Inert, offline static preview. It retains inline style and vector drawings,
  * but no script, form, external resource or privileged navigation is allowed. */
@@ -37,15 +38,16 @@ export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,
  const [version,setVersion]=useState(initialRevision||''),[versions,setVersions]=useState<string[]>([]);
  async function refresh(){try{setVersions(engine?await window.pais.engineeringVersions(pid,engine.id,engine.path):await window.pais.attachmentVersions(pid,itemId));}catch(e){onError(String(e));}}
  useEffect(()=>{void refresh();},[pid,itemId,engine?.id,engine?.path]);
- return <div className="asset-reader"><div className="toolbar asset-tools"><select aria-label="本地资料版本" value={version} onChange={e=>setVersion(e.target.value)}><option value="">当前原件</option>{versions.map(v=><option key={v} value={v}>已保存版本 · {v.slice(0,12)}</option>)}</select><button onClick={()=>void refresh()}>查看已保存版本</button></div><AssetView key={version} identity={identity+':'+(version||'current')} name={name} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/></div>;
+ const tools=<select aria-label="本地资料版本" title="当前原件与已保存版本" value={version} onChange={e=>setVersion(e.target.value)}><option value="">当前原件</option>{versions.map(v=><option key={v} value={v}>历史 · {v.slice(0,12)}</option>)}{version&&!versions.includes(version)&&<option value={version}>历史 · {version.slice(0,12)}</option>}</select>;
+ return <AssetView key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
 }
-export function AssetView({identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
+export function AssetView({tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live)setAsset(value);}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
- if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links"><button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
- if(!asset)return <div className="v6-content">正在读取原件…</div>;
+ if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links">{tools}<button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
+ if(!asset)return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name.split('/').at(-1)}</strong>{tools}</div><div className="v6-content">正在读取原件…</div></div>;
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
  function renderAsset(asset:ReadAsset){
@@ -69,10 +71,10 @@ export function AssetView({identity,name,source,load,onError,follow,excerpt,open
  }
  return <div className="asset-reader">
   <div className="asset-version">
-   <strong title={name}>{name}</strong>
-   <span title={asset.revision}>{label} · {asset.revision.slice(0,12)}</span>
-   <button onClick={()=>setRetry(n=>n+1)}>重读</button>
-   {openOriginal&&<button onClick={openOriginal}>打开原件 ↗</button>}
+   <strong title={name}>{name.split('/').at(-1)||name}</strong>
+   {tools}<span className="asset-revision" title={asset.revision}>{label} · {asset.revision.slice(0,8)}</span>
+   <button onClick={()=>setRetry(n=>n+1)} title="重新读取原件">↻</button>
+   {openOriginal&&<button onClick={openOriginal}>{tools&&asset.kind==='code'?'定位文件':'打开原件'}</button>}
   </div>
   {renderAsset(asset)}
  </div>;

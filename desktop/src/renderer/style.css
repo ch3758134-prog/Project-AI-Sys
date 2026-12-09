@@ -1839,3 +1839,15 @@ footer {
 .v6-top,.v6-tabs,.v6-docbar{min-height:30px;padding:2px 7px}
 .v6-docbar{gap:7px}
 .desk-inspector{border-left:1px solid var(--line)}
+
+.desk-read-actions{display:flex;align-items:center;gap:4px;flex:none;min-width:0}
+.desk-read-actions select{max-width:130px;font-size:12px;min-height:25px;padding:2px 5px}
+.v6-top{flex-wrap:wrap}
+.v6-top .v6-crumb{min-width:90px}
+.asset-version{min-height:32px;padding:3px 8px;gap:6px;background:#fff;flex-wrap:wrap}
+.asset-version select,.asset-version button{font-size:12px;padding:3px 6px;min-height:25px}
+.asset-version select{max-width:190px}
+.asset-revision{white-space:nowrap}
+.code-status{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex:none;padding:3px 8px;background:#f7f9fc;border-top:1px solid var(--line);color:#536274;font-size:12px}
+.code-status button{border:0;background:transparent;padding:3px 5px;font-size:12px}
+.code-status button.chosen{background:#dceafb;color:#174e95}

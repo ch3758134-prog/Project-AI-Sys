@@ -34,16 +34,19 @@ function language(file: string): string {
 }
 
 export function CodeView({ source, before, line, identity, onExcerpt }: { source: Source; before?: Source; line?: number; identity?: string; onExcerpt?:(quote:string,location:string)=>void }) {
-    const host = useRef<HTMLDivElement>(null);
+    const host=useRef<HTMLDivElement>(null),editorRef=useRef<monaco.editor.IStandaloneCodeEditor|null>(null);
+    const [font,setFont]=useState(()=>{try{return Math.max(11,Math.min(26,Number(localStorage.getItem('code.font'))||15));}catch{return 15;}});
+    const [wrap,setWrap]=useState(false),[mini,setMini]=useState(false),[cursor,setCursor]=useState({line:1,column:1});
+    useEffect(()=>{editorRef.current?.updateOptions({fontSize:font,wordWrap:wrap?'on':'off',minimap:{enabled:mini}});try{localStorage.setItem('code.font',String(font));}catch{}},[font,wrap,mini]);
     const [selected,setSelected]=useState<{quote:string;location:string}>();
     useEffect(() => {
         if (!host.current) return;
         setSelected(undefined);
         const model = monaco.editor.createModel(source.text, language(source.path));
         const options = {
-            theme: 'vs', readOnly: true, automaticLayout: true, fontSize: 14,
+            theme: 'vs', readOnly: true, automaticLayout: true, fontSize: font,
             fontFamily: 'Cascadia Code, Consolas, Microsoft YaHei UI, monospace',
-            minimap: { enabled: false }, scrollBeyondLastLine: false,
+            minimap: { enabled: mini }, wordWrap:wrap?'on' as const:'off' as const,scrollBeyondLastLine: false,
             renderWhitespace: 'selection' as const,
         };
         let dispose: () => void;
@@ -57,7 +60,8 @@ export function CodeView({ source, before, line, identity, onExcerpt }: { source
             try { const saved = identity && localStorage.getItem(key); if (saved) editor.restoreViewState(JSON.parse(saved)); } catch { /* 仅恢复阅读位置。 */ }
             dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } editor.dispose(); old.dispose(); };
         } else {
-            const editor = monaco.editor.create(host.current, { ...options, model });
+            const editor = monaco.editor.create(host.current, { ...options, model });editorRef.current=editor;
+            const positionListener=editor.onDidChangeCursorPosition(e=>setCursor({line:e.position.lineNumber,column:e.position.column}));
             const listener=editor.onDidChangeCursorSelection(()=>{const sel=editor.getSelection();setSelected(sel&&!sel.isEmpty()?{quote:model.getValueInRange(sel).slice(0,4000),location:source.path+' : '+sel.startLineNumber+'–'+sel.endLineNumber}:undefined);});
             const key = 'code.view.' + identity;
             try { const saved = identity && localStorage.getItem(key); if (saved && !line) editor.restoreViewState(JSON.parse(saved)); } catch { /* 仅恢复阅读位置。 */ }
@@ -65,9 +69,9 @@ export function CodeView({ source, before, line, identity, onExcerpt }: { source
                 const target=Math.max(1,Math.min(model.getLineCount(),line));editor.revealLineInCenter(target);
                 editor.setPosition({ lineNumber: target, column: 1 });
             }
-            dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } listener.dispose();editor.dispose(); };
+            dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } positionListener.dispose();listener.dispose();editorRef.current=null;editor.dispose(); };
         }
         return () => { dispose(); model.dispose(); };
     }, [source, before, line, identity]);
-    return onExcerpt&&!before?<div className="asset-reader"><div className="toolbar asset-tools"><span className="muted">只读 · Ctrl+F 查找</span><button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>选区跟进</button></div><div className="code-host" ref={host}/></div>:<div className="code-host" ref={host} />;
+    return <div className="asset-reader code-reader"><div className="code-host" ref={host}/>{!before&&<div className="code-status"><span>Ln {cursor.line}, Col {cursor.column}</span><span>{source.encoding} · {source.eol}</span><span className="grow"/><button onClick={()=>{editorRef.current?.focus();void editorRef.current?.getAction('actions.find')?.run();}}>查找</button><button title="缩小代码字号" onClick={()=>setFont(v=>Math.max(11,v-1))}>A−</button><span>{font}px</span><button title="放大代码字号" onClick={()=>setFont(v=>Math.min(26,v+1))}>A+</button><button className={wrap?'chosen':''} onClick={()=>setWrap(v=>!v)}>换行</button><button className={mini?'chosen':''} onClick={()=>setMini(v=>!v)}>缩略图</button>{onExcerpt&&<button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>选区跟进</button>}<span>只读</span></div>}</div>;
 }
