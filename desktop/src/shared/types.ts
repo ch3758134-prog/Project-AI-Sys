@@ -159,6 +159,7 @@ export interface Bridge {
     removeAssociation(pid: string, eid: string): Promise<Project[]>;
     tree(pid: string, eid: string, relative: string): Promise<FileItem[]>;
     read(pid: string, eid: string, path: string, version: 'working' | 'head' | 'candidate'): Promise<Source>;
+    discoverSkills(pid:string,eid:string):Promise<import('./skill-discovery.ts').SkillDiscovery>;
     search(pid: string, eid: string, query: string): Promise<import('../main/engineering-search.ts').EngineeringSearch>;
     gitState(pid: string, eid: string): Promise<GitState>;
     changes(pid: string, eid: string, target: 'working' | 'candidate'): Promise<Comparison>;

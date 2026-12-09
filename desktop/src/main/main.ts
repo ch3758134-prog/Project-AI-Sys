@@ -21,6 +21,7 @@ import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
 import {searchEngineering} from './engineering-search.ts';
+import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
 import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
@@ -284,6 +285,7 @@ async function init() {
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });
+    register('discoverSkills',async(pid,eid)=>discoverSkills(store.engineering(pid,eid).root),false);
     register('search',async(pid,eid,query)=>searchEngineering(store.engineering(pid,eid).root,query),false);
     register('gitState', async (pid, eid) => state(store.engineering(pid, eid)));
     register('changes', async (pid, eid, target) => { if (!['working', 'candidate'].includes(target))
