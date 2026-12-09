@@ -59,10 +59,10 @@ export function AssetView({loadImage,onRelative,tools,identity,name,source,load,
   if(before){
    if(compareError)return <p className="inline-error">{compareError}</p>;
    if(!old)return <p className="v6-muted">正在读取比较版本…</p>;
-   if(asset.kind==='code'&&old.kind==='code'&&'source' in asset&&'source' in old){
+   if(['code','markdown','text'].includes(asset.kind)&&asset.kind===old.kind&&'source' in asset&&'source' in old){
     return <><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>;
    }
-   return <p>仅同一源码的明确版本支持差异对照。</p>;
+   return <p>仅同一文本原件的明确版本支持差异对照。</p>;
   }
   if('bytes' in asset){
    if(asset.kind==='pdf'){
@@ -72,7 +72,7 @@ export function AssetView({loadImage,onRelative,tools,identity,name,source,load,
   }
   if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
-  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
+  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} plain={asset.kind==='text'} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
  return <div className="asset-reader">
   <div className="asset-version">

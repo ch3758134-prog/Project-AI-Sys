@@ -1,3 +1,4 @@
+import {RichText} from './MarkdownContent';
 import {projectProgress} from '../shared/project-plan.ts';
 import type {Goal} from '../shared/project-plan.ts';
 import type {Workspace,Item} from '../shared/workspace.ts';
@@ -29,7 +30,7 @@ export function PlanView({project,data,compact=false,openWork,openEvidence,openP
     return <section className="v6-section plan-view"><div className="v6-section-head"><h3>{compact?'当前目标':'目标与计划'}</h3>{compact&&<button onClick={openPlan}>全部计划 ›</button>}</div>
         <div className="plan-caption">{plan.baseline==='candidate'?'候选计划 · 尚未正式批准':local?'本地已批准计划':'来源记录为已批准 · 审批身份未独立核验'}{!local&&(stored?.state!=='available'||data.restoreIssue)?' · 保留上次读到的版本':''}{local?' · 修订 '+local.revision:stored?.sha?' · '+stored.sha.slice(0,10):''}</div>
         {!local&&stored&&stored.state!=='available'&&<p className="v6-muted">{stored.state==='absent'?'当前版本未找到计划文件':stored.reason||'计划读取失败'}</p>}
-        {!compact&&<><p>{plan.purpose}</p><details><summary>项目定义与约束</summary><p>范围：{plan.scope}</p><p>责任：{plan.owner}</p>{plan.constraints.map((c,j)=><p key={j}>{c}</p>)}{plan.approvalRef&&<button onClick={()=>openEvidence(plan.approvalRef!)}>批准依据</button>}</details><p className="v6-muted">以下为已记录的条件评价，不代替对实际证据和批准身份的核验。</p></>}
+        {!compact&&<><RichText text={plan.purpose} open={openEvidence}/><details><summary>项目定义与约束</summary><strong>范围</strong><RichText text={plan.scope} open={openEvidence}/><p>责任：{plan.owner}</p>{plan.constraints.map((c,j)=><RichText key={j} text={c} open={openEvidence}/>)}{plan.approvalRef&&<button onClick={()=>openEvidence(plan.approvalRef!)}>批准依据</button>}</details><p className="v6-muted">以下为已记录的条件评价，不代替对实际证据和批准身份的核验。</p></>}
         {current.length?current.map(showGoal):<p className="v6-muted">尚未指定当前关注目标</p>}
     </section>;
 }

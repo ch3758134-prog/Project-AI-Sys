@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import Markdown,{defaultUrlTransform} from 'react-markdown';
 import {DiagramBlock} from './DiagramBlock';
 import remarkGfm from 'remark-gfm';
@@ -24,11 +24,12 @@ export function EmbeddedImage({href,alt,load,open}:{href:string;alt:string;load?
 }
 function CodeBlock({children,onError,language}:{children:ReactNode;onError:(s:string)=>void;language:string}){
  const [collapsed,setCollapsed]=useState(false);
- return <div className="code-block technical-code"><div className="code-caption"><span>{language||'代码'}</span><button type="button" onClick={()=>setCollapsed(v=>!v)}>{collapsed?'展开':'折叠'}</button><button type="button" onClick={e=>{const code=e.currentTarget.closest('.code-block')?.querySelector('pre')?.textContent;if(code!==undefined&&code!==null)void window.pais.copyText(code).catch(err=>onError(String(err)));}}>复制</button></div><pre hidden={collapsed}>{children}</pre></div>;
+ return <div className="code-block technical-code"><div className="code-caption"><span>{language||'代码'}</span><button type="button" onClick={()=>setCollapsed(v=>!v)}>{collapsed?'展开':'折叠'}</button><button type="button" onClick={e=>{const code=e.currentTarget.closest('.code-block')?.querySelector('pre')?.textContent;if(code!==undefined&&code!==null)void window.pais.copyText(code).catch(err=>onError(String(err)));}}>复制</button></div><pre style={{display:collapsed?'none':undefined}}>{children}</pre></div>;
 }
 export function MarkdownContent({text,open,onError,loadImage}:{text:string;open?:(href:string)=>void;onError?:(s:string)=>void;loadImage?:ImageLoader}){
- const report=onError||((s:string)=>window.alert(s));
- const follow=open||((href:string)=>{if(/^https?:\/\//i.test(href))void window.pais.openLink(href).catch(e=>report(String(e)));else report('此链接需要在原件阅读器中打开');});
+ const callbacks=useRef({open,onError});callbacks.current={open,onError};
+ return useMemo(()=>{const report=(s:string)=>{const handler=callbacks.current.onError;if(handler)handler(s);else window.alert(s);};
+ const follow=(href:string)=>{if(callbacks.current.open){callbacks.current.open(href);return;}if(/^https?:\/\//i.test(href))void window.pais.openLink(href).catch(e=>report(String(e)));else report('此链接需要在原件阅读器中打开');};
  return <Markdown remarkPlugins={[remarkGfm,remarkMath]} rehypePlugins={[[rehypeKatex,{trust:false,maxExpand:1000,maxSize:20}],[rehypeHighlight,{detect:false,plainText:['mermaid','math']}]]} skipHtml
  urlTransform={(url,key)=>key==='src'&&allowedRasterData(url)?url:defaultUrlTransform(url)}
  components={{
@@ -36,5 +37,8 @@ export function MarkdownContent({text,open,onError,loadImage}:{text:string;open?
  img:({alt,src})=><EmbeddedImage href={typeof src==='string'?src:''} alt={alt||''} load={loadImage} open={follow}/>,
  pre:({children,node})=>{const code=node?.children.find(n=>n.type==='element'&&n.tagName==='code');const classes=code?.type==='element'?code.properties.className:undefined;const language=(Array.isArray(classes)?classes:[]).find(v=>typeof v==='string'&&v.startsWith('language-'));if(language==='language-mermaid'&&code?.type==='element'){const source=code.children.map(n=>n.type==='text'?n.value:'').join('').trim();return <DiagramBlock source={source} onError={report}/>;}return <CodeBlock onError={report} language={typeof language==='string'?language.slice(9):''}>{children}</CodeBlock>;},
  table:({children})=><div className="technical-table"><table>{children}</table></div>
- }}>{text||'暂无正文。'}</Markdown>;
+ }}>{text||'暂无正文。'}</Markdown>;},[text,loadImage]);
 }
+/** Long structured fields in management pages use the same renderer, without a second toolbar. */
+export function RichText({text,open}:{text?:string;open?:(href:string)=>void}){return text?<div className="technical-markdown"><MarkdownContent text={text} open={open}/></div>:null;}
+
