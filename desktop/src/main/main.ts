@@ -20,6 +20,7 @@ import { assetFormat } from '../shared/asset-format.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
+import {searchEngineering} from './engineering-search.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
 import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
@@ -283,23 +284,7 @@ async function init() {
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });
-    register('search', async (pid, eid, query) => {
-        if (typeof query !== 'string' || !query.trim() || query.length > 160 || /[\r\n\0]/.test(query)) throw new Error('输入单行搜索词（1–160 字符）');
-        const root = store.engineering(pid, eid).root, results: { path: string; line: number; text: string }[] = [];
-        const pending = ['']; let scanned = 0, directories = 0;
-        while (pending.length && scanned < 4000 && directories < 1000 && results.length < 300) {
-            const relative = pending.pop()!; directories++;
-            for (const item of await tree(root, relative)) {
-                if (item.kind === 'dir' && !['vendor', 'build', '.venv'].includes(item.name)) pending.push(item.path);
-                if (item.kind !== 'file' || scanned >= 4000 || results.length >= 300) continue;
-                if (!/\.(c|h|cpp|hpp|cs|js|jsx|ts|tsx|json|md|txt|py|xml|uvprojx|html|css|vue|ya?ml|ini|cmake)$/i.test(item.name)) continue;
-                scanned++;
-                const source = await readSource(root, item.path).catch(() => null);
-                source?.text.split(/\r?\n/).forEach((line, i) => { if (results.length < 300 && line.toLocaleLowerCase().includes(query.toLocaleLowerCase())) results.push({ path: item.path, line: i + 1, text: line.slice(0, 500) }); });
-            }
-        }
-        return results;
-    }, false);
+    register('search',async(pid,eid,query)=>searchEngineering(store.engineering(pid,eid).root,query),false);
     register('gitState', async (pid, eid) => state(store.engineering(pid, eid)));
     register('changes', async (pid, eid, target) => { if (!['working', 'candidate'].includes(target))
         throw new Error('未知比较类型'); return comparison(store.engineering(pid, eid), target); });

@@ -28,7 +28,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
  const activePages=new Set(pageWindow(page,doc?.numPages||0,useContinuous?2:0));
  function measure(n:number,size:PageSize){setSizes(old=>old[n]?.width===size.width&&old[n]?.height===size.height?old:{...old,[n]:size});}
  useEffect(()=>{try{localStorage.setItem('pdf.continuous',continuous?'1':'0');}catch{}},[continuous]);
- async function cachedText(d:PDFDocumentProxy,n:number){const previous=textCache.current.get(n);if(previous!==undefined)return previous;const value=await pageText(d,n);if(textCache.current.size>=256)textCache.current.delete(textCache.current.keys().next().value!);textCache.current.set(n,value);return value;}
+ async function cachedText(d:PDFDocumentProxy,n:number){const cache=textCache.current,previous=cache.get(n);if(previous!==undefined)return previous;const value=await pageText(d,n);if(cache.size>=256)cache.delete(cache.keys().next().value!);if(value.length<=100000)cache.set(n,value);return value;}
  useEffect(()=>{setPageInput(String(page));},[page]);
  useEffect(()=>{if(!doc||!scrollHost.current)return;const el=scrollHost.current;const observe=new ResizeObserver(()=>setViewportWidth(el.clientWidth));observe.observe(el);setViewportWidth(el.clientWidth);return()=>observe.disconnect();},[doc]);
  useEffect(()=>{try{localStorage.setItem('pdf.fitWidth',fit?'1':'0');}catch{}},[fit]);
@@ -59,7 +59,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
   if(!doc||!textOpen)return;let live=true;setText('');
   void cachedText(doc,page).then(v=>{if(live)setText(v);}).catch(()=>{if(live)setText('');});return()=>{live=false;};
  },[doc,page,textOpen]);
- useEffect(()=>{remember(key,page);remember(key+'.scale',scale);},[key,page,scale]);
+ useEffect(()=>{if(doc){remember(key,page);remember(key+'.scale',scale);}},[doc,key,page,scale]);
  useEffect(()=>{
   if(!doc||!scrollHost.current||pendingPage.current===undefined)return;
   const target=pendingPage.current;
@@ -83,7 +83,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
  if(!doc)return <div className="v6-content">正在解析 PDF…</div>;
  return <div className="asset-reader pdf-reader"><div className="toolbar asset-tools">
   <button disabled={page<=1} onClick={()=>jump(page-1)}>上一页</button><input aria-label="页码" inputMode="numeric" value={pageInput} onChange={e=>setPageInput(e.target.value)} onBlur={commitPage} onKeyDown={e=>{if(e.key==='Enter'){commitPage();e.currentTarget.blur();}else if(e.key==='Escape'){setPageInput(String(page));}}}/><span>/ {doc.numPages}</span><button disabled={page>=doc.numPages} onClick={()=>jump(page+1)}>下一页</button>
-  <button className={fit?'chosen':''} onClick={()=>{pendingPage.current=page;setFit(v=>!v);}}>适合宽度</button><button onClick={()=>{pendingPage.current=page;setFit(false);setScale(n=>Math.max(.5,n-.2));}}>−</button><span>{fit?'自适应':Math.round(scale*100)+'%'}</span><button onClick={()=>{pendingPage.current=page;setFit(false);setScale(n=>Math.min(3,n+.2));}}>＋</button>
+  <button className={fit?'chosen':''} onClick={()=>{pendingPage.current=page;setFit(v=>!v);}}>适合宽度</button><button disabled={!fit&&scale<=.5} onClick={()=>{pendingPage.current=page;setFit(false);setScale(n=>Math.max(.5,n-.2));}}>−</button><span>{fit?'自适应':Math.round(scale*100)+'%'}</span><button disabled={!fit&&scale>=3} onClick={()=>{pendingPage.current=page;setFit(false);setScale(n=>Math.min(3,n+.2));}}>＋</button>
   <button disabled={doc.numPages>5000} className={useContinuous?'chosen':''} title={doc.numPages>5000?'超长文档使用单页模式':'连续或单页阅读'} onClick={()=>{pendingPage.current=page;setContinuous(v=>!v);}}>{useContinuous?'连续阅读':'单页阅读'}</button><button onClick={()=>setOutlineOpen(v=>!v)}>目录</button>{onExcerpt&&<button onMouseDown={e=>e.preventDefault()} onClick={quote}>摘录笔记</button>}<button onClick={()=>setTextOpen(v=>!v)}>本页文字</button>
   <input ref={findInput} placeholder="搜索全文" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')void find();}}/><button disabled={!query.trim()||searching} onClick={()=>void find()}>查找</button>{searching&&<button onClick={()=>{epoch.current++;setSearching(false);}}>停止</button>}
  </div><div className="asset-pdf-body">
