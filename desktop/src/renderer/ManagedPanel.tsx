@@ -62,7 +62,11 @@ export function ManagedPanel({project,data,picture,overview,syncing,view,page,sc
    case 'focus':return {kind:'focus',ids:all('focus')};
    case 'reviseWork':return {kind:'reviseWork',id:editor.id!,requirements:get('requirements'),expected:get('expected'),completion:get('completion'),dependsOn:all('depends'),note:get('note')};
    case 'assign':return {kind:'assign',id:editor.id!,responsible:get('responsible'),boundary:get('boundary'),start:f.has('start')};
-   case 'transition':return {kind:'transition',id:editor.id!,action:editor.action!,note:get('note'),reference:(!project.repo&&editor.action==='submit'?get('localEvidence'):'')||get('reference')||undefined,version:get('version')||undefined};
+   case 'transition':{
+    const reference=get('reference'),version=get('version');
+    if(editor.action==='submit'&&(!reference.trim()||!version.trim()))throw Error('请选择成果依据并确认实际版本');
+    return {kind:'transition',id:editor.id!,action:editor.action!,note:get('note'),reference:reference||undefined,version:version||undefined};
+   }
    case 'evaluate':return {kind:'evaluate',goalId:editor.id!,condition:editor.condition!,workId:get('work'),result:get('result') as 'met'|'partial'|'not_met',note:get('note')};
    case 'acceptGoal':return {kind:'acceptGoal',id:editor.id!,note:get('note')};
    case 'decision':return {kind:'decision',title:get('title'),note:get('note')};

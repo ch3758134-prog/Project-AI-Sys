@@ -28,7 +28,7 @@ export function EngineeringView({ project, changed, onError,openAsset,recordVeri
         let live = true;
         if (eid) api.gitState(pid, eid).then(s => { if (live) setGs(s); }).catch(e => { if (live) setGitError(String(e)); });
         return () => { live = false; };
-    }, [pid, eid]);
+    }, [pid,eid,m?.candidateBranch,m?.repo]);
     function show(source: Source, before?: Source, line?: number, target = 'working') {
         const id = eid + ':' + target + ':' + source.path, next = { id, engine: eid, source, before, line };
         setTabs(v => v.some(x => x.id === id) ? v.map(x => x.id === id ? next : x) : [...v, next]); setActive(id);
