@@ -1920,3 +1920,10 @@ footer {
 .reading-note-dock .record-body-input{min-height:150px}
 .reading-note-dock .editor-header,.reading-note-dock .editor-footer{padding:8px 12px}
 @media(max-width:750px){.reading-note-dock{flex-basis:50%;width:50%;min-width:200px}.reading-note-dock .record-properties .form-grid{grid-template-columns:1fr}}
+
+/* Separate work spaces: use one active surface, keep unrelated tabs out of the way. */
+.sidebar-modes{gap:2px;background:#e9eef4;padding:5px 6px}
+.sidebar-modes>button{border:1px solid transparent;background:transparent;padding:6px 3px;font-weight:500;white-space:nowrap}
+.sidebar-modes>button.chosen{background:#fff;border-color:#c1d2e6;color:#20568c;box-shadow:0 1px 2px #182c4110}
+.resource-nav-row{padding:8px 10px}
+.resource-nav-row small{color:#64748b}
