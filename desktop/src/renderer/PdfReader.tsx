@@ -15,7 +15,7 @@ async function pageText(doc:PDFDocumentProxy,page:number){
  const content=await (await doc.getPage(page)).getTextContent();
  return content.items.map(item=>'str' in item?item.str+(item.hasEOL?'\n':' '):'').join('').trim();
 }
-export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:Uint8Array;identity:string;initialPage?:number;onExcerpt?:(quote:string,location:string)=>void}){
+export default function PdfReader({bytes,identity,onExcerpt,initialPage,onPageText}:{onPageText?:(page:number,text:string)=>void;bytes:Uint8Array;identity:string;initialPage?:number;onExcerpt?:(quote:string,location:string)=>void}){
  const [doc,setDoc]=useState<PDFDocumentProxy>(),[error,setError]=useState(''),[pageError,setPageError]=useState(''),[page,setPage]=useState(1),[scale,setScale]=useState(1.2);
  const [pageInput,setPageInput]=useState('1'),[fit,setFit]=useState(()=>{try{return localStorage.getItem('pdf.fitWidth')!=='0';}catch{return true;}}),[viewportWidth,setViewportWidth]=useState(0);
  const [outline,setOutline]=useState<OutlineEntry[]>([]),[outlineOpen,setOutlineOpen]=useState(false),[text,setText]=useState(''),[textOpen,setTextOpen]=useState(false);
@@ -24,6 +24,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
  const pendingPage=useRef<number|undefined>(undefined),scrollFrame=useRef(0),textCache=useRef(new Map<number,string>());
  const scrollHost=useRef<HTMLDivElement>(null),textHost=useRef<HTMLPreElement>(null),findInput=useRef<HTMLInputElement>(null),epoch=useRef(0);
  const key='pdf.position.'+identity;
+ const observed=useRef(onPageText);observed.current=onPageText;
  const useContinuous=continuous&&!!doc&&doc.numPages<=5000;
  const activePages=new Set(pageWindow(page,doc?.numPages||0,useContinuous?2:0));
  const measure=useCallback((n:number,size:PageSize)=>{setSizes(old=>old[n]?.width===size.width&&old[n]?.height===size.height?old:{...old,[n]:size});},[]);
@@ -56,8 +57,8 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
   return()=>{live=false;epoch.current++;void task.destroy().catch(()=>{});};
  },[bytes,identity,key]);
  useEffect(()=>{
-  if(!doc||!textOpen)return;let live=true;setText('');
-  void cachedText(doc,page).then(v=>{if(live)setText(v);}).catch(()=>{if(live)setText('');});return()=>{live=false;};
+  if(!doc)return;let live=true;setText('');
+  void cachedText(doc,page).then(v=>{if(live){if(textOpen)setText(v);observed.current?.(page,v);}}).catch(()=>{if(live)setText('');});return()=>{live=false;};
  },[doc,page,textOpen]);
  useEffect(()=>{if(doc){remember(key,page);remember(key+'.scale',scale);}},[doc,key,page,scale]);
  useEffect(()=>{

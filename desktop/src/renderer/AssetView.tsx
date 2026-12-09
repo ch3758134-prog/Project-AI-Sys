@@ -11,7 +11,8 @@ import {CsvReader} from './CsvReader';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
-type Props={loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
+export type ObservedAsset=(value:{revision:string;path:string;kind:'markdown'|'text'|'code'|'html'|'pdf';text:string;page?:number})=>void;
+type Props={onObserved?:ObservedAsset;loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
 
 /** Inert, offline static preview. It retains inline style and vector drawings,
  * but no script, form, external resource or privileged navigation is allowed. */
@@ -39,19 +40,19 @@ function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string
  useEffect(()=>{const blob=new Blob([new Uint8Array(bytes)],{type:mime}),value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[bytes,mime]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button onClick={()=>setZoom(z=>Math.max(25,z-25))}>−</button><span>{zoom}%</span><button onClick={()=>setZoom(z=>Math.min(400,z+25))}>＋</button><button onClick={()=>setZoom(100)}>适合窗口</button></div><div className="asset-image-scroll">{url&&<img alt={name} src={url} style={{width:zoom===100?'auto':zoom+'%',maxWidth:zoom===100?'100%':'none'}}/>}</div></div>;
 }
-export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,openOriginal,engine,initialRevision,onVersion,initialLine,initialPage,initialHeading,onRelative}:{onRelative?:(href:string)=>boolean;pid:string;itemId:string;identity:string;name:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;engine?:{id:string;path:string};initialRevision?:string;onVersion?:(revision:string)=>void;initialLine?:number;initialPage?:number;initialHeading?:string}){
+export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,openOriginal,engine,initialRevision,onVersion,initialLine,initialPage,initialHeading,onRelative,onObserved}:{onObserved?:ObservedAsset;onRelative?:(href:string)=>boolean;pid:string;itemId:string;identity:string;name:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;engine?:{id:string;path:string};initialRevision?:string;onVersion?:(revision:string)=>void;initialLine?:number;initialPage?:number;initialHeading?:string}){
  const [version,setVersion]=useState(initialRevision||''),[versions,setVersions]=useState<string[]>([]);
  async function refresh(){try{setVersions(engine?await window.pais.engineeringVersions(pid,engine.id,engine.path):await window.pais.attachmentVersions(pid,itemId));}catch(e){onError(String(e));}}
  useEffect(()=>{void refresh();},[pid,itemId,engine?.id,engine?.path]);
  const loadImage=useCallback<ImageLoader>(async href=>{if(version)return undefined;if(engine){const relative=relativeResource(engine.path,href);if(!relative||assetFormat(relative.path)!=='image')return undefined;return window.pais.readEngineeringAsset(pid,engine.id,relative.path);}return window.pais.readAttachmentImage(pid,itemId,href);},[pid,itemId,engine?.id,engine?.path,version]);
  const tools=<select aria-label="本地资料版本" title="当前原件与已保存版本" value={version} onChange={e=>{const v=e.target.value;setVersion(v);onVersion?.(v);}}><option value="">当前原件</option>{versions.map(v=><option key={v} value={v}>历史 · {v.slice(0,12)}</option>)}{version&&!versions.includes(version)&&<option value={version}>历史 · {version.slice(0,12)}</option>}</select>;
- return <AssetView key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} loadImage={version?undefined:loadImage} onRelative={version?undefined:onRelative} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
+ return <AssetView onObserved={onObserved} key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} loadImage={version?undefined:loadImage} onRelative={version?undefined:onRelative} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
 }
-export function AssetView({loadImage,onRelative,tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
+export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live)setAsset(value);}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
+ useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live){setAsset(value);if('source' in value)onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
  if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links">{tools}<button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
  if(!asset)return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name.split('/').at(-1)}</strong>{tools}</div><div className="v6-content">正在读取原件…</div></div>;
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
@@ -67,7 +68,7 @@ export function AssetView({loadImage,onRelative,tools,identity,name,source,load,
   }
   if('bytes' in asset){
    if(asset.kind==='pdf'){
-    return <Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote}/></Suspense>;
+    return <Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote} onPageText={(page,text)=>onObserved?.({revision:asset.revision,path:asset.path,kind:'pdf',page,text})}/></Suspense>;
    }
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
