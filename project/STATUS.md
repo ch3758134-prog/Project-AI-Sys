@@ -1,5 +1,8 @@
 # 当前研发状态
 
+## 专业研究工作台深入复审
+已依据 d0521753 实际源码及 VS Code、PDF.js、Zotero、Obsidian、Tree-sitter、clangd、Agent Skills 官方技术资料形成 desktop/docs/RESEARCH_WORKBENCH_REVIEW.md，记录 12 项真实差距及分阶段设计、真实验收标准。重点是阅读位置/语义导航、独立摘录与知识关系、搜索覆盖、Skill 发现与实际协作。此前新依赖和渲染尚无最新全量验证，研究报告不代表功能实施或正式验收；本次不修改业务源码和共享合同。
+
 ## 专业文档阅读专项：统一 Markdown、图表及原件资源
 基于 311848d 主动审查 Reader、AssetView、HTML、正式工作及领域认识。99e9e0b 新增共用 Markdown 渲染层（GFM、数学公式、代码高亮、复制/折叠、原文及并排阅读、稳定章节锚点）；331ac4f 增加网络隔离、无同源权限的 Mermaid 子页，限制图表类型/配置及尺寸；93cc490 增加固定仓库提交与已关联工程范围的相对资源、附件目录内图片读取，历史本地附件不自动混用当前图片；本提交进一步将共用渲染接入工作要求、进展、成果、决定及领域正文、纯文本按原文读、同路径 Markdown 版本差异，避免滚动重复渲染图表。新增依赖需本地 npm install；KaTeX 固定 0.18.2 并覆盖传递依赖，依据 GHSA-238p-pmpm-9mq7。Mermaid 12.4.1 隔离设计尚未进行实际 Electron 渲染/安全验证。补充子帧导航限制、图片延迟读取、共用插件配置、实际 SSR 渲染回归测试及本机阅读样例 desktop/docs/READING_ACCEPTANCE.md；SSR 渲染测试与新增章节链接测试尚未运行。document-reading.ts 与 test Git blob eca2d63 / 81bd0b6 一致，Node 22.16 实际测试 3/3 PASS、TS 5.8.3 strict 模块检查 PASS。环境不能访问 npm，完整构建、新依赖兼容、公式、图表及原件图片的实际渲染均待本地验证；不声称已完成成熟产品验收，不改变正式数据结构或共享合同。
 
