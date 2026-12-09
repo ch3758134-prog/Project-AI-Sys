@@ -149,7 +149,7 @@ export interface Bridge {
     readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
     assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
-    remoteBranches(repo:string):Promise<{branches:string[];defaultBranch:string;truncated:boolean}>;
+    remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>;
     remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
     chooseEngineering(pid:string,eid?:string):Promise<EngineeringSelection|null>;

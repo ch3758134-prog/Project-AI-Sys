@@ -20,7 +20,7 @@ export async function discoverEngineering(root:string){
  const ignored=new Set(['.git','node_modules','objects','listings','dist','out','build','bin','obj','.venv','.idea','.vs']);
  while(pending.length&&visited<160&&scanned<6000&&entries.length<100){
   const {dir,depth}=pending.shift()!;visited++;
-  const children=await fs.readdir(await scoped(root,dir),{withFileTypes:true}).catch(()=>[]);
+  const children=await scoped(root,dir).then(p=>fs.readdir(p,{withFileTypes:true})).catch(()=>[]);
   for(const child of children){
    if(++scanned>6000||entries.length>=100)break;
    if(child.isSymbolicLink()||ignored.has(child.name.toLowerCase()))continue;

@@ -19,10 +19,10 @@ export function EngineeringView({ project, changed, onError,openAsset,recordVeri
     const [tabs, setTabs] = useState<Tab[]>([]), [active, setActive] = useState(''), [busy, setBusy] = useState(false);
     const [gs, setGs] = useState<GitState>(), [gitError, setGitError] = useState(''), [cmp, setCmp] = useState<Comparison>();
     const [query, setQuery] = useState(''), [hits, setHits] = useState<{ path: string; line: number; text: string }[] | null>(null), [treeRevision, setTreeRevision] = useState(0);
-    const [form, setForm] = useState<EngineeringSelection|null>(null), [editing,setEditing]=useState(false), [name, setName] = useState(''), [branch, setBranch] = useState(''), [entry, setEntry] = useState('');
+    const [form, setForm] = useState<EngineeringSelection|null>(null), [editing,setEditing]=useState(false), [formError,setFormError]=useState(''),[remoteChoices,setRemoteChoices]=useState<string[]>([]), [name, setName] = useState(''), [branch, setBranch] = useState(''), [entry, setEntry] = useState('');
     const m = project.engines.find(x => x.id === eid), tab = tabs.find(x => x.id === active && x.engine === eid);
     useEffect(() => { remember('engineering.' + pid + '.engine', eid); }, [pid, eid]);
-    async function run(f: () => Promise<void>) { setBusy(true); try { await f(); } catch (e) { onError(String(e)); } finally { setBusy(false); } }
+    async function run(f: () => Promise<void>) { setBusy(true);setFormError(''); try { await f(); } catch (e) { if(form)setFormError(String(e));else onError(String(e)); } finally { setBusy(false); } }
     useEffect(() => {
         setGs(undefined); setCmp(undefined); setHits(null); setGitError('');
         let live = true;
@@ -45,12 +45,12 @@ export function EngineeringView({ project, changed, onError,openAsset,recordVeri
     function add(n='',file='',remoteBranch='',existingId?:string){void run(async()=>{
         const picked=await api.chooseEngineering(pid,existingId);if(!picked)return;
         const existing=project.engines.find(e=>e.id===existingId);
-        setEditing(!!existing);setName(existing?.name||n||picked.name);
+        setEditing(!!existing);setRemoteChoices([]);setName(existing?.name||n||picked.name);
         setEntry(existing?.entry||(picked.entries.includes(file)?file:picked.entries.length===1?picked.entries[0]:''));
         setBranch(existing?.candidateBranch||(picked.repo&&picked.repo.toLowerCase()===project.repo.toLowerCase()?remoteBranch:''));
         setForm(picked);
     });}
-    const choices=form?[...new Set([...form.branches,...(form.repo&&form.repo.toLowerCase()===project.repo.toLowerCase()?project.remoteEngines.map(e=>e.branch):[]),...(branch?[branch]:[])])].sort():[];
+    const choices=form?[...new Set([...form.branches,...remoteChoices,...(form.repo&&form.repo.toLowerCase()===project.repo.toLowerCase()?project.remoteEngines.map(e=>e.branch):[]),...(branch?[branch]:[])])].sort():[];
     const entries=form?[...new Set([...form.entries,...(entry?[entry]:[])])]:[];
     return <div className="engineering">
         <div className="toolbar"><select value={eid} disabled={busy} onChange={e => { const id = e.target.value; setEid(id); setActive(tabs.find(x => x.engine === id)?.id || ''); }}><option value="">选择工程</option>{project.engines.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select><button disabled={busy} onClick={() => add()}>＋ 添加工程</button>{m&&<button disabled={busy} onClick={()=>add('','','',m.id)}>工程设置</button>}<button disabled={!m || busy} onClick={() => void run(() => api.open(pid, eid, false))}>打开目录</button><button disabled={!m?.entry || busy} onClick={() => void run(() => api.open(pid, eid, true))}>打开 IDE</button><span className="grow"/>{m&&recordVerification&&<button disabled={busy} onClick={()=>void run(async()=>{let actual:GitState|undefined;try{actual=await api.gitState(pid,eid);}catch{/* ordinary local directory */}recordVerification(eid,actual);})}>记录验证</button>}{m && <><button className={mode === 'files' ? 'chosen' : ''} onClick={() => setMode('files')}>源码</button><button className={mode === 'git' ? 'chosen' : ''} onClick={() => setMode('git')}>变更与历史</button></>}</div>
@@ -61,11 +61,11 @@ export function EngineeringView({ project, changed, onError,openAsset,recordVeri
         {tab && (mode === 'git' ? !!tab.before : !tab.before) ? <><div className="filebar">{tab.source.path}<span className="grow"/>{tab.source.encoding}　{tab.source.eol}　{tab.source.size} B</div>{tab.source.warnings.length > 0 && <div className="strip warning">{tab.source.warnings.join('；')}</div>}<CodeView source={tab.source} before={tab.before} line={tab.line} identity={pid + ':' + tab.id}/></> : mode === 'git' ? <div className="page"><h2>实际 Git 历史</h2><pre className="history">{gs?.history || '未读取版本'}</pre><h2>工作区状态</h2><pre className="history">{gs?.changes || '无已读取的变化'}</pre></div> : <div className="empty"><h2>选择工程文件</h2><p>左侧目录可直接阅读源码和文本资料。</p></div>}
         </div></div>}
         {form&&<div className="overlay"><form className="modal" onSubmit={e=>{e.preventDefault();void run(async()=>{const saved=await api.saveEngineering(pid,form.token,name,branch,entry);changed(saved.projects);setEid(saved.engineeringId);setForm(null);setActive('');setMode('files');});}}>
-          <h2>{editing?'工程设置':'添加工程'}</h2>
+          <h2>{editing?'工程设置':'添加工程'}</h2>{formError&&<p className="inline-error">{formError}</p>}
           <label>本地目录<div className="v6-line"><span style={{overflowWrap:'anywhere'}} title={form.root}>{form.root}</span>{!editing&&<button type="button" disabled={busy} onClick={()=>add(name,'',branch)}>更换目录</button>}</div></label>
           <label>工程名称<input required maxLength={120} value={name} onChange={e=>setName(e.target.value)}/></label>
           <label>IDE 工程文件<div className="v6-line"><select style={{minWidth:0,flex:1}} value={entry} onChange={e=>setEntry(e.target.value)}><option value="">仅打开目录</option>{entries.map(f=><option key={f} value={f}>{f}</option>)}</select><button type="button" disabled={busy} onClick={()=>void run(async()=>{const file=await api.chooseEngineeringEntry(pid,form.token);if(file!==null)setEntry(file);})}>浏览…</button></div></label>
-          {form.repo&&<><div className="v6-muted">{form.repo}{form.branch?' · '+form.branch:''}</div><details open={!!branch||undefined}><summary>候选版本设置</summary><label>远端候选分支<select value={branch} onChange={e=>setBranch(e.target.value)}><option value="">不关联候选分支</option>{choices.map(b=><option key={b} value={b}>{b}</option>)}</select></label></details></>}
+          {form.repo&&<><div className="v6-muted">{form.repo}{form.branch?' · '+form.branch:''}</div><details open={!!branch||undefined}><summary>候选版本设置</summary><button type="button" disabled={busy} onClick={()=>void run(async()=>setRemoteChoices((await api.remoteBranches(form.repo)).branches))}>读取远端分支</button><label>远端候选分支<select value={branch} onChange={e=>setBranch(e.target.value)}><option value="">不关联候选分支</option>{choices.map(b=><option key={b} value={b}>{b}</option>)}</select></label></details></>}
           <div className="actions"><button type="button" disabled={busy} onClick={()=>setForm(null)}>取消</button><button className="primary" disabled={busy||!name.trim()}>{editing?'保存':'添加工程'}</button></div>
         </form></div>}
     </div>;

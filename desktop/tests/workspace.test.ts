@@ -121,3 +121,28 @@ test('explicitly published work keeps its identity and local edits on issue reco
     w=await store.importSnapshot('a','owner/repo',{...snapshot,issues:[{...snapshot.issues[0],body:'远端变化',state:'closed'}]});
     assert.equal(w.items.length,1);assert.equal(w.items[0].body,'本地继续编辑');assert.equal(w.items[0].sharedIssue?.state,'closed');
 });
+
+test('batch original selection persists the chosen scope once and rejects invalid batches atomically',async t=>{
+ const {store,dir}=await fixture(t);
+ const initial=await store.put('a',{...newItem('area'),title:'资料目录'});
+ const area=initial.items[0].id;
+ const a=path.join(dir,'a.txt'),b=path.join(dir,'b.txt');
+ await fs.writeFile(a,'a');await fs.writeFile(b,'b');
+ const files=[{title:'a.txt',body:'a',attachment:a},{title:'b.txt',body:'b',attachment:b}];
+ const first=await store.importAttachments('a',files,area);
+ assert.equal(first.items.length,3);assert.ok(first.items.slice(1).every(i=>i.areaId===area));
+ const again=await store.importAttachments('a',files,area);
+ assert.deepEqual(again.items,first.items);
+ await assert.rejects(store.importAttachments('a',[{title:'valid',body:'',attachment:path.join(dir,'new.txt')},{title:'',body:'',attachment:path.join(dir,'bad.txt')}],area));
+ assert.deepEqual((await store.load('a')).items,first.items);
+ assert.equal(await fs.readFile(a,'utf8'),'a');
+});
+test('editing engineering settings preserves registered identity and directory',async t=>{
+ const {dir}=await fixture(t);const p=new Projects(dir);await p.load();
+ const id=(await p.add('本地项目','','','')).at(-1)!.id;
+ const root=path.join(dir,'project');await fs.mkdir(root);
+ const registered=(await p.associate(id,'原名称',root,'','')).find(x=>x.id===id)!.engines[0];
+ await fs.writeFile(path.join(root,'Host.sln'),'solution');
+ const updated=(await p.updateEngineering(id,registered.id,'新名称','','Host.sln')).find(x=>x.id===id)!.engines[0];
+ assert.equal(updated.id,registered.id);assert.equal(updated.root,registered.root);assert.equal(updated.entry,'Host.sln');
+});

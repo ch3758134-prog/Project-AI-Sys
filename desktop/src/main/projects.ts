@@ -226,7 +226,7 @@ export async function assetTree(repo:string,sha:string,read=reader(repo)):Promis
 }
 
 /** Discover actual repository choices, without fetching or changing local Git. */
-export async function remoteBranches(repo:string):Promise<{branches:string[];defaultBranch:string;truncated:boolean}>{
+export async function remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>{
  const read=reader(repo),meta=await read.json('/branches?per_page=100&page=1');
  if(!Array.isArray(meta))throw Error('分支列表无效');
  const branches=new Set<string>();
@@ -242,7 +242,7 @@ export async function remoteBranches(repo:string):Promise<{branches:string[];def
  // GitHub repository metadata is not under the session's repository child route.
  // Prefer an observed conventional branch only as an initial choice, never invent one.
  const values=[...branches].sort();
- return {branches:values,defaultBranch:values.includes('main')?'main':values.includes('master')?'master':values.length===1?values[0]:'',truncated};
+ return {branches:values,preferredBranch:values.includes('main')?'main':values.includes('master')?'master':values.length===1?values[0]:'',truncated};
 }
 export async function remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>{
  const read=reader(repo),sha=await head(repo,branch,read);
