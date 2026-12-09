@@ -103,13 +103,18 @@ async function init() {
     }
     register('managementRetry',async pid=>{const p=store.project(pid);return withRelations(p,await management.retry(p,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'重试尚未确认的共享操作？',detail,buttons:['取消','重试原操作'],defaultId:0,cancelId:0});return r.response===1;}));});
     register('managementRead',async(pid,refresh)=>{const p=store.project(pid);return withRelations(p,await management.read(p,refresh));});
-    register('managementChange',async(pid,revision,token,command,links)=>{
+    register('startLocalProject',async(pid,setup)=>{
+        const p=store.project(pid),w=await workspaces.load(pid);
+        if(p.repo||w.localPlan||w.archived)throw Error('此项目需要使用原有管理接入流程');
+        return withRelations(p,await management.startLocalProject(p,setup));
+    });
+    register('managementChange',async(pid,revision,token,command,links,compound)=>{
         const p=store.project(pid);let operationId:string|undefined;
         if(links!==undefined&&(!Array.isArray(links)||command.kind!=='work'))throw Error('仅新建正式工作可以提交本机关联');
         const v=await management.change(p,revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;},async entry=>{
             if(links?.length)await workspaces.stageFormalLinks(pid,entry.id,links,p.repo,p.engines.map(e=>e.id));
             operationId=entry.id;
-        });
+        },compound);
         return {...await withRelations(p,v),operationId};
     });
     register('workspace', async pid => {

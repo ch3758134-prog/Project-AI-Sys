@@ -5,6 +5,8 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import type {Project} from '../shared/types.ts';
 import {append,parseJournal,sameHistory} from '../shared/management.ts';
+import {startLocalJournal,appendLocalCompound} from '../shared/local-batch.ts';
+import type {LocalProjectSetup,LocalCompound} from '../shared/local-batch.ts';
 import type {Command,Journal,Entry} from '../shared/management.ts';
 import {validRepo,validBranch} from './git.ts';
 
@@ -83,7 +85,15 @@ export class ManagementStore{
   if(!await confirm(p.repo+' / '+p.managementRef+'\n重试原操作 '+e.id+'，保留同一事件身份及原文件版本，不创建新的管理事件。'))return current;
   return this.writePending(p,current,auth,true);
  }
- async change(p:Project,expected:number,expectedToken:string|undefined,command:Command,confirm:(detail:string)=>Promise<boolean>,beforeCommit?:(entry:Entry)=>Promise<void>):Promise<ManagementView>{
+ async startLocalProject(p:Project,setup:LocalProjectSetup):Promise<ManagementView>{
+  if(p.repo)throw Error('共享项目不能使用本地快速建立');
+  const old=await this.cache(p);if(old.state!=='missing'||old.journal||old.pending)throw Error('已有管理记录，请刷新');
+  const next=startLocalJournal(p,setup,command=>({id:randomUUID(),at:new Date().toISOString(),actor:{name:'本地负责人',role:'owner'},command}));
+  if(Buffer.byteLength(JSON.stringify(next,null,2)+'\n')>limit)throw Error('管理历史达到容量上限');
+  const last=next.entries.at(-1)!;return this.save(p,{state:'available',journal:next,token:last.id,observedAt:last.at});
+ }
+ async change(p:Project,expected:number,expectedToken:string|undefined,command:Command,confirm:(detail:string)=>Promise<boolean>,beforeCommit?:(entry:Entry)=>Promise<void>,compound?:LocalCompound):Promise<ManagementView>{
+  if(compound!==undefined&&(p.repo||!['start','accept'].includes(compound)))throw Error('组合操作仅限本地项目');
   const old=await this.cache(p),auth=p.repo?await this.transport.credential():undefined;
   if(old.pending)throw Error('存在待核对的共享写入，请先刷新或重试原操作');
   if(p.repo&&!auth)throw Error('共享写入需要本机 GitHub CLI 已登录；可复制操作请求交给网页 AI。');
@@ -94,12 +104,12 @@ export class ManagementStore{
   let actor='本地负责人';
   if(p.repo){const u=await this.transport.request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login)throw Error('GitHub 账号无效');actor=login+'（本地操作者）';}
   const e:Entry={id:randomUUID(),at:new Date().toISOString(),actor:{name:actor,role:'owner'},command};
-  const next=append(journal,expected,e);
+  const next=compound?appendLocalCompound(journal,expected,e,compound,command=>({id:randomUUID(),at:new Date().toISOString(),actor:e.actor,command})):append(journal,expected,e);
   const payload=JSON.stringify(next,null,2)+'\n';if(Buffer.byteLength(payload)>limit)throw Error('管理历史达到容量上限，请先导出并安排归档迁移');
   const labels:Record<Command['kind'],string>={enablePlanning:'启用滚动规划（旧版本不兼容）',checkpoint:'记录实际进展',priorities:'调整近期重点',define:'保存项目定义',goal:'维护目标及条件',focus:'调整近期目标',work:'建立工作',reviseWork:'调整工作',assign:'分配及授权',transition:'工作推进',evaluate:'条件评价',acceptGoal:'接受目标',decision:'提出决定',resolve:'处理决定',lifecycle:'项目状态变更'};
   if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   await beforeCommit?.(e);
-  if(!p.repo)return this.save(p,{state:'available',journal:next,token:e.id,observedAt:e.at});
+  if(!p.repo){const last=next.entries.at(-1)!;return this.save(p,{state:'available',journal:next,token:last.id,observedAt:last.at});}
   const pending=await this.save(p,{...current,conflict:old.conflict,state:'failed',pending:{baseToken:current.token,proposal:next},error:'共享操作待写后核对'});
   return this.writePending(p,pending,auth!,false);
  }
