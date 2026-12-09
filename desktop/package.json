@@ -25,7 +25,11 @@
     "monaco-editor": "0.52.2",
     "react-markdown": "10.1.0",
     "remark-gfm": "4.0.1",
-    "pdfjs-dist": "6.5.438"
+    "pdfjs-dist": "6.5.438",
+    "remark-math": "6.0.0",
+    "rehype-katex": "7.0.1",
+    "katex": "0.18.2",
+    "rehype-highlight": "7.0.2"
   },
   "devDependencies": {
     "@electron-forge/cli": "7.10.2",
@@ -42,5 +46,8 @@
   "config": {
     "forge": "./forge.config.cjs"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "katex": "$katex"
+  }
 }
