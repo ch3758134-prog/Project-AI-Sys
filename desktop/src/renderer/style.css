@@ -1950,3 +1950,9 @@ footer {
 @media(max-width:850px){.plan-target-grid{grid-template-columns:1fr}.plan-target-list{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}.plan-target{min-width:165px;flex:1}.plan-page{padding:12px}}
 
 .domain-origin-label{display:inline-block;color:#64748b;font-size:10px;font-weight:400;margin-left:7px}
+
+/* Reading controls remain compact, but page navigation accepts complete numbers. */
+.pdf-reader .asset-tools input[aria-label="页码"]{width:58px;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.pdf-reader .asset-tools input[placeholder="搜索全文"]{flex:1;min-width:100px;max-width:220px}
+.asset-pdf-scroll:focus-visible{outline:2px solid #8bb6e8;outline-offset:-2px}
+.pdf-reader .asset-page{min-width:0}

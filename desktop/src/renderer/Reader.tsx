@@ -13,7 +13,8 @@ export function Reader({ text, identity, source, onError, onDocument, html = fal
     const pane = useRef<HTMLDivElement>(null), article = useRef<HTMLElement>(null);
     const search = useRef<HTMLInputElement>(null);
     const [font, setFont] = useState(() => Math.max(13, Math.min(24, readPref('reader.font', 16))));
-    const [wide, setWide] = useState(false), [outline, setOutline] = useState(false);
+    const [wide,setWide]=useState(()=>{try{return localStorage.getItem('reader.wide')==='1';}catch{return false;}}),[outline,setOutline]=useState(()=>{try{return localStorage.getItem('reader.outline')==='1';}catch{return false;}});
+    useEffect(()=>{persist('reader.wide',wide?'1':'0');persist('reader.outline',outline?'1':'0');},[wide,outline]);
     const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
     const [query, setQuery] = useState(''), [matches, setMatches] = useState<HTMLElement[]>([]), [match, setMatch] = useState(0);
     const [current, setCurrent] = useState('');
@@ -34,7 +35,8 @@ export function Reader({ text, identity, source, onError, onDocument, html = fal
         root.querySelectorAll('.search-hit').forEach(el => el.classList.remove('search-hit'));
         const q = query.trim().toLocaleLowerCase();
         const hits = q ? [...root.querySelectorAll<HTMLElement>('h1,h2,h3,h4,h5,h6,p,li,td,th,pre')].filter(el => el.textContent?.toLocaleLowerCase().includes(q)) : [];
-        const leaf = hits.filter(el => !hits.some(other => other !== el && el.contains(other)));
+        const ancestors=new Set<HTMLElement>();for(const hit of hits){for(let parent=hit.parentElement;parent&&parent!==root;parent=parent.parentElement)ancestors.add(parent);}
+        const leaf=hits.filter(el=>!ancestors.has(el));
         setMatches(leaf); setMatch(0);
         leaf.forEach(el => el.classList.add('search-hit'));
         if (leaf.length) leaf[0].scrollIntoView({ block: 'center' });
