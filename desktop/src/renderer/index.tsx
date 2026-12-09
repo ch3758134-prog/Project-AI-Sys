@@ -9,6 +9,7 @@ import type { ManagementView } from '../main/management-store.ts';
 import type {ProfileUsage} from '../main/profile-usage.ts';
 import { lifecycleNames } from './ManagedPanel';
 import { WorkspaceView } from './WorkspaceView';
+import {BranchChoice,RemoteFileChoice,repositoryName,useBranches} from './ResourcePicker';
 import './style.css';
 
 const api = window.pais;
@@ -16,11 +17,13 @@ function preference(key: string, fallback = '') { try { return localStorage.getI
 function remember(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* UI preference only. */ } }
 
 function ProjectForm({ close, add, error, busy }: { close: () => void; add: (name: string, description: string, repo: string, ref: string, index: string) => void; error: string; busy: boolean }) {
-    const [name, setName] = useState(''), [description, setDescription] = useState(''), [repo, setRepo] = useState(''), [ref, setRef] = useState('main'), [index, setIndex] = useState('docs/INDEX.md');
-    return <div className="overlay"><form className="modal" onSubmit={e => { e.preventDefault(); add(name, description, repo, repo ? ref : '', repo ? index : ''); }}><h2>新建项目</h2>{error && <div className="inline-error">{error}</div>}
+    const [name,setName]=useState(''),[description,setDescription]=useState(''),[repo,setRepo]=useState(''),[observedRepo,setObservedRepo]=useState(''),[ref,setRef]=useState(''),[index,setIndex]=useState('docs/INDEX.md');
+    const branches=useBranches(observedRepo);
+    useEffect(()=>{if(!ref&&branches.result?.defaultBranch)setRef(branches.result.defaultBranch);},[branches.result,ref]);
+    return <div className="overlay"><form className="modal" onSubmit={e => { e.preventDefault(); add(name,description,repositoryName(repo),repo?ref:'',repo?index:''); }}><h2>新建项目</h2>{error && <div className="inline-error">{error}</div>}
         <label>项目名称<input autoFocus required maxLength={120} value={name} onChange={e => setName(e.target.value)}/></label><label>简介及总体目标<textarea rows={4} value={description} onChange={e => setDescription(e.target.value)}/></label>
-        <details><summary>关联远端仓库（可选）</summary><label>GitHub owner/repo<input value={repo} onChange={e => setRepo(e.target.value)}/></label>{repo && <><label>管理资料所在分支<input required value={ref} onChange={e => setRef(e.target.value)}/></label><label>知识索引相对路径<input required value={index} onChange={e => setIndex(e.target.value)}/></label></>}</details>
-        <div className="actions"><button type="button" disabled={busy} onClick={close}>取消</button><button className="primary" disabled={busy}>创建项目</button></div></form></div>;
+        <details><summary>关联 GitHub 仓库（可选）</summary><label>仓库地址<div className="resource-choice-line"><input placeholder="粘贴仓库链接或 owner/repo" value={repo} onChange={e=>{setRepo(e.target.value);setObservedRepo('');setRef('');}}/><button type="button" disabled={!repo.trim()||branches.busy} onClick={()=>{const v=repositoryName(repo);setRepo(v);setObservedRepo(v);if(v===observedRepo)branches.retry();if(!name.trim())setName(v.split('/').at(-1)||'');}}>读取仓库</button></div></label>{repo&&<>{branches.busy&&<small>正在读取分支…</small>}{branches.error&&<p className="inline-error">{branches.error}</p>}<BranchChoice label="管理分支" value={ref} change={setRef} branches={branches.result}/><RemoteFileChoice repo={observedRepo} branch={ref} value={index} change={setIndex} label="知识索引文件"/><details><summary>高级设置（未建立索引或离线时）</summary><label>管理分支<input value={ref} onChange={e=>setRef(e.target.value)}/></label><label>知识索引位置<input value={index} onChange={e=>setIndex(e.target.value)}/></label></details></>}</details>
+        <div className="actions"><button type="button" disabled={busy} onClick={close}>取消</button><button className="primary" disabled={busy||!!repo&&(!ref||!index)}>创建项目</button></div></form></div>;
 }
 
 function App() {

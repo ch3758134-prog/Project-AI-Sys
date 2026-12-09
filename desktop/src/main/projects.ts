@@ -224,3 +224,27 @@ export async function assetTree(repo:string,sha:string,read=reader(repo)):Promis
  const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
  return {files,truncated:!!tree.truncated};
 }
+
+/** Discover actual repository choices, without fetching or changing local Git. */
+export async function remoteBranches(repo:string):Promise<{branches:string[];defaultBranch:string;truncated:boolean}>{
+ const read=reader(repo),meta=await read.json('/branches?per_page=100&page=1');
+ if(!Array.isArray(meta))throw Error('分支列表无效');
+ const branches=new Set<string>();
+ let rows=meta,truncated=false;
+ for(let page=1;page<=5;page++){
+  for(const row of rows)if(typeof row?.name==='string'&&validBranch(row.name))branches.add(row.name);
+  if(rows.length<100)break;
+  if(page===5){truncated=true;break;}
+  const next=await read.json('/branches?per_page=100&page='+(page+1));
+  if(!Array.isArray(next))throw Error('分支列表无效');
+  rows=next;
+ }
+ // GitHub repository metadata is not under the session's repository child route.
+ // Prefer an observed conventional branch only as an initial choice, never invent one.
+ const values=[...branches].sort();
+ return {branches:values,defaultBranch:values.includes('main')?'main':values.includes('master')?'master':values.length===1?values[0]:'',truncated};
+}
+export async function remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>{
+ const read=reader(repo),sha=await head(repo,branch,read);
+ return {sha,...await assetTree(repo,sha,read)};
+}

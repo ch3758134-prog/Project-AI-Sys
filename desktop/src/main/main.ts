@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { selectProfile, prepareProfile } from './profile.ts';
 import { backupProfile, restoreProfile } from './profile-backup.ts';
 import {profileUsage} from './profile-usage.ts';
-import { Projects, document, issueDiscussion, assetTree } from './projects.ts';
+import { Projects, document, issueDiscussion, assetTree, remoteBranches, remoteFiles } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
@@ -224,6 +224,8 @@ async function init() {
         return workspaces.installView(pid, project, JSON.parse(await fs.readFile(file, 'utf8')), 'local');
     });
     register('openLink', async url => { if (typeof url !== 'string' || url.length > 2048 || !/^https?:\/\//i.test(url)) throw new Error('仅允许 HTTP(S) 链接'); const u = new URL(url); if (u.username || u.password) throw new Error('无效链接'); await shell.openExternal(u.href); });
+    register('remoteBranches',async(repo)=>remoteBranches(repo),false);
+    register('remoteFiles',async(repo,branch)=>remoteFiles(repo,branch),false);
     register('projects', async () => store.list());
     register('setRemoteSources',async(pid,engines,receipts)=>store.setRemoteSources(pid,engines,receipts));
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));

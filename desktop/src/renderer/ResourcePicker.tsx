@@ -1,0 +1,33 @@
+import {useEffect,useState} from 'react';
+const api=window.pais;
+export function repositoryName(input:string):string{
+ return input.trim().replace(/^https:\/\/github\.com\//i,'').replace(/^git@github\.com:/i,'').replace(/\/$/,'').replace(/\.git$/i,'');
+}
+export type BranchOptions=Awaited<ReturnType<typeof api.remoteBranches>>;
+export function useBranches(repo:string){
+ const [result,setResult]=useState<BranchOptions|undefined>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[reload,setReload]=useState(0);
+ useEffect(()=>{
+  let live=true;setResult(undefined);setError('');setBusy(false);
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))return;
+  setBusy(true);
+  void api.remoteBranches(repo).then(x=>{if(live)setResult(x);}).catch(e=>{if(live)setError(String(e));}).finally(()=>{if(live)setBusy(false);});
+  return()=>{live=false;};
+ },[repo,reload]);
+ return {result,error,busy,retry:()=>setReload(n=>n+1)};
+}
+export function BranchChoice({value,change,branches,label='分支'}:{value:string;change:(v:string)=>void;branches:BranchOptions|undefined;label?:string}){
+ const choices=[...new Set([...(branches?.branches||[]),...(value?[value]:[])])];
+ return <label>{label}<select value={value} onChange={e=>change(e.target.value)}><option value="">选择分支</option>{choices.map(b=><option key={b} value={b}>{b}</option>)}</select></label>;
+}
+export function RemoteFileChoice({repo,branch,value,change,label,optional=false}:{repo:string;branch:string;value:string;change:(s:string)=>void;label:string;optional?:boolean}){
+ const [open,setOpen]=useState(false),[result,setResult]=useState<Awaited<ReturnType<typeof api.remoteFiles>>|undefined>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[query,setQuery]=useState(''),[reload,setReload]=useState(0);
+ useEffect(()=>{let live=true;setResult(undefined);setError('');setBusy(false);
+  if(!open||!repo||!branch)return;setBusy(true);
+  void api.remoteFiles(repo,branch).then(x=>{if(live)setResult(x);}).catch(e=>{if(live)setError(String(e));}).finally(()=>{if(live)setBusy(false);});
+  return()=>{live=false;};
+ },[repo,branch,open,reload]);
+ const files=(result?.files||[]).filter(f=>f.path.toLowerCase().includes(query.trim().toLowerCase()));
+ return <div className="resource-choice"><label>{label}</label><div className="resource-choice-line"><span title={value}>{value||'未选择'}</span><button type="button" disabled={!repo||!branch} onClick={()=>{setQuery('');setOpen(v=>!v);}}>{open?'收起':'选择文件…'}</button>{optional&&value&&<button type="button" onClick={()=>change('')}>清除</button>}</div>
+ {open&&<div className="resource-choice-panel">{busy?<small>正在读取仓库目录…</small>:error?<><p className="inline-error">{error}</p><button type="button" onClick={()=>setReload(n=>n+1)}>重试</button></>:<><input aria-label="搜索仓库文件" placeholder="搜索文件名或目录" value={query} onChange={e=>setQuery(e.target.value)}/>{result&&<small>{result.sha.slice(0,10)} · {files.length} 项{result.truncated?' · 目录不完整':''}{files.length>200?' · 请筛选后选择':''}</small>}<div className="resource-choice-files">{files.slice(0,200).map(f=><button type="button" key={f.path} title={f.path} className={f.path===value?'chosen':''} onClick={()=>{change(f.path);setOpen(false);}}>{f.path}</button>)}</div>{result&&!files.length&&<small>没有匹配文件</small>}</>}</div>}
+ </div>;
+}
