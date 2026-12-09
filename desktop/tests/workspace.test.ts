@@ -146,3 +146,24 @@ test('editing engineering settings preserves registered identity and directory',
  const updated=(await p.updateEngineering(id,registered.id,'新名称','','Host.sln')).find(x=>x.id===id)!.engines[0];
  assert.equal(updated.id,registered.id);assert.equal(updated.root,registered.root);assert.equal(updated.entry,'Host.sln');
 });
+
+test('research note accumulates distinct excerpts without creating a work, and preserves source revision',async t=>{
+ const {store,dir}=await fixture(t);
+ const first=await store.put('a',{...newItem('knowledge'),title:'原始研究资料',body:'第一条事实\n第二条事实'});
+ const original=first.items[0];
+ const a={route:'item:'+original.id,revision:original.updated,location:'document.md : 1',quote:'第一条事实',title:original.title};
+ const b={...a,location:'document.md : 2',quote:'第二条事实'};
+ const initial=await store.put('a',{...newItem('knowledge'),title:'研究笔记',body:'个人判断',references:[a]});
+ const note=initial.items[1];
+ await store.put('a',{...note,references:[a,b]});
+ await store.put('a',{...original,body:'更新后的原文'});
+ const reopened=await new Workspaces(dir).load('a');
+ assert.equal(reopened.items.length,2);
+ assert.ok(reopened.items.every(i=>i.kind==='knowledge'));
+ assert.deepEqual(reopened.items.find(i=>i.id===note.id)?.references,[a,b]);
+ assert.equal((await store.readRecordRevision('a',original.id,original.updated)).body,original.body);
+ assert.deepEqual((await store.readRecordRevision('a',note.id,note.updated)).references,[a]);
+ await assert.rejects(store.remove('a',original.id));
+ await assert.rejects(store.put('a',{...note,references:[{...a,route:'item:'+note.id}]}));
+ await assert.rejects(store.put('b',{...newItem('knowledge'),title:'跨项目引用',references:[a]}));
+});
