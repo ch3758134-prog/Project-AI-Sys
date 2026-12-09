@@ -16,7 +16,8 @@ import type {Workspace} from '../shared/workspace.ts';
 import {PendingRelations} from './PendingRelations';
 import type {PendingResolution} from '../shared/pending-context.ts';
 import type {LocalProjectSetup,LocalCompound} from '../shared/local-batch.ts';
-import {localEvidence,parseLocalEvidence} from '../shared/local-evidence.ts';
+import {parseLocalEvidence} from '../shared/local-evidence.ts';
+import {EvidenceFields} from './EvidenceFields';
 import {journalCapacity,journalLimits} from '../shared/management-capacity.ts';
 
 export const lifecycleNames={draft:'草拟',active:'开展中',paused:'暂停',ended:'已结束',archived:'已归档'} as const;
@@ -114,7 +115,7 @@ export function ManagedPanel({project,data,picture,overview,syncing,view,page,sc
  {editor.kind==='focus'&&<>{s?.goals.map(x=><label className="check-row" key={x.id}><input name="focus" type="checkbox" defaultChecked={s.focus.includes(x.id)} value={x.id}/>{x.title}</label>)}</>}
  {editor.kind==='reviseWork'&&<>{field('工作要求','requirements',w?.requirements,true)}{field('预期成果','expected',w?.expected,true)}{field('完成标准','completion',w?.completion,true)}{checkList('depends',s?.works.filter(x=>x.id!==w?.id)||[],w?.dependsOn)}{field('调整原因','note','',true)}<p>调整后原实施授权失效，需重新分配。</p></>}
  {editor.kind==='assign'&&<><label>责任主体（专项 AI 或本人）<input name="responsible" list="known-roles" defaultValue={w?.responsible||''} required/><datalist id="known-roles">{[...new Set(['本人',...chats.roles.map(r=>r.id),...(s?.works.map(w=>w.responsible).filter(Boolean)||[])])].map(r=><option key={r} value={r}>{chats.roles.find(x=>x.id===r)?.title||r}</option>)}</datalist></label>{field('允许研究、实施和写入的范围','boundary',w?.boundary,true)}{s?.lifecycle==='active'&&<label className="check-row"><input type="checkbox" name="start" defaultChecked/>直接开展工作</label>}</>}
- {editor.kind==='transition'&&<>{editor.action==='submit'&&<>{!project.repo&&<label>关联实际成果记录<select name="localEvidence" defaultValue=""><option value="">手工填写成果依据</option>{data.items.filter(i=>!i.attachment&&['knowledge','validation','decision','delivery'].includes(i.kind)&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(i.updated)&&Number.isFinite(Date.parse(i.updated))&&new Date(i.updated).toISOString()===i.updated&&/^[A-Za-z0-9_-]{1,120}$/.test(i.id)).map(i=><option key={i.id} value={localEvidence(i.id,i.updated)}>{i.title} · {i.updated}</option>)}</select><small>选择记录后，系统固定其正文修订；未选择时使用下方手工依据。</small></label>}{field(project.repo?'确切 GitHub 文件 / commit URL':'手工成果依据（未关联记录时填写）','reference','',true,!!project.repo)}{field('实际版本或记录时间','version')}</>}{field(editor.action==='submit'?'成果说明、验证及未完成项':'依据 / 原因 / 结论','note','',true)}</>}
+ {editor.kind==='transition'&&<>{editor.action==='submit'&&<><EvidenceFields project={project} data={data}/></>}{field(editor.action==='submit'?'成果说明、验证及未完成项':'依据 / 原因 / 结论','note','',true)}</>}
  {editor.kind==='evaluate'&&<><p>{g?.conditions[editor.condition!]}</p><label>已接受的工作成果<select name="work" required><option value="">选择实际成果</option>{s?.works.filter(x=>x.goalId===g?.id&&workValid(s!,x)).map(x=><option key={x.id} value={x.id}>{x.title} · {x.submission?.version}</option>)}</select></label><label>评价<select name="result"><option value="met">满足</option><option value="partial">部分满足</option><option value="not_met">不满足</option></select></label>{field('评价依据','note','',true)}</>}
  {['acceptGoal','resolve','lifecycle'].includes(editor.kind)&&<>{editor.kind==='lifecycle'&&editor.target==='ended'&&s?.lifecycle!=='archived'&&<label>结束方式<select name="outcome"><option value="completed">完成目标</option><option value="terminated">明确终止</option></select></label>}{field('决定及理由','note','',true)}</>}
  {editor.kind==='decision'&&<>{field('需决定的问题','title')}{field('事实、选项、建议及影响','note','',true)}</>}
