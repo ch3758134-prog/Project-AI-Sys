@@ -1912,3 +1912,11 @@ footer {
 .reading-note-editor .record-properties .form-grid{grid-template-columns:1fr 1fr}
 .management-detail{margin-left:8px}
 @media(max-width:850px){.record-workbench-body,.work-composer-body{display:flex;flex-direction:column;overflow:auto}.record-writing,.work-composer-main{flex:none;overflow:visible}.record-properties,.work-composer-context{flex:none;border-left:0;border-top:1px solid var(--line)}.reading-note-editor{width:min(680px,92vw)}}
+
+/* A note dock shares the reading surface without intercepting source scrolling. */
+.reading-note-dock{display:flex;flex:0 0 41%;width:41%;min-width:280px;max-width:620px;min-height:0;border-left:1px solid #cbd5e1;overflow:hidden;background:#fff}
+.reading-note-dock .reading-note-editor{width:100%;min-width:0;max-width:none;height:100%;max-height:100%;border:0;border-radius:0;box-shadow:none}
+.reading-note-dock .record-writing{min-height:240px;padding:10px 12px}.reading-note-dock .record-properties{max-height:30vh;padding:10px 12px}
+.reading-note-dock .record-body-input{min-height:150px}
+.reading-note-dock .editor-header,.reading-note-dock .editor-footer{padding:8px 12px}
+@media(max-width:750px){.reading-note-dock{flex-basis:50%;width:50%;min-width:200px}.reading-note-dock .record-properties .form-grid{grid-template-columns:1fr}}

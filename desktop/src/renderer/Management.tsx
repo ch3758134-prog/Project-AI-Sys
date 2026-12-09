@@ -12,13 +12,13 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
     function patch(p: Partial<ItemInput>) { setValue(v => ({ ...v, ...p })); }
     const dirty=JSON.stringify(value)!==JSON.stringify(initial);
     function dismiss(){if(!busy&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
-    return <div className={'overlay '+(reading?'reading-note-overlay':'')}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
+    return <div className={reading?'reading-note-dock':'overlay'}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
         <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
         {error&&<div className="inline-error" role="alert">{error}</div>}
         <div className="record-workbench-body"><section className="record-writing">
         <label>标题<input autoFocus required maxLength={200} value={value.title} onChange={e=>patch({title:e.target.value})}/></label>
         <div className="editor-text-head"><strong>{value.kind==='validation'?'验证过程与结果':value.kind==='milestone'?'目标与验收条件':value.kind==='decision'?'问题、依据及决定':'正文'}</strong><div><button type="button" className={!preview?'chosen':''} onClick={()=>setPreview(false)}>编辑</button><button type="button" className={preview?'chosen':''} onClick={()=>setPreview(true)}>预览</button></div></div>
-        {preview?<div className="editor-markdown-preview"><Reader text={value.body} identity={'preview:'+data.projectId+':'+(value.id||'new')} onError={()=>{}} onDocument={()=>false}/></div>:null}
+        {preview?<div className="editor-markdown-preview"><Reader text={value.body} identity={'preview:'+data.projectId+':'+(value.id||'new')} onError={s=>window.alert(s)} onDocument={()=>false}/></div>:null}
         <textarea className="record-body-input" aria-label="正文 Markdown" style={{display:preview?'none':undefined}} value={value.body} onChange={e=>patch({body:e.target.value})} placeholder="记录实际认识、过程或结果"/>
         </section><aside className="record-properties"><h3>记录属性</h3>
         <div className="form-grid"><label>状态<select value={value.status} onChange={e => patch({ status: e.target.value })}>{choices.filter(x => x !== '远端记录').map(x => <option key={x}>{x}</option>)}</select></label>
