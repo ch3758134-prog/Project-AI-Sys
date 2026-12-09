@@ -33,7 +33,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   d.actions=(view?.value.actions||[]).filter(a=>'topic:'+a.topic===d.route);
   d.records=data.items.filter(i=>i.kind!=='area'&&(i.areaId?'area:'+i.areaId:i.topicId?'topic:'+i.topicId:'')===d.route);
   d.works=(s?.works||[]).filter(w=>{
-   if(data.workLinks?.some(l=>l.workId===w.id&&l.route===d.route))return true;
+   if(data.workLinks?.some(l=>l.workId===w.id&&(l.route===d.route||l.route.startsWith('item:')&&d.records.some(i=>'item:'+i.id===l.route))))return true;
    // Explicit shared references win over an earlier view's inferred Issue links.
    const explicit=shared.filter(x=>x.workIds?.includes(w.id)||(w.issue!==undefined&&x.issues.includes(w.issue)));
    if(explicit.length)return explicit.some(x=>'topic:'+x.id===d.route);

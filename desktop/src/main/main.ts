@@ -149,7 +149,11 @@ async function init() {
         catch(e){return {...existing,restoreIssue:[existing.restoreIssue,'历史认识恢复失败：'+String(e)].filter(Boolean).join('；')};}
     });
     register('manageLocalPlan', async (pid,revision,command)=>{const p=store.project(pid);if(p.repo)throw Error('共享计划由 GitHub 权威来源维护');return workspaces.manageLocalPlan(pid,p.name,revision,command);});
-    register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
+    register('updateWorkspace', async (pid, description, archived) => {
+        const p=store.project(pid),w=await workspaces.load(pid),v=await management.read(p,false);
+        if(v.journal&&archived!==w.archived)throw Error('项目生命周期由正式管理记录维护，请在目标与计划中操作');
+        return workspaces.update(pid, description, archived);
+    });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
     register('resolvePendingLinks',async(pid,command)=>{
         const p=store.project(pid),v=await management.read(p,!!p.repo);
