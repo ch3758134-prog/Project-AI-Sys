@@ -4,6 +4,7 @@ import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
 import { localWorkActions } from '../shared/local-work.ts';
 import type {Work} from '../shared/management.ts';
 import { Reader } from './Reader';
+import {ResearchSources} from './ResearchSources';
 
 export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean }) {
     const [value,setValue]=useState<ItemInput>(initial),[filter,setFilter]=useState(''),[preview,setPreview]=useState(false);
@@ -16,6 +17,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
         <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
         {error&&<div className="inline-error" role="alert">{error}</div>}
         <div className="record-workbench-body"><section className="record-writing">
+        <ResearchSources references={value.references}/>
         <label>标题<input autoFocus required maxLength={200} value={value.title} onChange={e=>patch({title:e.target.value})}/></label>
         <div className="editor-text-head"><strong>{value.kind==='validation'?'验证过程与结果':value.kind==='milestone'?'目标与验收条件':value.kind==='decision'?'问题、依据及决定':'正文'}</strong><div><button type="button" className={!preview?'chosen':''} onClick={()=>setPreview(false)}>编辑</button><button type="button" className={preview?'chosen':''} onClick={()=>setPreview(true)}>预览</button></div></div>
         {preview?<div className="editor-markdown-preview"><Reader text={value.body} identity={'preview:'+data.projectId+':'+(value.id||'new')} onError={s=>window.alert(s)} onDocument={()=>false}/></div>:null}

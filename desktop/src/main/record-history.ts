@@ -3,14 +3,14 @@ import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import type {Item} from '../shared/workspace.ts';
 
-export type RecordRevision=Pick<Item,'id'|'kind'|'title'|'body'|'status'|'version'|'updated'|'source'|'review'|'criteria'|'next'>;
+export type RecordRevision=Pick<Item,'id'|'kind'|'title'|'body'|'status'|'version'|'updated'|'source'|'review'|'criteria'|'next'|'references'>;
 const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
 const identity=/^[A-Za-z0-9_-]{1,120}$/;
 export function isRecordRevision(value:unknown):value is string{
  return typeof value==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString()===value;
 }
 export function recordSnapshot(item:Item):RecordRevision{
- return {id:item.id,kind:item.kind,title:item.title,body:item.body,status:item.status,version:item.version,updated:item.updated,source:item.source,review:item.review,criteria:item.criteria,next:item.next};
+ return {id:item.id,kind:item.kind,title:item.title,body:item.body,status:item.status,version:item.version,updated:item.updated,source:item.source,review:item.review,criteria:item.criteria,next:item.next,references:item.references};
 }
 /** Exact locally observed record revisions, separate from a user-entered product version. */
 export class RecordHistory{

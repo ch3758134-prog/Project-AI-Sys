@@ -13,6 +13,7 @@ import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
+import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat } from '../shared/asset-format.ts';
@@ -157,7 +158,19 @@ async function init() {
         if(v.journal&&archived!==w.archived)throw Error('项目生命周期由正式管理记录维护，请在目标与计划中操作');
         return workspaces.update(pid, description, archived);
     });
-    register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
+    register('saveItem', async (pid, input) => {
+        const p=store.project(pid),references=parseResearchReferences(input.references);
+        if(references.length){const w=await workspaces.load(pid),old=w.items.find(i=>i.id===input.id);
+         for(const r of references){
+          if(old?.references?.some(x=>JSON.stringify(x)===JSON.stringify(r)))continue;
+          if(r.route.startsWith('item:')){const id=r.route.slice(5),item=w.items.find(i=>i.id===id);if(!item)throw Error('引用原件未登记');
+           if(item.attachment)await assets.localVersion(pid,id,item.attachment,r.revision);else await workspaces.readRecordRevision(pid,id,r.revision);
+          }else if(r.route.startsWith('engine-file:')){const [,eid,file]=r.route.split(':');store.engineering(pid,eid);const name=decodeURIComponent(file);await assets.localVersion(pid,engineeringCacheId(eid,name),name,r.revision);}
+          else {const [, ,sha,file]=r.route.split(':');await cacheOperation(()=>assets.remote(p.repo,sha,decodeURIComponent(file)));}
+         }
+        }
+        return workspaces.put(pid,input);
+    });
     register('resolvePendingLinks',async(pid,command)=>{
         const p=store.project(pid),v=await management.read(p,!!p.repo);
         requireConfirmedView(v);
@@ -266,7 +279,7 @@ async function init() {
         engineeringDrafts.delete(pid);
         return {projects,engineeringId:id};
     });
-    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
+    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid);if((await workspaces.load(pid)).items.some(i=>i.references?.some(r=>r.route.startsWith('engine-file:'+eid+':'))))throw Error('工程仍被研究笔记引用，请保留工程关联'); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });

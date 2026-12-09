@@ -5,6 +5,7 @@ import { emptyWorkspace, validateItem, newItem, kinds, statuses, publicationMatc
 import type { Workspace, ItemInput, Item } from '../shared/workspace.ts';
 import {RecordHistory,recordSnapshot,isRecordRevision} from './record-history.ts';
 import type {RecordRevision} from './record-history.ts';
+import {parseResearchReferences,notesReferencing} from '../shared/research-references.ts';
 import { parseWorkLinks,changeWorkLinks,stageWorkLinks,recoverWorkLinks } from '../shared/work-context.ts';
 import type { LinkCommand,WorkLink } from '../shared/work-context.ts';
 import {settlePendingLinks} from '../shared/pending-context.ts';
@@ -35,6 +36,7 @@ export class Workspaces {
             const value = JSON.parse(await fs.readFile(this.filename(id), 'utf8')) as Workspace;
             if (value.schema !== 1 || value.projectId !== id || typeof value.description !== 'string' || typeof value.archived !== 'boolean' || !Array.isArray(value.items) || value.items.some(x => !x || typeof x.id !== 'string' || !kinds.includes(x.kind) || typeof x.title !== 'string' || typeof x.body !== 'string' || !statuses[x.kind].includes(x.status) || !Array.isArray(x.links)))
                 throw new Error('项目工作空间数据无效，保留原文件');
+            for(const item of value.items)if(item.references!==undefined)item.references=parseResearchReferences(item.references);
             if(value.workLinks!==undefined)value.workLinks=parseWorkLinks(value.workLinks);
             if(value.pendingWorkLinks!==undefined)value.pendingWorkLinks=parseWorkLinks(value.pendingWorkLinks);
             if(value.localPlan){
@@ -110,6 +112,7 @@ export class Workspaces {
             version: input.version, next: input.next, updated: new Date(Math.max(Date.now(),old&&Number.isFinite(Date.parse(old.updated))?Date.parse(old.updated)+1:0)).toISOString(),
             topicId: input.areaId?undefined:input.topicId, suggestionId: input.suggestionId, assignee: input.assignee, priority: input.priority,
             due: input.due, criteria: input.criteria, review: old?.status==='已完成'&&input.status==='进行中'?undefined:input.review, history: old?.history || [],
+            references: input.references===undefined?old?.references:parseResearchReferences(input.references),
             publicationRequested: old?.publicationRequested || input.publicationRequested, sharedIssue: old?.sharedIssue };
         if (!old || old.status !== item.status || old.review !== item.review || old.next !== item.next || old.assignee !== item.assignee || old.priority !== item.priority || old.due !== item.due) {
             item.history = [...(old?.history || []), {at:item.updated, status:item.status, note: [
@@ -191,6 +194,7 @@ export class Workspaces {
         if(w.localPlan?.value.goals.some(g=>g.workRefs.includes('local:'+itemId)))throw Error('工作仍被目标关联，请先解除关联');
         if (!item || item.sourceKey) throw new Error('仅可删除本地创建的事项');
         if([...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route==='item:'+itemId||l.route==='area:'+itemId))throw Error('该对象仍关联正式工作，请先解除关联');
+        if(notesReferencing(w.items,'item:'+itemId).some(n=>n.id!==itemId))throw Error('该原件仍被研究笔记引用');
         if (w.projectView?.value.sources.some(s => s.itemId === itemId)) throw new Error('该资料仍被项目认识引用');
         if (w.items.some(x => x.id !== itemId && (x.areaId === itemId || x.milestoneId === itemId || x.links.includes(itemId))))
             throw new Error('该事项仍被其他记录引用，请先解除关联');

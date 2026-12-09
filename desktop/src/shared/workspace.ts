@@ -1,3 +1,5 @@
+import {parseResearchReferences} from './research-references.ts';
+import type {ResearchReference} from './research-references.ts';
 import type { WorkLink } from './work-context.ts';
 import type { LocalPlan } from './local-plan.ts';
 import type { PlanCache } from './plan-observation.ts';
@@ -23,6 +25,7 @@ export type Item = {
     version: string; next: string; updated: string; source?: string; sourceKey?: string; attachment?: string;
     topicId?: string; suggestionId?: string; assignee?: string; priority?: '普通'|'重点'; due?: string;
     criteria?: string; review?: string; remoteState?: 'open'|'closed'; history?: ItemEvent[];
+    references?: ResearchReference[];
     publicationRequested?: boolean; sharedIssue?: {number:number;url:string;title:string;body:string;state:'open'|'closed';observedAt:string};
 };
 export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; workLinks?: WorkLink[]; pendingWorkLinks?: WorkLink[]; projectView?: StoredProjectView; structure?: StoredStructure; structureIssue?: string; plan?: PlanCache; localPlan?: LocalPlan; restoreIssue?: string };
@@ -50,6 +53,7 @@ export function validateItem(input: ItemInput, workspace: Workspace): void {
     if(input.publicationRequested!==undefined && typeof input.publicationRequested!=='boolean') throw new Error('发布状态无效');
     if(input.priority!==undefined && !['普通','重点'].includes(input.priority)) throw new Error('优先级无效');
     if(input.due!==undefined && (typeof input.due!=='string'||(input.due && !/^\d{4}-\d{2}-\d{2}$/.test(input.due)))) throw new Error('日期无效');
+    if(input.references!==undefined){if(input.kind!=='knowledge')throw Error('研究引用仅属于资料笔记');for(const r of parseResearchReferences(input.references)){if(r.route==='item:'+input.id||r.route.startsWith('item:')&&!workspace.items.some(x=>'item:'+x.id===r.route))throw Error('引用原件不存在或为自身');}}
     if(input.kind==='area' && input.areaId) {
         const seen=new Set([input.id]); let parent: string|undefined=input.areaId;
         while(parent){if(seen.has(parent))throw new Error('内容结构不能循环');seen.add(parent);parent=workspace.items.find(i=>i.id===parent)?.areaId;}
