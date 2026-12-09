@@ -13,7 +13,7 @@ test('old workspace has no invented links; local relation does not mutate formal
 });
 test('one work can reference multiple objects and detach one independently',()=>{
  const d=fixture();for(const r of ['area:area1','item:doc1',route])d.workLinks=changeWorkLinks(d,state,'a/b',{kind:'attach',link:{workId:'w1',route:r}});
- assert.equal(d.workLinks.length,3);d.workLinks=changeWorkLinks(d,state,'a/b',{kind:'detach',workId:'w1',route:'item:doc1'});assert.equal(d.workLinks.length,2);
+ assert.ok(d.workLinks);assert.equal(d.workLinks.length,3);d.workLinks=changeWorkLinks(d,state,'a/b',{kind:'detach',workId:'w1',route:'item:doc1'});assert.equal(d.workLinks.length,2);
 });
 test('preserves previous exact quote when linking same object again',()=>{
  const d=fixture(),link={workId:'w1',route,revision:'a'.repeat(40),location:'第 1 页',quote:'原文'};

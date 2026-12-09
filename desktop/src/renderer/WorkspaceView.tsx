@@ -62,7 +62,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const [treeSha,setTreeSha]=useState(''),[trees,setTrees]=useState<Record<string,{files:{path:string;size:number}[];truncated:boolean}>>({}),[treeError,setTreeError]=useState(''),[treeBusy,setTreeBusy]=useState(false);
     const [resourceMode,setResourceMode]=useState<'related'|'directory'>(()=>pref(key+'resourceMode')==='directory'?'directory':'related'),[directory,setDirectory]=useState(''),[discussionFor,setDiscussionFor]=useState('');
     const [planEvidence,setPlanEvidence]=useState<PlanEvent|null>(null);
-    const [readHint,setReadHint]=useState<{route:string;revision?:string;location?:string;sequence:number}>(()=>{const v=storedLocation(key+'position');return v?.route===pref(key+'route','home')&&v.position?{route:v.route,...v.position,sequence:1}:undefined;});
+    const [readHint,setReadHint]=useState<{route:string;revision?:string;location?:string;sequence:number}|undefined>(()=>{const v=storedLocation(key+'position');return v?.route===pref(key+'route','home')&&v.position?{route:v.route,...v.position,sequence:1}:undefined;});
     const readingSequence=useRef(1);
     const [tabLocations,setTabLocations]=useState(()=>storedTabs(key+'tabLocations'));
     const [draft,setDraft]=useState<WorkDraft|null>(null),[attachId,setAttachId]=useState(''),[recordWork,setRecordWork]=useState(''),[keepReading,setKeepReading]=useState(false);
