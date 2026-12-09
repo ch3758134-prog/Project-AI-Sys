@@ -33,3 +33,8 @@ test('resuming a reader keeps the selected revision but consumes the entry ancho
  assert.deepEqual(changeReadingRevision(v,''),locationFor(v.route,v.scope));
  assert.deepEqual(changeReadingRevision(v,'b'.repeat(64)),locationFor(v.route,v.scope,{revision:'b'.repeat(64)}));
 });
+
+test('Markdown and HTML chapter links retain their exact decoded anchor',()=>{
+ assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/spec.md#GPIO-%E9%85%8D%E7%BD%AE-1','spec.md'),{location:'#GPIO-配置-1'});
+ assert.equal(sourcePosition('https://github.com/x/y/blob/abc/a.c#name','a.c'),undefined);
+});

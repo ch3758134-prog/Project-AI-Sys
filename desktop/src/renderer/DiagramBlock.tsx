@@ -6,7 +6,7 @@ export function DiagramBlock({source,onError}:{source:string;onError:(s:string)=
  useEffect(()=>{
   function receive(e:MessageEvent){if(e.source!==frame.current?.contentWindow||e.data?.kind!=='pais-diagram')return;
    if(typeof e.data.error==='string'){setError(e.data.error.slice(0,300));setReady(true);}
-   else if(typeof e.data.height==='number'&&Number.isFinite(e.data.height)){setHeight(Math.max(100,Math.min(1600,e.data.height)));setReady(true);}
+   else if(typeof e.data.height==='number'&&Number.isFinite(e.data.height)){setError('');setHeight(Math.max(100,Math.min(1600,e.data.height)));setReady(true);}
   }
   window.addEventListener('message',receive);return()=>window.removeEventListener('message',receive);
  },[]);

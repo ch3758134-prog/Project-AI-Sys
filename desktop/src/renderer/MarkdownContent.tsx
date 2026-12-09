@@ -1,10 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import Markdown,{defaultUrlTransform} from 'react-markdown';
 import {DiagramBlock} from './DiagramBlock';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
-import rehypeHighlight from 'rehype-highlight';
+import {remarkPlugins,rehypePlugins} from '../shared/markdown-plugins.ts';
 import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
 import {allowedRasterData} from '../shared/document-reading.ts';
@@ -12,15 +9,17 @@ import 'katex/dist/katex.min.css';
 
 export type ImageLoader=(href:string)=>Promise<ReadAsset|undefined>;
 export function EmbeddedImage({href,alt,load,open}:{href:string;alt:string;load?:ImageLoader;open:(href:string)=>void}){
+ const host=useRef<HTMLSpanElement>(null),[visible,setVisible]=useState(false);
  const [url,setUrl]=useState(''),[expanded,setExpanded]=useState(false),[failed,setFailed]=useState(false);
+ useEffect(()=>{const el=host.current;if(!el)return;const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setVisible(true);observer.disconnect();}},{rootMargin:'200px'});observer.observe(el);return()=>observer.disconnect();},[]);
  useEffect(()=>{let live=true,blob='';setUrl('');setFailed(false);setExpanded(false);
   if(allowedRasterData(href)){setUrl(href);return;}
-  if(!load)return;
+  if(!load||!visible)return;
   void load(href).then(asset=>{if(!live)return;if(!asset||asset.kind!=='image'||!('bytes' in asset)){setFailed(true);return;}blob=URL.createObjectURL(new Blob([new Uint8Array(asset.bytes)],{type:asset.mime}));setUrl(blob);}).catch(()=>{if(live)setFailed(true);});
   return()=>{live=false;if(blob)URL.revokeObjectURL(blob);};
- },[href,load]);
- if(!url||failed)return <button type="button" className="inline-link" title={href} onClick={()=>open(href)}>{alt||'图片附件'} · 打开原件</button>;
- return <span className="embedded-image"><button type="button" className="image-expand" title={expanded?'缩回图片':'放大图片'} onClick={()=>setExpanded(v=>!v)}><img loading="lazy" src={url} alt={alt} onError={()=>setFailed(true)} className={expanded?'expanded':''}/></button>{alt&&<small>{alt}</small>}</span>;
+ },[href,load,visible]);
+ if(!url||failed)return <span ref={host}><button type="button" className="inline-link" title={href} onClick={()=>open(href)}>{alt||'图片附件'} · 打开原件</button></span>;
+ return <span ref={host} className="embedded-image"><button type="button" className="image-expand" title={expanded?'缩回图片':'放大图片'} onClick={()=>setExpanded(v=>!v)}><img loading="lazy" src={url} alt={alt} onError={()=>setFailed(true)} className={expanded?'expanded':''}/></button>{alt&&<small>{alt}</small>}</span>;
 }
 function CodeBlock({children,onError,language}:{children:ReactNode;onError:(s:string)=>void;language:string}){
  const [collapsed,setCollapsed]=useState(false);
@@ -30,7 +29,7 @@ export function MarkdownContent({text,open,onError,loadImage}:{text:string;open?
  const callbacks=useRef({open,onError});callbacks.current={open,onError};
  return useMemo(()=>{const report=(s:string)=>{const handler=callbacks.current.onError;if(handler)handler(s);else window.alert(s);};
  const follow=(href:string)=>{if(callbacks.current.open){callbacks.current.open(href);return;}if(/^https?:\/\//i.test(href))void window.pais.openLink(href).catch(e=>report(String(e)));else report('此链接需要在原件阅读器中打开');};
- return <Markdown remarkPlugins={[remarkGfm,remarkMath]} rehypePlugins={[[rehypeKatex,{trust:false,maxExpand:1000,maxSize:20}],[rehypeHighlight,{detect:false,plainText:['mermaid','math']}]]} skipHtml
+ return <Markdown remarkPlugins={remarkPlugins} rehypePlugins={rehypePlugins} skipHtml
  urlTransform={(url,key)=>key==='src'&&allowedRasterData(url)?url:defaultUrlTransform(url)}
  components={{
  a:({children,href})=><a href={href||'#'} onClick={e=>{e.preventDefault();if(href)follow(href);}}>{children}</a>,

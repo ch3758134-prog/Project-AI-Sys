@@ -334,6 +334,7 @@ async function init() {
     win.on('page-title-updated', e=>e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.webContents.on('will-navigate', e => e.preventDefault());
+    win.webContents.on('will-frame-navigate',e=>{if(e.isMainFrame||![origin+'/diagram.html','about:blank','about:srcdoc'].includes(e.url))e.preventDefault();});
     win.webContents.on('will-attach-webview', e => e.preventDefault());
     win.on('closed', () => { win = null; });
     await win.loadURL(origin + '/index.html');
