@@ -28,3 +28,12 @@ export function sourcePosition(url:string,path:string):ReadingPosition|undefined
  }catch{}
  return undefined;
 }
+
+/** A return to an open reader uses its saved scroll/cursor state, not the old entry anchor.
+ * Exact evidence navigation continues to use locationFor directly. */
+export function resumeReading(v:DeskLocation):DeskLocation{
+ return locationFor(v.route,v.scope,v.position?.revision?{revision:v.position.revision}:undefined);
+}
+export function changeReadingRevision(v:DeskLocation,revision:string):DeskLocation{
+ return locationFor(v.route,v.scope,revision?{revision}:undefined);
+}

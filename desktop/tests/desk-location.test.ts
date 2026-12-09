@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition} from '../src/shared/desk-location.ts';
+import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision} from '../src/shared/desk-location.ts';
 test('same object at different versions and scopes has distinct history',()=>{
  const a=locationFor('item:a','area:one',{revision:'old',location:'Heading'});
  const b=locationFor('item:a','area:one',{revision:'new',location:'Heading'});
@@ -24,4 +24,12 @@ test('history is bounded and reference anchors are specific to each open',()=>{
  assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/a.c#L19-L27','a.c'),{location:'a.c : 19'});
  assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/a.pdf#page=12','a.pdf'),{location:'PDF 第 12 页'});
  assert.equal(sourcePosition('https://github.com/x/y/blob/abc/a.c','a.c'),undefined);
+});
+
+test('resuming a reader keeps the selected revision but consumes the entry anchor',()=>{
+ const v=locationFor('engine-file:fw:a.c','topic:fw',{revision:'a'.repeat(64),location:'a.c : 12'});
+ assert.deepEqual(resumeReading(v),locationFor(v.route,v.scope,{revision:'a'.repeat(64)}));
+ assert.equal(v.position?.location,'a.c : 12');
+ assert.deepEqual(changeReadingRevision(v,''),locationFor(v.route,v.scope));
+ assert.deepEqual(changeReadingRevision(v,'b'.repeat(64)),locationFor(v.route,v.scope,{revision:'b'.repeat(64)}));
 });

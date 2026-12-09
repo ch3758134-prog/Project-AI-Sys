@@ -36,8 +36,8 @@ function language(file: string): string {
 export function CodeView({ source, before, line, identity, onExcerpt }: { source: Source; before?: Source; line?: number; identity?: string; onExcerpt?:(quote:string,location:string)=>void }) {
     const host=useRef<HTMLDivElement>(null),editorRef=useRef<monaco.editor.IStandaloneCodeEditor|null>(null);
     const [font,setFont]=useState(()=>{try{return Math.max(11,Math.min(26,Number(localStorage.getItem('code.font'))||15));}catch{return 15;}});
-    const [wrap,setWrap]=useState(false),[mini,setMini]=useState(false),[cursor,setCursor]=useState({line:1,column:1});
-    useEffect(()=>{editorRef.current?.updateOptions({fontSize:font,wordWrap:wrap?'on':'off',minimap:{enabled:mini}});try{localStorage.setItem('code.font',String(font));}catch{}},[font,wrap,mini]);
+    const [wrap,setWrap]=useState(()=>{try{return localStorage.getItem('code.wrap')==='1';}catch{return false;}}),[mini,setMini]=useState(()=>{try{return localStorage.getItem('code.minimap')==='1';}catch{return false;}}),[cursor,setCursor]=useState({line:1,column:1});
+    useEffect(()=>{editorRef.current?.updateOptions({fontSize:font,wordWrap:wrap?'on':'off',minimap:{enabled:mini}});try{localStorage.setItem('code.font',String(font));localStorage.setItem('code.wrap',wrap?'1':'0');localStorage.setItem('code.minimap',mini?'1':'0');}catch{}},[font,wrap,mini]);
     const [selected,setSelected]=useState<{quote:string;location:string}>();
     useEffect(() => {
         if (!host.current) return;
@@ -69,7 +69,9 @@ export function CodeView({ source, before, line, identity, onExcerpt }: { source
                 const target=Math.max(1,Math.min(model.getLineCount(),line));editor.revealLineInCenter(target);
                 editor.setPosition({ lineNumber: target, column: 1 });
             }
-            dispose = () => { try { if (identity) localStorage.setItem(key, JSON.stringify(editor.saveViewState())); } catch { /* 缓存不可用。 */ } positionListener.dispose();listener.dispose();editorRef.current=null;editor.dispose(); };
+            const remember=()=>{try{if(identity)localStorage.setItem(key,JSON.stringify(editor.saveViewState()));}catch{/* 缓存不可用 */}};
+            let pending:ReturnType<typeof setTimeout>|undefined;const scrollListener=editor.onDidScrollChange(()=>{clearTimeout(pending);pending=setTimeout(remember,180);});
+            dispose = () => { clearTimeout(pending);remember();scrollListener.dispose();positionListener.dispose();listener.dispose();editorRef.current=null;editor.dispose(); };
         }
         return () => { dispose(); model.dispose(); };
     }, [source, before, line, identity]);
