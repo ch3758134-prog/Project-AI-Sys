@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import {cOutline} from '../shared/file-outline.ts';
+import type {FileSymbol} from '../shared/file-outline.ts';
+let modelSequence=0;
 import * as monaco from 'monaco-editor';
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker.js?worker';
 import JsonWorker from 'monaco-editor/esm/vs/language/json/json.worker.js?worker';
@@ -39,10 +42,12 @@ export function CodeView({ source, before, line, identity, onExcerpt,jump,onLoca
     const [wrap,setWrap]=useState(()=>{try{return localStorage.getItem('code.wrap')==='1';}catch{return false;}}),[mini,setMini]=useState(()=>{try{return localStorage.getItem('code.minimap')==='1';}catch{return false;}}),[cursor,setCursor]=useState({line:1,column:1});
     useEffect(()=>{editorRef.current?.updateOptions({fontSize:font,wordWrap:wrap?'on':'off',minimap:{enabled:mini}});try{localStorage.setItem('code.font',String(font));localStorage.setItem('code.wrap',wrap?'1':'0');localStorage.setItem('code.minimap',mini?'1':'0');}catch{}},[font,wrap,mini]);
     const [selected,setSelected]=useState<{quote:string;location:string}>();
+    const [outline,setOutline]=useState(false),[symbols,setSymbols]=useState<FileSymbol[]>([]),[symbolQuery,setSymbolQuery]=useState(''),[outlineStatus,setOutlineStatus]=useState('');
+    const lang=language(source.path),cFamily=/\.(c|h)$/i.test(source.path),jsFamily=lang==='typescript'||lang==='javascript';
     useEffect(() => {
         if (!host.current) return;
         setSelected(undefined);
-        const model = monaco.editor.createModel(source.text, language(source.path));
+        const model = monaco.editor.createModel(source.text, language(source.path),monaco.Uri.from({scheme:'inmemory',path:'/reading/'+(++modelSequence)+'/'+source.path.replace(/\\/g,'/')}));
         const options = {
             theme: 'vs', readOnly: true, automaticLayout: true, fontSize: font,
             fontFamily: 'Cascadia Code, Consolas, Microsoft YaHei UI, monospace',
@@ -76,5 +81,16 @@ export function CodeView({ source, before, line, identity, onExcerpt,jump,onLoca
         return () => { dispose(); model.dispose(); };
     }, [source, before, line, identity]);
     useEffect(()=>{const e=editorRef.current;if(!e||!jump)return;const n=Math.max(1,Math.min(e.getModel()?.getLineCount()||1,jump.line));e.setPosition({lineNumber:n,column:1});e.revealLineInCenter(n);},[jump]);
-    return <div className="asset-reader code-reader"><div className="code-host" ref={host}/>{!before&&<div className="code-status"><span>Ln {cursor.line}, Col {cursor.column}</span><span>{source.encoding} · {source.eol}</span><span className="grow"/>{onLocate&&<button onClick={()=>onLocate(editorRef.current?.getPosition()?.lineNumber||cursor.line)}>定位正文</button>}<button onClick={()=>{editorRef.current?.focus();void editorRef.current?.getAction('actions.find')?.run();}}>查找</button><button title="缩小代码字号" onClick={()=>setFont(v=>Math.max(11,v-1))}>A−</button><span>{font}px</span><button title="放大代码字号" onClick={()=>setFont(v=>Math.min(26,v+1))}>A+</button><button className={wrap?'chosen':''} onClick={()=>setWrap(v=>!v)}>换行</button><button className={mini?'chosen':''} onClick={()=>setMini(v=>!v)}>缩略图</button>{onExcerpt&&<button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>摘录笔记</button>}<span>只读</span></div>}</div>;
+    useEffect(()=>{let live=true;setSymbols([]);setOutlineStatus('');if(!outline||before)return;
+      if(cFamily){const result=cOutline(source.text);setSymbols(result.symbols);setOutlineStatus('C 文件结构候选'+(result.limited?' · 达到上限':''));return;}
+      if(!jsFamily)return;
+      const model=editorRef.current?.getModel();if(!model)return;setOutlineStatus('读取文件符号…');
+      void (async()=>{const get=lang==='typescript'?await monaco.languages.typescript.getTypeScriptWorker():await monaco.languages.typescript.getJavaScriptWorker();const worker=await get(model.uri);const items=await worker.getNavigationBarItems(model.uri.toString());if(!live||model.isDisposed())return;const rows:FileSymbol[]=[];const seen=new Set<string>();
+        type Item={text?:string;kind?:string;spans?:{start:number}[];childItems?:Item[]};
+        function walk(items:Item[],depth=0){if(depth>30)return;for(const item of items){if(rows.length>=1000)return;const start=item.spans?.[0]?.start;if(item.text&&item.kind!=='script'&&item.kind!=='module'&&typeof start==='number'){const line=model!.getPositionAt(start).lineNumber,key=item.text+':'+line;if(!seen.has(key)){seen.add(key);rows.push({name:item.text,kind:item.kind||'符号',line});}}if(item.childItems)walk(item.childItems,depth+1);}}
+        walk(items);setSymbols(rows.sort((a,b)=>a.line-b.line));setOutlineStatus('文件符号'+(rows.length>=1000?' · 达到上限':''));
+      })().catch(e=>{if(live)setOutlineStatus('符号读取失败：'+String(e));});return()=>{live=false;};
+    },[outline,source,before,identity,lang,cFamily,jsFamily]);
+    function goSymbol(line:number){const e=editorRef.current;if(!e)return;e.setPosition({lineNumber:line,column:1});e.revealLineInCenter(line);e.focus();}
+    return <div className="asset-reader code-reader"><div className="code-reading-body">{outline&&!before&&(cFamily||jsFamily)&&<aside className="code-outline"><div className="explorer-search"><input placeholder="筛选文件符号" value={symbolQuery} onChange={e=>setSymbolQuery(e.target.value)}/><button onClick={()=>setOutline(false)}>×</button></div><small>{outlineStatus}</small><div className="code-outline-list">{symbols.filter(s=>(s.name+' '+s.kind).toLocaleLowerCase().includes(symbolQuery.trim().toLocaleLowerCase())).map((s,i)=><button key={i} title={s.kind+' · 第 '+s.line+' 行'} onClick={()=>goSymbol(s.line)}><strong>{s.name}</strong><small>{s.kind} · {s.line}</small></button>)}{!symbols.length&&<p className="v6-muted">没有可展示的文件符号</p>}</div></aside>}<div className="code-host" ref={host}/></div>{!before&&<div className="code-status"><span>Ln {cursor.line}, Col {cursor.column}</span><span>{source.encoding} · {source.eol}</span><span className="grow"/>{(cFamily||jsFamily)&&<button className={outline?'chosen':''} onClick={()=>setOutline(v=>!v)}>文件大纲</button>}{onLocate&&<button onClick={()=>onLocate(editorRef.current?.getPosition()?.lineNumber||cursor.line)}>定位正文</button>}<button onClick={()=>{editorRef.current?.focus();void editorRef.current?.getAction('actions.find')?.run();}}>查找</button><button title="缩小代码字号" onClick={()=>setFont(v=>Math.max(11,v-1))}>A−</button><span>{font}px</span><button title="放大代码字号" onClick={()=>setFont(v=>Math.min(26,v+1))}>A+</button><button className={wrap?'chosen':''} onClick={()=>setWrap(v=>!v)}>换行</button><button className={mini?'chosen':''} onClick={()=>setMini(v=>!v)}>缩略图</button>{onExcerpt&&<button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>摘录笔记</button>}<span>只读</span></div>}</div>;
 }
