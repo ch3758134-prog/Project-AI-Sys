@@ -134,7 +134,7 @@ export interface Bridge {
     linkFormalWork(pid:string,command:import('./work-context.ts').LinkCommand):Promise<Workspace>;
     resolvePendingLinks(pid:string,command:import('./pending-context.ts').PendingResolution):Promise<{workspace:Workspace;management:ManagementView}>;
     associateWork(pid:string,itemId:string,areaId:string,topicId:string):Promise<Workspace>;
-    importLocalText(pid: string): Promise<Workspace>;
+    importLocalText(pid:string,areaId?:string,topicId?:string):Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
     importProjectView(pid: string): Promise<Workspace>;
     openLink(url: string): Promise<void>;

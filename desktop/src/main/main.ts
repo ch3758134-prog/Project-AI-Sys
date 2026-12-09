@@ -179,14 +179,19 @@ async function init() {
         return workspaces.remove(pid,itemId);
     });
     const attachmentSupported = (file:string)=>assetFormat(file)!=='external'||/\.(docx|xlsx|pptx)$/i.test(file);
-    register('importLocalText', async pid => {
+    register('importLocalText', async (pid,areaId='',topicId='') => {
         store.project(pid);
-        const result = await dialog.showOpenDialog(win!, { title: '导入本地资料', properties: ['openFile'], filters: [{ name: '研发资料', extensions: ['md','markdown','txt','log','html','htm','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp','gif','c','h','cpp','hpp','cs','ts','tsx','js','py','json','xml','dbc','csv','uvprojx','yaml','yml']},{name:'所有文件（仅支持登记的格式）',extensions:['*'] }] });
+        const result = await dialog.showOpenDialog(win!, { title: '选择本地资料（可多选）', properties: ['openFile','multiSelections'], filters: [{ name: '研发资料', extensions: ['md','markdown','txt','log','html','htm','pdf','docx','xlsx','pptx','png','jpg','jpeg','bmp','webp','gif','c','h','cpp','hpp','cs','ts','tsx','js','py','json','xml','dbc','csv','uvprojx','yaml','yml']},{name:'所有文件（仅支持登记的格式）',extensions:['*'] }] });
         if (result.canceled) return workspaces.load(pid);
-        const file = await fs.realpath(result.filePaths[0]), stat = await fs.stat(file);
-        if (!stat.isFile() || !attachmentSupported(file)) throw new Error('不支持该资料格式');
-        const body = /\.(md|markdown|txt|log|html|htm)$/i.test(file) && stat.size <= 1000000 ? decodeSource(path.basename(file), await fs.readFile(file)).text : '已关联原始资料。请使用“打开原件”阅读完整内容。';
-        return workspaces.importAttachment(pid, path.basename(file), body, file);
+        if(result.filePaths.length>100)throw Error('每次最多选择 100 份资料');
+        const attachments:{title:string;body:string;attachment:string}[]=[];
+        for(const selected of result.filePaths){
+            const file=await fs.realpath(selected),stat=await fs.stat(file);
+            if(!stat.isFile()||!attachmentSupported(file))throw Error('不支持的资料：'+path.basename(file));
+            const body=/\.(md|markdown|txt|log|html|htm)$/i.test(file)&&stat.size<=1000000?decodeSource(path.basename(file),await fs.readFile(file)).text:'';
+            attachments.push({title:path.basename(file),body,attachment:file});
+        }
+        return workspaces.importAttachments(pid,attachments,areaId,topicId);
     });
     register('openAttachment', async (pid, id) => {
         store.project(pid);

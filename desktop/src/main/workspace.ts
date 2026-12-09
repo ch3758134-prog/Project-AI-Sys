@@ -198,12 +198,22 @@ export class Workspaces {
         return this.save(w);
     }
     async importAttachment(id: string, title: string, body: string, attachment: string): Promise<Workspace> {
-        const w = await this.load(id);
+        return this.importAttachments(id,[{title,body,attachment}]);
+    }
+    async importAttachments(id:string,files:{title:string;body:string;attachment:string}[],areaId='',topicId=''):Promise<Workspace>{
+        const w=await this.load(id);
         this.assertWritable(w);
-        const input = { ...newItem('knowledge'), title, body, status: '已记录' };
-        validateItem(input, w);
-        w.items.push({ ...input, id: randomUUID(), updated: new Date().toISOString(), attachment });
-        return this.save(w);
+        if(!Array.isArray(files)||files.length>100)throw Error('资料数量无效');
+        const known=(file:string)=>process.platform==='win32'?file.toLowerCase():file;
+        let added=false;
+        for(const file of files){
+            if(w.items.some(i=>i.attachment&&known(i.attachment)===known(file.attachment)&&(i.areaId||'')===areaId&&(i.topicId||'')===topicId))continue;
+            const input={...newItem('knowledge'),title:file.title,body:file.body,status:'已记录',areaId,topicId};
+            validateItem(input,w);
+            w.items.push({...input,id:randomUUID(),updated:new Date().toISOString(),attachment:file.attachment});
+            added=true;
+        }
+        return added?this.save(w):w;
     }
     /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md', managementRef?:string): Promise<Workspace> {
