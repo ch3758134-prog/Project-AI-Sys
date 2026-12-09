@@ -62,8 +62,8 @@ export function prepareProfile(root:string):{workspace:string;migrated:boolean}{
     const dataFiles=files.filter(f=>/\.(?:workspace|management|snapshot)\.json$/.test(f));
     if(!old?.length){
         if(dataFiles.length||fs.readdirSync(root).some(f=>/\.(?:workspace|management|snapshot)\.json$/.test(f)))throw Error('项目登记为空或缺失，但已有项目数据；请选择正确的完整数据目录：'+root);
-        if(['private-chats','document-revisions'].some(d=>{const p=path.join(root,d);return exists(p)&&fs.readdirSync(p).length>0;}))
-            throw Error('项目登记缺失，但已有对话或文档记录；未初始化：'+root);
+        if(['private-chats','document-revisions','asset-revisions',path.join('workspace','record-revisions')].some(d=>{const p=path.join(root,d);return exists(p)&&fs.readdirSync(p).length>0;}))
+            throw Error('项目登记缺失，但已有对话或历史资料；未初始化：'+root);
         return {workspace,migrated:false};
     }
     const names=new Set(old.flatMap(p=>['snapshot','workspace','management'].map(s=>p.id+'.'+s+'.json')));

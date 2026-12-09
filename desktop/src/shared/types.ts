@@ -114,6 +114,7 @@ export type RemoteSnapshot = {
 };
 export type IssueDiscussion = { observedAt:string; truncated:boolean; comments:{id:number;author:string;body:string;createdAt:string;updatedAt:string;url:string}[] };
 export interface Bridge {
+    profileUsage():Promise<import('../main/profile-usage.ts').ProfileUsage>;
     backupProfile(): Promise<{path:string;files:number;bytes:number}|null>;
     restoreProfile(): Promise<{path:string;files:number;bytes:number}|null>;
     chatsRead(pid:string):Promise<Chats>;

@@ -7,6 +7,7 @@ import type {Project} from '../shared/types.ts';
 import {append,parseJournal,sameHistory} from '../shared/management.ts';
 import {startLocalJournal,appendLocalCompound} from '../shared/local-batch.ts';
 import type {LocalProjectSetup,LocalCompound} from '../shared/local-batch.ts';
+import {journalLimits} from '../shared/management-capacity.ts';
 import type {Command,Journal,Entry} from '../shared/management.ts';
 import {validRepo,validBranch} from './git.ts';
 
@@ -14,7 +15,7 @@ export type PendingWrite={baseToken?:string;proposal:Journal};
 export type ManagementView={operationId?:string;localLinks?:import('../shared/work-context.ts').WorkLink[];localPendingLinks?:import('../shared/work-context.ts').WorkLink[];localRelationError?:string;pending?:PendingWrite;conflict?:{entry:Entry;reason:string};state:'available'|'missing'|'failed';journal?:Journal;token?:string;error?:string;observedAt?:string};
 const run=promisify(execFile);
 const sha=/^[a-f0-9]{40}$/;
-const limit=900000;
+const limit=journalLimits.bytes;
 export type ManagementTransport={credential:()=>Promise<string|undefined>;request:(endpoint:string,token?:string,body?:unknown)=>Promise<Response>};
 export async function credential():Promise<string|undefined>{
  try{const r=await run('gh',['auth','token','--hostname','github.com'],{timeout:5000,windowsHide:true,maxBuffer:8192});const t=r.stdout.trim();return t&&!/\s/.test(t)?t:undefined;}catch{return undefined;}

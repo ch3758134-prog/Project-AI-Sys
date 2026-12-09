@@ -1,5 +1,6 @@
 /** One authoritative management journal, shared by local and remote projects. */
 import {applyContinuity} from './continuity.ts';
+import {journalLimits} from './management-capacity.ts';
 import type {ContinuityCommand,Progress,Priorities} from './continuity.ts';
 export type Role='owner'|'manager'|'worker';
 export type Lifecycle='draft'|'active'|'paused'|'ended'|'archived';
@@ -89,7 +90,7 @@ export function replay(j:Journal):State{
 export function parseJournal(raw:unknown):Journal{
  const r=obj(raw);check(r.schema==='project-ai-sys/management/1','管理合同版本不支持');
  const source=r.source===undefined?undefined:obj(r.source);if(source)check(/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(str(source.repo))&&str(source.ref),'共享来源无效');
- check(Array.isArray(r.entries)&&r.entries.length<=2000,'管理记录超过上限或格式无效');
+ check(Array.isArray(r.entries)&&r.entries.length<=journalLimits.entries,'管理记录超过上限或格式无效');
  const j:Journal={schema:'project-ai-sys/management/1',projectId:id(r.projectId),name:str(r.name),source:source?{repo:str(source.repo),ref:str(source.ref)}:undefined,entries:r.entries.map(v=>{const e=obj(v),a=obj(e.actor);return {id:id(e.id),at:str(e.at),actor:{name:str(a.name),role:one(a.role,['owner','manager','worker'] as const)},command:obj(e.command) as unknown as Command};})};
  replay(j);return j;
 }

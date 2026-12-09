@@ -6,6 +6,7 @@ import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { selectProfile, prepareProfile } from './profile.ts';
 import { backupProfile, restoreProfile } from './profile-backup.ts';
+import {profileUsage} from './profile-usage.ts';
 import { Projects, document, issueDiscussion, assetTree } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
@@ -78,6 +79,11 @@ async function init() {
         if(!rel||(!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep)))throw Error('请选择当前数据目录之外的位置');
         return parent;
     }
+    register('profileUsage',async()=>{
+        backingUp=true;
+        try{await Promise.allSettled([...cacheOperations]);return await profileUsage(app.getPath('userData'));}
+        finally{backingUp=false;}
+    });
     register('backupProfile',async()=>{
         const parent=await chooseCopyParent('选择备份存放目录（将新建独立文件夹）');
         if(!parent)return null;
