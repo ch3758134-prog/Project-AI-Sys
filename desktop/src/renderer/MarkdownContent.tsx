@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
-import Markdown from 'react-markdown';
+import Markdown,{defaultUrlTransform} from 'react-markdown';
+import {DiagramBlock} from './DiagramBlock';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
@@ -29,11 +30,11 @@ export function MarkdownContent({text,open,onError,loadImage}:{text:string;open?
  const report=onError||((s:string)=>window.alert(s));
  const follow=open||((href:string)=>{if(/^https?:\/\//i.test(href))void window.pais.openLink(href).catch(e=>report(String(e)));else report('此链接需要在原件阅读器中打开');});
  return <Markdown remarkPlugins={[remarkGfm,remarkMath]} rehypePlugins={[[rehypeKatex,{trust:false,maxExpand:1000,maxSize:20}],[rehypeHighlight,{detect:false,plainText:['mermaid','math']}]]} skipHtml
- urlTransform={(url,key)=>key==='src'&&allowedRasterData(url)?url:/^(?:javascript|data|file|vbscript):/i.test(url)?'':url}
+ urlTransform={(url,key)=>key==='src'&&allowedRasterData(url)?url:defaultUrlTransform(url)}
  components={{
  a:({children,href})=><a href={href||'#'} onClick={e=>{e.preventDefault();if(href)follow(href);}}>{children}</a>,
  img:({alt,src})=><EmbeddedImage href={typeof src==='string'?src:''} alt={alt||''} load={loadImage} open={follow}/>,
- pre:({children,node})=>{const code=node?.children.find(n=>n.type==='element'&&n.tagName==='code');const classes=code?.type==='element'?code.properties.className:undefined;const language=(Array.isArray(classes)?classes:[]).find(v=>typeof v==='string'&&v.startsWith('language-'));return <CodeBlock onError={report} language={typeof language==='string'?language.slice(9):''}>{children}</CodeBlock>;},
+ pre:({children,node})=>{const code=node?.children.find(n=>n.type==='element'&&n.tagName==='code');const classes=code?.type==='element'?code.properties.className:undefined;const language=(Array.isArray(classes)?classes:[]).find(v=>typeof v==='string'&&v.startsWith('language-'));if(language==='language-mermaid'&&code?.type==='element'){const source=code.children.map(n=>n.type==='text'?n.value:'').join('').trim();return <DiagramBlock source={source} onError={report}/>;}return <CodeBlock onError={report} language={typeof language==='string'?language.slice(9):''}>{children}</CodeBlock>;},
  table:({children})=><div className="technical-table"><table>{children}</table></div>
  }}>{text||'暂无正文。'}</Markdown>;
 }
