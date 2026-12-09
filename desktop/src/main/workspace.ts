@@ -7,6 +7,8 @@ import {RecordHistory,recordSnapshot,isRecordRevision} from './record-history.ts
 import type {RecordRevision} from './record-history.ts';
 import { parseWorkLinks,changeWorkLinks,stageWorkLinks,recoverWorkLinks } from '../shared/work-context.ts';
 import type { LinkCommand,WorkLink } from '../shared/work-context.ts';
+import {settlePendingLinks} from '../shared/pending-context.ts';
+import type {PendingResolution} from '../shared/pending-context.ts';
 import type { State } from '../shared/management.ts';
 import { applyLocalPlan } from '../shared/local-plan.ts';
 import type { PlanCommand } from '../shared/local-plan.ts';
@@ -149,6 +151,18 @@ export class Workspaces {
         const w=await this.load(id),next=recoverWorkLinks(w,state,repo,engineIds);
         if(!next.changed)return w;
         w.workLinks=next.workLinks;w.pendingWorkLinks=next.pendingWorkLinks;
+        return this.save(w);
+    }
+    async resolvePendingLinks(id:string,state:State,repo:string,command:PendingResolution,engineIds:readonly string[]):Promise<Workspace>{
+        const w=await this.load(id),next=settlePendingLinks(w,state,repo,command,engineIds);
+        w.workLinks=next.workLinks;w.pendingWorkLinks=next.pendingWorkLinks;
+        if(next.note){
+            const input={...newItem('knowledge'),title:'工作资料恢复记录',body:next.note,status:'已记录'};
+            validateItem(input,w);
+            const item:Item={...input,id:randomUUID(),updated:new Date().toISOString()};
+            w.items.push(item);
+            if(next.originalWork)w.workLinks=changeWorkLinks(w,state,repo,{kind:'attach',link:{workId:next.originalWork,route:'item:'+item.id,revision:item.updated}},engineIds);
+        }
         return this.save(w);
     }
     async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand,engineIds:readonly string[]=[]):Promise<Workspace>{

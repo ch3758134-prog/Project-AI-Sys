@@ -1,4 +1,5 @@
 import { replay } from '../shared/management.ts';
+import { requireConfirmedView } from '../shared/pending-context.ts';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -131,6 +132,17 @@ async function init() {
     register('manageLocalPlan', async (pid,revision,command)=>{const p=store.project(pid);if(p.repo)throw Error('共享计划由 GitHub 权威来源维护');return workspaces.manageLocalPlan(pid,p.name,revision,command);});
     register('updateWorkspace', async (pid, description, archived) => { store.project(pid); return workspaces.update(pid, description, archived); });
     register('saveItem', async (pid, input) => { store.project(pid); return workspaces.put(pid, input); });
+    register('resolvePendingLinks',async(pid,command)=>{
+        const p=store.project(pid),v=await management.read(p,!!p.repo);
+        requireConfirmedView(v);
+        const current=replay(v.journal!);
+        const w=await workspaces.load(pid);
+        if(!w.pendingWorkLinks?.some(l=>l.workId===command?.workId))throw Error('关联已处理，请刷新');
+        const detail=command.kind==='note'?'保留所有原文引用为本机资料，不产生共享工作。':'重新关联至明确选择的正式工作，不修改共享管理记录。';
+        const r=await dialog.showMessageBox(win!,{type:'question',message:'处理待恢复资料？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});
+        const next=r.response===1?await workspaces.resolvePendingLinks(pid,current,p.repo,command,p.engines.map(e=>e.id)):w;
+        return {workspace:next,management:{...v,localLinks:next.workLinks||[],localPendingLinks:next.pendingWorkLinks||[]}};
+    });
     register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command,p.engines.map(e=>e.id));});
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });

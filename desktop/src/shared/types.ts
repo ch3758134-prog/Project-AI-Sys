@@ -129,6 +129,7 @@ export interface Bridge {
     saveItem(pid: string, input: ItemInput): Promise<Workspace>;
     deleteItem(pid: string, itemId: string): Promise<Workspace>;
     linkFormalWork(pid:string,command:import('./work-context.ts').LinkCommand):Promise<Workspace>;
+    resolvePendingLinks(pid:string,command:import('./pending-context.ts').PendingResolution):Promise<{workspace:Workspace;management:ManagementView}>;
     associateWork(pid:string,itemId:string,areaId:string,topicId:string):Promise<Workspace>;
     importLocalText(pid: string): Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
