@@ -134,6 +134,12 @@ export class Workspaces {
         if(item.updated===revision)return recordSnapshot(item);
         return this.records.read(id,itemId,revision);
     }
+    async pinRecordEvidence(id:string,itemId:string,revision:string):Promise<void>{
+        const w=await this.load(id),item=w.items.find(x=>x.id===itemId);
+        if(!item||item.attachment||!['knowledge','validation','decision','delivery'].includes(item.kind)||!isRecordRevision(revision))throw Error('请选择本项目的可版本化成果记录');
+        if(item.updated===revision)await this.records.capture(id,item);
+        else await this.records.read(id,itemId,revision);
+    }
     private async captureLinkedRecord(w:Workspace,link:Omit<WorkLink,'workId'>){
         if(!link.route.startsWith('item:')||!isRecordRevision(link.revision))return;
         const item=w.items.find(i=>i.id===link.route.slice(5));

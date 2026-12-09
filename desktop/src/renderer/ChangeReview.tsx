@@ -1,3 +1,4 @@
+import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import {useState} from 'react';
 import {reviewChanges,reviewCursor} from '../shared/change-review.ts';
 import type {ReviewCursor,ChangeRow} from '../shared/change-review.ts';
@@ -14,7 +15,7 @@ export function ChangeReview({view,cursor,compact=false,acknowledge,go,openEvide
  <p className="m2-caption">{header}{view.state==='failed'?' · 刷新失败，以下为已取得版本':''}</p>
  {result.invalidatedWorks.length+result.invalidatedGoals.length>0&&<div className="m5-invalid"><strong>接受决定需复核</strong>{result.invalidatedWorks.map(w=><button key={w.id} onClick={()=>go('managed-work:'+w.id)}>{w.title} ›</button>)}{result.invalidatedGoals.map(g=><button key={g.id} onClick={()=>go('plan')}>{g.title} ›</button>)}</div>}
  {!compact&&<><p className="v6-muted">已阅仅表示你已查看这批记录，不代表同意、检查或接受成果，也不改变共享项目。</p><div className="v6-filter"><select value={category} onChange={e=>{setCategory(e.target.value as typeof category);setLimit(30);}}><option value="all">全部变化</option>{Object.entries(names).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></div></>}
- {rows.slice(0,compact?3:limit).map(r=>compact?<button key={r.id} className="v6-line" onClick={()=>go(r.route)}><span>{r.title}</span><small>{new Date(r.at).toLocaleDateString('zh-CN')} · {r.actor}</small></button>:<details className="m2-block" key={r.id}><summary>{r.title}</summary><p className="m2-caption">{new Date(r.at).toLocaleString('zh-CN')} · {r.actor} · {names[r.category]}</p><p className="m5-detail">{r.detail}</p><div className="v6-links"><button onClick={()=>go(r.route)}>进入关联对象 ›</button>{r.reference&&(r.reference.startsWith('https://github.com/')?<button onClick={()=>openEvidence(r.reference!)}>查看当时依据 ↗</button>:<span>{r.reference}</span>)}</div></details>)}
+ {rows.slice(0,compact?3:limit).map(r=>compact?<button key={r.id} className="v6-line" onClick={()=>go(r.route)}><span>{r.title}</span><small>{new Date(r.at).toLocaleDateString('zh-CN')} · {r.actor}</small></button>:<details className="m2-block" key={r.id}><summary>{r.title}</summary><p className="m2-caption">{new Date(r.at).toLocaleString('zh-CN')} · {r.actor} · {names[r.category]}</p><p className="m5-detail">{r.detail}</p><div className="v6-links"><button onClick={()=>go(r.route)}>进入关联对象 ›</button>{r.reference&&((r.reference.startsWith('https://github.com/')||parseLocalEvidence(r.reference))?<button onClick={()=>openEvidence(r.reference!)}>查看当时依据 ↗</button>:<span>{r.reference}</span>)}</div></details>)}
  {!rows.length&&<p className="v6-muted">{result.rows.length?'该分类无新增记录。':'没有尚未阅览的管理记录。'}</p>}{!compact&&rows.length>limit&&<button onClick={()=>setLimit(n=>n+30)}>查看更多（剩余 {rows.length-limit} 条）</button>}
  </section>;
 }

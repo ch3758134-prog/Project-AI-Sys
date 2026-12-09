@@ -1,4 +1,5 @@
 import { replay } from '../shared/management.ts';
+import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import { requireConfirmedView } from '../shared/pending-context.ts';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } from 'electron';
 import path from 'node:path';
@@ -118,6 +119,12 @@ async function init() {
         const p=store.project(pid);let operationId:string|undefined;
         if(links!==undefined&&(!Array.isArray(links)||command.kind!=='work'))throw Error('仅新建正式工作可以提交本机关联');
         const v=await management.change(p,revision,token,command,async detail=>{const r=await dialog.showMessageBox(win!,{type:'question',message:'确认项目管理操作？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});return r.response===1;},async entry=>{
+            if(entry.command.kind==='transition'&&entry.command.action==='submit'&&entry.command.reference?.startsWith('pais-record:')){
+                if(p.repo)throw Error('本地证据不能作为共享成果原件');
+                const evidence=parseLocalEvidence(entry.command.reference);
+                if(!evidence)throw Error('本地证据版本无效');
+                await workspaces.pinRecordEvidence(pid,evidence.itemId,evidence.revision);
+            }
             if(links?.length)await workspaces.stageFormalLinks(pid,entry.id,links,p.repo,p.engines.map(e=>e.id));
             operationId=entry.id;
         },compound);
@@ -157,7 +164,14 @@ async function init() {
     });
     register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command,p.engines.map(e=>e.id));});
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
-    register('deleteItem', async (pid, itemId) => { store.project(pid); return workspaces.remove(pid, itemId); });
+    register('deleteItem', async (pid, itemId) => {
+        const p=store.project(pid);
+        if(!p.repo){
+            const v=await management.read(p,false);
+            if(v.journal?.entries.some(e=>e.command.kind==='transition'&&e.command.action==='submit'&&parseLocalEvidence(e.command.reference)?.itemId===itemId))throw Error('该记录已成为正式成果依据，不能删除；可以修订并保留旧版');
+        }
+        return workspaces.remove(pid,itemId);
+    });
     const attachmentSupported = (file:string)=>assetFormat(file)!=='external'||/\.(docx|xlsx|pptx)$/i.test(file);
     register('importLocalText', async pid => {
         store.project(pid);

@@ -1,3 +1,4 @@
+import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { EngineeringView } from './Engineering';
@@ -233,7 +234,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
       return null;
     }
     function showPlan(compact=false){return <PlanView project={project} data={data} compact={compact} openWork={open} openPlan={()=>go('plan','')} openEvidence={url=>{if(!follow(url)){if(url.startsWith('https://github.com/'))void run(()=>api.openLink(url));else {const match=/^local:([^@]+)@([^@]+)$/.exec(url);const e=match?data.localPlan?.events.find(x=>x.id===match[2]&&(match[1]==='decision'||x.record?.id===match[1])):undefined;if(e)setPlanEvidence(e);else onError('未找到确切本地证据：'+url);}}}}/>;}
-    function openEvidence(url:string){if(!follow(url))void run(()=>api.openLink(url));}
+    function openEvidence(url:string){const local=parseLocalEvidence(url);if(local){const r='item:'+local.itemId;if(!valid(r)){onError('未找到本地成果原件');return;}setReadHint(v=>({route:r,revision:local.revision,sequence:(v?.sequence||0)+1}));go(r);return;}if(!follow(url))void run(()=>api.openLink(url));}
     function openPictureSource(id:string){const s=src(id);if(s)openSource(s);else onError('未找到所关联资料');}
     const pictureProps={picture,state:managed,go:(r:string)=>go(r,''),openEvidence};
     const roleIds=[...new Set([...chats.roles.map(r=>r.id),...(managed?.works||[]).map(w=>w.responsible).filter(Boolean)])];
