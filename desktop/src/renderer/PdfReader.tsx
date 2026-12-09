@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {getDocument,GlobalWorkerOptions} from 'pdfjs-dist';
 import {PdfPageSurface} from './PdfPageSurface';
 import {pageWindow,nearestPage} from '../shared/pdf-layout.ts';
@@ -26,7 +26,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
  const key='pdf.position.'+identity;
  const useContinuous=continuous&&!!doc&&doc.numPages<=5000;
  const activePages=new Set(pageWindow(page,doc?.numPages||0,useContinuous?2:0));
- function measure(n:number,size:PageSize){setSizes(old=>old[n]?.width===size.width&&old[n]?.height===size.height?old:{...old,[n]:size});}
+ const measure=useCallback((n:number,size:PageSize)=>{setSizes(old=>old[n]?.width===size.width&&old[n]?.height===size.height?old:{...old,[n]:size});},[]);
  useEffect(()=>{try{localStorage.setItem('pdf.continuous',continuous?'1':'0');}catch{}},[continuous]);
  async function cachedText(d:PDFDocumentProxy,n:number){const cache=textCache.current,previous=cache.get(n);if(previous!==undefined)return previous;const value=await pageText(d,n);if(cache.size>=256)cache.delete(cache.keys().next().value!);if(value.length<=100000)cache.set(n,value);return value;}
  useEffect(()=>{setPageInput(String(page));},[page]);
@@ -67,7 +67,7 @@ export default function PdfReader({bytes,identity,onExcerpt,initialPage}:{bytes:
   return()=>cancelAnimationFrame(id);
  },[doc,page,useContinuous,scale,fit,viewportWidth]);
  useEffect(()=>()=>cancelAnimationFrame(scrollFrame.current),[]);
- function trackScroll(){if(!useContinuous||pendingPage.current!==undefined)return;cancelAnimationFrame(scrollFrame.current);scrollFrame.current=requestAnimationFrame(()=>{const root=scrollHost.current;if(!root||pendingPage.current!==undefined)return;const y=root.getBoundingClientRect().top+Math.min(90,root.clientHeight/3);const rows=[...root.querySelectorAll<HTMLElement>('[data-pdf-page]')].map(el=>{const rect=el.getBoundingClientRect();return {page:Number(el.dataset.pdfPage),top:rect.top,bottom:rect.bottom};});const n=nearestPage(y,rows);if(n)setPage(n);});}
+ function trackScroll(){if(!useContinuous||pendingPage.current!==undefined)return;cancelAnimationFrame(scrollFrame.current);scrollFrame.current=requestAnimationFrame(()=>{const root=scrollHost.current;if(!root||pendingPage.current!==undefined)return;const y=root.getBoundingClientRect().top+Math.min(90,root.clientHeight/3);const stack=root.querySelector('.pdf-page-stack');if(!stack)return;const children=stack.children;let lo=0,hi=children.length;while(lo<hi){const mid=(lo+hi)>>>1;if(children[mid].getBoundingClientRect().bottom<y)lo=mid+1;else hi=mid;}const rows=[];for(let i=Math.max(0,lo-1);i<Math.min(children.length,lo+2);i++){const el=children[i] as HTMLElement,rect=el.getBoundingClientRect();rows.push({page:Number(el.dataset.pdfPage),top:rect.top,bottom:rect.bottom});}const n=nearestPage(y,rows);if(n)setPage(n);});}
  function jump(n:number){if(doc&&Number.isFinite(n)){const next=Math.min(doc.numPages,Math.max(1,Math.floor(n)));pendingPage.current=next;setPage(next);setPageInput(String(next));if(next===page){const root=scrollHost.current,el=root?.querySelector<HTMLElement>('[data-pdf-page="'+next+'"]');if(root&&el)root.scrollTop+=el.getBoundingClientRect().top-root.getBoundingClientRect().top-12;pendingPage.current=undefined;}}}
  function commitPage(){if(pageInput.trim()&&/^\d+$/.test(pageInput))jump(Number(pageInput));else setPageInput(String(page));}
  async function find(){

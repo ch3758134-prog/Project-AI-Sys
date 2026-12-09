@@ -1,11 +1,11 @@
-import {useEffect,useRef,useState} from 'react';
+import {memo,useEffect,useRef,useState} from 'react';
 import {AnnotationMode,TextLayer} from 'pdfjs-dist';
 import type {PDFDocumentProxy,RenderTask} from 'pdfjs-dist';
 import type {PageSize} from '../shared/pdf-layout.ts';
 import {pageScale} from '../shared/pdf-layout.ts';
 import 'pdfjs-dist/web/pdf_viewer.css';
 
-export function PdfPageSurface({doc,page,fit,width,scale,estimate,active,measure}:{doc:PDFDocumentProxy;page:number;fit:boolean;width:number;scale:number;estimate:PageSize;active:boolean;measure:(page:number,size:PageSize)=>void}){
+export const PdfPageSurface=memo(function PdfPageSurface({doc,page,fit,width,scale,estimate,active,measure}:{doc:PDFDocumentProxy;page:number;fit:boolean;width:number;scale:number;estimate:PageSize;active:boolean;measure:(page:number,size:PageSize)=>void}){
  const host=useRef<HTMLDivElement>(null),[error,setError]=useState(''),[textError,setTextError]=useState('');
  const [actual,setActual]=useState<PageSize>();
  const size=actual||estimate,s=pageScale(size,fit,width,scale);
@@ -30,6 +30,6 @@ export function PdfPageSurface({doc,page,fit,width,scale,estimate,active,measure
    catch(e){if(live)setTextError(String(e));}
   }).catch(e=>{if(live)setError(String(e));});
   return()=>{live=false;task?.cancel();layer?.cancel();canvas.width=0;canvas.height=0;container.replaceChildren();};
- },[doc,page,active,fit,width,scale]);
+ },[doc,page,active,fit,fit?width:0,scale,measure]);
  return <div className="pdf-sheet" data-pdf-page={page} style={{width:size.width*s,height:size.height*s}}><div className="pdf-sheet-content" ref={host}/>{!active&&<span className="pdf-page-placeholder">第 {page} 页</span>}{active&&error&&<p className="inline-error">{error}</p>}{active&&textError&&<span className="pdf-text-warning" title={textError}>文字层不可用，可使用提取文字</span>}</div>;
-}
+});
