@@ -7,6 +7,7 @@ import {relativeResource} from '../shared/document-reading.ts';
 import {assetFormat} from '../shared/asset-format.ts';
 import {useCallback} from 'react';
 import {CodeView} from './CodeView';
+import {CsvReader} from './CsvReader';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
@@ -70,6 +71,7 @@ export function AssetView({loadImage,onRelative,tools,identity,name,source,load,
    }
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
+  if(asset.kind==='code'&&/\.csv$/i.test(asset.source.path||name))return <CsvReader key={key} source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
   return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} plain={asset.kind==='text'} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
