@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
+import { GitHubRead } from './github-read.ts';
+import { credential } from './management-store.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
 import { validateRelative, decodeSource } from './files.ts';
@@ -59,17 +61,15 @@ export class Projects {
     } }
     async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); try { await fs.writeFile(temp, JSON.stringify(s, null, 2),{flag:'wx'}); await fs.rename(temp, file); } finally { await fs.rm(temp,{force:true}); } return s; }
 }
-async function api(repo: string, endpoint: string): Promise<unknown> { if (!validRepo(repo))
-    throw new Error('无效仓库'); const r = await fetch('https://api.github.com/repos/' + repo + endpoint, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Project-AI-Sys-Desktop/0.1', 'X-GitHub-Api-Version': '2022-11-28' }, signal: AbortSignal.timeout(20000), redirect: 'error' }); if (!r.ok)
-    throw new Error(`GitHub HTTP ${r.status}；保留上次缓存，检查网络/公开仓库或 API 限额`); return r.json(); }
+const reader=(repo:string)=>new GitHubRead(repo,fetch,credential);
 const shaPattern = /^[a-f0-9]{40}$/;
-async function head(repo: string, ref: string): Promise<string> { if (!validBranch(ref))
-    throw new Error('无效分支'); const r = await api(repo, '/commits/' + encodeURIComponent(ref)) as {
+async function head(repo: string, ref: string, read=reader(repo)): Promise<string> { if (!validBranch(ref))
+    throw new Error('无效分支'); const r = await read.json('/commits/' + encodeURIComponent(ref)) as {
     sha: string;
 }; if (!shaPattern.test(r.sha))
     throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
-export async function document(repo: string, sha: string, relative: string): Promise<Source> { if (!shaPattern.test(sha))
-    throw new Error('文档需固定 SHA'); validateRelative(relative); const r = await api(repo, '/contents/' + relative.split('/').map(encodeURIComponent).join('/') + '?ref=' + sha) as {
+export async function document(repo: string, sha: string, relative: string, read=reader(repo)): Promise<Source> { if (!shaPattern.test(sha))
+    throw new Error('文档需固定 SHA'); validateRelative(relative); const r = await read.json('/contents/' + relative.split('/').map(encodeURIComponent).join('/') + '?ref=' + sha) as {
     type: string;
     encoding: string;
     size: number;
@@ -77,10 +77,11 @@ export async function document(repo: string, sha: string, relative: string): Pro
 }; if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 1000000 || typeof r.content !== 'string')
     throw new Error('仅支持 GitHub 1 MB 内文本文件'); return decodeSource(relative, Buffer.from(r.content, 'base64')); }
 export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
-    const managementSha = await head(p.repo, p.managementRef);
+    const read=reader(p.repo);
+    const managementSha = await head(p.repo, p.managementRef,read);
     const errors: string[] = [];
     async function doc(ref: string, file: string): Promise<string> { try {
-        return (await document(p.repo, ref, file)).text;
+        return (await document(p.repo, ref, file,read)).text;
     }
     catch (e) {
         errors.push(file + '：' + String(e));
@@ -89,7 +90,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     let projectView: ProjectView | undefined;
     try {
         const file = path.posix.join(path.posix.dirname(p.index), 'PROJECT_VIEW.json');
-        const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file)).text), p);
+        const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file,read)).text), p);
         if (candidate.sources.some(x => x.itemId)) throw new Error('远程认识不得引用本机资料 ID');
         projectView = candidate;
     } catch (e) {
@@ -97,7 +98,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     }
     let plan:PlanObservation;
     try {
-        const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'))).text));
+        const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read)).text));
         if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
         plan={kind:'available',value};
     }catch(e){
@@ -106,14 +107,14 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     }
     let structure: ProjectStructure | undefined;
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
-    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'))).text),p.repo,p.managementRef); }
+    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef); }
     catch(e){if(!String(e).includes('GitHub HTTP 404'))errors.push('项目结构：'+String(e));}
     let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
     async function issuePages(): Promise<any[] | null> {
         const rows: any[] = [];
         try {
             for (let page=1; page<=20; page++) {
-                const result=await api(p.repo, '/issues?state=all&per_page=100&page='+page);
+                const result=await read.json('/issues?state=all&per_page=100&page='+page);
                 if (!Array.isArray(result)) throw new Error('Issue 返回格式无效');
                 rows.push(...result);
                 if (result.length<100) { issueCoverage='complete'; return rows; }
@@ -147,9 +148,9 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     const engines: RemoteSnapshot['engines'] = [];
     for (const m of p.remoteEngines) {
         try {
-            const sha = await head(p.repo, m.branch);
-            if(m.entry){const observed=await assetTree(p.repo,sha);if(!observed.files.some(f=>f.path===m.entry))throw Error(observed.truncated?'索引不完整，未核对工程入口':'该版本不存在工程入口');}
-            const detail = await api(p.repo, '/commits/' + sha) as {
+            const sha = await head(p.repo, m.branch,read);
+            if(m.entry){const observed=await assetTree(p.repo,sha,read);if(!observed.files.some(f=>f.path===m.entry))throw Error(observed.truncated?'索引不完整，未核对工程入口':'该版本不存在工程入口');}
+            const detail = await read.json('/commits/' + sha) as {
                 commit: {
                     message: string;
                 };
@@ -163,8 +164,8 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     const receipts: RemoteSnapshot['receipts'] = [];
     for (const r of p.receipts) {
         try {
-            const h = await head(p.repo, r.branch);
-            const v = JSON.parse((await document(p.repo, h, r.path)).text);
+            const h = await head(p.repo, r.branch,read);
+            const v = JSON.parse((await document(p.repo, h, r.path,read)).text);
             if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
                 throw new Error('回执格式无效');
             const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
@@ -178,7 +179,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
     }
     let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
     try {
-        const observed=await assetTree(p.repo,managementSha);files=observed.files;filesTruncated=observed.truncated;
+        const observed=await assetTree(p.repo,managementSha,read);files=observed.files;filesTruncated=observed.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
     return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
@@ -187,10 +188,11 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
 /** Read actual issue comments only on request; never infer acceptance from a comment. */
 export async function issueDiscussion(repo:string, number:number):Promise<IssueDiscussion>{
     if(!Number.isSafeInteger(number)||number<1)throw new Error('无效 Issue 编号');
+    const read=reader(repo);
     const comments:IssueDiscussion['comments']=[];
     let truncated=false;
     for(let page=1;page<=5;page++){
-        const rows=await api(repo,'/issues/'+number+'/comments?per_page=100&page='+page);
+        const rows=await read.json('/issues/'+number+'/comments?per_page=100&page='+page);
         if(!Array.isArray(rows))throw new Error('未取得有效 Issue 评论');
         for(const row of rows){
             if(!Number.isSafeInteger(row.id)||typeof row.body!=='string'||typeof row.created_at!=='string'||typeof row.updated_at!=='string')throw new Error('Issue 评论格式无效');
@@ -203,11 +205,11 @@ export async function issueDiscussion(repo:string, number:number):Promise<IssueD
 }
 
 /** Indexed file tree for an explicit immutable project version. */
-export async function assetTree(repo:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
+export async function assetTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
  if(!shaPattern.test(sha))throw Error('目录需要固定提交');
- const commit=await api(repo,'/git/commits/'+sha) as {tree?:{sha?:string}};
+ const commit=await read.json('/git/commits/'+sha) as {tree?:{sha?:string}};
  const treeSha=commit.tree?.sha;if(!treeSha||!shaPattern.test(treeSha))throw Error('无法确定文件树');
- const tree=await api(repo,'/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
+ const tree=await read.json('/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
  if(!Array.isArray(tree.tree))throw Error('目录索引格式无效');
  const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
  return {files,truncated:!!tree.truncated};
