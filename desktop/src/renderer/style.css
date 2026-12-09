@@ -1984,3 +1984,5 @@ footer {
 .plain-document{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:transparent!important;border:0!important;padding:0!important}.diagram-placeholder{min-height:65px;padding:12px;color:#64748b;font-size:12px}.technical-markdown .diagram-block .code-caption button{font-size:12px}
 
 .research-sources{flex:none;max-height:32vh;overflow:auto;background:#f7f9fc;border-bottom:1px solid var(--line);padding:8px 12px;font-size:13px}.research-source{border-left:2px solid #a9bfd8;padding:6px 10px;margin:8px 0}.research-source-head{display:flex;align-items:center;gap:8px}.research-source-head strong{flex:1;min-width:0;overflow-wrap:anywhere}.research-source small{color:#64748b;overflow-wrap:anywhere}.research-source blockquote{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;max-height:140px;overflow:auto}.research-source button{font-size:12px;white-space:nowrap}
+
+.reader-mode-body:has(.reader-raw) .document [data-source-start]{cursor:default}.reader-mode-body:has(.reader-raw) .document [data-source-start]:hover{outline:1px solid #dce7f4;outline-offset:2px}

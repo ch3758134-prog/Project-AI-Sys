@@ -72,7 +72,7 @@ export function AssetView({loadImage,onRelative,tools,identity,name,source,load,
   }
   if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
-  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} plain={asset.kind==='text'} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
+  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} plain={asset.kind==='text'} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
  return <div className="asset-reader">
   <div className="asset-version">

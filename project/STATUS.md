@@ -1,5 +1,8 @@
 # 当前研发状态
 
+## 专业研究工作台实施：独立摘录与源行定位
+基于 b05e98f 复审，869b506 新增本地资料笔记可选 references 字段（原有 schema 1 记录无需迁移），保存时回查本地历史或固定远端原件；选区操作从正式工作改为独立摘录，原文回跳、反向笔记列表及当前引用删除保护。本提交增加既有摘录笔记追加、搜索引用文本及正式进展字段；Markdown 依据解析节点行范围进行双向显式定位，HTML 初始 id 锚点修正。研究引用模块与测试 blob 46f71e7 / 563046b 一致，Node 22.16 2/2 PASS、TS strict 模块检查 PASS。尚未验证完整 React/Electron 构建、实际 Markdown DOM 映射、笔记持久化集成及 Windows UI；未实现 PDF 连续文字层、跨工程语义索引、全部历史引用删除保护或 Skill 库，不改变共享合同和正式接受状态。
+
 ## 专业研究工作台深入复审
 已依据 d0521753 实际源码及 VS Code、PDF.js、Zotero、Obsidian、Tree-sitter、clangd、Agent Skills 官方技术资料形成 desktop/docs/RESEARCH_WORKBENCH_REVIEW.md，记录 12 项真实差距及分阶段设计、真实验收标准。重点是阅读位置/语义导航、独立摘录与知识关系、搜索覆盖、Skill 发现与实际协作。此前新依赖和渲染尚无最新全量验证，研究报告不代表功能实施或正式验收；本次不修改业务源码和共享合同。
 

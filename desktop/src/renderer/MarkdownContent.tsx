@@ -34,8 +34,8 @@ export function MarkdownContent({text,open,onError,loadImage}:{text:string;open?
  components={{
  a:({children,href})=><a href={href||'#'} onClick={e=>{e.preventDefault();if(href)follow(href);}}>{children}</a>,
  img:({alt,src})=><EmbeddedImage href={typeof src==='string'?src:''} alt={alt||''} load={loadImage} open={follow}/>,
- pre:({children,node})=>{const code=node?.children.find(n=>n.type==='element'&&n.tagName==='code');const classes=code?.type==='element'?code.properties.className:undefined;const language=(Array.isArray(classes)?classes:[]).find(v=>typeof v==='string'&&v.startsWith('language-'));if(language==='language-mermaid'&&code?.type==='element'){const source=code.children.map(n=>n.type==='text'?n.value:'').join('').trim();return <DiagramBlock source={source} onError={report}/>;}return <CodeBlock onError={report} language={typeof language==='string'?language.slice(9):''}>{children}</CodeBlock>;},
- table:({children})=><div className="technical-table"><table>{children}</table></div>
+ pre:({children,node})=>{const code=node?.children.find(n=>n.type==='element'&&n.tagName==='code');const classes=code?.type==='element'?code.properties.className:undefined;const language=(Array.isArray(classes)?classes:[]).find(v=>typeof v==='string'&&v.startsWith('language-'));if(language==='language-mermaid'&&code?.type==='element'){const source=code.children.map(n=>n.type==='text'?n.value:'').join('').trim();return <div data-source-start={node?.position?.start.line} data-source-end={node?.position?.end.line}><DiagramBlock source={source} onError={report}/></div>;}return <div data-source-start={node?.position?.start.line} data-source-end={node?.position?.end.line}><CodeBlock onError={report} language={typeof language==='string'?language.slice(9):''}>{children}</CodeBlock></div>;},
+ table:({children,node})=><div className="technical-table" data-source-start={node?.position?.start.line} data-source-end={node?.position?.end.line}><table>{children}</table></div>
  }}>{text||'暂无正文。'}</Markdown>;},[text,loadImage]);
 }
 /** Long structured fields in management pages use the same renderer, without a second toolbar. */

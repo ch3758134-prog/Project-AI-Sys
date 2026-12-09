@@ -5,6 +5,7 @@ import { localWorkActions } from '../shared/local-work.ts';
 import type {Work} from '../shared/management.ts';
 import { Reader } from './Reader';
 import {ResearchSources} from './ResearchSources';
+import {appendReferences} from '../shared/research-references.ts';
 
 export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean }) {
     const [value,setValue]=useState<ItemInput>(initial),[filter,setFilter]=useState(''),[preview,setPreview]=useState(false);
@@ -17,6 +18,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
         <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
         {error&&<div className="inline-error" role="alert">{error}</div>}
         <div className="record-workbench-body"><section className="record-writing">
+        {!initial.id&&!!initial.references?.length&&<label>保存到<select value={value.id||''} onChange={e=>{const id=e.target.value;if(id===value.id)return;if(dirty&&!window.confirm('切换目标笔记将替换尚未保存的编辑内容，继续？'))return;const target=data.items.find(i=>i.id===id);if(!target){setValue(initial);return;}try{setValue({...target,references:appendReferences(target.references||[],initial.references||[]),links:[...new Set([...target.links,...initial.links])].filter(x=>x!==target.id)});}catch(e){window.alert(String(e));}}}><option value="">新建摘录笔记</option>{data.items.filter(i=>i.kind==='knowledge'&&!i.attachment&&!i.sourceKey&&!!i.references?.length&&!initial.references?.some(r=>r.route==='item:'+i.id)).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></label>}
         <ResearchSources references={value.references}/>
         <label>标题<input autoFocus required maxLength={200} value={value.title} onChange={e=>patch({title:e.target.value})}/></label>
         <div className="editor-text-head"><strong>{value.kind==='validation'?'验证过程与结果':value.kind==='milestone'?'目标与验收条件':value.kind==='decision'?'问题、依据及决定':'正文'}</strong><div><button type="button" className={!preview?'chosen':''} onClick={()=>setPreview(false)}>编辑</button><button type="button" className={preview?'chosen':''} onClick={()=>setPreview(true)}>预览</button></div></div>

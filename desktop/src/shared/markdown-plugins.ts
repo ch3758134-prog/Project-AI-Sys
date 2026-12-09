@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
+import {markSourceLines} from './source-lines.ts';
 type Options=ComponentProps<typeof Markdown>;
 export const remarkPlugins:Options['remarkPlugins']=[remarkGfm,remarkMath];
-export const rehypePlugins:Options['rehypePlugins']=[[rehypeKatex,{trust:false,maxExpand:1000,maxSize:20}],[rehypeHighlight,{detect:false,plainText:['mermaid','math']}]];
+export const rehypePlugins:Options['rehypePlugins']=[markSourceLines,[rehypeKatex,{trust:false,maxExpand:1000,maxSize:20}],[rehypeHighlight,{detect:false,plainText:['mermaid','math']}]];
