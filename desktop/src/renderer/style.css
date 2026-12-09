@@ -1815,3 +1815,27 @@ footer {
 .resource-choice-panel>input{width:100%;box-sizing:border-box}
 .resource-choice-files{max-height:220px;overflow:auto;display:flex;flex-direction:column}
 .resource-choice-files>button{text-align:left;white-space:normal;overflow-wrap:anywhere;min-height:32px;border:0;border-bottom:1px solid var(--line)}
+
+/* Workbench geometry: one primary explorer, one central reading surface, optional inspector. */
+.desk-resize{width:5px;flex:0 0 5px;cursor:col-resize;touch-action:none;background:transparent;position:relative;z-index:1}
+.desk-resize:hover,.desk-resize:focus-visible{background:#8bb6e8;outline:none}
+.sidebar-modes{display:flex;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.sidebar-modes button{flex:1;min-width:0;font-size:13px;padding:5px 6px}
+.reading-explorer{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.explorer-controls,.explorer-search,.explorer-footer{display:flex;gap:5px;align-items:center;padding:6px 8px;flex:none}
+.explorer-controls select,.explorer-search input{flex:1;min-width:0;width:0}
+.explorer-controls button,.explorer-search button,.explorer-footer button{padding:4px 7px;font-size:12px;white-space:nowrap}
+.explorer-tree{flex:1;min-height:0;overflow:auto;padding:4px 6px}
+.explorer-footer{border-top:1px solid var(--line)}
+.explorer-hits{max-height:38%;overflow:auto;border-bottom:1px solid var(--line)}
+.explorer-hits>button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:5px 8px}
+.explorer-hits small,.explorer-hits strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.tree-row .tree-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-row.selected-file{background:#dceafb;color:#174e95;font-weight:600}
+.v6-tabs>div{max-width:230px;border-right:1px solid var(--line);border-bottom:2px solid transparent}
+.v6-tabs>div.active{background:#fff;border-bottom-color:#2866b1}
+.v6-tabs .tab-pin{border:0;background:transparent;color:#8290a1;padding:2px 5px}
+.v6-tabs .tab-pin.is-pinned{color:#245fbf}
+.v6-top,.v6-tabs,.v6-docbar{min-height:30px;padding:2px 7px}
+.v6-docbar{gap:7px}
+.desk-inspector{border-left:1px solid var(--line)}
