@@ -13,7 +13,8 @@ import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
-import { AssetReader,digest } from './asset-read.ts';
+import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
+import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat } from '../shared/asset-format.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
@@ -203,6 +204,12 @@ async function init() {
         const error = await shell.openPath(actual); if (error) throw new Error(error);
     });
     register('readAttachment',async(pid,id,revision)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');if(revision!==undefined)return assets.localVersion(pid,id,item.attachment,revision);const actual=await fs.realpath(item.attachment);if(assetFormat(actual)!==assetFormat(item.attachment))throw Error('资料位置或格式已变更');return assets.local(pid,id,actual);});
+    register('readAttachmentImage',async(pid,id,href)=>{
+        store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');
+        const file=await fs.realpath(item.attachment),relative=relativeResource(path.basename(file),href);
+        if(!relative||assetFormat(relative.path)!=='image')throw Error('仅允许原件所在目录内的图片');
+        const actual=await scoped(path.dirname(file),relative.path),bytes=await limitedFile(actual,16*1024*1024);return parseAsset(relative.path,bytes,digest(bytes));
+    });
     register('readRecordRevision',async(pid,id,revision)=>{store.project(pid);return workspaces.readRecordRevision(pid,id,revision);});
     register('attachmentVersions',async(pid,id)=>{store.project(pid);const item=(await workspaces.load(pid)).items.find(x=>x.id===id);if(!item?.attachment)throw Error('原始资料未关联');return assets.versions(pid,id);});
     const engineeringCacheId=(eid:string,file:string)=>{validateRelative(file);return digest(Buffer.from(JSON.stringify([eid,file])));};

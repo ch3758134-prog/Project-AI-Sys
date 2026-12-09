@@ -1,12 +1,14 @@
 import { createElement, Fragment, useMemo } from 'react';
 import type { ReactNode } from 'react';
+import {EmbeddedImage} from './MarkdownContent';
+import type {ImageLoader} from './MarkdownContent';
 
 // Parse into an inert template, then reconstruct only semantic markup as React
 // elements. Original scripts, CSS, event handlers, forms and network resources
 // never enter the live document. This is a reading view, not a web browser.
 const allowed = new Set('article section main div p h1 h2 h3 h4 h5 h6 blockquote pre code kbd samp strong b em i u s del ins mark small sub sup ul ol li dl dt dd table caption thead tbody tfoot tr th td colgroup col hr br span figure figcaption details summary time abbr address'.split(' '));
 const removed = new Set('script style head title meta base link iframe frame frameset object embed applet svg math template form input textarea select option button audio video source track canvas noscript'.split(' '));
-export function HtmlContent({text,open}:{text:string;open:(href:string)=>void}) {
+export function HtmlContent({text,open,loadImage}:{text:string;open:(href:string)=>void;loadImage?:ImageLoader}) {
     const fragment=useMemo(()=>{
         const t=document.createElement('template');
         t.innerHTML=text;
@@ -28,7 +30,7 @@ export function HtmlContent({text,open}:{text:string;open:(href:string)=>void}) 
         }
         if(tag==='img'){
             const src=el.getAttribute('src'),alt=el.getAttribute('alt')||'图片附件';
-            return src?<button key={key} className="inline-link" onClick={()=>open(src)}>{alt}（打开原件）</button>:<span key={key}>{alt}</span>;
+            return src?<EmbeddedImage key={key} href={src} alt={alt} load={loadImage} open={open}/>:<span key={key}>{alt}</span>;
         }
         if(!allowed.has(tag))return anchor?createElement('div',props,children()):createElement(Fragment,{key},children());
         if(tag==='td'||tag==='th')for(const [attribute,prop] of [['colspan','colSpan'],['rowspan','rowSpan']]){

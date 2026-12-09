@@ -2,11 +2,15 @@ import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
 import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
 import {Reader} from './Reader';
+import type {ImageLoader} from './MarkdownContent';
+import {relativeResource} from '../shared/document-reading.ts';
+import {assetFormat} from '../shared/asset-format.ts';
+import {useCallback} from 'react';
 import {CodeView} from './CodeView';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
-type Props={tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
+type Props={loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
 
 /** Inert, offline static preview. It retains inline style and vector drawings,
  * but no script, form, external resource or privileged navigation is allowed. */
@@ -23,25 +27,26 @@ function staticHtml(text:string):string{
  }
  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:16px;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body>'+t.innerHTML+'</body></html>';
 }
-function HtmlReader({text,identity,source,onError,follow,excerpt,initialHeading}:{text:string;identity:string;source?:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:(q:string,h:string)=>void;initialHeading?:string}){
+function HtmlReader({text,identity,source,onError,follow,excerpt,initialHeading,loadImage,onRelative}:{loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;text:string;identity:string;source?:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:(q:string,h:string)=>void;initialHeading?:string}){
  const [original,setOriginal]=useState(false);
  const html=useMemo(()=>original?staticHtml(text):'',[original,text]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button className={!original?'chosen':''} onClick={()=>setOriginal(false)}>正文阅读</button><button className={original?'chosen':''} onClick={()=>setOriginal(true)}>原版排版</button>{original&&<small>离线静态预览 · 不执行脚本或加载外部资源</small>}</div>
- {original?<iframe title="HTML 原版静态预览" className="asset-html-frame" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>:<Reader text={text} identity={identity} source={source} html onError={onError} onDocument={follow} onExcerpt={excerpt} initialHeading={initialHeading}/>}</div>;
+ {original?<iframe title="HTML 原版静态预览" className="asset-html-frame" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>:<Reader text={text} identity={identity} source={source} html onError={onError} onDocument={follow} onExcerpt={excerpt} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>}</div>;
 }
 function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string}){
  const [url,setUrl]=useState(''),[zoom,setZoom]=useState(100);
  useEffect(()=>{const blob=new Blob([new Uint8Array(bytes)],{type:mime}),value=URL.createObjectURL(blob);setUrl(value);return()=>URL.revokeObjectURL(value);},[bytes,mime]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button onClick={()=>setZoom(z=>Math.max(25,z-25))}>−</button><span>{zoom}%</span><button onClick={()=>setZoom(z=>Math.min(400,z+25))}>＋</button><button onClick={()=>setZoom(100)}>适合窗口</button></div><div className="asset-image-scroll">{url&&<img alt={name} src={url} style={{width:zoom===100?'auto':zoom+'%',maxWidth:zoom===100?'100%':'none'}}/>}</div></div>;
 }
-export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,openOriginal,engine,initialRevision,onVersion,initialLine,initialPage,initialHeading}:{pid:string;itemId:string;identity:string;name:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;engine?:{id:string;path:string};initialRevision?:string;onVersion?:(revision:string)=>void;initialLine?:number;initialPage?:number;initialHeading?:string}){
+export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,openOriginal,engine,initialRevision,onVersion,initialLine,initialPage,initialHeading,onRelative}:{onRelative?:(href:string)=>boolean;pid:string;itemId:string;identity:string;name:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;engine?:{id:string;path:string};initialRevision?:string;onVersion?:(revision:string)=>void;initialLine?:number;initialPage?:number;initialHeading?:string}){
  const [version,setVersion]=useState(initialRevision||''),[versions,setVersions]=useState<string[]>([]);
  async function refresh(){try{setVersions(engine?await window.pais.engineeringVersions(pid,engine.id,engine.path):await window.pais.attachmentVersions(pid,itemId));}catch(e){onError(String(e));}}
  useEffect(()=>{void refresh();},[pid,itemId,engine?.id,engine?.path]);
+ const loadImage=useCallback<ImageLoader>(async href=>{if(version)return undefined;if(engine){const relative=relativeResource(engine.path,href);if(!relative||assetFormat(relative.path)!=='image')return undefined;return window.pais.readEngineeringAsset(pid,engine.id,relative.path);}return window.pais.readAttachmentImage(pid,itemId,href);},[pid,itemId,engine?.id,engine?.path,version]);
  const tools=<select aria-label="本地资料版本" title="当前原件与已保存版本" value={version} onChange={e=>{const v=e.target.value;setVersion(v);onVersion?.(v);}}><option value="">当前原件</option>{versions.map(v=><option key={v} value={v}>历史 · {v.slice(0,12)}</option>)}{version&&!versions.includes(version)&&<option value={version}>历史 · {version.slice(0,12)}</option>}</select>;
- return <AssetView key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
+ return <AssetView key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} loadImage={version?undefined:loadImage} onRelative={version?undefined:onRelative} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
 }
-export function AssetView({tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
+export function AssetView({loadImage,onRelative,tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
@@ -66,8 +71,8 @@ export function AssetView({tools,identity,name,source,load,onError,follow,excerp
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
   if(asset.kind==='code')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
-  if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading}/>;
-  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading}/>;
+  if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
+  return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
  return <div className="asset-reader">
   <div className="asset-version">

@@ -11,7 +11,7 @@ import {allowedRasterData} from '../shared/document-reading.ts';
 import 'katex/dist/katex.min.css';
 
 export type ImageLoader=(href:string)=>Promise<ReadAsset|undefined>;
-function EmbeddedImage({href,alt,load,open}:{href:string;alt:string;load?:ImageLoader;open:(href:string)=>void}){
+export function EmbeddedImage({href,alt,load,open}:{href:string;alt:string;load?:ImageLoader;open:(href:string)=>void}){
  const [url,setUrl]=useState(''),[expanded,setExpanded]=useState(false),[failed,setFailed]=useState(false);
  useEffect(()=>{let live=true,blob='';setUrl('');setFailed(false);setExpanded(false);
   if(allowedRasterData(href)){setUrl(href);return;}

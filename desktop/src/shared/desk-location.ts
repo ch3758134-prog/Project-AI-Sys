@@ -25,6 +25,7 @@ export function sourcePosition(url:string,path:string):ReadingPosition|undefined
   const l=/^#L([1-9]\d*)(?:-L?[1-9]\d*)?$/.exec(h),p=/^#page=([1-9]\d*)$/.exec(h);
   if(l&&Number.isSafeInteger(Number(l[1])))return {location:path+' : '+l[1]};
   if(p&&Number.isSafeInteger(Number(p[1])))return {location:'PDF 第 '+p[1]+' 页'};
+  if(h.length>1&&/\.(md|markdown|html?|htm)$/i.test(path))return {location:'#'+decodeURIComponent(h.slice(1))};
  }catch{}
  return undefined;
 }

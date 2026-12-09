@@ -141,6 +141,7 @@ export interface Bridge {
     copyText(text: string): Promise<void>;
     openAttachment(pid: string, id: string): Promise<void>;
     readAttachment(pid: string, id: string, revision?:string): Promise<ReadAsset>;
+    readAttachmentImage(pid:string,id:string,href:string):Promise<ReadAsset>;
     attachmentVersions(pid:string,id:string):Promise<string[]>;
     readRecordRevision(pid:string,id:string,revision:string):Promise<import('../main/record-history.ts').RecordRevision>;
     readEngineeringAsset(pid:string,eid:string,file:string,revision?:string):Promise<ReadAsset>;
