@@ -7,6 +7,7 @@ import type { PlanObservation } from './plan-observation.ts';
 import type { ProjectStructure } from './project-structure.ts';
 import type { ProjectView } from './project-view.ts';
 import type { Workspace, ItemInput } from './workspace.ts';
+export type EngineeringSelection={token:string;root:string;name:string;entries:string[];repo:string;branch:string;branches:string[]};
 export type Engineering = {
     id: string;
     name: string;
@@ -149,7 +150,9 @@ export interface Bridge {
     assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
-    associate(pid: string, name: string, candidateBranch: string, entry: string): Promise<Project[]>;
+    chooseEngineering(pid:string,eid?:string):Promise<EngineeringSelection|null>;
+    chooseEngineeringEntry(pid:string,token:string):Promise<string|null>;
+    saveEngineering(pid:string,token:string,name:string,branch:string,entry:string):Promise<{projects:Project[];engineeringId:string}>;
     removeAssociation(pid: string, eid: string): Promise<Project[]>;
     tree(pid: string, eid: string, relative: string): Promise<FileItem[]>;
     read(pid: string, eid: string, path: string, version: 'working' | 'head' | 'candidate'): Promise<Source>;

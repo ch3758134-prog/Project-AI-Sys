@@ -20,6 +20,8 @@ import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
+import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
+import {randomUUID} from 'node:crypto';
 import type { ManagementView } from './management-store.ts';
 import type { Project } from '../shared/types.ts';
 import type { Bridge } from '../shared/types.ts';
@@ -220,7 +222,36 @@ async function init() {
     register('projects', async () => store.list());
     register('setRemoteSources',async(pid,engines,receipts)=>store.setRemoteSources(pid,engines,receipts));
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));
-    register('associate', async (pid, name, branch, entry) => { const result = await dialog.showOpenDialog(win!, { title: '选择本地工程目录', properties: ['openDirectory'] }); return result.canceled ? store.list() : store.associate(pid, name, result.filePaths[0], branch, entry); });
+    const engineeringDrafts=new Map<string,{token:string;root:string;eid?:string}>();
+    register('chooseEngineering',async(pid,eid)=>{
+        store.project(pid);
+        const existing=eid?store.engineering(pid,eid):undefined;
+        let root=existing?.root;
+        if(!root){
+            const selected=await dialog.showOpenDialog(win!,{title:'选择本地工程目录',properties:['openDirectory']});
+            if(selected.canceled)return null;
+            root=await fs.realpath(selected.filePaths[0]);
+        }
+        if(!(await fs.stat(root)).isDirectory())throw Error('请选择工程目录');
+        const observed=await discoverEngineering(root),token=randomUUID();
+        engineeringDrafts.set(pid,{token,root,eid});
+        return {...observed,token};
+    });
+    const engineeringDraft=(pid:string,token:string)=>{store.project(pid);const draft=engineeringDrafts.get(pid);if(!draft||draft.token!==token)throw Error('请重新选择工程目录');return draft;};
+    register('chooseEngineeringEntry',async(pid,token)=>{
+        const draft=engineeringDraft(pid,token);
+        const selected=await dialog.showOpenDialog(win!,{title:'选择 IDE 工程文件',defaultPath:draft.root,properties:['openFile'],filters:[{name:'IDE 工程',extensions:['uvprojx','uvproj','sln','slnx','code-workspace']}]});
+        return selected.canceled?null:relativeEntry(draft.root,selected.filePaths[0]);
+    });
+    register('saveEngineering',async(pid,token,name,branch,entry)=>{
+        const draft=engineeringDraft(pid,token);
+        await checkEntry(draft.root,entry);
+        const projects=draft.eid?await store.updateEngineering(pid,draft.eid,name,branch,entry):await store.associate(pid,name,draft.root,branch,entry);
+        const id=draft.eid||projects.find(p=>p.id===pid)?.engines.find(e=>path.relative(e.root,draft.root)==='')?.id;
+        if(!id)throw Error('未取得工程登记');
+        engineeringDrafts.delete(pid);
+        return {projects,engineeringId:id};
+    });
     register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))

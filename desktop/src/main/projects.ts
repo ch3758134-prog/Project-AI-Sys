@@ -50,6 +50,16 @@ export class Projects {
     async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
         throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
         throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,engines:[...x.engines,engine]}:x)); return this.list(); }
+    async updateEngineering(pid:string,eid:string,name:string,branch:string,entry:string):Promise<Project[]>{
+        const current=this.engineering(pid,eid);
+        if(typeof name!=='string'||!name.trim()||name.length>120||(branch&&!validBranch(branch)))throw Error('工程名称或候选分支无效');
+        validateRelative(entry,true);
+        if(branch)await verifyRoot(current.root);
+        const origin=(await verifyRoot(current.root).then(()=>git(current.root,['config','--get','remote.origin.url'])).catch(()=>Buffer.alloc(0))).toString('utf8');
+        const repo=originRepo(origin);
+        await this.save(this.records.map(p=>p.id===pid?{...p,engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
+        return this.list();
+    }
     async remove(pid: string, eid: string): Promise<Project[]> { const p = this.project(pid); this.engineering(pid, eid); await this.save(this.records.map(x=>x.id===p.id?{...x,engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
     async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
         return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
