@@ -5,26 +5,37 @@ import { localWorkActions } from '../shared/local-work.ts';
 import type {Work} from '../shared/management.ts';
 import { Reader } from './Reader';
 
-export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void }) {
-    const [value, setValue] = useState<ItemInput>(initial), [filter, setFilter] = useState('');
+export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean }) {
+    const [value,setValue]=useState<ItemInput>(initial),[filter,setFilter]=useState(''),[preview,setPreview]=useState(false);
     const previous=data.items.find(i=>i.id===value.id);
     const choices=value.kind==='work'&&previous?[previous.status,...localWorkActions(previous)]:statuses[value.kind];
     function patch(p: Partial<ItemInput>) { setValue(v => ({ ...v, ...p })); }
-    return <div className="overlay"><form className="modal record-editor" onSubmit={e => { e.preventDefault(); save(value); }}>
-        <div className="section-heading"><h2>{value.id ? '编辑' : '新建'}{labels[value.kind]}</h2><button type="button" onClick={close} disabled={busy}>×</button></div>
-        {error && <div className="inline-error" role="alert">{error}</div>}
-        <label>标题<input autoFocus required maxLength={200} value={value.title} onChange={e => patch({ title: e.target.value })}/></label>
+    const dirty=JSON.stringify(value)!==JSON.stringify(initial);
+    function dismiss(){if(!busy&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
+    return <div className={'overlay '+(reading?'reading-note-overlay':'')}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
+        <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
+        {error&&<div className="inline-error" role="alert">{error}</div>}
+        <div className="record-workbench-body"><section className="record-writing">
+        <label>标题<input autoFocus required maxLength={200} value={value.title} onChange={e=>patch({title:e.target.value})}/></label>
+        <div className="editor-text-head"><strong>{value.kind==='validation'?'验证过程与结果':value.kind==='milestone'?'目标与验收条件':value.kind==='decision'?'问题、依据及决定':'正文'}</strong><div><button type="button" className={!preview?'chosen':''} onClick={()=>setPreview(false)}>编辑</button><button type="button" className={preview?'chosen':''} onClick={()=>setPreview(true)}>预览</button></div></div>
+        {preview?<div className="editor-markdown-preview"><Reader text={value.body} identity={'preview:'+data.projectId+':'+(value.id||'new')} onError={()=>{}} onDocument={()=>false}/></div>:null}
+        <textarea className="record-body-input" aria-label="正文 Markdown" style={{display:preview?'none':undefined}} value={value.body} onChange={e=>patch({body:e.target.value})} placeholder="记录实际认识、过程或结果"/>
+        </section><aside className="record-properties"><h3>记录属性</h3>
         <div className="form-grid"><label>状态<select value={value.status} onChange={e => patch({ status: e.target.value })}>{choices.filter(x => x !== '远端记录').map(x => <option key={x}>{x}</option>)}</select></label>
         <label>{value.kind === 'area' ? '上级内容' : '所属内容'}<select value={value.areaId?'area:'+value.areaId:value.topicId?'topic:'+value.topicId:''} onChange={e=>{const r=e.target.value;patch({areaId:r.startsWith('area:')?r.slice(5):'',topicId:r.startsWith('topic:')?r.slice(6):''});}}><option value="">项目根目录</option><optgroup label="本地内容">{data.items.filter(x=>x.kind==='area'&&x.id!==value.id).map(x=><option key={x.id} value={'area:'+x.id}>{x.title}</option>)}</optgroup><optgroup label="共享及历史内容">{[...new Map([...(data.projectView?.value.topics||[]),...(data.structure?.value.nodes||[])].map(t=>[t.id,t])).values()].map(t=><option key={t.id} value={'topic:'+t.id}>{t.title}</option>)}</optgroup></select></label>
         {!['milestone','area'].includes(value.kind) && <label>阶段目标<select value={value.milestoneId} onChange={e => patch({ milestoneId: e.target.value })}><option value="">未指定</option>{data.items.filter(x => x.kind === 'milestone').map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
         {['validation','delivery'].includes(value.kind) && <label>实际版本 / 文件指纹<input value={value.version} onChange={e => patch({ version: e.target.value })} placeholder="与验证或交付的实际版本一致"/></label>}</div>
         
+
         {value.kind==='work' && <><div className="form-grid"><label>责任<input value={value.assignee||''} onChange={e=>patch({assignee:e.target.value})} placeholder="本人或参与者"/></label><label>优先级<select value={value.priority||'普通'} onChange={e=>patch({priority:e.target.value as '普通'|'重点'})}><option>普通</option><option>重点</option></select></label><label>期限（可选）<input type="date" value={value.due||''} onChange={e=>patch({due:e.target.value})}/></label></div><label>完成条件（可选）<textarea rows={2} value={value.criteria||''} onChange={e=>patch({criteria:e.target.value})}/></label><label>成果检查 / 处理结论<textarea rows={2} value={value.review||''} onChange={e=>patch({review:e.target.value})}/></label></>}
-        <label>{value.kind === 'validation' ? '实际验证环境、方法及结果（Markdown）' : value.kind === 'milestone' ? '阶段目标、验收条件（Markdown）' : value.kind === 'decision' ? '问题、依据及决定（Markdown）' : '正文（Markdown）'}<textarea rows={5} value={value.body} onChange={e => patch({ body: e.target.value })}/></label>
+
+
         {value.kind !== 'knowledge' && <label>{value.status==='已取消'?'取消原因':'下一步 / 等待条件'}<input value={value.next} onChange={e => patch({ next: e.target.value })}/></label>}
         {!!formalWorks?.length&&chooseWork&&<label>关联正式工作（本机关系）<select value={formalWork||''} onChange={e=>chooseWork(e.target.value)}><option value="">不关联</option>{formalWorks.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}</select></label>}
         <details className="link-editor"><summary>关联记录（{value.links.length}）</summary><input placeholder="查找可关联事项" value={filter} onChange={e => setFilter(e.target.value)}/><div>{data.items.filter(x => x.id !== value.id && (x.title.includes(filter) || value.links.includes(x.id))).map(x => <label key={x.id} className="check-row"><input type="checkbox" checked={value.links.includes(x.id)} onChange={e => patch({ links: e.target.checked ? [...value.links, x.id] : value.links.filter(id => id !== x.id) })}/>{labels[x.kind]} · {x.title}</label>)}</div></details>
-        <div className="actions"><button type="button" disabled={busy} onClick={close}>取消</button><button className="primary" disabled={busy}>{busy ? '保存中…' : '保存'}</button></div>
+
+        </aside></div>
+        <div className="editor-footer"><small>{dirty?'未保存修改':'Ctrl+S 保存'}</small><div className="actions"><button type="button" disabled={busy} onClick={dismiss}>取消</button><button className="primary" disabled={busy}>{busy?'保存中…':'保存'}</button></div></div>
     </form></div>;
 }
 export function ItemList({ kind, data, open, create, importText }: { kind: Kind; data: Workspace; open: (x: Item) => void; create: (k: Kind) => void; importText: () => void }) {
