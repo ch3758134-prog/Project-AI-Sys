@@ -1,0 +1,28 @@
+name: Isolated desktop candidate compile
+on:
+  push:
+    branches: ["verify/desktop-4151625"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4151625721fb41c4dbdaabbb091a93c76c20bfbe
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+      - name: Install isolated dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check candidate and build
+        run: npm run build
+      - name: Full tests
+        if: always()
+        run: npm test
