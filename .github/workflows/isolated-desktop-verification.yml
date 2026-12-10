@@ -1,28 +1,40 @@
-name: Isolated desktop candidate compile
+name: Isolated desktop candidate runtime
 on:
   push:
     branches: ["verify/desktop-4151625"]
 permissions:
   contents: read
 jobs:
-  verify:
+  runtime:
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
       run:
-        working-directory: desktop
+        working-directory: candidate/desktop
     steps:
       - uses: actions/checkout@v4
         with:
           ref: 4151625721fb41c4dbdaabbb091a93c76c20bfbe
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+          sparse-checkout: .github/verification
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22.16.0"
       - name: Install isolated dependencies
         run: npm install --no-audit --no-fund
-      - name: Check candidate and build
+      - name: Build exact candidate
         run: npm run build
-      - name: Full tests
+      - name: Launch real desktop and exercise actual Git workflow
+        run: node ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 4151625721fb41c4dbdaabbb091a93c76c20bfbe
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: npm test
+        with:
+          name: desktop-runtime-evidence
+          path: smoke-evidence
+          if-no-files-found: warn

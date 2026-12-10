@@ -1,0 +1,80 @@
+// Isolated runtime verification, never uses a real operator profile or publishes to GitHub.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import net from 'node:net';
+import {spawn,execFileSync} from 'node:child_process';
+import {once} from 'node:events';
+const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expected=process.argv[4];
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
+if(git('rev-parse','HEAD')!==expected)throw Error('Wrong candidate checkout');
+await fs.mkdir(out,{recursive:true});
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'pais-runtime-'));
+await fs.mkdir(path.join(profile,'workspace'));
+const repo='ch3758134-prog/Project-AI-Sys';
+const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'work/1-controlled-orchestration',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
+await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project]));
+const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(resolve=>listener.close(resolve));
+const desktop=path.join(root,'desktop');
+const child=spawn(path.join(desktop,'node_modules','electron','dist','electron.exe'),['.','--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
+const log=await fs.open(path.join(out,'electron.log'),'w');
+for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{void log.write(b).catch(()=>{});});
+const checks=[],exceptions=[];let socket;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(label,run,ms=60000){
+ const deadline=Date.now()+ms;let error;
+ while(Date.now()<deadline){if(child.exitCode!==null)throw Error('Electron exited '+child.exitCode+' during '+label);try{const v=await run();if(v)return v;}catch(e){error=e;}await delay(350);}
+ throw Error(label+' timeout '+(error||''));
+}
+try{
+ const target=await until('desktop debug target',async()=>{
+  const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)}),rows=await r.json();
+  return rows.find(t=>t.type==='page'&&String(t.url).startsWith('pais://workbench/'));
+ });
+ const wsUrl=new URL(target.webSocketDebuggerUrl);
+ socket=new WebSocket('ws://127.0.0.1:'+port+wsUrl.pathname);
+ await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',()=>reject(Error('CDP connection failed')),{once:true});setTimeout(()=>reject(Error('CDP open timeout')),10000).unref();});
+ let seq=0;const pending=new Map();
+ socket.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails?.exception?.description||m.params.exceptionDetails?.text||'exception');});
+ function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error(method+' timeout'));},20000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));});}
+ await call('Runtime.enable');await call('Page.enable');
+ async function evaluate(expression){const v=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.exception?.description||v.exceptionDetails.text);return v.result.value;}
+ const helper="const visible=e=>!!e&&e.getClientRects().length>0&&!e.disabled;const byText=(selector,label)=>Array.from(document.querySelectorAll(selector)).find(e=>visible(e)&&e.textContent.trim()===label);";
+ async function act(label,selector='button'){await until('button '+label,()=>evaluate('(()=>{'+helper+'const e=byText('+JSON.stringify(selector)+','+JSON.stringify(label)+');if(!e)return false;e.click();return true;})()'));}
+ async function check(label,expr){await until(label,()=>evaluate(expr));checks.push(label);console.log('PASS '+label);}
+ async function capture(name){await delay(300);const r=await call('Page.captureScreenshot',{format:'png',fromSurface:true});await fs.writeFile(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
+ async function input(selector,value){await until('input '+selector,()=>evaluate('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||!e.getClientRects().length)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));}
+ await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
+ await act('Git','.sidebar-modes button');
+ await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
+ const before=await evaluate('JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])');
+ if(!before.includes(expected))throw Error('Selected history revision is not the candidate');
+ await capture('01-git-review');
+ await act('本版本原件','.repo-patch button');
+ await check('actual committed source reader opens','!!Array.from(document.querySelectorAll(".asset-reader,.monaco-editor")).find(e=>e.getClientRects().length>0)');
+ await check('exact revision reader has visible contents','!!Array.from(document.querySelectorAll(".monaco-editor,.reader-content,.asset-reader .reader")).find(e=>e.getClientRects().length>0)&&!Array.from(document.querySelectorAll(".asset-read-notice")).some(e=>e.getClientRects().length>0&&e.innerText.includes("无法读取原件"))');
+ await capture('02-fixed-source');
+ await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
+ await check('return preserves commit and selected file','!!document.querySelector(".repo-history-layout")?.getClientRects().length&&JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])==='+JSON.stringify(before));
+ await act('项目管理','.sidebar-modes button');
+ await act('主要产出','.v6-sidebar button');
+ await act('＋ 新建产出');
+ await check('ordinary Git project can start output registration','!!document.querySelector(".output-edit-modal")');
+ await input('.output-edit-modal label input[required]','候选软件');
+ await act('＋ 从仓库选择原件');
+ await until('choose local Git version',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".output-pick-panel select")).find(s=>Array.from(s.options).some(o=>o.value==="candidate"));if(!e)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,"candidate");e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()'));
+ await check('actual local Git directory at exact SHA','document.querySelector(".output-pick-panel")?.innerText.includes("'+expected.slice(0,12)+'")');
+ await input('.output-pick-panel input[placeholder="搜索文件或目录"]','desktop/src/shared/output-edit.ts');
+ await act('desktop/src/shared/output-edit.ts','.output-source-picker button');
+ await check('selected real output source is pinned and submit is available without publishing','Array.from(document.querySelectorAll(".output-new-source input")).some(e=>e.value.includes("'+expected+'/desktop/src/shared/output-edit.ts"))&&Array.from(document.querySelectorAll(".output-edit-modal button")).some(e=>!e.disabled&&e.textContent.trim()==="提交到 GitHub")');
+ await capture('03-output-registration');
+ await act('取消','.output-edit-modal button');
+ await check('cancel returns without output mutation','!document.querySelector(".output-edit-modal")');
+ if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
+} catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){/* capture through a single independent CDP message if available */}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
+finally{
+ await fs.writeFile(path.join(out,'summary.json'),JSON.stringify({candidate:expected,checks,exceptions,passed:process.exitCode!==1},null,2));
+ socket?.close();
+ try{execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{}
+ await log.close();
+}
