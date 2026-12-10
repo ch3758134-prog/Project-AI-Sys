@@ -2058,3 +2058,5 @@ footer {
 .repo-detail .filebar strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.repo-detail .filebar button{white-space:nowrap;font-size:11px;padding:3px 5px}
 .repo-ref-create>button{border:1px solid var(--line);border-radius:4px;font-size:12px}
 @media(max-width:1100px){.repo-layout.repo-history-layout{grid-template-columns:minmax(100px,135px) minmax(0,1fr)}.repo-layout:not(.repo-history-layout){grid-template-columns:110px minmax(170px,32%) minmax(0,1fr)}.repo-history-search{max-width:100%;width:120px}}
+
+.resource-theme{border-bottom:1px solid var(--line)}.resource-theme-heading{display:flex;align-items:center;gap:6px;text-align:left;width:100%;background:#edf1f6;border:0;border-radius:0;padding:6px 9px;font-size:12px;min-width:0}.resource-theme-heading strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.resource-theme-heading small{color:#64748b}.resource-theme .resource-nav-row{padding-left:22px}.resource-theme .resource-nav-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.resource-theme .resource-nav-row strong{font-weight:500}
