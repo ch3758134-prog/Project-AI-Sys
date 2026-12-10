@@ -85,3 +85,12 @@ test('major outputs are optional and use explicit existing sources for any proje
   v.outputs[0].sources=[v.sources[0].id];v.outputs.push(v.outputs[0]);assert.throws(()=>parseProjectView(v,scope(v)));
  }
 });
+
+test('basis identities distinguish repositories with identical branch names',()=>{
+ const v=fixture();v.basis.push({repo:'owner/other',ref:v.managementRef,sha:'a'.repeat(40)});
+ const result=parseProjectView(v,scope(v));assert.equal(result.basis.at(-1)?.repo,'owner/other');
+ const observations={[v.managementRef]:v.basis[0].sha};
+ assert.ok(compareBasis(result,observations).unknown.includes('owner/other@'+v.managementRef));
+ assert.ok(compareBasis(result,{...observations,['owner/other@'+v.managementRef]:'b'.repeat(40)}).changed.includes('owner/other@'+v.managementRef));
+ v.basis.push({repo:'OWNER/OTHER',ref:v.managementRef,sha:'b'.repeat(40)});assert.throws(()=>parseProjectView(v,scope(v)));
+});

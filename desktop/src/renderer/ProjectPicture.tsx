@@ -11,7 +11,7 @@ function short(s:string,n=160){return s.length>n?s.slice(0,n)+'…':s;}
 function name(s:State|undefined,w:Work){return w.state==='accepted'&&s&&!workValid(s,w)?'接受需复核':workNames[w.state];}
 export function PictureOrigin({picture}:{picture:Picture}){
  const v=picture.view?.value;if(!v)return null;
- return <details className="picture-origin"><summary>{picture.label} · {new Date(v.asOf).toLocaleDateString('zh-CN')}</summary><p>以下认识对应整理时的依据，不是当前验证结论。</p>{picture.changed.length>0&&<p>已观察到版本变化：{picture.changed.join('、')}</p>}{picture.unknown.length>0&&<p>尚未核对的来源：{picture.unknown.join('、')}</p>}{v.basis.map(b=><div key={b.ref}><code>{b.ref} @ {b.sha.slice(0,12)}</code></div>)}</details>;
+ return <details className="picture-origin"><summary>{picture.label} · {new Date(v.asOf).toLocaleDateString('zh-CN')}</summary><p>以下认识对应整理时的依据，不是当前验证结论。</p>{picture.changed.length>0&&<p>已观察到版本变化：{picture.changed.join('、')}</p>}{picture.unknown.length>0&&<p>尚未核对的来源：{picture.unknown.join('、')}</p>}{v.basis.map(b=><div key={(b.repo||v.repo)+'@'+b.ref}><code>{b.repo?b.repo+' / ':''}{b.ref} @ {b.sha.slice(0,12)}</code></div>)}</details>;
 }
 export function DomainTable({picture,state,go,openEvidence}:Props){
  const depth=(d:Domain)=>{let n=0,p=d.parent;while(p&&n<20){n++;p=picture.domains.find(x=>x.route===p)?.parent||'';}return n;};

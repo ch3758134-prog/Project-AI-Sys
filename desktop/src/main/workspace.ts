@@ -150,20 +150,20 @@ export class Workspaces {
         if(item.updated===link.revision)await this.records.capture(w.projectId,item);
         else await this.records.read(w.projectId,item.id,link.revision);
     }
-    async stageFormalLinks(id:string,workId:string,links:Omit<WorkLink,'workId'>[],repo:string,engineIds:readonly string[]):Promise<void>{
+    async stageFormalLinks(id:string,workId:string,links:Omit<WorkLink,'workId'>[],repo:string,engineIds:readonly string[],repositories:readonly string[]=[]):Promise<void>{
         const w=await this.load(id);
-        w.pendingWorkLinks=stageWorkLinks(w,workId,links,repo,engineIds);
+        w.pendingWorkLinks=stageWorkLinks(w,workId,links,repo,engineIds,repositories);
         for(const link of links)await this.captureLinkedRecord(w,link);
         await this.save(w);
     }
-    async recoverFormalLinks(id:string,state:State,repo:string,engineIds:readonly string[]):Promise<Workspace>{
-        const w=await this.load(id),next=recoverWorkLinks(w,state,repo,engineIds);
+    async recoverFormalLinks(id:string,state:State,repo:string,engineIds:readonly string[],repositories:readonly string[]=[]):Promise<Workspace>{
+        const w=await this.load(id),next=recoverWorkLinks(w,state,repo,engineIds,repositories);
         if(!next.changed)return w;
         w.workLinks=next.workLinks;w.pendingWorkLinks=next.pendingWorkLinks;
         return this.save(w);
     }
-    async resolvePendingLinks(id:string,state:State,repo:string,command:PendingResolution,engineIds:readonly string[]):Promise<Workspace>{
-        const w=await this.load(id),next=settlePendingLinks(w,state,repo,command,engineIds);
+    async resolvePendingLinks(id:string,state:State,repo:string,command:PendingResolution,engineIds:readonly string[],repositories:readonly string[]=[]):Promise<Workspace>{
+        const w=await this.load(id),next=settlePendingLinks(w,state,repo,command,engineIds,repositories);
         w.workLinks=next.workLinks;w.pendingWorkLinks=next.pendingWorkLinks;
         if(next.note){
             const input={...newItem('knowledge'),title:'工作资料恢复记录',body:next.note,status:'已记录'};
@@ -174,9 +174,9 @@ export class Workspaces {
         }
         return this.save(w);
     }
-    async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand,engineIds:readonly string[]=[]):Promise<Workspace>{
+    async linkFormalWork(id:string,state:State,repo:string,command:LinkCommand,engineIds:readonly string[]=[],repositories:readonly string[]=[]):Promise<Workspace>{
         const w=await this.load(id);
-        w.workLinks=changeWorkLinks(w,state,repo,command,engineIds);
+        w.workLinks=changeWorkLinks(w,state,repo,command,engineIds,repositories);
         if(command.kind==='attach')await this.captureLinkedRecord(w,command.link);
         return this.save(w);
     }

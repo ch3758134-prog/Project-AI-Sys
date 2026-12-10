@@ -1,7 +1,11 @@
 /** 项目认识是有来源的综合判断，不是任务台账，也不是运行验收。 */
 export const projectViewSchema = 'project-ai-sys/project-view/1' as const;
 export type ViewSource = { id: string; title: string; url?: string; itemId?: string };
-export type ViewBasis = { ref: string; sha: string };
+export type ViewBasis = { ref: string; sha: string; repo?:string };
+/** Old records imply the management repository; external refs have separate identities. */
+export function basisKey(b:ViewBasis,managementRepo:string):string{
+ const repo=b.repo?.toLowerCase();return !repo||repo===managementRepo.toLowerCase()?b.ref:repo+'@'+b.ref;
+}
 export type ViewTopic = {
     id: string; title: string; parent?: string; related: string[];
     goal: string; understanding: string; state: string; gap: string;
@@ -53,9 +57,9 @@ export function parseProjectView(input: unknown, scope: ViewScope): ProjectView 
     if (repo !== scope.repo || managementRef !== scope.managementRef || (!repo && project !== scope.name)) throw new Error('项目认识与当前项目来源不匹配');
     const asOf = str(v.asOf, 'asOf', 40);
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(asOf) || !Number.isFinite(Date.parse(asOf))) throw new Error('项目认识时间无效');
-    const basis = arr(v.basis, 'basis', 100).map(x => { const r = record(x), ref = str(r.ref, 'ref', 200), sha = str(r.sha, 'sha', 40); if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('来源版本无效'); return { ref, sha }; });
-    if (new Set(basis.map(x => x.ref)).size !== basis.length) throw new Error('来源分支重复');
-    if (repo && !basis.some(x => x.ref === managementRef)) throw new Error('缺少管理资料基线');
+    const basis:ViewBasis[] = arr(v.basis, 'basis', 100).map(x => { const r = record(x), ref = str(r.ref, 'ref', 200), sha = str(r.sha, 'sha', 40); if (!/^[a-f0-9]{40}$/.test(sha)) throw new Error('来源版本无效'); const origin=r.repo===undefined?undefined:str(r.repo,'basis.repo',200).toLowerCase();if(origin!==undefined&&(!/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/.test(origin)||origin.split('/').some(s=>s==='.'||s==='..')))throw Error('来源仓库无效');return { ref, sha,...(origin===undefined?{}:{repo:origin}) }; });
+    if (new Set(basis.map(x => basisKey(x,repo))).size !== basis.length) throw new Error('来源分支重复');
+    if (repo && !basis.some(x => basisKey(x,repo) === managementRef)) throw new Error('缺少管理资料基线');
     const sources = arr(v.sources, 'sources', 1000).map(x => { const r = record(x), id = identifier(r.id), title = str(r.title, 'title', 300);
         if (r.itemId !== undefined && r.url === undefined) return { id, title, itemId: identifier(r.itemId) };
         if (r.itemId !== undefined) throw new Error('资料只能指定一个来源');
@@ -92,7 +96,8 @@ export function parseProjectView(input: unknown, scope: ViewScope): ProjectView 
 /** 只有真正观测到的 ref 才参与比较；未读取不当成一致。 */
 export function compareBasis(view: ProjectView, observed: Readonly<Record<string, string>>): { changed: string[]; unknown: string[] } {
     const known = (ref: string) => Object.hasOwn(observed, ref) && /^[a-f0-9]{40}$/.test(observed[ref]);
-    return { changed: view.basis.filter(x => known(x.ref) && observed[x.ref] !== x.sha).map(x => x.ref), unknown: view.basis.filter(x => !known(x.ref)).map(x => x.ref) };
+    const key=(x:ViewBasis)=>basisKey(x,view.repo);
+    return { changed: view.basis.filter(x => known(key(x)) && observed[key(x)] !== x.sha).map(key), unknown: view.basis.filter(x => !known(key(x))).map(key) };
 }
 export function flattenTopics(topics: readonly ViewTopic[]): { topic: ViewTopic; depth: number }[] {
     const output: { topic: ViewTopic; depth: number }[] = [];

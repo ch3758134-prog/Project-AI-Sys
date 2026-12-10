@@ -73,6 +73,7 @@ export type Comparison = {
     reason: string;
 };
 export type RemoteSnapshot = {
+    repositories?:{repo:string;name:string;branch:string;sha:string;error?:string}[];
     at: string;
     managementSha: string;
     status: string;

@@ -124,7 +124,7 @@ async function init() {
     register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
     async function withRelations(p:Project,v:ManagementView):Promise<ManagementView>{
         try{
-            const w=v.journal?await workspaces.recoverFormalLinks(p.id,replay(v.journal),p.repo,p.engines.map(e=>e.id)):await workspaces.load(p.id);
+            const w=v.journal?await workspaces.recoverFormalLinks(p.id,replay(v.journal),p.repo,p.engines.map(e=>e.id),projectRepositories(p)):await workspaces.load(p.id);
             return {...v,localLinks:w.workLinks||[],localPendingLinks:w.pendingWorkLinks||[]};
         }catch(e){return {...v,localRelationError:'本机关联恢复失败，原记录保留：'+String(e)};}
     }
@@ -145,7 +145,7 @@ async function init() {
                 if(!evidence)throw Error('本地证据版本无效');
                 await workspaces.pinRecordEvidence(pid,evidence.itemId,evidence.revision);
             }
-            if(links?.length)await workspaces.stageFormalLinks(pid,entry.id,links,p.repo,p.engines.map(e=>e.id));
+            if(links?.length)await workspaces.stageFormalLinks(pid,entry.id,links,p.repo,p.engines.map(e=>e.id),projectRepositories(p));
             operationId=entry.id;
         },compound);
         return {...await withRelations(p,v),operationId};
@@ -195,10 +195,10 @@ async function init() {
         if(!w.pendingWorkLinks?.some(l=>l.workId===command?.workId))throw Error('关联已处理，请刷新');
         const detail=command.kind==='note'?'保留所有原文引用为本机资料，不产生共享工作。':'重新关联至明确选择的正式工作，不修改共享管理记录。';
         const r=await dialog.showMessageBox(win!,{type:'question',message:'处理待恢复资料？',detail,buttons:['取消','确认'],defaultId:0,cancelId:0});
-        const next=r.response===1?await workspaces.resolvePendingLinks(pid,current,p.repo,command,p.engines.map(e=>e.id)):w;
+        const next=r.response===1?await workspaces.resolvePendingLinks(pid,current,p.repo,command,p.engines.map(e=>e.id),projectRepositories(p)):w;
         return {workspace:next,management:{...v,localLinks:next.workLinks||[],localPendingLinks:next.pendingWorkLinks||[]}};
     });
-    register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command,p.engines.map(e=>e.id));});
+    register('linkFormalWork',async(pid,command)=>{const p=store.project(pid),v=await management.read(p,false);if(!v.journal)throw Error('尚未取得正式管理记录');return workspaces.linkFormalWork(pid,replay(v.journal),p.repo,command,p.engines.map(e=>e.id),projectRepositories(p));});
     register('associateWork', async (pid,itemId,areaId,topicId)=>{store.project(pid);return workspaces.associateWork(pid,itemId,areaId,topicId);});
     register('deleteItem', async (pid, itemId) => {
         const p=store.project(pid);

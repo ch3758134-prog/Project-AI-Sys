@@ -1,6 +1,7 @@
 import type {Project,RemoteSnapshot} from './types.ts';
 import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
+import {compareBasis,basisKey} from './project-view.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
 export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
@@ -52,7 +53,8 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   for(const e of snapshot.engines)if(!e.error&&fullSha.test(e.sha))observed[e.branch]=e.sha;
   for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error&&fullSha.test(r.head))observed[matches[0].branch]=r.head;}
  }
- const basis=view?.value.basis||[],changed=basis.filter(b=>!!observed[b.ref]&&observed[b.ref]!==b.sha).map(b=>b.ref),unknown=basis.filter(b=>!observed[b.ref]).map(b=>b.ref);
+ if(snapshot)for(const r of snapshot.repositories||[]){if(!r.error&&fullSha.test(r.sha)&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observed[basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo)]=r.sha;}
+ const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
  return {view,domains,unassigned,changed,unknown,label};
 }

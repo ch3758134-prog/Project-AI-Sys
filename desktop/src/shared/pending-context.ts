@@ -8,7 +8,7 @@ export function requireConfirmedView(view:{state:string;pending?:unknown;journal
     if(view.state!=='available'||view.pending||!view.journal)throw Error('共享工作结果尚未核对，请先刷新或重试原操作');
 }
 /** Resolve local context, not shared work state. Never discard excerpts or overwrite an existing citation. */
-export function settlePendingLinks(data:Workspace,state:State,repo:string,command:PendingResolution,engineIds:readonly string[]=[]):{workLinks:WorkLink[];pendingWorkLinks:WorkLink[];note?:string;originalWork?:string}{
+export function settlePendingLinks(data:Workspace,state:State,repo:string,command:PendingResolution,engineIds:readonly string[]=[],repositories:readonly string[]=[]):{workLinks:WorkLink[];pendingWorkLinks:WorkLink[];note?:string;originalWork?:string}{
     if(!command||!['attach','note'].includes(command.kind)||typeof command.workId!=='string')throw Error('无效关联恢复操作');
     const pending=parseWorkLinks(data.pendingWorkLinks),group=pending.filter(l=>l.workId===command.workId);
     if(!group.length)throw Error('该关联已处理，请刷新');
@@ -22,7 +22,7 @@ export function settlePendingLinks(data:Workspace,state:State,repo:string,comman
     for(const l of group){
         const link={...l,workId:target.id},old=workLinks.find(x=>x.workId===target.id&&x.route===l.route);
         if(old&&JSON.stringify(old)!==JSON.stringify(link))throw Error('目标工作已有不同版本的引用，请保留为独立资料');
-        workLinks=changeWorkLinks({...data,workLinks},state,repo,{kind:'attach',link},engineIds);
+        workLinks=changeWorkLinks({...data,workLinks},state,repo,{kind:'attach',link},engineIds,repositories);
     }
     return {workLinks,pendingWorkLinks};
 }

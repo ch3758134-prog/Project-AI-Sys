@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {objectRoute,parseWorkLinks,changeWorkLinks,linksAt,linksFor,stageWorkLinks,recoverWorkLinks} from '../src/shared/work-context.ts';
+import {objectRoute,hasObject,parseWorkLinks,changeWorkLinks,linksAt,linksFor,stageWorkLinks,recoverWorkLinks} from '../src/shared/work-context.ts';
 import type {Workspace} from '../src/shared/workspace.ts';
 import type {State} from '../src/shared/management.ts';
 const state={works:[{id:'w1'},{id:'w2'}]} as State;
@@ -47,4 +47,11 @@ test('failed object lookup retains entire event group including exact quote',()=
  d.items=d.items.filter(x=>x.id!=='area1');
  const recovered=recoverWorkLinks(d,state,'');assert.deepEqual(recovered.workLinks,[]);assert.equal(recovered.pendingWorkLinks.length,2);assert.equal(recovered.changed,false);
  assert.throws(()=>stageWorkLinks(d,'w2',[{route:'area:missing'}],''));
+});
+
+test('cross-repository work links require actual project registration',()=>{
+ const route='source:repo:owner%2Fresearch:'+'a'.repeat(40)+':README.md';
+ const data={} as Parameters<typeof hasObject>[0];
+ assert.equal(hasObject(data,route,'owner/management',[],['owner/research']),true);
+ assert.equal(hasObject(data,route,'owner/management',[],['owner/else']),false);
 });

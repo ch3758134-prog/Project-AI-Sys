@@ -198,7 +198,15 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         const observed=await assetTree(p.repo,managementSha,read);files=observed.files;filesTruncated=observed.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
-    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated };
+    const repositories:NonNullable<RemoteSnapshot['repositories']>=[];
+    const registered=(p.repositories||[]).filter(r=>r.branch);
+    for(let i=0;i<registered.length;i+=4){
+        repositories.push(...await Promise.all(registered.slice(i,i+4).map(async r=>{
+            try{return {...r,sha:await head(r.repo,r.branch)};}
+            catch(e){return {...r,sha:'',error:String(e)};}
+        })));
+    }
+    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated,repositories };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */
