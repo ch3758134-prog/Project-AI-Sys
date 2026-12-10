@@ -42,7 +42,8 @@ export function CodeView({ source, before, line, identity, onExcerpt,jump,onLoca
     const [wrap,setWrap]=useState(()=>{try{return localStorage.getItem('code.wrap')==='1';}catch{return false;}}),[mini,setMini]=useState(()=>{try{return localStorage.getItem('code.minimap')==='1';}catch{return false;}}),[cursor,setCursor]=useState({line:1,column:1});
     useEffect(()=>{editorRef.current?.updateOptions({fontSize:font,wordWrap:wrap?'on':'off',minimap:{enabled:mini}});try{localStorage.setItem('code.font',String(font));localStorage.setItem('code.wrap',wrap?'1':'0');localStorage.setItem('code.minimap',mini?'1':'0');}catch{}},[font,wrap,mini]);
     const [selected,setSelected]=useState<{quote:string;location:string}>();
-    const [outline,setOutline]=useState(false),[symbols,setSymbols]=useState<FileSymbol[]>([]),[symbolQuery,setSymbolQuery]=useState(''),[outlineStatus,setOutlineStatus]=useState('');
+    const [outline,setOutline]=useState(()=>{try{return localStorage.getItem('code.outline')!=='0';}catch{return true;}}),[symbols,setSymbols]=useState<FileSymbol[]>([]),[symbolQuery,setSymbolQuery]=useState(''),[outlineStatus,setOutlineStatus]=useState('');
+    useEffect(()=>{try{localStorage.setItem('code.outline',outline?'1':'0');}catch{}},[outline]);
     const lang=language(source.path),cFamily=/\.(c|h)$/i.test(source.path),jsFamily=lang==='typescript'||lang==='javascript';
     useEffect(() => {
         if (!host.current) return;

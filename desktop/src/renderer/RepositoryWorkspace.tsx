@@ -1,21 +1,23 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {assetFormat} from '../shared/asset-format.ts';
 import type {Project} from '../shared/types.ts';
 import type {RepositoryView,RepositoryHistory,RepositoryDiff,RepositoryDiffTarget,RepositoryAction} from '../shared/repository.ts';
 
 const short=(s:string|null)=>s?.slice(0,10)||'—';
 const message=(e:unknown)=>String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,'').replace(/^Error: /,'');
-export function RepositoryWorkspace({project,eid,choose,associate,openFile,openVersion,openRevision,changed}:{project:Project;eid:string;choose:(id:string)=>void;associate:()=>void;openFile:(id:string,file:string)=>void;openVersion:(repo:string,sha:string)=>void;openRevision:(repo:string,sha:string,file:string)=>void;changed:(p:Project[])=>void}){
+export function RepositoryWorkspace({project,eid,choose,associate,openFile,openVersion,openRevision,changed,review}:{project:Project;eid:string;choose:(id:string)=>void;associate:()=>void;openFile:(id:string,file:string)=>void;openVersion:(repo:string,sha:string)=>void;openRevision:(repo:string,sha:string,file:string)=>void;changed:(p:Project[])=>void;review?:{sha:string;sequence:number}}){
  const engine=project.engines.find(e=>e.id===eid);
  if(!engine)return <div className="v6-content"><h1>Git 版本管理</h1><p>关联已有 Git 工作目录，即可查看任何项目的版本和实际变化。</p><button onClick={associate}>关联本地目录</button></div>;
- return <RepositoryPanel key={project.id+':'+eid} pid={project.id} eid={eid} name={engine.name} root={engine.root} repo={engine.repo} project={project} choose={choose} associate={associate} openFile={openFile} openVersion={openVersion} openRevision={openRevision} changed={changed}/>;
+ return <RepositoryPanel key={project.id+':'+eid} pid={project.id} eid={eid} name={engine.name} root={engine.root} repo={engine.repo} project={project} choose={choose} associate={associate} openFile={openFile} openVersion={openVersion} openRevision={openRevision} changed={changed} review={review}/>;
 }
-function RepositoryPanel({pid,eid,name,root,repo,project,choose,associate,openFile,openVersion,openRevision,changed}:{pid:string;eid:string;name:string;root:string;repo:string;project:Project;choose:(id:string)=>void;associate:()=>void;openFile:(id:string,file:string)=>void;openVersion:(repo:string,sha:string)=>void;openRevision:(repo:string,sha:string,file:string)=>void;changed:(p:Project[])=>void}){
+function RepositoryPanel({pid,eid,name,root,repo,project,choose,associate,openFile,openVersion,openRevision,changed,review}:{pid:string;eid:string;name:string;root:string;repo:string;project:Project;choose:(id:string)=>void;associate:()=>void;openFile:(id:string,file:string)=>void;openVersion:(repo:string,sha:string)=>void;openRevision:(repo:string,sha:string,file:string)=>void;changed:(p:Project[])=>void;review?:{sha:string;sequence:number}}){
  const api=window.pais;
  const [view,setView]=useState<RepositoryView>(),[history,setHistory]=useState<RepositoryHistory>(),[selected,setSelected]=useState(''),[base,setBase]=useState(''),[target,setTarget]=useState(''),[mode,setMode]=useState<'history'|'changes'|'compare'>('history'),[diff,setDiff]=useState<RepositoryDiff>(),[patch,setPatch]=useState(''),[file,setFile]=useState(''),[error,setError]=useState(''),[revision,refresh]=useState(0),[page,setPage]=useState(0);
  const [range,setRange]=useState<RepositoryDiffTarget>();
  const [busy,setBusy]=useState(false),[commitText,setCommitText]=useState(''),[refName,setRefName]=useState(''),[requestedFile,setRequestedFile]=useState('');
  const [historyQuery,setHistoryQuery]=useState(''),[referenceOpen,setReferenceOpen]=useState(false),[selectedRef,setSelectedRef]=useState('HEAD');
+ const consumedReview=useRef(0);
+ useEffect(()=>{if(!view||!review||review.sequence===consumedReview.current)return;consumedReview.current=review.sequence;setMode('history');setSelected(review.sha);setSelectedRef('指定提交');setPage(0);setRange(undefined);setRequestedFile('');setHistoryQuery('');setError('');},[view,review]);
  const [known,setKnown]=useState<{name:string;sha:string}[]>([]);
  useEffect(()=>{let live=true;setError('');setView(undefined);setHistory(undefined);setDiff(undefined);setRange(undefined);setPatch('');setFile('');void api.repositoryView(pid,eid).then(v=>{if(!live)return;setView(v);setSelected(v.head||v.refs[0]?.sha||'');setBase(v.head||'');setTarget(v.head||'');setPage(0);setKnown([]);setSelectedRef('HEAD');}).catch(e=>{if(live)setError(message(e));});return()=>{live=false;};},[pid,eid,revision]);
  useEffect(()=>{let live=true;setHistory(undefined);if(selected&&mode==='history')void api.repositoryHistory(pid,eid,selected,page*100).then(v=>{if(live){setHistory(v);setRange(old=>old?.kind==='commits'&&v.commits.some(c=>c.sha===old.target)?old:v.commits.length?{kind:'commits',base:v.commits[0].parents[0]||null,target:v.commits[0].sha}:undefined);setKnown(old=>[...new Map([...old,...v.commits.map(c=>({name:short(c.sha)+' '+c.subject,sha:c.sha}))].map(o=>[o.sha,o])).values()].slice(-500));}}).catch(e=>{if(live)setError(message(e));});return()=>{live=false;};},[pid,eid,selected,page,mode,revision]);
