@@ -59,3 +59,12 @@ D1 Git 是共用基础设施，非候选专用工具；D2 原生版本与业务�
 - 245f28c797735ca70ba5fc3ad57438e77634a746：关联仓库可在尚未克隆时直接查看远端提交历史和变化文件，分页固定分支观测到的完整 SHA；显示 GitHub 提供的 patch，明确本地显示截断与未提供 patch，重命名保留两侧路径，打开原件仍使用相同 repo+commit+path。GitHub 官方提交接口：https://docs.github.com/en/rest/commits/commits 。API 字段已使用本项目真实提交 f95aa9b 的只读 GitHub 响应核对，不代表 Electron 联网已验收。
 - 本轮严格 TypeScript 5.8.3 局部检查发现并修复 associated-repositories.ts 的两个 TS7006 隐式 any（校验后的仓库、名称、分支明确为 string）。修复后实际检查 repository.ts、repository-actions.ts、remote-repository.ts、associated-repositories.ts、对应三组专项测试及传递依赖通过；未覆盖 React/Electron 或完整项目的 TypeScript 5.9.2。
 - 复跑 17/17 PASS（前次 15 + 远端历史/提交数据两项传输注入测试）。实际本地 Git 仍使用临时真实仓库。受检 Blob：remote-repository.ts 5239c5d49052298892021ea32b83436023fd8d24；remote-repository.test.ts fe7108a350866604c01a21b7e2a277252ca31913；github-read.ts 7f6f51e8bb355c8ff24232eab9e30ac28ff617f9；github-transport.ts 71a1693e92d4ca8ecf9629dd8261911609a9245a；repository.ts 28d8f0adb3a325ef2aff4b5e87d849840d6c7ba9；associated-repositories.ts 修复后 ac20ca1dbcb24b74cf13361286ef4ea32179e03b。核心辅助函数为既有实现提取；整仓构建尚不可用。普通仓库接入测试仍待整仓执行；C4/C5 尚不满足接受门槛。
+
+
+## 实机反馈后的连续产品改造（2026-12-10）
+实际截图基线 089fc4d823f1da26b4563c5762c2a88a7899c482，已确认软件启动并呈现计划、文件、Git 和资料页面；未据截图推断全量测试通过。此次优先收敛跨工作区实际操作而非扩展管理模型，实施提交 8cba314、344ac6a、0bb88a1、5037cbd、b9751ef。
+- 本地 Git 历史采用宽列表与下部变化审查，自动选择提交和变化文件，提供页内检索、合并父提交选择、基于实际父提交的拓扑；复杂宽度超限或搜索时不绘制虚假的连续图。固定版本原件入口与项目阅读器贯通。Git 审查和仓库登记页面在读取原件期间保持挂载；仍需实机检查返回位置和异步读取。
+- 项目总览展示实际本地工作目录的最近 Git 提交（最多 6 个目录、每目录 3 条），点击进入确切提交；明确为本地观测，不能冒充远端最新情况或业务验收。无本地目录则进入远端仓库历史。项目认识和工作环境置于目标条件前。
+- 资料侧栏按既有项目领域的明确关联组织，多主题同一原件在全览仅出现一次，主题筛选保留其多重关系，未关联原件独立显示，不复制原件、不引入新的分类模型。文件树精简为可选显示，保留当前文件及其祖先；支持同名文档标签路径/版本区分及可收起的源码大纲。未静默改变真实目录、内容身份或既有管理结构。
+- 本地及远端提交详情均可接续总管理 AI：复制实际仓库、完整 SHA、父提交、所选文件和既有项目上下文，再打开已绑定对话；不自动发送、不自动授权、不将原始提交说明当作指令。未登记远端的仓库不会生成虚假链接。
+- 实际验证：Linux Node 22.16.0/Git 2.47.3。新增资源分组/阅读呈现/提交拓扑/提交接续逻辑测试 9/9 PASS，四个共享模块及传递类型严格 tsc 检查通过；原真实 Git 专项提取环境 17/17 PASS（含实际 Git 仓库与受控 API 响应），当前 repository.ts Blob 0288ea956768a28645769a9f27f8b1da13320de7。新模块和测试 Blob 已逐一核对：1886809b510438d4bf9a90da807cdcae38ebb5a1 / 530f2496843fe832d863d4c35d7ceff76aecc219；a767ceb3ff72f58d608bf838f1c57cb3ae03fab1 / 9f5e153ba66654d44bffbb59f850ae9dda53d4b8；c69a7d0632c062046991761987cbf1010c28a945 / 30c4177232c530d59efe8978c137a5e0ccd91931；86f13a37bb9b6fffaf4989494b48e82076b3aad6 / 9e17286df1635c79aebd70dfe53ed5d4e9c9028a。共 26 项专项测试，不是整仓测试。GitHub DNS 仍无法解析，npm 缓存未取得依赖；新界面的 React/Electron 整仓编译、真实运行、视觉比例、Git 返回位置、AI 剪贴板及多项目走查仍需本地验证。未提交发行或 C4 接受，未修改其他业务仓库。
