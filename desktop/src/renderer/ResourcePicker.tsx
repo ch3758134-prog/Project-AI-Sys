@@ -5,15 +5,16 @@ export function repositoryName(input:string):string{
 }
 export type BranchOptions=Awaited<ReturnType<typeof api.remoteBranches>>;
 export function useBranches(repo:string){
- const [result,setResult]=useState<BranchOptions|undefined>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[reload,setReload]=useState(0);
+ const [state,setState]=useState<{repo:string;result?:BranchOptions;error?:string;busy:boolean}>(),[reload,setReload]=useState(0);
+ const current=state?.repo===repo?state:undefined;
  useEffect(()=>{
-  let live=true;setResult(undefined);setError('');setBusy(false);
-  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo))return;
-  setBusy(true);
-  void api.remoteBranches(repo).then(x=>{if(live)setResult(x);}).catch(e=>{if(live)setError(String(e));}).finally(()=>{if(live)setBusy(false);});
+  let live=true;
+  if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)){setState(undefined);return;}
+  setState({repo,busy:true});
+  void api.remoteBranches(repo).then(result=>{if(live)setState({repo,result,busy:false});}).catch(e=>{if(live)setState({repo,error:String(e),busy:false});});
   return()=>{live=false;};
  },[repo,reload]);
- return {result,error,busy,retry:()=>setReload(n=>n+1)};
+ return {result:current?.result,error:current?.error||'',busy:!!current?.busy,retry:()=>setReload(n=>n+1)};
 }
 export function BranchChoice({value,change,branches,label='分支',disabled=false}:{value:string;change:(v:string)=>void;branches:BranchOptions|undefined;label?:string;disabled?:boolean}){
  const choices=[...new Set([...(branches?.branches||[]),...(value?[value]:[])])];

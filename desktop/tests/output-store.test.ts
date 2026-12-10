@@ -67,3 +67,10 @@ test('first registration refuses missing branch and never writes',async()=>{
  await assert.rejects(saveRemoteOutputs(p,null,cmd,'fake',()=> 'new',async()=>true,request),/无法确认项目分支/);
  assert.equal(writes,0);
 });
+
+test('a shared output cannot be saved if its fixed file is not present on the remote',async()=>{
+ const t=transport();
+ const request:typeof fetch=async(input,init)=>String(input).endsWith('/git/trees/'+tree)?Response.json({sha:tree,tree:[]}):t.request(input,init);
+ await assert.rejects(saveRemoteOutputs(p,expected,cmd,'fake',()=> 'new-output',async()=>true,request),/远端不存在所选原件/);
+ assert.equal(t.writes(),0);
+});
