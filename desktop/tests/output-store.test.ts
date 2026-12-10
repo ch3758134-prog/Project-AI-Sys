@@ -4,13 +4,15 @@ import {saveRemoteOutputs} from '../src/main/output-store.ts';
 import {parseProjectView} from '../src/shared/project-view.ts';
 import type {Project} from '../src/shared/types.ts';
 import type {OutputCommand} from '../src/shared/output-edit.ts';
-const sha='a'.repeat(40),blob='b'.repeat(40);
+const sha='a'.repeat(40),blob='b'.repeat(40),tree='c'.repeat(40);
 const p:Project={id:'p',name:'Research',repo:'owner/project',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
 const original={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-10T00:00:00Z',goal:'Goal',summary:'Summary',basis:[{ref:'main',sha}],sources:[{id:'paper',title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md'}],topics:[],actions:[],changes:[],extension:{keep:true}};
 const cmd:OutputCommand={kind:'put',title:'Report',description:'',sources:['paper'],newSources:[]};
 function transport(mode:'ok'|'conflict'|'lost'|'unreadable'='ok'){
  let raw:Record<string,unknown>=structuredClone(original),writes=0,reads=0;
  const request:typeof fetch=async(input,init)=>{
+  if(String(input).endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
+  if(String(input).endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
   assert.match(String(input),/\/contents\/docs\/PROJECT_VIEW\.json/);
   if(init?.method==='PUT'){
    writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,blob);assert.equal(b.branch,'main');
@@ -45,6 +47,8 @@ test('a normal Git repository without a project view can create its first output
  let raw:Record<string,unknown>|undefined,writes=0;
  const request:typeof fetch=async(input,init)=>{
   if(String(input).endsWith('/commits/main'))return Response.json({sha});
+  if(String(input).endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
+  if(String(input).endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
   if(init?.method==='PUT'){
    writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,undefined);
    raw=JSON.parse(Buffer.from(b.content,'base64').toString());return Response.json({commit:{sha}});

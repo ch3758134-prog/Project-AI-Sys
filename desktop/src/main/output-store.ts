@@ -3,7 +3,8 @@ import {parseProjectView} from '../shared/project-view.ts';
 import type {ProjectView} from '../shared/project-view.ts';
 import {editOutputs,initialOutputView} from '../shared/output-edit.ts';
 import type {OutputCommand} from '../shared/output-edit.ts';
-import {projectRepositories} from '../shared/asset-format.ts';
+import {projectRepositories,projectGitObject} from '../shared/asset-format.ts';
+import {verifyOutputObjects} from './output-object-verification.ts';
 import type {Project} from '../shared/types.ts';
 
 const limit=1024*1024;
@@ -41,6 +42,14 @@ export async function saveRemoteOutputs(p:Project,expected:ProjectView|null,comm
   current={raw:value,value,token:''};
  }else if(!current||JSON.stringify(current.value)!==JSON.stringify(parseProjectView(expected,p)))throw Error('远端项目认识已变化，请同步项目后重新编辑');
  const next=editOutputs(current.raw,p,command,id);
+ // New fixed references must exist at the remote before a shared record can point to them.
+ if(command.kind==='put'){
+  const prior=new Set(current.value.outputs?.find(o=>o.id===command.id)?.sources||[]);
+  const updated=next.value.outputs?.find(o=>o.id===command.id)||next.value.outputs?.at(-1);
+  const selected=new Set(updated?.sources.filter(s=>!prior.has(s))||[]);
+  const objects=next.value.sources.filter(s=>selected.has(s.id)).flatMap(s=>{const o=s.url?projectGitObject(s.url,p):null;return o?[o]:[];});
+  await verifyOutputObjects(objects,token,fetcher);
+ }
  const body=Buffer.from(JSON.stringify(next.raw,null,2)+'\n','utf8');
  if(body.length>limit)throw Error('项目认识文件超过编辑上限');
  if(JSON.stringify(current.value)===JSON.stringify(next.value))return true;
