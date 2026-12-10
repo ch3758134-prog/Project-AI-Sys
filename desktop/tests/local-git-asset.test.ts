@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {git} from '../src/main/git.ts';
-import {localCommittedAsset} from '../src/main/local-git-asset.ts';
+import {localCommittedAsset,localCommittedTree} from '../src/main/local-git-asset.ts';
 import {fixedAssetRoute,parseFixedAssetRoute,projectPinnedAsset,fixedAssetUrl} from '../src/shared/asset-format.ts';
 import {parseResearchReferences} from '../src/shared/research-references.ts';
 import {parseObservedText} from '../src/shared/observed-text.ts';
@@ -32,6 +32,7 @@ test('local fixed Git original ignores dirty working files and refuses another o
  assert.equal(await localCommittedAsset(p,'owner/research',sha,'README.md',2),undefined);
  assert.equal(await localCommittedAsset(p,'owner/research',sha,'missing.md',100),undefined);
  assert.equal(await localCommittedAsset(p,'owner/management',sha,'README.md',100),undefined);
+ assert.deepEqual(await localCommittedTree(p,'owner/research',sha),{files:[{path:'README.md',size:9}],truncated:false});
  await run('remote','set-url','origin','https://github.com/other/repo.git');
  assert.equal(await localCommittedAsset(p,'owner/research',sha,'README.md',100),undefined);
  assert.equal(await fs.readFile(f,'utf8'),'dirty');

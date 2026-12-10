@@ -18,7 +18,7 @@ import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat,assetLimit,projectRepositories,parseFixedAssetRoute } from '../shared/asset-format.ts';
-import {localCommittedAsset} from './local-git-asset.ts';
+import {localCommittedAsset,localCommittedTree} from './local-git-asset.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
@@ -247,7 +247,11 @@ async function init() {
     register('observedIndex',async pid=>{store.project(pid);return observed.read(pid);});
     register('observeText',async(pid,input)=>{const p=store.project(pid),r=parseObservedText(input);if(r.route.startsWith('item:')){const i=(await workspaces.load(pid)).items.find(x=>'item:'+x.id===r.route);if(!i?.attachment)throw Error('资料未登记');}else if(r.route.startsWith('engine-file:')){store.engineering(pid,r.route.split(':')[1]);}else {const fixed=parseFixedAssetRoute(r.route,p.repo);if(!fixed||!projectRepositories(p).includes(fixed.repo))throw Error('未关联仓库');}await observed.add(pid,r);});
     register('readAsset',async(pid,sha,file,repo)=>cacheOperation(()=>readProjectAsset(pid,sha,file,repo)),false);
-    register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
+    register('assetTree',async(pid,sha,repo)=>{
+        const p=store.project(pid),actual=(repo??p.repo).toLowerCase();
+        if(!projectRepositories(p).includes(actual))throw Error('仓库未关联到当前项目');
+        return await localCommittedTree(p,actual,sha)??await assetTree(actual,sha);
+    },false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
         return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
