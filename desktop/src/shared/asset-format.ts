@@ -56,3 +56,23 @@ export function parseFixedAssetRoute(route:string,managementRepo=''): {repo:stri
 export function fixedAssetUrl(p:{repo:string;sha:string;path:string}):string{
  return 'https://github.com/'+p.repo+'/blob/'+p.sha+'/'+p.path.split('/').map(encodeURIComponent).join('/');
 }
+
+/** Git identity is independent of preview format. A deliverable can be a binary, a directory or a whole commit. */
+export type FixedGitObject={repo:string;sha:string;kind:'file'|'directory'|'commit';path:string};
+export function projectGitObject(url:string,p:RepositoryScope):FixedGitObject|null{
+ try{
+  const u=new URL(url);
+  if(u.origin!=='https://github.com'||u.username||u.password)return null;
+  const parts=u.pathname.slice(1).split('/').map(decodeURIComponent);
+  const repo=parts.slice(0,2).join('/').toLowerCase(),kind=parts[2],sha=parts[3]||'';
+  if(!projectRepositories(p).includes(repo)||! /^[a-f0-9]{40}$/.test(sha))return null;
+  const pathParts=parts.slice(4);
+  if(kind==='commit')return pathParts.length===0?{repo,sha,kind:'commit',path:''}:null;
+  if(kind!=='blob'&&kind!=='tree')return null;
+  if(kind==='blob'&&!pathParts.length)return null;
+  if(pathParts.some(x=>!x||x==='.'||x==='..'||x.toLowerCase()==='.git'||x.includes('/')||/[\\/:\x00-\x1f]/.test(x)))return null;
+  const path=pathParts.join('/');
+  if(path.length>2048)return null;
+  return {repo,sha,kind:kind==='blob'?'file':'directory',path};
+ }catch{return null;}
+}

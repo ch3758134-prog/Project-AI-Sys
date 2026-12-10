@@ -276,9 +276,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         finally{if(token===treeRequest.current)setTreeBusy(false);}
     }
     function chooseTree(key:string){treeRequest.current++;setTreeBusy(false);setTreeChoice(key);setDirectory('');setResourceDirectory('');setQuery('');setResourceQuery('');setTreeError('');void loadTree(key);}
-    function openRepositoryVersion(repo:string,sha:string){
+    function openRepositoryVersion(repo:string,sha:string,path=''){
         if(!projectRepositories(project).includes(repo.toLowerCase()))return;
-        chooseTree(treeKey(repo,sha));setResourceMode('directory');setResourceAll(true);setSkillMode(false);go('resources','');
+        chooseTree(treeKey(repo,sha));setDirectory(path);setResourceDirectory(path);setResourceMode('directory');setResourceAll(true);setSkillMode(false);go('resources','');
     }
     function treeSelector(){return <select aria-label="仓库及版本" value={selectedTree} onChange={e=>chooseTree(e.target.value)}>{!selectedTree&&<option value="">选择仓库版本</option>}{selectedTree&&!treeVersions.some(v=>treeKey(v.repo,v.sha)===selectedTree)&&<option value={selectedTree}>{treeRepo} · {treeVersion?.slice(0,10)}</option>}{treeVersions.map(v=><option key={treeKey(v.repo,v.sha)} value={treeKey(v.repo,v.sha)}>{v.label} · {v.sha.slice(0,10)}</option>)}</select>;}
     function openRevisionFile(repo:string,sha:string,file:string){
