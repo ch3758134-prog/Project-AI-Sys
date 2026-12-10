@@ -139,6 +139,7 @@ export interface Bridge {
     importLocalText(pid:string,areaId?:string,topicId?:string):Promise<Workspace>;
     importWorkspace(pid: string): Promise<Workspace>;
     importProjectView(pid: string): Promise<Workspace>;
+    editOutputs(pid:string,expected:import('./project-view.ts').ProjectView,command:import('./output-edit.ts').OutputCommand):Promise<Workspace>;
     openLink(url: string): Promise<void>;
     copyText(text: string): Promise<void>;
     openAttachment(pid: string, id: string): Promise<void>;

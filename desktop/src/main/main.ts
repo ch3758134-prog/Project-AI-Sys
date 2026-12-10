@@ -14,6 +14,8 @@ import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
+import {saveRemoteOutputs} from './output-store.ts';
+import {editOutputs} from '../shared/output-edit.ts';
 import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
@@ -260,6 +262,21 @@ async function init() {
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
         return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
+    });
+    register('editOutputs',async(pid,expected,command)=>{
+        const p=store.project(pid),w=await workspaces.load(pid),stored=w.projectView;
+        if(!stored||JSON.stringify(stored.value)!==JSON.stringify(expected))throw Error('项目认识已变化，请刷新后编辑');
+        if(w.archived)throw Error('请先恢复项目');
+        if(!p.repo){
+            const next=editOutputs(stored.value,p,command,randomUUID);
+            return workspaces.installView(pid,p,next.value,'local');
+        }
+        if(stored.origin!=='remote')throw Error('请先同步共享项目认识，再编辑产出；不会覆盖本地或历史认识');
+        const auth=await credential();if(!auth)throw Error('保存到 GitHub 需要本机 GitHub CLI 已登录');
+        const saved=await saveRemoteOutputs(p,expected,command,auth,randomUUID,async detail=>(await dialog.showMessageBox(win!,{type:'question',message:'提交主要产出到 GitHub？',detail,buttons:['取消','提交'],defaultId:0,cancelId:0})).response===1);
+        if(!saved)return w;
+        try{const snapshot=await store.sync(pid);if(!snapshot.projectView)throw Error('未读取项目认识');return await workspaces.installView(pid,p,snapshot.projectView,'remote');}
+        catch{throw Error('GitHub 已确认产出保存，但项目同步失败。请同步项目取得已提交版本，不要重复保存。');}
     });
     register('importProjectView', async pid => {
         const project = store.project(pid);
