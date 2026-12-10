@@ -1,6 +1,6 @@
 export type SidebarMode='project'|'files'|'resources'|'git';
 export function sidebarFor(route:string,isDocument:boolean):SidebarMode{
- return route==='git'?'git':route==='engineering'||route.startsWith('engine-file:')?'files':route==='resources'||isDocument?'resources':'project';
+ return route==='git'||route==='repositories'?'git':route==='engineering'||route.startsWith('engine-file:')?'files':route==='resources'||isDocument?'resources':'project';
 }
 export function rememberTab(tabs:readonly string[],route:string,limit=30):string[]{
  if(tabs.includes(route))return [...tabs];

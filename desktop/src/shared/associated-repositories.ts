@@ -1,0 +1,19 @@
+/** Local association only; not shared authority or a replacement for native Git configuration. */
+export type AssociatedRepository={repo:string;name:string;branch:string};
+export function parseAssociatedRepositories(input:unknown,managementRepo=''):AssociatedRepository[]{
+ if(input===undefined)return [];
+ if(!Array.isArray(input)||input.length>100)throw Error('关联仓库列表无效');
+ const seen=new Set([managementRepo.toLowerCase()]);
+ return input.map(x=>{
+  if(!x||typeof x!=='object'||typeof x.repo!=='string'||typeof x.name!=='string'||typeof x.branch!=='string')throw Error('关联仓库字段无效');
+  const repo=x.repo.trim().toLowerCase(),name=x.name.trim(),branch=x.branch;
+  if(!/^[a-z0-9_.-]+\/[a-z0-9_.-]+$/.test(repo)||repo.split('/').some(s=>s==='.'||s==='..')||!name||name.length>120||seen.has(repo))throw Error('仓库名称无效或重复');
+  if(branch&&(!/^[A-Za-z0-9][A-Za-z0-9_./-]{0,180}$/.test(branch)||branch.includes('..')||branch.split('/').some(s=>!s||s.startsWith('.')||s.endsWith('.')||s.endsWith('.lock'))))throw Error('分支名称无效');
+  seen.add(repo);return {repo,name,branch};
+ });
+}
+export function preserveRepositoryAssociation(rows:readonly AssociatedRepository[]|undefined,managementRepo:string,repo:string,name:string):AssociatedRepository[]{
+ const old=parseAssociatedRepositories(rows,managementRepo),key=repo.toLowerCase();
+ if(!key||key===managementRepo.toLowerCase()||old.some(r=>r.repo===key))return old;
+ return parseAssociatedRepositories([...old,{repo:key,name,branch:''}],managementRepo);
+}

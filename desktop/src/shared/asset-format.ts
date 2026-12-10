@@ -30,10 +30,10 @@ export function imageMime(file:string):string{
 
 /** Fixed references remain independent of project identity and the current working tree. */
 export type FixedAsset={repo:string;sha:string;path:string;format:AssetFormat};
-type RepositoryScope={repo:string;engines:readonly {repo:string}[]};
+type RepositoryScope={repo:string;engines:readonly {repo:string}[];repositories?:readonly {repo:string}[]};
 const validRepository=(s:string)=>/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s)&&!s.split('/').some(x=>x==='.'||x==='..');
 export function projectRepositories(p:RepositoryScope):string[]{
- return [...new Set([p.repo,...p.engines.map(e=>e.repo)].filter(validRepository).map(s=>s.toLowerCase()))];
+ return [...new Set([p.repo,...(p.repositories||[]).map(e=>e.repo),...p.engines.map(e=>e.repo)].filter(validRepository).map(s=>s.toLowerCase()))];
 }
 export function projectPinnedAsset(url:string,p:RepositoryScope):FixedAsset|null{
  for(const repo of projectRepositories(p)){const pin=pinnedAsset(url,repo);if(pin)return {repo,...pin};}

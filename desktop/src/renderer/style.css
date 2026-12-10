@@ -2033,3 +2033,5 @@ footer {
 .repo-ref-row,.repo-change-row{display:flex;align-items:center;min-width:0}.repo-ref-row>button:first-child,.repo-change-row>button:first-child{flex:1;min-width:0}.repo-ref-row .repo-compact,.repo-change-actions button{width:auto;white-space:nowrap;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font-size:11px}.repo-change-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;padding-right:5px}.repo-commit,.repo-ref-create{padding:8px;border-top:1px solid var(--line)}.repo-commit textarea,.repo-ref-create input{width:100%;min-width:0;box-sizing:border-box}.repo-commit button{margin-top:5px}.repo-ref-create .toolbar{flex-wrap:wrap;padding:4px 0}
 
 .repo-workspace>.toolbar{flex-wrap:wrap}.repo-workspace .toolbar select{max-width:100%;min-width:0}.resource-breadcrumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading-explorer .explorer-controls select{min-width:0;max-width:100%;flex:1}
+
+.repository-registry .v6-line{min-width:0;gap:10px}.repository-registry .v6-line small{display:block;overflow-wrap:anywhere;white-space:normal;min-width:0}.repo-registry-path{overflow-wrap:anywhere;color:#526173}

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
+import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
 import { GitHubRead } from './github-read.ts';
 import { credential } from './management-store.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
@@ -39,6 +40,10 @@ export class Projects {
     private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
+    async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
+        const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
+        await this.save(this.records.map(x=>x.id===pid?{...x,repositories:checked}:x));return this.list();
+    }
     async setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>{
         const p=this.project(pid);if(!p.repo)throw Error('本地项目没有共享仓库');
         if(!Array.isArray(engines)||!Array.isArray(receipts)||engines.length>100||receipts.length>100)throw Error('远端资源登记格式无效');
@@ -50,7 +55,7 @@ export class Projects {
     }
     async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
         throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
-        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,engines:[...x.engines,engine]}:x)); return this.list(); }
+        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,repo,engine.name),engines:[...x.engines,engine]}:x)); return this.list(); }
     async updateEngineering(pid:string,eid:string,name:string,branch:string,entry:string):Promise<Project[]>{
         const current=this.engineering(pid,eid);
         if(typeof name!=='string'||!name.trim()||name.length>120||(branch&&!validBranch(branch)))throw Error('工程名称或候选分支无效');
@@ -58,10 +63,10 @@ export class Projects {
         if(branch)await verifyRoot(current.root);
         const origin=(await verifyRoot(current.root).then(()=>git(current.root,['config','--get','remote.origin.url'])).catch(()=>Buffer.alloc(0))).toString('utf8');
         const repo=originRepo(origin);
-        await this.save(this.records.map(p=>p.id===pid?{...p,engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
+        await this.save(this.records.map(p=>p.id===pid?{...p,repositories:preserveRepositoryAssociation(preserveRepositoryAssociation(p.repositories,p.repo,current.repo,current.name),p.repo,repo,name.trim()),engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
         return this.list();
     }
-    async remove(pid: string, eid: string): Promise<Project[]> { const p = this.project(pid); this.engineering(pid, eid); await this.save(this.records.map(x=>x.id===p.id?{...x,engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
+    async remove(pid: string, eid: string): Promise<Project[]> { const p=this.project(pid),old=this.engineering(pid,eid); await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,old.repo,old.name),engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
     async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
         return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
     }
@@ -74,7 +79,7 @@ export class Projects {
 }
 const reader=(repo:string)=>new GitHubRead(repo,githubFetch,credential);
 const shaPattern = /^[a-f0-9]{40}$/;
-async function head(repo: string, ref: string, read=reader(repo)): Promise<string> { if (!validBranch(ref))
+export async function head(repo: string, ref: string, read=reader(repo)): Promise<string> { if (!validBranch(ref))
     throw new Error('无效分支'); const r = await read.json('/commits/' + encodeURIComponent(ref)) as {
     sha: string;
 }; if (!shaPattern.test(r.sha))

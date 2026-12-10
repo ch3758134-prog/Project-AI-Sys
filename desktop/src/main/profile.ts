@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import {parseAssociatedRepositories} from '../shared/associated-repositories.ts';
 
 const registry = 'projects.json';
 const projectId = /^[A-Za-z0-9_-]{1,120}$/;
@@ -21,6 +22,7 @@ function readFile(file:string):Buffer {
 export function parseRegistry(raw:unknown):Registry {
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.id!=='string'||!projectId.test(p.id)||typeof p.name!=='string'||typeof p.repo!=='string'||typeof p.managementRef!=='string'||typeof p.index!=='string'||!Array.isArray(p.engines)||!Array.isArray(p.remoteEngines)||!Array.isArray(p.receipts))||new Set(raw.map(p=>p.id)).size!==raw.length)
         throw Error('项目登记文件无效，保留原数据');
+    for(const p of raw)parseAssociatedRepositories(p.repositories,p.repo);
     return raw as Registry;
 }
 function readRegistry(file:string):Registry|undefined {

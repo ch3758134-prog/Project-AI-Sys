@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { selectProfile, prepareProfile } from './profile.ts';
 import { backupProfile, restoreProfile } from './profile-backup.ts';
 import {profileUsage} from './profile-usage.ts';
-import { Projects, document, issueDiscussion, assetTree, remoteBranches, remoteFiles } from './projects.ts';
+import { Projects, document, issueDiscussion, assetTree, remoteBranches, remoteFiles,head } from './projects.ts';
 import { ChatStore } from './chat-store.ts';
 import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
@@ -19,6 +19,7 @@ import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat,assetLimit,projectRepositories,parseFixedAssetRoute } from '../shared/asset-format.ts';
 import {localCommittedAsset,localCommittedTree} from './local-git-asset.ts';
+import {parseAssociatedRepositories} from '../shared/associated-repositories.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
@@ -268,6 +269,22 @@ async function init() {
     register('remoteBranches',async(repo)=>remoteBranches(repo),false);
     register('remoteFiles',async(repo,branch)=>remoteFiles(repo,branch),false);
     register('projects', async () => store.list());
+    register('setRepositories',async(pid,rows)=>{
+        const p=store.project(pid),checked=parseAssociatedRepositories(rows,p.repo);
+        const nextRepos=projectRepositories({...p,repositories:checked}),removed=projectRepositories(p).filter(repo=>!nextRepos.includes(repo));
+        const w=await workspaces.load(pid);
+        for(const repo of removed){
+            const prefix='source:repo:'+encodeURIComponent(repo)+':';
+            const used=w.items.some(i=>i.references?.some(r=>r.route.startsWith(prefix)))||[...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route.startsWith(prefix))||await workspaces.historicalReference(pid,prefix,true);
+            if(used)throw Error('仓库仍被研究或工作引用，请保留关联：'+repo);
+        }
+        const choice=await dialog.showMessageBox(win!,{type:'question',message:'保存项目关联仓库？',detail:checked.map(r=>r.name+' · '+r.repo+(r.branch?' / '+r.branch:'')).join('\n')||'不额外关联仓库。',buttons:['取消','保存关联'],defaultId:0,cancelId:0});
+        return choice.response===1?store.setRepositories(pid,checked):store.list();
+    });
+    register('repositoryHead',async(pid,repo,branch)=>{
+        const p=store.project(pid);if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');
+        return head(repo.toLowerCase(),branch);
+    },false);
     register('setRemoteSources',async(pid,engines,receipts)=>store.setRemoteSources(pid,engines,receipts));
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));
     const engineeringDrafts=new Map<string,{token:string;root:string;eid?:string}>();

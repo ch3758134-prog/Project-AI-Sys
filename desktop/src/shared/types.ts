@@ -17,6 +17,7 @@ export type Engineering = {
     repo: string;
 };
 export type Project = {
+    repositories?:import('./associated-repositories.ts').AssociatedRepository[];
     id: string;
     name: string;
     repo: string;
@@ -151,6 +152,8 @@ export interface Bridge {
     observeText(pid:string,input:import('./observed-text.ts').ObservedText):Promise<void>;
     readAsset(pid: string, sha: string, path: string, repo?:string): Promise<ReadAsset>;
     assetTree(pid:string,sha:string,repo?:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
+    setRepositories(pid:string,repositories:import('./associated-repositories.ts').AssociatedRepository[]):Promise<Project[]>;
+    repositoryHead(pid:string,repo:string,branch:string):Promise<string>;
     setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
     remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>;
     remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>;

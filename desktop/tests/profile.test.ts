@@ -77,3 +77,12 @@ test('a partially copied identical snapshot can be recovered without repeating o
     assert.equal(prepareProfile(root).migrated,true);
     assert.equal(prepareProfile(root).migrated,false);
 });
+
+test('additional repository associations are optional, validated and preserve existing profiles',()=>{
+ const rows=[{repo:'owner/research',name:'研究成果',branch:'research'}];
+ assert.doesNotThrow(()=>parseRegistry([record]));
+ assert.doesNotThrow(()=>parseRegistry([{...record,repositories:rows}]));
+ assert.throws(()=>parseRegistry([{...record,repositories:[...rows,{...rows[0],repo:'Owner/Research'}]}]));
+ assert.throws(()=>parseRegistry([{...record,repositories:[{repo:'../repo',name:'unsafe',branch:'main'}]}]));
+ assert.throws(()=>parseRegistry([{...record,repositories:[{repo:'a/b',name:'duplicate management',branch:''}]}]));
+});

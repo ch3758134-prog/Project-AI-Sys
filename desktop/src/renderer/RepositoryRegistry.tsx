@@ -1,0 +1,22 @@
+import {useState} from 'react';
+import type {Project} from '../shared/types.ts';
+import type {AssociatedRepository} from '../shared/associated-repositories.ts';
+import {repositoryName,BranchChoice,useBranches} from './ResourcePicker';
+
+export function RepositoryRegistry({project,changed,openVersion,openLocal,associate}:{project:Project;changed:(p:Project[])=>void;openVersion:(repo:string,sha:string)=>void;openLocal:(id:string)=>void;associate:()=>void}){
+ const api=window.pais;
+ const [draft,setDraft]=useState<AssociatedRepository|null>(null),[oldRepo,setOldRepo]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const rows=project.repositories||[];
+ const repo=draft?repositoryName(draft.repo):'';
+ const branches=useBranches(repo);
+ function edit(r?:AssociatedRepository){setError('');setOldRepo(r?.repo||'');setDraft(r?{...r}:{repo:'',name:'',branch:''});}
+ async function save(list:AssociatedRepository[]){setBusy(true);setError('');try{changed(await api.setRepositories(project.id,list));setDraft(null);}catch(e){setError(String(e));}finally{setBusy(false);}}
+ async function browse(repo:string,branch:string){setBusy(true);setError('');try{openVersion(repo,await api.repositoryHead(project.id,repo,branch));}catch(e){setError(String(e));}finally{setBusy(false);}}
+ const visible=[...(project.repo?[{repo:project.repo,name:'项目管理仓库',branch:project.managementRef,management:true}]:[]),...rows.map(r=>({...r,management:false})),...project.engines.filter(e=>e.repo&&e.repo.toLowerCase()!==project.repo.toLowerCase()&&!rows.some(r=>r.repo.toLowerCase()===e.repo.toLowerCase())).filter((e,i,all)=>all.findIndex(a=>a.repo.toLowerCase()===e.repo.toLowerCase())===i).map(e=>({repo:e.repo,name:e.name,branch:'',management:false}))];
+ return <div className="v6-content repository-registry"><div className="v6-heading"><h1>项目仓库</h1><div className="v6-links"><button disabled={busy} onClick={()=>edit()}>＋ 关联仓库</button><button disabled={busy} onClick={associate}>关联本地目录</button></div></div>
+ {error&&<p className="inline-error">{error}</p>}
+ {visible.map(r=><section className="v6-section" key={r.repo.toLowerCase()}><div className="v6-section-head"><h3>{r.name}</h3><div className="v6-links"><button disabled={busy} onClick={()=>void api.openLink('https://github.com/'+r.repo).catch(e=>setError(String(e)))}>打开 GitHub ↗</button>{r.branch&&<button disabled={busy} onClick={()=>void browse(r.repo,r.branch)}>读取分支版本</button>}{!r.management&&<button disabled={busy} onClick={()=>edit(r)}>设置</button>}{!r.management&&rows.some(x=>x.repo===r.repo)&&<button disabled={busy} onClick={()=>void save(rows.filter(x=>x.repo!==r.repo))}>解除远端关联</button>}</div></div><p className="repo-registry-path">{r.repo}{r.branch?' · '+r.branch:''}</p>{project.engines.filter(e=>e.repo.toLowerCase()===r.repo.toLowerCase()).map(e=><div className="v6-line" key={e.id}><button onClick={()=>openLocal(e.id)}>{e.name} · 本地版本 ›</button><small title={e.root}>{e.root}</small></div>)}{!project.engines.some(e=>e.repo.toLowerCase()===r.repo.toLowerCase())&&<small>尚未关联本地工作目录</small>}</section>)}
+ {!visible.length&&<p className="muted">关联已有 GitHub 仓库，或选择本地 Git 工作目录。</p>}
+ {draft&&<div className="overlay"><form className="modal" onSubmit={e=>{e.preventDefault();void save([...rows.filter(r=>r.repo!==oldRepo),{...draft,repo,name:draft.name.trim()||repo}]);}}><h2>关联仓库</h2><label>GitHub 仓库<input value={draft.repo} onChange={e=>setDraft({...draft,repo:e.target.value,branch:''})} required placeholder="owner/repository 或仓库地址"/></label><label>显示名称<input value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder="默认使用仓库名称"/></label><BranchChoice label="常用分支（可选）" value={draft.branch} branches={branches.result} change={branch=>setDraft({...draft,branch})}/>{branches.busy&&<small>正在读取分支…</small>}{branches.error&&<small>无法取得分支，仍可保存仓库关联。<button type="button" onClick={branches.retry}>重试</button></small>}<div className="actions"><button type="button" disabled={busy} onClick={()=>setDraft(null)}>取消</button><button className="primary" disabled={busy||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)}>保存</button></div></form></div>}
+ </div>;
+}
