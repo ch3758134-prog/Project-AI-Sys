@@ -19,7 +19,7 @@ import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat,assetLimit,projectRepositories,parseFixedAssetRoute } from '../shared/asset-format.ts';
 import {localCommittedAsset,localCommittedTree} from './local-git-asset.ts';
-import {parseAssociatedRepositories} from '../shared/associated-repositories.ts';
+import {parseAssociatedRepositories,referencesRepository} from '../shared/associated-repositories.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
@@ -277,7 +277,7 @@ async function init() {
         const w=await workspaces.load(pid);
         for(const repo of removed){
             const prefix='source:repo:'+encodeURIComponent(repo)+':';
-            const used=w.items.some(i=>i.references?.some(r=>r.route.startsWith(prefix)))||[...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route.startsWith(prefix))||await workspaces.historicalReference(pid,prefix,true);
+            const used=referencesRepository(repo,w.projectView?.value,w.items.map(i=>i.source))||w.items.some(i=>i.references?.some(r=>r.route.startsWith(prefix)))||[...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route.startsWith(prefix))||await workspaces.historicalReference(pid,prefix,true);
             if(used)throw Error('仓库仍被研究或工作引用，请保留关联：'+repo);
         }
         const choice=await dialog.showMessageBox(win!,{type:'question',message:'保存项目关联仓库？',detail:checked.map(r=>r.name+' · '+r.repo+(r.branch?' / '+r.branch:'')).join('\n')||'不额外关联仓库。',buttons:['取消','保存关联'],defaultId:0,cancelId:0});
@@ -319,7 +319,7 @@ async function init() {
         engineeringDrafts.delete(pid);
         return {projects,engineeringId:id};
     });
-    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid);if((await workspaces.load(pid)).items.some(i=>i.references?.some(r=>r.route.startsWith('engine-file:'+eid+':')))||await workspaces.historicalReference(pid,'engine-file:'+eid+':',true))throw Error('工程仍被研究笔记或其历史版本引用，请保留工程关联'); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
+    register('removeAssociation', async (pid, eid) => { const m = store.engineering(pid, eid),w=await workspaces.load(pid),prefix='engine-file:'+eid+':';if(w.items.some(i=>i.references?.some(r=>r.route.startsWith(prefix)))||[...(w.workLinks||[]),...(w.pendingWorkLinks||[])].some(l=>l.route.startsWith(prefix))||await workspaces.historicalReference(pid,prefix,true))throw Error('本地目录仍被研究、工作或历史记录引用，请保留关联'); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '仅移除工程关联？', detail: m.root + '\n不会删除或修改任何文件。', buttons: ['取消', '移除关联'], defaultId: 0, cancelId: 0 }); return choice.response === 1 ? store.remove(pid, eid) : store.list(); });
     register('tree', async (pid, eid, relative) => tree(store.engineering(pid, eid).root, relative));
     register('read', async (pid, eid, file, version) => { if (!['working', 'head', 'candidate'].includes(version))
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });

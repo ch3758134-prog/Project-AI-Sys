@@ -22,8 +22,7 @@ function readFile(file:string):Buffer {
 export function parseRegistry(raw:unknown):Registry {
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.id!=='string'||!projectId.test(p.id)||typeof p.name!=='string'||typeof p.repo!=='string'||typeof p.managementRef!=='string'||typeof p.index!=='string'||!Array.isArray(p.engines)||!Array.isArray(p.remoteEngines)||!Array.isArray(p.receipts))||new Set(raw.map(p=>p.id)).size!==raw.length)
         throw Error('项目登记文件无效，保留原数据');
-    for(const p of raw)parseAssociatedRepositories(p.repositories,p.repo);
-    return raw as Registry;
+    return raw.map(p=>p.repositories===undefined?p:{...p,repositories:parseAssociatedRepositories(p.repositories,p.repo)}) as Registry;
 }
 function readRegistry(file:string):Registry|undefined {
     return exists(file)?parseRegistry(JSON.parse(readFile(file).toString('utf8'))):undefined;

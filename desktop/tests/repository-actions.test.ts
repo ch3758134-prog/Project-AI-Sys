@@ -52,3 +52,25 @@ test('remote operation preparation fixes the destination and refspec without per
  await assert.rejects(prepareRepositoryAction(root,expected,{kind:'push',name:'main',target:v.head!},'example/research'));
  await run('remote','set-url','--push','origin','https://github.com/other/research.git');await assert.rejects(prepareRepositoryAction(root,expected,{kind:'push',name:'trunk',target:v.head!},'example/research'),/不一致/);
 });
+
+test('batch stage and unstage preserve literal paths, working files and unrelated staged changes',async t=>{
+ const {root,run,act}=await fixture(t);
+ const names=['研究 空格.md','[draft].md','-data.md','keep.md'];
+ for(const name of names)await fs.writeFile(path.join(root,name),name+'\n');
+ await act({kind:'stageMany',paths:names.slice(0,3)});
+ await act({kind:'unstageMany',paths:names.slice(0,2)});
+ let v=await repositoryView(root);
+ assert.deepEqual(v.changes.filter(c=>c.index==='A').map(c=>c.path),['-data.md']);
+ await act({kind:'stageMany',paths:names.filter(n=>n!=='-data.md')});
+ await act({kind:'commit',message:'initial batch'});
+ for(const name of names)await fs.writeFile(path.join(root,name),'modified '+name+'\n');
+ await act({kind:'stageMany',paths:names});
+ await act({kind:'unstageMany',paths:names.slice(0,3)});
+ v=await repositoryView(root);
+ assert.deepEqual(v.changes.filter(c=>c.index==='M').map(c=>c.path),['keep.md']);
+ assert.equal(await fs.readFile(path.join(root,names[0]),'utf8'),'modified '+names[0]+'\n');
+ assert.equal((await run('show',':'+names[0])).toString(),names[0]+'\n');
+ await assert.rejects(act({kind:'stageMany',paths:[names[0],'../escape']}));
+ await assert.rejects(act({kind:'stageMany',paths:[names[0],names[0]]}));
+ assert.deepEqual((await repositoryView(root)).changes.filter(c=>c.index==='M').map(c=>c.path),['keep.md']);
+});

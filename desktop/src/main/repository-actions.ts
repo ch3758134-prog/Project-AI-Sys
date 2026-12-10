@@ -2,6 +2,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import os from 'node:os';
 import {git,verifyRoot,originRepo,validRepo} from './git.ts';
 import {validateRelative} from './files.ts';
 import {repositoryView} from './repository.ts';
@@ -48,7 +49,7 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
  if(!expected||v.head!==expected.head||v.branch!==expected.branch||v.indexToken!==expected.indexToken)throw Error('仓库版本或暂存区已变化，请刷新后重试。');
  if(!action||typeof action!=='object')throw Error('无效 Git 操作');
  await checkIdle(root);
- let args:string[],description:string;
+ let args:string[],description:string,paths:string[]|undefined;
  switch(action.kind){
   case 'stage':case 'unstage':{
    validateRelative(action.path);
@@ -61,6 +62,21 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
     if(c.index===' '||c.index==='?')throw Error('文件未暂存');
     args=v.head?['restore','--staged','--',action.path]:['rm','--cached','--',action.path];description='仅取消暂存，不修改工作文件：'+action.path;
    }break;
+  }
+  case 'stageMany':case 'unstageMany':{
+   if(!Array.isArray(action.paths)||!action.paths.length||action.paths.length>10000)throw Error('批量文件数量无效');
+   paths=[...new Set(action.paths)];
+   if(paths.length!==action.paths.length)throw Error('重复的文件路径');
+   const changes=new Map(v.changes.map(c=>[c.path,c]));
+   for(const file of paths){
+    validateRelative(file);
+    const c=changes.get(file);
+    if(!c|| (action.kind==='stageMany'?c.working===' ':c.index===' '||c.index==='?'))throw Error('文件状态已变化，请刷新：'+file);
+   }
+   if(Buffer.byteLength(paths.join('\0'),'utf8')>4*1024*1024)throw Error('所选路径过多，请分批处理');
+   args=action.kind==='stageMany'?['add']:v.head?['restore','--staged']:['rm','--cached'];
+   description=(action.kind==='stageMany'?'暂存所选文件的当前内容':'取消所选文件暂存，保留工作文件')+' · '+paths.length+' 项\n'+paths.slice(0,12).join('\n')+(paths.length>12?'\n…其余 '+(paths.length-12)+' 项':'');
+   break;
   }
   case 'commit':{
    if(!v.branch)throw Error('请先切换到本地分支');
@@ -106,10 +122,17 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
   }
   default:throw Error('未知 Git 操作');
  }
- return {root,args,description};
+ return {root,args,description,paths};
 }
 export async function executeRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction,registeredRepo=''):Promise<RepositoryView>{
  const prepared=await prepareRepositoryAction(directory,expected,action,registeredRepo);
- await runNativeGit(prepared.root,prepared.args);
+ if(prepared.paths){
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-pathspec-'));
+  try{
+   const file=path.join(dir,'paths');
+   await fs.writeFile(file,prepared.paths.join('\0')+'\0',{flag:'wx'});
+   await runNativeGit(prepared.root,[...prepared.args,'--pathspec-from-file='+file,'--pathspec-file-nul']);
+  }finally{await fs.rm(dir,{recursive:true,force:true});}
+ }else await runNativeGit(prepared.root,prepared.args);
  return repositoryView(prepared.root);
 }

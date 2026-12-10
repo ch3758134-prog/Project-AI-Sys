@@ -17,3 +17,13 @@ export function preserveRepositoryAssociation(rows:readonly AssociatedRepository
  if(!key||key===managementRepo.toLowerCase()||old.some(r=>r.repo===key))return old;
  return parseAssociatedRepositories([...old,{repo:key,name,branch:''}],managementRepo);
 }
+
+/** An explicitly referenced GitHub repository is still in use, even when its format is not previewable. */
+export function referencesRepository(repo:string,view:{sources:readonly {url?:string}[];basis:readonly {repo?:string}[]}|undefined,urls:readonly (string|undefined)[]=[]):boolean{
+ const key=repo.toLowerCase();
+ if(view?.basis.some(b=>b.repo?.toLowerCase()===key))return true;
+ return [...(view?.sources.map(s=>s.url)||[]),...urls].some(url=>{
+  if(!url)return false;
+  try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)&&u.hostname.toLowerCase()==='github.com'&&u.pathname.split('/').slice(1,3).map(decodeURIComponent).join('/').toLowerCase()===key;}catch{return false;}
+ });
+}
