@@ -11,11 +11,13 @@ export type ViewAction = {
     id: string; title: string; topic: string; reason: string;
     actor: '研发' | '负责人'; kind: '研究' | '实施' | '审查' | '验证' | '决定' | '资料'; evidence: string[];
 };
+/** Explicit major outputs are a view of actual sources, never an acceptance ledger. */
+export type ViewOutput = {id:string;title:string;description:string;sources:string[]};
 export type ViewChange = { title: string; detail: string; evidence: string[] };
 export type ProjectView = {
     schema: typeof projectViewSchema; project: string; repo: string; managementRef: string;
     asOf: string; goal: string; summary: string; basis: ViewBasis[];
-    sources: ViewSource[]; topics: ViewTopic[]; actions: ViewAction[]; changes: ViewChange[];
+    sources: ViewSource[]; topics: ViewTopic[]; actions: ViewAction[]; changes: ViewChange[]; outputs?:ViewOutput[];
 };
 export type StoredProjectView = { value: ProjectView; origin: 'archive' | 'remote' | 'local' };
 export type ViewScope = { name: string; repo: string; managementRef: string };
@@ -83,7 +85,9 @@ export function parseProjectView(input: unknown, scope: ViewScope): ProjectView 
     });
     unique(actions, 'actions');
     const changes = arr(v.changes, 'changes', 100).map(x => { const r = record(x); return { title: str(r.title, 'title', 250), detail: str(r.detail, 'detail'), evidence: evidence(r.evidence) }; });
-    return { schema: projectViewSchema, project, repo, managementRef, asOf, goal: str(v.goal, 'goal'), summary: str(v.summary, 'summary'), basis, sources, topics, actions, changes };
+    const outputs:ViewOutput[]|undefined=v.outputs===undefined?undefined:arr(v.outputs,'outputs',200).map(x=>{const r=record(x);return {id:identifier(r.id),title:str(r.title,'output.title',200),description:str(r.description,'output.description',4000,true),sources:evidence(r.sources)};});
+    if(outputs)unique(outputs,'outputs');
+    return { schema: projectViewSchema, project, repo, managementRef, asOf, goal: str(v.goal, 'goal'), summary: str(v.summary, 'summary'), basis, sources, topics, actions, changes, ...(outputs===undefined?{}:{outputs}) };
 }
 /** 只有真正观测到的 ref 才参与比较；未读取不当成一致。 */
 export function compareBasis(view: ProjectView, observed: Readonly<Record<string, string>>): { changed: string[]; unknown: string[] } {

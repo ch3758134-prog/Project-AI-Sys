@@ -36,3 +36,8 @@ test('space root and document share a navigation mode, without mixing unrelated 
  assert.equal(resumeSpace('files',saved,()=>false,doc),undefined);
  assert.equal(spaceHome.resources,'resources');
 });
+
+test('native Git workspace is independent of document and management routing',()=>{
+ assert.equal(sidebarFor('git',false),'git');assert.equal(spaceHome.git,'git');assert.equal(sidebarFor('engine-file:e:README.md',true),'files');
+ const saved={route:'git',scope:''};assert.equal(resumeSpace('git',saved,()=>true,()=>false),saved);assert.equal(resumeSpace('project',saved,()=>true,()=>false),undefined);
+});

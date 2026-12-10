@@ -76,3 +76,12 @@ test('local non-Git project can use existing local knowledge as evidence, no web
     assert.ok((await w.installView('p',scope(v),v,'local')).projectView);
     await assert.rejects(w.remove('p',data.items[0].id));
 });
+
+test('major outputs are optional and use explicit existing sources for any project type',()=>{
+ for(const original of catalog){const v=structuredClone(original);assert.equal(parseProjectView(v,scope(v)).outputs,undefined);
+  v.outputs=[{id:'main-output',title:'主要产出',description:'依据现有原件',sources:[v.sources[0].id]}];
+  assert.deepEqual(parseProjectView(v,scope(v)).outputs,v.outputs);
+  v.outputs[0].sources=['missing'];assert.throws(()=>parseProjectView(v,scope(v)));
+  v.outputs[0].sources=[v.sources[0].id];v.outputs.push(v.outputs[0]);assert.throws(()=>parseProjectView(v,scope(v)));
+ }
+});
