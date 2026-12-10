@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {cOutline,navigationOutline} from '../shared/file-outline.ts';
+import {cOutline} from '../shared/file-outline.ts';
 import type {FileSymbol} from '../shared/file-outline.ts';
 let modelSequence=0;
 import * as monaco from 'monaco-editor';
@@ -85,11 +85,13 @@ export function CodeView({ source, before, line, identity, onExcerpt,jump,onLoca
     useEffect(()=>{let live=true;setSymbols([]);setOutlineStatus('');setOutlineLoading(false);if(!outline||before)return;
       if(cFamily){const result=cOutline(source.text);setSymbols(result.symbols);setOutlineStatus('C 文件结构候选'+(result.limited?' · 达到上限':''));return;}
       if(!jsFamily)return;
-      const model=editorRef.current?.getModel();if(!model)return;setOutlineStatus('读取文件符号…');setOutlineLoading(true);
-      void (async()=>{const get=lang==='typescript'?await monaco.languages.typescript.getTypeScriptWorker():await monaco.languages.typescript.getJavaScriptWorker();const worker=await get(model.uri);const tree=await worker.getNavigationTree(model.uri.toString());if(!live||model.isDisposed())return;
-        const result=navigationOutline(tree,offset=>model.getPositionAt(offset).lineNumber,model.getValueLength());
-        setSymbols(result.symbols);setOutlineStatus('文件符号'+(result.limited?' · 达到上限':''));
-      })().catch(e=>{if(live)setOutlineStatus('符号读取失败：'+String(e));}).finally(()=>{if(live)setOutlineLoading(false);});return()=>{live=false;};
+      setOutlineStatus('读取文件结构…');setOutlineLoading(true);
+      void import('../shared/script-outline.ts').then(({scriptOutline})=>{
+        if(!live)return;
+        const result=scriptOutline(source.text,source.path);
+        setSymbols(result.symbols);setOutlineStatus('文件结构'+(result.limited?' · 达到上限':''));
+      }).catch(e=>{if(live)setOutlineStatus('文件结构读取失败：'+String(e));}).finally(()=>{if(live)setOutlineLoading(false);});
+      return()=>{live=false;};
     },[outline,source,before,identity,lang,cFamily,jsFamily]);
     function goSymbol(line:number){const e=editorRef.current;if(!e)return;e.setPosition({lineNumber:line,column:1});e.revealLineInCenter(line);e.focus();}
     return <div className="asset-reader code-reader"><div className="code-reading-body">{outline&&!before&&(cFamily||jsFamily)&&<aside className="code-outline"><div className="explorer-search"><input placeholder="筛选文件符号" value={symbolQuery} onChange={e=>setSymbolQuery(e.target.value)}/><button onClick={()=>setOutline(false)}>×</button></div><small>{outlineStatus}</small><div className="code-outline-list">{symbols.filter(s=>(s.name+' '+s.kind).toLocaleLowerCase().includes(symbolQuery.trim().toLocaleLowerCase())).map((s,i)=><button key={i} title={s.kind+' · 第 '+s.line+' 行'} onClick={()=>goSymbol(s.line)}><strong>{s.name}</strong><small>{s.kind} · {s.line}</small></button>)}{!symbols.length&&!outlineLoading&&<p className="v6-muted">没有可展示的文件符号</p>}</div></aside>}<div className="code-host" ref={host}/></div>{!before&&<div className="code-status"><span>Ln {cursor.line}, Col {cursor.column}</span><span>{source.encoding} · {source.eol}</span><span className="grow"/>{(cFamily||jsFamily)&&<button className={outline?'chosen':''} onClick={()=>setOutline(v=>!v)}>文件大纲</button>}{onLocate&&<button onClick={()=>onLocate(editorRef.current?.getPosition()?.lineNumber||cursor.line)}>定位正文</button>}<button onClick={()=>{editorRef.current?.focus();void editorRef.current?.getAction('actions.find')?.run();}}>查找</button><button title="缩小代码字号" onClick={()=>setFont(v=>Math.max(11,v-1))}>A−</button><span>{font}px</span><button title="放大代码字号" onClick={()=>setFont(v=>Math.min(26,v+1))}>A+</button><button className={wrap?'chosen':''} onClick={()=>setWrap(v=>!v)}>换行</button><button className={mini?'chosen':''} onClick={()=>setMini(v=>!v)}>缩略图</button>{onExcerpt&&<button disabled={!selected} onMouseDown={e=>e.preventDefault()} onClick={()=>selected&&onExcerpt(selected.quote,selected.location)}>摘录笔记</button>}<span>只读</span></div>}</div>;
