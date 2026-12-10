@@ -26,6 +26,7 @@ import {ObservedStore} from './observed-store.ts';
 import {parseObservedText} from '../shared/observed-text.ts';
 import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
+import {repositoryView,repositoryHistory,repositoryDiff,repositoryPatch} from './repository.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
 import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
 import {randomUUID} from 'node:crypto';
@@ -294,6 +295,10 @@ async function init() {
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });
     register('discoverSkills',async(pid,eid)=>discoverSkills(store.engineering(pid,eid).root),false);
     register('search',async(pid,eid,query)=>searchEngineering(store.engineering(pid,eid).root,query),false);
+    register('repositoryView',async(pid,eid)=>repositoryView(store.engineering(pid,eid).root),false);
+    register('repositoryHistory',async(pid,eid,sha,offset)=>repositoryHistory(store.engineering(pid,eid).root,sha,offset),false);
+    register('repositoryDiff',async(pid,eid,target)=>repositoryDiff(store.engineering(pid,eid).root,target),false);
+    register('repositoryPatch',async(pid,eid,target,file)=>repositoryPatch(store.engineering(pid,eid).root,target,file),false);
     register('gitState', async (pid, eid) => state(store.engineering(pid, eid)));
     register('changes', async (pid, eid, target) => { if (!['working', 'candidate'].includes(target))
         throw new Error('未知比较类型'); return comparison(store.engineering(pid, eid), target); });

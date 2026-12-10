@@ -163,6 +163,10 @@ export interface Bridge {
     read(pid: string, eid: string, path: string, version: 'working' | 'head' | 'candidate'): Promise<Source>;
     discoverSkills(pid:string,eid:string):Promise<import('./skill-discovery.ts').SkillDiscovery>;
     search(pid: string, eid: string, query: string): Promise<import('../main/engineering-search.ts').EngineeringSearch>;
+    repositoryView(pid:string,eid:string):Promise<import('./repository.ts').RepositoryView>;
+    repositoryHistory(pid:string,eid:string,sha:string,offset:number):Promise<import('./repository.ts').RepositoryHistory>;
+    repositoryDiff(pid:string,eid:string,target:import('./repository.ts').RepositoryDiffTarget):Promise<import('./repository.ts').RepositoryDiff>;
+    repositoryPatch(pid:string,eid:string,target:import('./repository.ts').RepositoryDiffTarget,file:string):Promise<string>;
     gitState(pid: string, eid: string): Promise<GitState>;
     changes(pid: string, eid: string, target: 'working' | 'candidate'): Promise<Comparison>;
     fetch(pid: string, eid: string): Promise<GitState>;

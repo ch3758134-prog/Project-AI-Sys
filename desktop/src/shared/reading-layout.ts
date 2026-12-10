@@ -1,6 +1,6 @@
-export type SidebarMode='project'|'files'|'resources';
+export type SidebarMode='project'|'files'|'resources'|'git';
 export function sidebarFor(route:string,isDocument:boolean):SidebarMode{
- return route==='engineering'||route.startsWith('engine-file:')?'files':route==='resources'||isDocument?'resources':'project';
+ return route==='git'?'git':route==='engineering'||route.startsWith('engine-file:')?'files':route==='resources'||isDocument?'resources':'project';
 }
 export function rememberTab(tabs:readonly string[],route:string,limit=30):string[]{
  if(tabs.includes(route))return [...tabs];
@@ -15,7 +15,7 @@ export function nextAfterClose(tabs:readonly string[],route:string):string|undef
 }
 export function paneRatio(value:number):number{return Number.isFinite(value)?Math.min(75,Math.max(25,value)):50;}
 
-export const spaceHome:Record<SidebarMode,string>={project:'home',files:'engineering',resources:'resources'};
+export const spaceHome:Record<SidebarMode,string>={project:'home',files:'engineering',resources:'resources',git:'git'};
 export function spaceTabs(tabs:readonly string[],mode:SidebarMode,isDocument:(route:string)=>boolean):string[]{
  return tabs.filter(r=>sidebarFor(r,isDocument(r))===mode);
 }

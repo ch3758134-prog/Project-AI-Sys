@@ -1,0 +1,72 @@
+import {git,verifyRoot,parseChanges} from './git.ts';
+import {validateRelative} from './files.ts';
+import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff} from '../shared/repository.ts';
+
+const shaPattern=/^[a-f0-9]{40}$/;
+const run=(root:string,args:string[],limit=8*1024*1024)=>git(root,['--no-replace-objects',...args],limit);
+const text=async(root:string,args:string[]) => (await run(root,args)).toString('utf8').trimEnd();
+async function commit(root:string,sha:string){
+ if(typeof sha!=='string'||!shaPattern.test(sha))throw Error('请选择确切的 Git 提交');
+ const actual=await text(root,['rev-parse','--verify',sha+'^{commit}']);
+ if(actual!==sha)throw Error('不是确切的提交对象');
+ return sha;
+}
+export async function repositoryView(directory:string):Promise<RepositoryView>{
+ const root=await verifyRoot(directory);
+ const head=await text(root,['rev-parse','--verify','HEAD']).catch(()=>null);
+ if(head!==null&&!shaPattern.test(head))throw Error('不支持的 Git 对象格式');
+ const branch=await text(root,['symbolic-ref','--quiet','--short','HEAD']).catch(()=>'');
+ const raw=await text(root,['for-each-ref','--count=301','--sort=refname','--format=%(refname)%00%(objecttype)%00%(objectname)%00%(*objecttype)%00%(*objectname)%00%(symref)','refs/heads','refs/remotes','refs/tags']);
+ const rows=raw?raw.split('\n'):[];
+ const refs:RepositoryRef[]=[];
+ for(const row of rows.slice(0,300)){
+  const [name,type,object,peeledType,peeled,symref]=row.split('\0');
+  if(symref)continue;
+  const sha=type==='commit'?object:peeledType==='commit'?peeled:'';
+  if(!shaPattern.test(sha))continue;
+  const kind=name.startsWith('refs/heads/')?'branch':name.startsWith('refs/remotes/')?'remote':'tag';
+  refs.push({name,sha,kind});
+ }
+ const rawStatus=(await run(root,['status','--porcelain=v1','-z','--no-renames','--untracked-files=all','--ignore-submodules=none'])).toString('utf8');
+ const fields=rawStatus.split('\0');if(fields.pop()!=='')throw Error('Git 状态输出不完整');
+ const changes=fields.map(row=>{if(row.length<4||row[2]!==' ')throw Error('Git 状态格式无效');return {index:row[0],working:row[1],path:row.slice(3)};});
+ return {head,branch,refs,refsLimited:rows.length>300,changes,observedAt:new Date().toISOString()};
+}
+export async function repositoryHistory(directory:string,sha:string,offset=0):Promise<RepositoryHistory>{
+ const root=await verifyRoot(directory);await commit(root,sha);
+ if(!Number.isSafeInteger(offset)||offset<0||offset>100000)throw Error('历史分页范围无效');
+ const raw=(await run(root,['log','-101','--skip='+offset,'--format=%H%x00%P%x00%an%x00%aI%x00%s','-z',sha,'--'])).toString('utf8');
+ const fields=raw.split('\0');if(fields.pop()!==''||fields.length%5)throw Error('Git 历史输出不完整');
+ const commits:RepositoryCommit[]=[];
+ for(let i=0;i<fields.length;i+=5){
+  const [hash,parents,author,date,subject]=fields.slice(i,i+5);
+  if(!shaPattern.test(hash)||parents&&parents.split(' ').some(p=>!shaPattern.test(p)))throw Error('Git 历史格式无效');
+  commits.push({sha:hash,parents:parents?parents.split(' '):[],author,date,subject});
+ }
+ return {commits:commits.slice(0,100),more:commits.length>100};
+}
+async function diffArgs(root:string,target:RepositoryDiffTarget,patch:boolean,file?:string):Promise<string[]>{
+ if(!target||!['commits','staged','working'].includes(target.kind))throw Error('无效比较范围');
+ const common=['--no-ext-diff','--no-textconv','--no-renames','--no-color',...(patch?['--patch','--no-prefix']:['--name-status','-z'])];
+ const files=file===undefined?[]:[file];
+ if(file!==undefined)validateRelative(file);
+ if(target.kind==='commits'){
+  await commit(root,target.target);
+  if(target.base===null){
+   const parents=await text(root,['rev-list','--parents','-n','1',target.target,'--']);
+   if(parents!==target.target)throw Error('仅根提交可以与空树比较');
+   return ['diff-tree','--root','--no-commit-id','-r',...common,target.target,'--',...files];
+  }
+  await commit(root,target.base);
+  return ['diff',...common,target.base,target.target,'--',...files];
+ }
+ return ['diff',...common,...(target.kind==='staged'?['--cached']:[]),'--',...files];
+}
+export async function repositoryDiff(directory:string,target:RepositoryDiffTarget):Promise<RepositoryDiff>{
+ const root=await verifyRoot(directory),args=await diffArgs(root,target,false);
+ return {target,files:parseChanges(await run(root,args)).map(({status,path})=>({status,path}))};
+}
+export async function repositoryPatch(directory:string,target:RepositoryDiffTarget,file:string):Promise<string>{
+ const root=await verifyRoot(directory),args=await diffArgs(root,target,true,file);
+ return (await run(root,args,2*1024*1024)).toString('utf8');
+}
