@@ -7,4 +7,4 @@ export type RepositoryHistory={commits:RepositoryCommit[];more:boolean};
 export type RepositoryDiffTarget={kind:'commits';base:string|null;target:string}|{kind:'staged'|'working'};
 export type RepositoryDiff={target:RepositoryDiffTarget;files:{status:string;path:string}[]};
 export type RepositoryExpectation=Pick<RepositoryView,'head'|'branch'|'indexToken'>;
-export type RepositoryAction={kind:'stage'|'unstage';path:string}|{kind:'commit';message:string}|{kind:'branch'|'tag'|'switch';name:string;target:string};
+export type RepositoryAction={kind:'stage'|'unstage';path:string}|{kind:'commit';message:string}|{kind:'branch'|'tag'|'switch';name:string;target:string}|{kind:'fetch'}|{kind:'fastForward';name:string;target:string}|{kind:'push';name:string;target:string};

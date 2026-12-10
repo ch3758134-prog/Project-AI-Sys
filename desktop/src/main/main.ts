@@ -297,10 +297,12 @@ async function init() {
     register('discoverSkills',async(pid,eid)=>discoverSkills(store.engineering(pid,eid).root),false);
     register('search',async(pid,eid,query)=>searchEngineering(store.engineering(pid,eid).root,query),false);
     register('repositoryAction',async(pid,eid,expected,action)=>{
-        const m=store.engineering(pid,eid),prepared=await prepareRepositoryAction(m.root,expected,action);
+        const m=store.engineering(pid,eid),prepared=await prepareRepositoryAction(m.root,expected,action,m.repo);
         const confirm=await dialog.showMessageBox(win!,{type:'question',message:prepared.description,detail:m.root+'\n'+(expected.branch||'分离 HEAD')+' · '+(expected.head||'尚无提交')+'\n仅对可信本地仓库操作；Git 原生 hooks、过滤器及签名配置可能运行。',buttons:['取消','执行 Git 操作'],defaultId:0,cancelId:0});
         if(confirm.response!==1)return null;
-        return executeRepositoryAction(store.engineering(pid,eid).root,expected,action);
+        const actual=store.engineering(pid,eid);
+        if(actual.root!==m.root||actual.repo!==m.repo)throw Error('关联目录或仓库已变化，请刷新');
+        return executeRepositoryAction(actual.root,expected,action,actual.repo);
     });
     register('repositoryView',async(pid,eid)=>repositoryView(store.engineering(pid,eid).root),false);
     register('repositoryHistory',async(pid,eid,sha,offset)=>repositoryHistory(store.engineering(pid,eid).root,sha,offset),false);

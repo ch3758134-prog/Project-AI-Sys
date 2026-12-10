@@ -2,7 +2,7 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {git,verifyRoot} from './git.ts';
+import {git,verifyRoot,originRepo,validRepo} from './git.ts';
 import {validateRelative} from './files.ts';
 import {repositoryView} from './repository.ts';
 import type {RepositoryAction,RepositoryExpectation,RepositoryView} from '../shared/repository.ts';
@@ -32,7 +32,18 @@ async function validRef(root:string,name:string,kind:'branch'|'tag'){
 async function exactCommit(root:string,target:string){
  if(typeof target!=='string'||!sha.test(target)||await txt(root,['rev-parse','--verify',target+'^{commit}'])!==target)throw Error('请选择确切的提交版本');
 }
-export async function prepareRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction){
+async function checkOrigin(root:string,registeredRepo:string,push=false){
+ if(!validRepo(registeredRepo))throw Error('请先关联或更新 GitHub 仓库信息');
+ const args=['remote','get-url',...(push?['--push']:[]),'--all','origin'];
+ const urls=(await txt(root,args)).split('\n');
+ if(urls.length!==1||originRepo(urls[0]).toLowerCase()!==registeredRepo.toLowerCase())throw Error('origin 与登记的 GitHub 仓库不一致，或配置了多个地址');
+}
+async function checkClean(root:string,v:RepositoryView){
+ if(v.changes.length)throw Error('工作区或暂存区有变化，请先处理；不自动暂存或丢弃。');
+ if((await txt(root,['ls-files','-v','-z'])).split('\0').some(x=>/^[a-zS] /.test(x))||await txt(root,['config','--bool','core.sparseCheckout']).catch(()=>'')==='true')throw Error('特殊索引或稀疏检出请使用原生 Git 工具');
+}
+const network=['-c','protocol.allow=never','-c','protocol.https.allow=always','-c','protocol.ssh.allow=always','-c','http.followRedirects=false'];
+export async function prepareRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction,registeredRepo=''){
  const root=await verifyRoot(directory),v=await repositoryView(root);
  if(!expected||v.head!==expected.head||v.branch!==expected.branch||v.indexToken!==expected.indexToken)throw Error('仓库版本或暂存区已变化，请刷新后重试。');
  if(!action||typeof action!=='object')throw Error('无效 Git 操作');
@@ -65,16 +76,40 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
   case 'switch':{
    const ref=await validRef(root,action.name,'branch');await exactCommit(root,action.target);
    if(await txt(root,['show-ref','--verify','--hash',ref]).catch(()=>'')!==action.target)throw Error('分支版本已变化，请刷新');
-   if(v.changes.length)throw Error('工作区或暂存区有变化，请先处理；不自动暂存或丢弃。');
-   if((await txt(root,['ls-files','-v','-z'])).split('\0').some(x=>/^[a-zS] /.test(x))||await txt(root,['config','--bool','core.sparseCheckout']).catch(()=>'')==='true')throw Error('特殊索引或稀疏检出请使用原生 Git 工具');
+   await checkClean(root,v);
    args=['switch','--no-guess','--no-overwrite-ignore','--no-recurse-submodules','--',action.name];description='切换本地分支：'+action.name+'\n版本：'+action.target;break;
+  }
+  case 'fetch':{
+   await checkOrigin(root,registeredRepo);
+   args=[...network,'fetch','--no-tags','--no-prune','--no-prune-tags','--no-recurse-submodules','--no-auto-maintenance','--no-write-fetch-head','--refmap=','origin','+refs/heads/*:refs/remotes/origin/*'];
+   description='获取 origin 分支：'+registeredRepo+'\n仅更新远端跟踪引用，不合并、不修改工作文件。';break;
+  }
+  case 'fastForward':{
+   await checkOrigin(root,registeredRepo);await checkClean(root,v);
+   if(!v.head||!v.branch)throw Error('请先选择已有提交的本地分支');
+   const expectedRemote=v.tracking?.ref||'origin/'+v.branch;
+   if(expectedRemote!=='origin/'+action.name)throw Error('目标不是当前分支对应的 origin 分支');
+   await validRef(root,action.name,'branch');await exactCommit(root,action.target);
+   if(await txt(root,['show-ref','--verify','--hash','refs/remotes/origin/'+action.name]).catch(()=>'')!==action.target)throw Error('远端跟踪版本已变化，请刷新');
+   if(v.head===action.target)throw Error('已经处于目标版本');
+   if(!await git(root,['merge-base','--is-ancestor',v.head,action.target]).then(()=>true,()=>false))throw Error('历史已分叉或本地领先，需要人工合并或审查');
+   args=['-c','submodule.recurse=false','merge','--ff-only','--no-edit','--no-autostash','--no-overwrite-ignore',action.target];description='快进本地 '+v.branch+' 到 '+expectedRemote+'\n确切版本：'+action.target+'\n使用已经获取的版本，不隐式联网。';break;
+  }
+  case 'push':{
+   await checkOrigin(root,registeredRepo);await checkOrigin(root,registeredRepo,true);
+   if(!v.head||!v.branch||action.target!==v.head)throw Error('当前本地提交已变化或分支无效');
+   const expectedRemote=v.tracking?.ref||'origin/'+v.branch;
+   if(expectedRemote!=='origin/'+action.name)throw Error('目标不是当前分支对应的 origin 分支');
+   const ref=await validRef(root,action.name,'branch');await exactCommit(root,action.target);
+   args=[...network,'push','--porcelain','--no-mirror','--no-force','--no-follow-tags','--recurse-submodules=no','origin',action.target+':'+ref];
+   description='推送确切提交到 GitHub：'+registeredRepo+' / '+action.name+'\n'+action.target+'\n不包含未提交文件，不强推，不推送其他分支或标签。';break;
   }
   default:throw Error('未知 Git 操作');
  }
  return {root,args,description};
 }
-export async function executeRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction):Promise<RepositoryView>{
- const prepared=await prepareRepositoryAction(directory,expected,action);
+export async function executeRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction,registeredRepo=''):Promise<RepositoryView>{
+ const prepared=await prepareRepositoryAction(directory,expected,action,registeredRepo);
  await native(prepared.root,prepared.args);
  return repositoryView(prepared.root);
 }

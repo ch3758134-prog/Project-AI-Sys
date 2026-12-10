@@ -31,3 +31,9 @@ D1 Git 是共用基础设施，非候选专用工具；D2 原生版本与业务�
 5. 同一准确候选 Windows 全构建、全测、综合验收；负责人接受后才发行。
 
 已实测证据：新 repository.ts 与 repository.test.ts 的首个提交 Git Blob 分别为 7b31c05d77e6644a0357a0ffb1c059add949e059 和 1744db650e5ece93e99ffed7b6474d413da8ad04；Linux Node 22.16、Git 2.47.3 使用真实临时仓库及从原有 helper 抽取的实际 Git CLI 函数执行 2/2 通过（非整仓测试）。本轮后续更改需重新验证。当前环境 GitHub 下载 DNS 不可用；完整依赖、TypeScript/Electron/Windows UI、实际网络及所有项目场景未完成。不得宣布 R0–R6 全部关闭或 C4 接受；以真实执行结果继续收敛。对应 W02/W06/W08/W09/W10/W11，原 W/S 合同仍生效。
+
+
+## 后续实施：原生 Git 写操作与同步（2026-12-09）
+在独立 Git 空间内增加暂存、取消暂存、提交已暂存内容、创建分支/标签、安全切换本地分支及 origin 获取、快进更新、推送确切提交。写操作须由用户触发主进程原生确认，对照工作目录、HEAD、分支和 index 内容指纹，在确认后重新检查；不绕过正常 hooks 与签名规则，不自动暂存、强推、重置、清理或合并分叉历史。此机制不能将外部 Git 进程与应用之间的全部竞态消除，实际 Git 锁及命令结果仍是权威。Git 本地状态不代表已实时同步。远端仅支持登记并实际一致的单一 GitHub origin，获取不删跟踪引用、不获取标签、只更新 origin 跟踪分支；快进以已获取 SHA 为目标，推送明确单分支，不自动建立 upstream。复杂冲突、多远端、标签远端同步、分支删除、worktree 操作及无本地克隆的远端管理仍待收敛。没有执行任何实际 GitHub 业务仓库写入。
+
+专项验证：Linux Node 22.16.0、Git 2.47.3，使用原生临时仓库运行 repository.test.ts 及 repository-actions.test.ts，共 7/7；涵盖原生只读、中文研究文稿、暂存与提交、过期 index、分支保护、pre-commit hook 拒绝、真实本地快进以及远端命令预检。使用与现有 git.ts/files.ts 相关函数一致的提取测试环境，非整仓构建。核心 repository-actions.ts Blob 0d7c67c8de0df066c5bbe9bd9ae1c9f0330f4974，repository-actions.test.ts Blob 7b5194ef5458eb230d90c4959cc8be36538297e6；需核对提交实际 SHA。未测试真实网络 Fetch/Push、Windows hooks、签名交互、Electron IPC/渲染及全量回归，均不作为通过。继续按原计划推进多仓库与主要产出，不要求用户分批实机验收。

@@ -31,3 +31,24 @@ test('native commit respects a rejecting pre-commit hook and preserves staged ch
  const {root,run,act}=await fixture(t);const hooks=path.join(root,'.git','hooks');await fs.writeFile(path.join(hooks,'pre-commit'),'#!/bin/sh\nexit 1\n',{mode:0o755});await run('config','core.hooksPath',hooks);
  await fs.writeFile(path.join(root,'x'),'x');await act({kind:'stage',path:'x'});await assert.rejects(act({kind:'commit',message:'must reject'}));const v=await repositoryView(root);assert.equal(v.head,null);assert.equal(v.changes[0].index,'A');
 });
+
+test('origin synchronization is explicit, fast-forward uses a pinned tracking ref and never overwrites divergence',async t=>{
+ const {root,run,act}=await fixture(t);await run('remote','add','origin','https://github.com/example/research.git');
+ await fs.writeFile(path.join(root,'a'),'first');await act({kind:'stage',path:'a'});const first=(await act({kind:'commit',message:'first'})).head!;
+ await act({kind:'branch',name:'old',target:first});await fs.writeFile(path.join(root,'a'),'second');await act({kind:'stage',path:'a'});const next=(await act({kind:'commit',message:'second'})).head!;
+ await run('update-ref','refs/remotes/origin/trunk',next);await act({kind:'switch',name:'old',target:first});await run('branch','--set-upstream-to=origin/trunk','old');
+ const v=await repositoryView(root);assert.deepEqual(v.tracking,{ref:'origin/trunk',ahead:0,behind:1});
+ const expected=repositoryExpectation(v),action={kind:'fastForward',name:'trunk',target:next} as const;
+ await assert.rejects(executeRepositoryAction(root,expected,action,'other/research'));
+ const updated=await executeRepositoryAction(root,expected,action,'example/research');assert.equal(updated.head,next);assert.equal(await fs.readFile(path.join(root,'a'),'utf8'),'second');
+ await run('update-ref','refs/remotes/origin/trunk',first);await assert.rejects(executeRepositoryAction(root,repositoryExpectation(await repositoryView(root)),{kind:'fastForward',name:'trunk',target:first},'example/research'),/分叉或本地领先/);
+});
+test('remote operation preparation fixes the destination and refspec without performing a network call',async t=>{
+ const {root,run,act}=await fixture(t);await run('remote','add','origin','https://github.com/example/research.git');
+ await fs.writeFile(path.join(root,'a'),'first');await act({kind:'stage',path:'a'});const v=await act({kind:'commit',message:'first'});
+ const {prepareRepositoryAction}=await import('../src/main/repository-actions.ts');const expected=repositoryExpectation(v);
+ const fetch=await prepareRepositoryAction(root,expected,{kind:'fetch'},'example/research');assert.ok(fetch.args.includes('+refs/heads/*:refs/remotes/origin/*'));assert.ok(fetch.args.includes('--no-prune'));
+ const push=await prepareRepositoryAction(root,expected,{kind:'push',name:'trunk',target:v.head!},'example/research');assert.equal(push.args.at(-1),v.head+':refs/heads/trunk');assert.ok(push.args.includes('--no-force'));assert.ok(push.args.includes('--no-mirror'));
+ await assert.rejects(prepareRepositoryAction(root,expected,{kind:'push',name:'main',target:v.head!},'example/research'));
+ await run('remote','set-url','--push','origin','https://github.com/other/research.git');await assert.rejects(prepareRepositoryAction(root,expected,{kind:'push',name:'trunk',target:v.head!},'example/research'),/不一致/);
+});
