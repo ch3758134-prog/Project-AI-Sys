@@ -175,6 +175,8 @@ export interface Bridge {
     gitState(pid: string, eid: string): Promise<GitState>;
     changes(pid: string, eid: string, target: 'working' | 'candidate'): Promise<Comparison>;
     fetch(pid: string, eid: string): Promise<GitState>;
+    cloneRepository(pid:string,repo:string,branch:string):Promise<{projects:Project[];engineeringId:string;root:string}|null>;
+    prepareFixedWorktree(pid:string,eid:string,target:string):Promise<{projects:Project[];engineeringId:string;root:string}|null>;
     prepareCandidate(pid:string,eid:string,target:string):Promise<{projects:Project[];engineeringId:string;sha:string;root:string}|null>;
     apply(pid: string, eid: string, base: string, target: string): Promise<GitState>;
     open(pid: string, eid: string, entry: boolean): Promise<void>;

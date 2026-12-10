@@ -32,6 +32,10 @@ export function inspectCandidateTree(bytes:Buffer):string[]{
 /** Create a detached checkout of the reviewed candidate; never apply it to the user's working tree. */
 export async function prepareCandidateWorktree(engine:Engineering,parent:string,target:string,run:GitRunner):Promise<{root:string;sha:string;files:number}>{
     if(!sha.test(target)||!engine.candidateBranch)throw Error('需要明确的候选提交');
+    return prepareFixedWorktree(engine,parent,target,run,'refs/pais/candidates/'+engine.candidateBranch);
+}
+export async function prepareFixedWorktree(engine:Engineering,parent:string,target:string,run:GitRunner,requiredRef?:string):Promise<{root:string;sha:string;files:number}>{
+    if(!sha.test(target))throw Error('需要确切提交');
     const root=await fs.realpath(engine.root),dest=await fs.realpath(parent);
     const text=async(dir:string,args:string[])=>new TextDecoder('utf-8',{fatal:true}).decode(await run(dir,args)).trimEnd();
     if(path.relative(root,await fs.realpath(await text(root,['rev-parse','--show-toplevel'])))!=='')throw Error('工程不是 Git 工作树根目录');
@@ -40,11 +44,10 @@ export async function prepareCandidateWorktree(engine:Engineering,parent:string,
     let inRepo=false;
     try{await text(dest,['rev-parse','--git-dir']);inRepo=true;}catch(e){if((e as {code?:unknown}).code!==128)throw e;}
     if(inRepo)throw Error('请选择 Git 工程之外的目录');
-    const ref='refs/pais/candidates/'+engine.candidateBranch;
-    await run(root,['check-ref-format',ref]);
-    const verify=async()=>{if(await text(root,['rev-parse','--verify',ref+'^{commit}'])!==target)throw Error('候选已变化，请重新检查版本');};
+    if(requiredRef)await run(root,['check-ref-format',requiredRef]);
+    const verify=async()=>{if(await text(root,['--no-replace-objects','rev-parse','--verify',(requiredRef||target)+'^{commit}'])!==target)throw Error(requiredRef?'候选已变化，请重新检查版本':'所选提交不再可用');};
     await verify();
-    const files=inspectCandidateTree(await run(root,['ls-tree','-rz','--full-tree',target],32*1024*1024));
+    const files=inspectCandidateTree(await run(root,['--no-replace-objects','ls-tree','-rz','--full-tree',target],32*1024*1024));
     // Checkout must not invoke configured external smudge/process filters or fetch LFS data.
     const flags=['-c','core.hooksPath='+(process.platform==='win32'?'NUL':'/dev/null'),'-c','core.fsmonitor=false','-c','core.autocrlf=false','-c','core.sparseCheckout=false','-c','core.sparseCheckoutCone=false','-c','submodule.recurse=false'];
     let filterKeys='';
@@ -56,7 +59,7 @@ export async function prepareCandidateWorktree(engine:Engineering,parent:string,
     await verify();
     const isolated=await fs.mkdtemp(path.join(dest,'PAIS-'+target.slice(0,12)+'-'));
     try{
-        await run(root,[...flags,'worktree','add','--detach','--',isolated,target],8*1024*1024,120000);
+        await run(root,['--no-replace-objects',...flags,'worktree','add','--detach','--',isolated,target],8*1024*1024,120000);
         if(await text(isolated,['rev-parse','HEAD'])!==target)throw Error('隔离工程 HEAD 不匹配');
         for(const file of files){const st=await fs.lstat(path.join(isolated,...file.split('/')));if(!st.isFile()||st.isSymbolicLink())throw Error('候选文件未完整检出：'+file);}
         return {root:isolated,sha:target,files:files.length};

@@ -11,8 +11,8 @@ const execute=promisify(execFile);
 const sha=/^[a-f0-9]{40}$/;
 const txt=async(root:string,args:string[]) => (await git(root,['--no-replace-objects',...args])).toString('utf8').trimEnd();
 /** Mutations intentionally keep native hooks and signing. Never use the read-only helper to commit. */
-async function native(root:string,args:string[]){
- const env:NodeJS.ProcessEnv={...process.env,GIT_TERMINAL_PROMPT:'0',GIT_LITERAL_PATHSPECS:'1'};
+export async function runNativeGit(root:string,args:string[],skipLfs=false){
+ const env:NodeJS.ProcessEnv={...process.env,GIT_TERMINAL_PROMPT:'0',GIT_LITERAL_PATHSPECS:'1',...(skipLfs?{GIT_LFS_SKIP_SMUDGE:'1'}:{})};
  for(const key of Object.keys(env))if(/^(GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_COMMON_DIR|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_NAMESPACE|GIT_CONFIG_COUNT|GIT_CONFIG_PARAMETERS|GIT_CONFIG_KEY_\d+|GIT_CONFIG_VALUE_\d+)$/.test(key))delete env[key];
  try{await execute('git',['-C',root,'--no-replace-objects','-c','core.fsmonitor=false','-c','protocol.ext.allow=never','-c','protocol.file.allow=never',...args],{env,encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:2*1024*1024});}
  catch(e){const err=e as {stderr?:string;killed?:boolean;code?:string};throw Error((err.killed?'Git 操作超时，结果尚未确认。请刷新仓库检查。':'Git 未正常完成，请刷新仓库检查。')+(typeof err.stderr==='string'&&err.stderr.trim()?'\n'+err.stderr.trim().slice(0,3000):''));}
@@ -110,6 +110,6 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
 }
 export async function executeRepositoryAction(directory:string,expected:RepositoryExpectation,action:RepositoryAction,registeredRepo=''):Promise<RepositoryView>{
  const prepared=await prepareRepositoryAction(directory,expected,action,registeredRepo);
- await native(prepared.root,prepared.args);
+ await runNativeGit(prepared.root,prepared.args);
  return repositoryView(prepared.root);
 }

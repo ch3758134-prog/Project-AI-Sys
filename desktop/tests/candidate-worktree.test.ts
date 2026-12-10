@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {inspectCandidateTree,prepareCandidateWorktree} from '../src/main/candidate-worktree.ts';
+import {inspectCandidateTree,prepareCandidateWorktree,prepareFixedWorktree} from '../src/main/candidate-worktree.ts';
 import type {GitRunner} from '../src/main/candidate-worktree.ts';
 const exec=promisify(execFile);
 const run:GitRunner=async(root,args,limit=8*1024*1024,timeout=30000)=>(await exec('git',['-C',root,...args],{encoding:'buffer',maxBuffer:limit,timeout})).stdout;
@@ -47,4 +47,13 @@ test('special tree objects and incompatible Windows names are rejected',()=>{
     const sha='a'.repeat(40),row=(p:string,mode='100644')=>mode+' blob '+sha+'\t'+p+'\0';
     assert.deepEqual(inspectCandidateTree(Buffer.from(row('src/main.c')+row('docs/资料.md'))),['src/main.c','docs/资料.md']);
     for(const raw of [row('bad','120000'),row('a','160000'),row('../outside'),row('src/NUL.txt'),row('src/file.'),row('SRC/a')+row('src/b'),row('.GIT/config')])assert.throws(()=>inspectCandidateTree(Buffer.from(raw)));
+});
+
+test('arbitrary selected commit can be checked out without a candidate branch',async t=>{
+ const {root,parent,base,target,engine}=await fixture(t);
+ await fs.writeFile(path.join(root,'main.c'),'keep local\n');
+ const result=await prepareFixedWorktree({...engine,candidateBranch:''},parent,target,run);
+ assert.equal(await cmd(result.root,'rev-parse','HEAD'),target);
+ assert.equal(await cmd(root,'rev-parse','HEAD'),base);
+ assert.equal(await fs.readFile(path.join(root,'main.c'),'utf8'),'keep local\n');
 });

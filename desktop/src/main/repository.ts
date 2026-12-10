@@ -1,7 +1,7 @@
 import {git,verifyRoot,parseChanges} from './git.ts';
 import {createHash} from 'node:crypto';
 import {validateRelative} from './files.ts';
-import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff} from '../shared/repository.ts';
+import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff,RepositoryWorktree} from '../shared/repository.ts';
 
 const shaPattern=/^[a-f0-9]{40}$/;
 const run=(root:string,args:string[],limit=8*1024*1024)=>git(root,['--no-replace-objects',...args],limit);
@@ -11,6 +11,20 @@ async function commit(root:string,sha:string){
  const actual=await text(root,['rev-parse','--verify',sha+'^{commit}']);
  if(actual!==sha)throw Error('不是确切的提交对象');
  return sha;
+}
+export function parseWorktrees(raw:string):RepositoryWorktree[]{
+ const rows:RepositoryWorktree[]=[];let current:RepositoryWorktree|undefined;
+ for(const field of raw.split('\0')){
+  if(field.startsWith('worktree ')){if(current)rows.push(current);current={path:field.slice(9),head:null,branch:'',detached:false,bare:false,locked:false,prunable:false};}
+  else if(current){if(field.startsWith('HEAD ')&&shaPattern.test(field.slice(5)))current.head=field.slice(5);
+   else if(field.startsWith('branch '))current.branch=field.slice(7).replace(/^refs\/heads\//,'');
+   else if(field==='detached')current.detached=true;
+   else if(field==='bare')current.bare=true;
+   else if(field==='locked'||field.startsWith('locked '))current.locked=true;
+   else if(field==='prunable'||field.startsWith('prunable '))current.prunable=true;
+  }
+ }
+ if(current)rows.push(current);return rows;
 }
 export async function repositoryView(directory:string):Promise<RepositoryView>{
  const root=await verifyRoot(directory);
@@ -35,7 +49,8 @@ export async function repositoryView(directory:string):Promise<RepositoryView>{
  const upstream=await text(root,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']).catch(()=>'');
  let tracking:RepositoryView['tracking'];
  if(head&&upstream){const counts=await text(root,['rev-list','--left-right','--count','HEAD...@{upstream}']).catch(()=>'');const m=/^(\d+)\s+(\d+)$/.exec(counts);if(m)tracking={ref:upstream,ahead:Number(m[1]),behind:Number(m[2])};}
- return {head,branch,refs,refsLimited:rows.length>300,changes,indexToken,tracking,observedAt:new Date().toISOString()};
+ const worktrees=parseWorktrees((await run(root,['worktree','list','--porcelain','-z'])).toString('utf8'));
+ return {worktrees,head,branch,refs,refsLimited:rows.length>300,changes,indexToken,tracking,observedAt:new Date().toISOString()};
 }
 export async function repositoryHistory(directory:string,sha:string,offset=0):Promise<RepositoryHistory>{
  const root=await verifyRoot(directory);await commit(root,sha);

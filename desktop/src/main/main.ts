@@ -30,7 +30,8 @@ import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {repositoryView,repositoryHistory,repositoryDiff,repositoryPatch} from './repository.ts';
 import {prepareRepositoryAction,executeRepositoryAction} from './repository-actions.ts';
-import {prepareCandidateWorktree} from './candidate-worktree.ts';
+import {prepareCandidateWorktree,prepareFixedWorktree} from './candidate-worktree.ts';
+import {cloneRepository,planClone} from './repository-clone.ts';
 import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
 import {randomUUID} from 'node:crypto';
 import type { ManagementView } from './management-store.ts';
@@ -340,6 +341,46 @@ async function init() {
         throw new Error('未知比较类型'); return comparison(store.engineering(pid, eid), target); });
     register('fetch', async (pid, eid) => { const m = store.engineering(pid, eid); const choice = await dialog.showMessageBox(win!, { type: 'question', message: '获取远程候选？', detail: m.repo + ' / ' + m.candidateBranch + '\n只更新本地候选引用，不修改工作区或正式分支。', buttons: ['取消', '获取'], defaultId: 0, cancelId: 0 }); if (choice.response !== 1)
         return state(m); return fetchCandidate(m); });
+    function requireOutsideProjectDirectories(parent:string){
+        for(const root of [app.getPath('userData'),...store.list().flatMap(p=>p.engines.map(e=>e.root))]){
+            const rel=path.relative(path.resolve(root),parent);
+            if(!rel||(!path.isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+path.sep)))throw Error('请选择现有工作目录及项目数据目录之外的位置');
+        }
+    }
+    async function registerCheckout(pid:string,name:string,root:string,entry=''){
+        try{
+            const projects=await store.associate(pid,name.slice(0,120),root,'',entry);
+            const e=projects.find(p=>p.id===pid)?.engines.find(e=>path.relative(e.root,root)==='');
+            if(!e)throw Error('未取得目录登记');
+            return {projects,engineeringId:e.id,root};
+        }catch(e){throw Error('目录已经建立：'+root+'，登记失败：'+String(e));}
+    }
+    register('cloneRepository',async(pid,repo,branch)=>{
+        const p=store.project(pid);
+        if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');
+        const picked=await dialog.showOpenDialog(win!,{title:'选择克隆目标的父目录',properties:['openDirectory','createDirectory']});
+        if(picked.canceled)return null;
+        const parent=await fs.realpath(picked.filePaths[0]);requireOutsideProjectDirectories(parent);
+        const plan=await planClone(parent,repo,branch);
+        const choice=await dialog.showMessageBox(win!,{type:'question',message:'克隆 Git 仓库？',detail:repo+'\n'+(branch||'远端默认分支')+'\n'+plan.dest+'\n仅对可信仓库操作；不覆盖现有目录，不下载子模块或 LFS 大文件。',buttons:['取消','克隆'],defaultId:0,cancelId:0});
+        if(choice.response!==1)return null;
+        if(!projectRepositories(store.project(pid)).includes(repo.toLowerCase()))throw Error('仓库关联已变化');
+        requireOutsideProjectDirectories(parent);
+        return registerCheckout(pid,repo.split('/')[1],await cloneRepository(parent,repo,branch));
+    });
+    register('prepareFixedWorktree',async(pid,eid,target)=>{
+        const engine=store.engineering(pid,eid);
+        if(!/^[a-f0-9]{40}$/.test(target))throw Error('需要确切提交');
+        const picked=await dialog.showOpenDialog(win!,{title:'选择独立工作树存放位置',properties:['openDirectory','createDirectory']});
+        if(picked.canceled)return null;
+        const parent=await fs.realpath(picked.filePaths[0]);requireOutsideProjectDirectories(parent);
+        const choice=await dialog.showMessageBox(win!,{type:'question',message:'建立独立工作树？',detail:engine.name+'\n'+target+'\n不修改日常工作区、分支或暂存区；新目录为 detached HEAD，不运行外部过滤器。',buttons:['取消','建立'],defaultId:0,cancelId:0});
+        if(choice.response!==1)return null;
+        requireOutsideProjectDirectories(parent);
+        const actual=store.engineering(pid,eid);if(actual.root!==engine.root)throw Error('工作目录已变化');
+        const result=await prepareFixedWorktree(actual,parent,target,git);
+        return registerCheckout(pid,engine.name+' · '+target.slice(0,10),result.root);
+    });
     register('prepareCandidate',async(pid,eid,target)=>{
         const engine=store.engineering(pid,eid);
         if(!/^[a-f0-9]{40}$/.test(target))throw Error('需要固定候选提交');
