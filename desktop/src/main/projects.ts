@@ -1,3 +1,4 @@
+import {githubFetch} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -71,7 +72,7 @@ export class Projects {
     } }
     async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); try { await fs.writeFile(temp, JSON.stringify(s, null, 2),{flag:'wx'}); await fs.rename(temp, file); } finally { await fs.rm(temp,{force:true}); } return s; }
 }
-const reader=(repo:string)=>new GitHubRead(repo,fetch,credential);
+const reader=(repo:string)=>new GitHubRead(repo,githubFetch,credential);
 const shaPattern = /^[a-f0-9]{40}$/;
 async function head(repo: string, ref: string, read=reader(repo)): Promise<string> { if (!validBranch(ref))
     throw new Error('无效分支'); const r = await read.json('/commits/' + encodeURIComponent(ref)) as {

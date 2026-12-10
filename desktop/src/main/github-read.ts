@@ -1,8 +1,9 @@
+import {githubFetch,githubStatus} from './github-transport.ts';
 /** A read-only repository session. Credentials never leave api.github.com. */
 export class GitHubRead {
     private auth?:Promise<string|undefined>;
     private token?:string;
-    constructor(privateRepo:string, privateRequest:typeof fetch=fetch, privateCredential:()=>Promise<string|undefined>=async()=>undefined){
+    constructor(privateRepo:string, privateRequest:typeof fetch=githubFetch, privateCredential:()=>Promise<string|undefined>=async()=>undefined){
         if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(privateRepo)||privateRepo.split('/').some(x=>x==='.'||x==='..'))throw Error('无效仓库');
         this.repo=privateRepo;this.request=privateRequest;this.credential=privateCredential;
     }

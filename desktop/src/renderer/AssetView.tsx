@@ -53,8 +53,14 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live){setAsset(value);if('source' in value)onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
- if(error)return <div className="asset-reader"><div className="v6-content"><h3>{name}</h3><p className="inline-error">{error}</p><div className="v6-links">{tools}<button onClick={()=>setRetry(n=>n+1)}>重试</button>{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>{fallback&&<p className="v6-muted">以下为先前保存的正文，不代表重新取得原件。</p>}</div>{fallback&&<Reader identity={identity+':saved'} text={fallback} source={source} onError={onError} onDocument={follow}/>}</div>;
- if(!asset)return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name.split('/').at(-1)}</strong>{tools}</div><div className="v6-content">正在读取原件…</div></div>;
+ if(!asset){
+  const detail=error.replace(/^Error:\s*Error invoking remote method '[^']+':\s*(?:Error:\s*)?/,'').replace(/^Error:\s*/,'');
+  const saved=fallback!==undefined&&fallback.length>0;
+  return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name.split('/').at(-1)||name}</strong>{tools}<span className="asset-revision">{saved?'已保存正文':error?'原件未取得':'正在读取原件…'}</span>{error&&<button onClick={()=>setRetry(n=>n+1)}>重试</button>}{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>
+   {error?<details className="asset-read-notice"><summary>{saved?'原件未取得，正在阅读已保存正文':'无法读取原件'} · 查看原因</summary><p>{detail}</p></details>:saved?<div className="asset-read-notice">正在核对原件，已保存正文可正常阅读。</div>:null}
+   {saved?<Reader identity={identity+':saved'} text={fallback!} source={source} onError={onError} onDocument={follow} initialHeading={initialHeading} initialLine={initialLine}/>:<div className="v6-content">{error?'本机尚无可读正文。可重试或打开原件。':'正在读取原件…'}</div>}
+  </div>;
+ }
  const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
  function renderAsset(asset:ReadAsset){

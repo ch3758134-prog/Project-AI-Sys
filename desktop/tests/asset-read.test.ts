@@ -72,5 +72,25 @@ test('private fixed-version fallback authenticates only to GitHub API, not raw h
 test('missing credentials do not invent a private original',async t=>{
  const root=await fixture(t);let calls=0;
  const reader=new AssetReader(root,async()=>{calls++;return new Response('missing',{status:404});});
- await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404/);assert.equal(calls,1);
+ await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404/);assert.equal(calls,2);
+});
+
+test('raw transport failure falls back to public fixed-version API and retains exact cache',async t=>{
+ const root=await fixture(t),calls:string[]=[];
+ const reader=new AssetReader(root,async(input,init)=>{
+  calls.push(String(input));assert.equal(new Headers(init?.headers).has('Authorization'),false);
+  if(calls.length===1)throw new TypeError('fetch failed',{cause:{code:'ENOTFOUND'}});
+  return new Response('actual original');
+ },async()=>{throw Error('public fallback should not request credentials');});
+ const value=await reader.remote(repo,sha,'README.md');
+ assert.ok('source' in value&&value.source.text==='actual original');
+ assert.equal(calls[1],'https://api.github.com/repos/owner/repo/contents/README.md?ref='+sha);
+ assert.deepEqual(await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md'),value);
+});
+test('both hosts failing reports safe cause without inventing original',async t=>{
+ const root=await fixture(t);let calls=0;
+ const reader=new AssetReader(root,async()=>{calls++;throw new Error('net::ERR_PROXY_CONNECTION_FAILED secret-value');});
+ await assert.rejects(reader.remote(repo,sha,'README.md'),e=>e instanceof Error&&e.message.includes('代理连接失败')&&!e.message.includes('secret-value'));
+ assert.equal(calls,2);
+ await assert.rejects(fs.stat(path.join(root,'remote')));
 });

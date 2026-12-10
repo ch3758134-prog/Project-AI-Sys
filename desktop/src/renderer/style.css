@@ -2007,3 +2007,8 @@ footer {
 
 /* C1: the research return is a writing surface, not a collapsed auxiliary field. */
 .knowledge-search-controls{flex-wrap:wrap}.knowledge-search-controls>select{max-width:100%;min-width:0}.knowledge-search-controls>small{min-width:0;overflow-wrap:anywhere}.knowledge-context{overflow:auto}.knowledge-context>label{flex:none;min-width:0}.knowledge-context>label>input,.knowledge-context>label>select{min-width:0;width:100%}.research-dual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;flex:1;min-height:180px}.research-dual>label{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:0;font-weight:600}.research-dual textarea{width:100%;box-sizing:border-box;min-height:150px;font-weight:400;line-height:1.55}.knowledge-context .context-selection{max-height:80px;flex:none}@media(max-width:850px){.research-dual{grid-template-columns:1fr;flex:none}.research-dual textarea{height:180px}.knowledge-search{gap:7px}}
+
+/* Status is a compact non-growing row; the reading body owns remaining space. */
+.asset-read-notice{flex:none;min-width:0;padding:5px 10px;border-bottom:1px solid var(--line);font-size:12px;color:#526173;background:#f8fafc;overflow-wrap:anywhere}
+.asset-read-notice summary{cursor:pointer}.asset-read-notice p{margin:4px 0;max-height:80px;overflow:auto;white-space:pre-wrap}
+.asset-reader>.reader{flex:1;min-height:0;min-width:0}

@@ -1,3 +1,4 @@
+import {configureGitHubFetch,githubFetch} from './github-transport.ts';
 import { replay } from '../shared/management.ts';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import { requireConfirmedView } from '../shared/pending-context.ts';
@@ -63,6 +64,7 @@ async function init() {
     catch {
         return new Response('Not found', { status: 404 });
     } });
+    configureGitHubFetch((input,options)=>net.fetch(input instanceof URL?input.href:input,options));
     session.defaultSession.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
     const profile = prepareProfile(app.getPath('userData'));
@@ -71,7 +73,7 @@ async function init() {
     const workspaces = new Workspaces(profile.workspace);
     const observed = new ObservedStore(path.join(profile.workspace,'observed-index'));
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
-    const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'),fetch,credential);
+    const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'),githubFetch,credential);
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     let backingUp=false;

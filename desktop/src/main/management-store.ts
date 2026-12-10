@@ -1,3 +1,4 @@
+import {githubFetch,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -25,7 +26,7 @@ function target(p:Project):string{
  return [...p.index.split('/').slice(0,-1),'PROJECT_MANAGEMENT.json'].map(encodeURIComponent).join('/');
 }
 async function request(endpoint:string,token?:string,body?:unknown){
- const r=await fetch('https://api.github.com'+endpoint,{method:body===undefined?'GET':'PUT',headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys',...(token?{Authorization:'Bearer '+token}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
+ const r=await githubFetch('https://api.github.com'+endpoint,{method:body===undefined?'GET':'PUT',headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys',...(token?{Authorization:'Bearer '+token}:{}),...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(20000)});
  return r;
 }
 export class ManagementStore{
@@ -39,7 +40,7 @@ export class ManagementStore{
  private async remote(p:Project,token?:string):Promise<ManagementView>{
   const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await this.transport.request(endpoint+'?ref='+encodeURIComponent(p.managementRef),token);
   if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');return {state:'missing',observedAt:new Date().toISOString()};}
-  if(!r.ok)throw Error('GitHub HTTP '+r.status);
+  if(!r.ok)throw Error(githubStatus(r.status));
   const v=await r.json() as {type?:string;sha:string;content:string;encoding:string;size:number};
   if(v.type!=='file'||v.encoding!=='base64'||!sha.test(v.sha)||typeof v.content!=='string'||v.size>limit)throw Error('管理记录格式或大小无效');
   const bytes=Buffer.from(v.content,'base64');if(bytes.length>limit)throw Error('管理记录超过安全上限');

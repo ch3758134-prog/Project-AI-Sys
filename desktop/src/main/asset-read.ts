@@ -1,3 +1,4 @@
+import {githubFetch,githubFailure,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
@@ -34,7 +35,7 @@ export async function limitedFile(file:string,limit:number):Promise<Buffer>{
  }finally{await handle.close();}
 }
 export async function limitedResponse(response:Response,limit:number):Promise<Buffer>{
- if(!response.ok)throw Error('GitHub 原件 HTTP '+response.status);
+ if(!response.ok)throw Error(githubStatus(response.status));
  if(Number(response.headers.get('content-length'))>limit){await response.body?.cancel();throw Error('资料超过内置阅读上限');}
  if(!response.body)throw Error('未取得实际资料');
  const reader=response.body.getReader(),chunks:Uint8Array[]=[];let total=0;
@@ -46,23 +47,36 @@ export class AssetReader{
  private readonly root:string;
  private readonly request:typeof fetch;
  private readonly credential:()=>Promise<string|undefined>;
- constructor(root:string,request:typeof fetch=fetch,credential:()=>Promise<string|undefined>=async()=>undefined){this.root=root;this.request=request;this.credential=credential;}
+ constructor(root:string,request:typeof fetch=githubFetch,credential:()=>Promise<string|undefined>=async()=>undefined){this.root=root;this.request=request;this.credential=credential;}
  async remote(repo:string,sha:string,file:string):Promise<ReadAsset>{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
   try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');return parseAsset(file,data,sha);}
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
-  const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+file.split('/').map(encodeURIComponent).join('/');
-  let response=await this.request(url,{redirect:'error',signal:AbortSignal.timeout(60000)});
-  if(response.status===404){
-   const token=await this.credential();
-   if(token){
-    await response.body?.cancel();
-    const endpoint='https://api.github.com/repos/'+repo+'/contents/'+file.split('/').map(encodeURIComponent).join('/')+'?ref='+sha;
-    response=await this.request(endpoint,{headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+token,'User-Agent':'Project-AI-Sys'},redirect:'error',signal:AbortSignal.timeout(60000)});
-   }
+  const encoded=file.split('/').map(encodeURIComponent).join('/');
+  const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
+  const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
+  let response:Response|undefined,rawProblem='';
+  try{response=await this.request(url,{redirect:'error',signal:AbortSignal.timeout(15000)});}
+  catch(e){rawProblem=githubFailure(e);}
+  if(!response||[403,404,429].includes(response.status)||response.status>=500){
+   const status=response?.status;
+   if(response){rawProblem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});}
+   // A raw-host failure must not prevent the independent API route.
+   // Private files retain the established authenticated API fallback.
+   let token=status!==undefined&&[403,404,429].includes(status)?await this.credential():undefined;
+   const send=(auth?:string)=>this.request(endpoint,{headers:{Accept:'application/vnd.github.raw+json','User-Agent':'Project-AI-Sys',...(auth?{Authorization:'Bearer '+auth}:{})},redirect:'error',signal:AbortSignal.timeout(20000)});
+   try{
+    response=await send(token);
+    if(!token&&[403,404,429].includes(response.status)){
+     token=await this.credential();
+     if(token){await response.body?.cancel().catch(()=>{});response=await send(token);}
+    }
+   }catch(e){throw Error('无法获取原件：原件服务'+rawProblem+'；GitHub API '+githubFailure(e));}
+   if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+'；原件服务'+rawProblem);}
   }
+  if(!response)throw Error('无法获取原件：'+rawProblem);
   const data=await limitedResponse(response,limit),asset=parseAsset(file,data,sha);
   await fs.mkdir(dir,{recursive:true});const temp=name+'.'+randomUUID()+'.tmp';
   try{await fs.writeFile(temp,data,{flag:'wx'});await fs.rename(temp,name);await fs.writeFile(temp,digest(data),{flag:'wx'});await fs.rename(temp,name+'.sha256');}
