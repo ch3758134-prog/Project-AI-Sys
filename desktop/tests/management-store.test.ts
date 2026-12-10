@@ -44,3 +44,13 @@ test('lost request blocks new operation, explicit retry reuses event and account
 test('definite permission rejection leaves original state and allows explicit correction',async t=>{const {store,remote}=await fixture(t);remote.mode='denied';const a=await store.change(p,0,undefined,define,approve);assert.equal(a.state,'missing');assert.match(a.error||'',/403/);assert.equal(a.pending,undefined);remote.mode='ok';assert.equal((await store.change(p,0,undefined,define,approve)).state,'available');});
 test('competing creation is preserved rather than replaying old pending command',async t=>{const {store,remote}=await fixture(t);remote.mode='lost-before';const a=await store.change(p,0,undefined,define,approve);remote.offline=false;remote.journal=structuredClone(a.pending!.proposal);remote.journal.projectId='another-project';remote.journal.entries[0].id='different';const b=await store.read(p,true);assert.equal(b.state,'available');assert.equal(b.pending,undefined);assert.equal(b.journal?.projectId,'another-project');assert.match(b.error||'',/冲突/);assert.equal(b.conflict?.entry.id,a.pending?.proposal.entries[0].id);assert.deepEqual((await store.read(p,true)).conflict,b.conflict);assert.equal(remote.puts.length,1);});
 test('remote history rewrite and broken cache never overwrite last trusted record',async t=>{const {dir,store,remote}=await fixture(t);const a=await store.change(p,0,undefined,define,approve);remote.journal!.entries[0].id='rewritten';const b=await store.read(p,true);assert.equal(b.state,'failed');assert.equal(b.journal?.entries[0].id,a.journal?.entries[0].id);const file=path.join(dir,'p.management.json');await fs.writeFile(file,'not json');await assert.rejects(store.read(p,true));assert.equal(await fs.readFile(file,'utf8'),'not json');});
+
+test('a root Git project does not require an artificial knowledge index to address management records',async t=>{
+ const {dir,remote}=await fixture(t);const root={...p,index:''};const requests:string[]=[];
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{requests.push(endpoint);return remote.transport.request(endpoint,token,body);}};
+ const store=new ManagementStore(dir,transport);
+ const missing=await store.read(root,true);assert.equal(missing.state,'missing');
+ assert.ok(requests.includes('/repos/a/b/contents/PROJECT_MANAGEMENT.json?ref=management'));
+ assert.equal(requests.some(x=>x.includes('/docs/')),false);
+ const a=await store.change(root,0,undefined,define,approve);assert.equal(a.state,'available');assert.equal(a.journal?.entries.length,1);
+});

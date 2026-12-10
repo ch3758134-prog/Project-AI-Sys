@@ -39,7 +39,7 @@ export class Projects {
         throw new Error('工程未关联'); return m; }
     private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
-        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
+        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
     async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
         const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
         await this.save(this.records.map(x=>x.id===pid?{...x,repositories:checked}:x));return this.list();
@@ -92,15 +92,14 @@ export async function document(repo: string, sha: string, relative: string, read
     content: string;
 }; if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 1000000 || typeof r.content !== 'string')
     throw new Error('仅支持 GitHub 1 MB 内文本文件'); return decodeSource(relative, Buffer.from(r.content, 'base64')); }
-export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
-    const read=reader(p.repo);
+export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
     const managementSha = await head(p.repo, p.managementRef,read);
     const errors: string[] = [];
-    async function doc(ref: string, file: string): Promise<string> { try {
+    async function doc(ref: string, file: string, optional=false): Promise<string> { try {
         return (await document(p.repo, ref, file,read)).text;
     }
     catch (e) {
-        errors.push(file + '：' + String(e));
+        if(!optional||!String(e).includes('GitHub HTTP 404'))errors.push(file + '：' + String(e));
         return '';
     } }
     let projectView: ProjectView | undefined;
@@ -140,9 +139,7 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
             return rows;
         } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
     }
-    const [index, status, issuesRaw] = await Promise.all([doc(managementSha, p.index), doc(managementSha, statusPath), issuePages()]);
-    if (plan.kind!=='available' && !structure && !projectView && !index && !status && !Array.isArray(issuesRaw))
-        throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
+    const [index, status, issuesRaw] = await Promise.all([p.index?doc(managementSha, p.index):Promise.resolve(''), doc(managementSha, statusPath,true), issuePages()]);
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
     const links = new Map<string, string>();
@@ -198,6 +195,8 @@ export async function remoteSnapshot(p: Project): Promise<RemoteSnapshot> {
         const observed=await assetTree(p.repo,managementSha,read);files=observed.files;filesTruncated=observed.truncated;
         if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     }catch(e){errors.push('仓库文件索引：'+String(e));}
+    if (plan.kind!=='available' && !structure && !projectView && !index && !status && !Array.isArray(issuesRaw)&&!files)
+        throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
     const repositories:NonNullable<RemoteSnapshot['repositories']>=[];
     const registered=(p.repositories||[]).filter(r=>r.branch);
     for(let i=0;i<registered.length;i+=4){

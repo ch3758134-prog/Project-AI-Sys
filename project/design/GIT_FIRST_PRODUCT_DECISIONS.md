@@ -46,3 +46,10 @@ D1 Git 是共用基础设施，非候选专用工具；D2 原生版本与业务�
 - GitHub 克隆由用户选父目录与确认；不覆盖、不嵌套已有项目目录、不获取子模块/LFS 内容。任意明确提交可在独立工作树检出；原候选工作树验证仍保留。文件页普通版本操作归 Git 页，候选验证单独保留。读取失败不丢已有正文；版本列表保留实际选择。
 - 未改其他项目源码或共享协议，未改变正式接受，未增加依赖。暂不内置复杂合并/rebase 冲突编辑、强推、历史重写、远端删除、全部多 remote 同步等高风险操作；保留原生 Git 工具作为外部操作途径。主要产出历史依托 Git，尚没有独立可编辑的成果版本组合/跨项目交付管理器。不得以当前投影冒充该能力。
 - 实际专项复核：Linux Node 22.16.0 / Git 2.47.3；候选工作树原仓测试 5/5；提取验证的跨仓固定原件与目录 1/1（真 Git 对象）；关联校验/保留 2/2。合计 8/8。本次受检模块 Blob：local-git-asset.ts b2f6fc1506c665f185707645eb147fcc8002efaf；associated-repositories.ts fa41b4fea7176a031fbf8e60474a158429dea969；candidate-worktree.ts 2093cc61537138ddf1c5914edc5ac78f751365e0；candidate-worktree.test.ts 41a11eaf6542a744d12682d7ee6f2d49af3ef1ee。Git/files 辅助来自原代码提取环境，非整仓。完整 renderer/IPC/TypeScript、真实网络克隆/推送、旧数据运行及所有新测试均未在 Windows 实测。GitHub/npm DNS 失败，无法获得完整依赖与构建环境。C4 集中候选必须通过真实构建、全量测试及综合场景后才能交付；C5 安全依赖及发行仍需独立处理。
+
+
+## 接入、日常操作及关联保护复核（2026-12-10）
+- d557ee38ad090f5574d530a4743133c0af8ffa64 增加基于已观测路径的批量暂存/取消暂存，NUL 路径清单避免命令行长度与通配符问题；工作文件不改写；原有 Git hooks 保持。仓库仍被认识来源、版本依据、笔记、正式工作或历史记录引用时，不允许解除最后的有效关联；本地目录仍被正式工作引用时亦保护。项目总览显示其他关联仓库。
+- 本轮复跑 15/15 实际 Linux 专项测试：既有 8 项、关联保护新增 1 项、repository-actions 原有 5 项及新增批量暂存 1 项。repository-actions.ts Blob 482ed8b41a3a3033db2c89db8915067e32128109、repository.ts 28d8f0adb3a325ef2aff4b5e87d849840d6c7ba9、repository-actions.test.ts f5fa5ef5990b1fd10297f072d5676ee24edeb5c7、associated-repositories.ts e1fb07d20b7b32aaf7d2f76286e66954f041bec5、associated-repositories.test.ts e70a3dbe6007ff82bc05d7955eb15aa2c64970af 与远端逐一核对一致。使用 Git/files 真实相关函数提取环境，并非整仓测试。
+- 本次继续修正普通 Git 仓库接入：知识索引可选，空索引表示根目录，真实文件树可独立取得；缺少可选管理文档不是失败。新增管理路径和普通仓库快照回归用例，尚未执行这两项新测试。保留旧项目索引规则，不改变已存在管理文件路径。不要求其他业务仓库写入测试内容。
+- 完整 npm 依赖及 GitHub/npm 网络仍不可用，未完成 TypeScript/Electron 整仓构建及 Windows 实机验证。当前统一代码集需要一次完整构建、全量测试和隔离运行作为交付门槛；不得以专项测试替代。

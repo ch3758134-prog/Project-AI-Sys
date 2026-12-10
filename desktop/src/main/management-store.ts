@@ -22,7 +22,7 @@ export async function credential():Promise<string|undefined>{
  try{const r=await run('gh',['auth','token','--hostname','github.com'],{timeout:5000,windowsHide:true,maxBuffer:8192});const t=r.stdout.trim();return t&&!/\s/.test(t)?t:undefined;}catch{return undefined;}
 }
 function target(p:Project):string{
- if(!validRepo(p.repo)||!validBranch(p.managementRef)||p.index.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\x00-\x1f]/.test(x)))throw Error('共享项目配置无效');
+ if(!validRepo(p.repo)||!validBranch(p.managementRef)||p.index!==''&&p.index.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\x00-\x1f]/.test(x)))throw Error('共享项目配置无效');
  return [...p.index.split('/').slice(0,-1),'PROJECT_MANAGEMENT.json'].map(encodeURIComponent).join('/');
 }
 async function request(endpoint:string,token?:string,body?:unknown){
