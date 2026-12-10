@@ -94,3 +94,11 @@ test('both hosts failing reports safe cause without inventing original',async t=
  assert.equal(calls,2);
  await assert.rejects(fs.stat(path.join(root,'remote')));
 });
+
+test('local fixed bytes are cached under the exact repository and commit before any network request',async t=>{
+ const root=await fixture(t);let calls=0;const reader=new AssetReader(root,async()=>{calls++;throw Error('offline');});
+ const result=await reader.remote(repo,sha,'README.md',async()=>Buffer.from('exact committed content'));
+ assert.ok('source' in result&&result.source.text==='exact committed content');
+ assert.deepEqual(await reader.remote(repo,sha,'README.md'),result);assert.equal(calls,0);
+ await assert.rejects(reader.remote('other/repo',sha,'README.md'));assert.equal(calls,2);
+});

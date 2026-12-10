@@ -1,3 +1,4 @@
+import {parseFixedAssetRoute} from './asset-format.ts';
 /** Private local research citations, distinct from formal work. */
 export type ResearchReference={route:string;revision:string;location:string;quote:string;title:string};
 export function parseResearchReferences(raw:unknown):ResearchReference[]{
@@ -8,11 +9,11 @@ export function parseResearchReferences(raw:unknown):ResearchReference[]{
   if(!v||typeof v!=='object')throw Error('研究引用无效');
   const {route,revision,location,quote,title}=v;
   if(typeof route!=='string'||route.length>2200||typeof revision!=='string'||typeof location!=='string'||location.length>1000||typeof quote!=='string'||!quote.trim()||quote.length>4000||typeof title!=='string'||!title.trim()||title.length>200||[route,revision,location,quote,title].some(x=>x.includes('\0')))throw Error('研究引用字段无效');
-  const local=/^item:([A-Za-z0-9_-]{1,120})$/.exec(route),engine=/^engine-file:([A-Za-z0-9_-]{1,120}):(.+)$/.exec(route),remote=/^source:file:([a-f0-9]{40}):(.+)$/.exec(route);
+  const local=/^item:([A-Za-z0-9_-]{1,120})$/.exec(route),engine=/^engine-file:([A-Za-z0-9_-]{1,120}):(.+)$/.exec(route),remote=parseFixedAssetRoute(route);
   if(!local&&!engine&&!remote)throw Error('研究引用不是实际原件');
   const sha=/^[a-f0-9]{64}$/.test(revision),stamp=/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(revision)&&Number.isFinite(Date.parse(revision))&&new Date(revision).toISOString()===revision;
-  if(local&&!sha&&!stamp||engine&&!sha||remote&&revision!==remote[1])throw Error('研究引用缺少确切版本');
-  const encoded=(engine||remote)?.[2];
+  if(local&&!sha&&!stamp||engine&&!sha||remote&&revision!==remote.sha)throw Error('研究引用缺少确切版本');
+  const encoded=engine?.[2];
   if(encoded){let path:string;try{path=decodeURIComponent(encoded);}catch{throw Error('研究引用路径无效');}
    if(encodeURIComponent(path)!==encoded||path.split('/').some(s=>!s||s==='.'||s==='..'||s.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(s)))throw Error('研究引用路径无效');
   }

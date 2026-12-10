@@ -12,7 +12,7 @@ export function validBranch(s: string): boolean { return typeof s === 'string' &
 export function originRepo(s: string): string { const m = s.trim().match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?\/?$/i); return m && validRepo(m[1]) ? m[1] : ''; }
 // 不执行 shell，不启用仓库 hooks / 外部 diff / 文本转换。
 export async function git(root: string, args: string[], limit = 8 * 1024 * 1024, timeout = 30000): Promise<Buffer> {
-    const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_LITERAL_PATHSPECS: '1' };
+    const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_LITERAL_PATHSPECS: '1', GIT_NO_LAZY_FETCH: '1' };
     for(const key of Object.keys(env))if(/^(GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_COMMON_DIR|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_NAMESPACE|GIT_CONFIG_COUNT|GIT_CONFIG_PARAMETERS|GIT_CONFIG_KEY_\d+|GIT_CONFIG_VALUE_\d+)$/.test(key))delete (env as NodeJS.ProcessEnv)[key];
     const r = await run('git', ['-C', root, '-c', 'core.hooksPath=' + (process.platform === 'win32' ? 'NUL' : '/dev/null'), '-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never', '-c', 'protocol.file.allow=never', ...args], { encoding: 'buffer', maxBuffer: limit, timeout, windowsHide: true, env });
     return r.stdout as Buffer;

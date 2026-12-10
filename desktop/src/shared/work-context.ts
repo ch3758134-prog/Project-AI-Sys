@@ -1,3 +1,4 @@
+import {parseFixedAssetRoute,fixedAssetUrl} from './asset-format.ts';
 import type {Workspace} from './workspace.ts';
 import type {State} from './management.ts';
 
@@ -13,7 +14,8 @@ function field(value:unknown,max:number,required=false):string|undefined{
 export function objectRoute(route:unknown):string{
  const r=field(route,2200,true)!;
  if(/^(area|topic|item|source|suggestion):[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/.test(r))return r;
- const m=/^source:file:([a-f0-9]{40}):(.+)$/.exec(r)||/^engine-file:([A-Za-z0-9][A-Za-z0-9_.-]{0,119}):(.+)$/.exec(r);
+ if(parseFixedAssetRoute(r))return r;
+ const m=/^engine-file:([A-Za-z0-9][A-Za-z0-9_.-]{0,119}):(.+)$/.exec(r);
  if(m){let name:string;try{name=decodeURIComponent(m[2]);}catch{throw Error('资料路径编码无效');}
   if(name.split('/').some(x=>!x||x==='.'||x==='..'||x.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(x))||encodeURIComponent(name)!==m[2])throw Error('资料路径无效');
   return r;
@@ -36,6 +38,7 @@ export function hasObject(data:Workspace,route:string,repo:string,engineIds:read
  if(route.startsWith('topic:'))return !!data.structure?.value.nodes.some(x=>'topic:'+x.id===route)||!!data.projectView?.value.topics.some(x=>'topic:'+x.id===route);
  if(route.startsWith('item:'))return data.items.some(x=>'item:'+x.id===route);
  if(route.startsWith('source:file:'))return !!repo;
+ if(route.startsWith('source:repo:')){const fixed=parseFixedAssetRoute(route);return !!fixed&&!!data.projectView?.value.sources.some(s=>s.url?.split('#')[0]===fixedAssetUrl(fixed));}
  if(route.startsWith('engine-file:'))return engineIds.includes(route.split(':')[1]);
  if(route.startsWith('suggestion:'))return !!data.projectView?.value.actions.some(x=>'suggestion:'+x.id===route);
  return !!data.projectView?.value.sources.some(x=>'source:'+x.id===route);

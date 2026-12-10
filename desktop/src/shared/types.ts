@@ -149,7 +149,7 @@ export interface Bridge {
     revealEngineeringAsset(pid:string,eid:string,file:string):Promise<void>;
     observedIndex(pid:string):Promise<import('./observed-text.ts').ObservedIndex>;
     observeText(pid:string,input:import('./observed-text.ts').ObservedText):Promise<void>;
-    readAsset(pid: string, sha: string, path: string): Promise<ReadAsset>;
+    readAsset(pid: string, sha: string, path: string, repo?:string): Promise<ReadAsset>;
     assetTree(pid:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
     remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>;

@@ -48,12 +48,14 @@ export class AssetReader{
  private readonly request:typeof fetch;
  private readonly credential:()=>Promise<string|undefined>;
  constructor(root:string,request:typeof fetch=githubFetch,credential:()=>Promise<string|undefined>=async()=>undefined){this.root=root;this.request=request;this.credential=credential;}
- async remote(repo:string,sha:string,file:string):Promise<ReadAsset>{
+ async remote(repo:string,sha:string,file:string,local?:()=>Promise<Buffer|undefined>):Promise<ReadAsset>{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
   try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');return parseAsset(file,data,sha);}
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+  const localBytes=await local?.();
+  if(localBytes!==undefined){const value=parseAsset(file,localBytes,sha);await this.storeRemote(dir,name,localBytes);return value;}
   const encoded=file.split('/').map(encodeURIComponent).join('/');
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
   const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
@@ -78,10 +80,13 @@ export class AssetReader{
   }
   if(!response)throw Error('无法获取原件：'+rawProblem);
   const data=await limitedResponse(response,limit),asset=parseAsset(file,data,sha);
+  await this.storeRemote(dir,name,data);
+  return asset;
+ }
+ private async storeRemote(dir:string,name:string,data:Buffer){
   await fs.mkdir(dir,{recursive:true});const temp=name+'.'+randomUUID()+'.tmp';
   try{await fs.writeFile(temp,data,{flag:'wx'});await fs.rename(temp,name);await fs.writeFile(temp,digest(data),{flag:'wx'});await fs.rename(temp,name+'.sha256');}
   finally{await fs.rm(temp,{force:true});}
-  return asset;
  }
  private localDir(projectId:string,itemId:string){
   if(!/^[A-Za-z0-9_-]{1,120}$/.test(projectId)||! /^[A-Za-z0-9_-]{1,120}$/.test(itemId))throw Error('资料身份无效');

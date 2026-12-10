@@ -27,3 +27,32 @@ export function imageMime(file:string):string{
  const ext=file.split('.').at(-1)?.toLowerCase();
  return ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='png'?'image/png':ext==='gif'?'image/gif':ext==='webp'?'image/webp':ext==='bmp'?'image/bmp':'application/octet-stream';
 }
+
+/** Fixed references remain independent of project identity and the current working tree. */
+export type FixedAsset={repo:string;sha:string;path:string;format:AssetFormat};
+type RepositoryScope={repo:string;engines:readonly {repo:string}[]};
+const validRepository=(s:string)=>/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s)&&!s.split('/').some(x=>x==='.'||x==='..');
+export function projectRepositories(p:RepositoryScope):string[]{
+ return [...new Set([p.repo,...p.engines.map(e=>e.repo)].filter(validRepository).map(s=>s.toLowerCase()))];
+}
+export function projectPinnedAsset(url:string,p:RepositoryScope):FixedAsset|null{
+ for(const repo of projectRepositories(p)){const pin=pinnedAsset(url,repo);if(pin)return {repo,...pin};}
+ return null;
+}
+export function fixedAssetRoute(pin:Pick<FixedAsset,'repo'|'sha'|'path'>,managementRepo:string):string{
+ const prefix=pin.repo.toLowerCase()===managementRepo.toLowerCase()?'source:file:':'source:repo:'+encodeURIComponent(pin.repo.toLowerCase())+':';
+ return prefix+pin.sha+':'+encodeURIComponent(pin.path);
+}
+export function parseFixedAssetRoute(route:string,managementRepo=''): {repo:string;sha:string;path:string}|null{
+ try{
+  const legacy=/^source:file:([a-f0-9]{40}):(.+)$/.exec(route),cross=/^source:repo:([^:]+):([a-f0-9]{40}):(.+)$/.exec(route);
+  if(!legacy&&!cross)return null;
+  const repo=cross?decodeURIComponent(cross[1]):managementRepo.toLowerCase(),sha=cross?cross[2]:legacy![1],encoded=cross?cross[3]:legacy![2],path=decodeURIComponent(encoded);
+  if(cross&&(!validRepository(repo)||repo!==repo.toLowerCase()||encodeURIComponent(repo)!==cross[1]))return null;
+  if(encodeURIComponent(path)!==encoded||path.length>2048||path.split('/').some(s=>!s||s==='.'||s==='..'||s.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(s)))return null;
+  return {repo,sha,path};
+ }catch{return null;}
+}
+export function fixedAssetUrl(p:{repo:string;sha:string;path:string}):string{
+ return 'https://github.com/'+p.repo+'/blob/'+p.sha+'/'+p.path.split('/').map(encodeURIComponent).join('/');
+}

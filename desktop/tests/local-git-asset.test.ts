@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import {git} from '../src/main/git.ts';
+import {localCommittedAsset} from '../src/main/local-git-asset.ts';
+import {fixedAssetRoute,parseFixedAssetRoute,projectPinnedAsset,fixedAssetUrl} from '../src/shared/asset-format.ts';
+import {parseResearchReferences} from '../src/shared/research-references.ts';
+import {parseObservedText} from '../src/shared/observed-text.ts';
+import {objectRoute} from '../src/shared/work-context.ts';
+import type {Project} from '../src/shared/types.ts';
+const project:Project={id:'p',name:'Research',repo:'owner/management',managementRef:'main',index:'README.md',engines:[],remoteEngines:[],receipts:[]};
+test('cross-repository fixed references cannot collide and survive reference/index parsing',()=>{
+ const p={...project,engines:[{id:'e',name:'Research',repo:'Owner/Research',root:'unused',entry:'',candidateBranch:''}]};
+ const sha='a'.repeat(40),file='中文/README.md',ref={repo:'owner/research',sha,path:file};
+ const pin=projectPinnedAsset(fixedAssetUrl(ref),p)!;assert.equal(pin.repo,ref.repo);
+ const r=fixedAssetRoute(pin,p.repo);assert.deepEqual(parseFixedAssetRoute(r,p.repo),ref);assert.equal(objectRoute(r),r);
+ assert.notEqual(r,fixedAssetRoute({...pin,repo:p.repo},p.repo));
+ assert.equal(projectPinnedAsset(fixedAssetUrl({...ref,repo:'other/repo'}),p),null);
+ assert.equal(parseFixedAssetRoute('source:repo:owner%2Fresearch:'+sha+':..%2Fx'),null);
+ assert.equal(parseResearchReferences([{route:r,revision:sha,location:'',title:'source',quote:'exact'}])[0].route,r);
+ assert.equal(parseObservedText({route:r,revision:sha,title:'source',path:file,text:'exact',kind:'markdown'}).route,r);
+});
+test('local fixed Git original ignores dirty working files and refuses another origin',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-original-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const run=(...args:string[])=>git(root,args);
+ await run('init','-b','main');await run('config','user.name','Tester');await run('config','user.email','tester@example.invalid');await run('config','commit.gpgsign','false');await run('remote','add','origin','https://github.com/owner/research.git');
+ const f=path.join(root,'README.md');await fs.writeFile(f,'committed');await run('add','--','README.md');await run('commit','-m','report');const sha=(await run('rev-parse','HEAD')).toString().trim();
+ await fs.writeFile(f,'dirty');const p={...project,engines:[{id:'e',name:'Research',repo:'owner/research',root,entry:'',candidateBranch:''}]};
+ assert.equal((await localCommittedAsset(p,'owner/research',sha,'README.md',100))?.toString(),'committed');
+ assert.equal(await localCommittedAsset(p,'owner/research',sha,'README.md',2),undefined);
+ assert.equal(await localCommittedAsset(p,'owner/research',sha,'missing.md',100),undefined);
+ assert.equal(await localCommittedAsset(p,'owner/management',sha,'README.md',100),undefined);
+ await run('remote','set-url','origin','https://github.com/other/repo.git');
+ assert.equal(await localCommittedAsset(p,'owner/research',sha,'README.md',100),undefined);
+ assert.equal(await fs.readFile(f,'utf8'),'dirty');
+});

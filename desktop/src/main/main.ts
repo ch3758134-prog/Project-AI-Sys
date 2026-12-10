@@ -17,7 +17,8 @@ import { Workspaces } from './workspace.ts';
 import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
-import { assetFormat } from '../shared/asset-format.ts';
+import { assetFormat,assetLimit,projectRepositories,parseFixedAssetRoute } from '../shared/asset-format.ts';
+import {localCommittedAsset} from './local-git-asset.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
@@ -79,6 +80,11 @@ async function init() {
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     let backingUp=false;
+    async function readProjectAsset(pid:string,sha:string,file:string,repo?:string){
+        const p=store.project(pid),actual=(repo??p.repo).toLowerCase();
+        if(!projectRepositories(p).includes(actual))throw Error('仓库未关联到当前项目');
+        return assets.remote(actual,sha,file,()=>localCommittedAsset(p,actual,sha,file,assetLimit(assetFormat(file))));
+    }
     const cacheOperations=new Set<Promise<unknown>>();
     async function cacheOperation<T>(run:()=>Promise<T>):Promise<T>{
         if(backingUp)throw Error('正在备份资料，请稍后重试读取');
@@ -175,7 +181,7 @@ async function init() {
           if(r.route.startsWith('item:')){const id=r.route.slice(5),item=w.items.find(i=>i.id===id);if(!item)throw Error('引用原件未登记');
            if(item.attachment)await assets.localVersion(pid,id,item.attachment,r.revision);else await workspaces.readRecordRevision(pid,id,r.revision);
           }else if(r.route.startsWith('engine-file:')){const [,eid,file]=r.route.split(':');store.engineering(pid,eid);const name=decodeURIComponent(file);await assets.localVersion(pid,engineeringCacheId(eid,name),name,r.revision);}
-          else {const [, ,sha,file]=r.route.split(':');await cacheOperation(()=>assets.remote(p.repo,sha,decodeURIComponent(file)));}
+          else {const fixed=parseFixedAssetRoute(r.route,p.repo);if(!fixed)throw Error('引用原件无效');await cacheOperation(()=>readProjectAsset(pid,fixed.sha,fixed.path,fixed.repo));}
          }
         }
         return workspaces.put(pid,input);
@@ -239,8 +245,8 @@ async function init() {
     register('engineeringVersions',async(pid,eid,file)=>{store.engineering(pid,eid);return assets.versions(pid,engineeringCacheId(eid,file));});
     register('revealEngineeringAsset',async(pid,eid,file)=>{const m=store.engineering(pid,eid);validateRelative(file);const actual=await scoped(m.root,file);if(!(await fs.stat(actual)).isFile())throw Error('不是普通文件');shell.showItemInFolder(actual);});
     register('observedIndex',async pid=>{store.project(pid);return observed.read(pid);});
-    register('observeText',async(pid,input)=>{const p=store.project(pid),r=parseObservedText(input);if(r.route.startsWith('item:')){const i=(await workspaces.load(pid)).items.find(x=>'item:'+x.id===r.route);if(!i?.attachment)throw Error('资料未登记');}else if(r.route.startsWith('engine-file:')){store.engineering(pid,r.route.split(':')[1]);}else if(!p.repo)throw Error('未关联仓库');await observed.add(pid,r);});
-    register('readAsset',async(pid,sha,file)=>cacheOperation(()=>assets.remote(store.project(pid).repo,sha,file)),false);
+    register('observeText',async(pid,input)=>{const p=store.project(pid),r=parseObservedText(input);if(r.route.startsWith('item:')){const i=(await workspaces.load(pid)).items.find(x=>'item:'+x.id===r.route);if(!i?.attachment)throw Error('资料未登记');}else if(r.route.startsWith('engine-file:')){store.engineering(pid,r.route.split(':')[1]);}else {const fixed=parseFixedAssetRoute(r.route,p.repo);if(!fixed||!projectRepositories(p).includes(fixed.repo))throw Error('未关联仓库');}await observed.add(pid,r);});
+    register('readAsset',async(pid,sha,file,repo)=>cacheOperation(()=>readProjectAsset(pid,sha,file,repo)),false);
     register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
     register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);

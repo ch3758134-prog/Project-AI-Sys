@@ -1,3 +1,4 @@
+import {parseFixedAssetRoute} from './asset-format.ts';
 import type {SearchHit} from './knowledge-search.ts';
 export type ObservedText={route:string;revision:string;title:string;path:string;text:string;kind:'markdown'|'text'|'code'|'html'|'pdf';page?:number};
 export type ObservedIndex={rows:ObservedText[];limited:boolean};
@@ -31,9 +32,9 @@ export function parseObservedText(value:unknown):ObservedText{
  if(!value||typeof value!=='object')throw Error('检索索引条目无效');
  const r=value as ObservedText;
  if(typeof r.route!=='string'||r.route.length>2200||typeof r.revision!=='string'||typeof r.title!=='string'||!r.title.trim()||r.title.length>1000||typeof r.path!=='string'||!r.path||r.path.length>2200||typeof r.text!=='string'||r.text.length>250001||!['markdown','text','code','html','pdf'].includes(r.kind))throw Error('检索索引字段无效');
- const local=/^item:[A-Za-z0-9_-]{1,120}$/.test(r.route),engine=/^engine-file:([A-Za-z0-9_-]{1,120}):(.+)$/.exec(r.route),remote=/^source:file:([a-f0-9]{40}):(.+)$/.exec(r.route);
- if(!(local||engine||remote)||((local||engine)&&!/^[a-f0-9]{64}$/.test(r.revision))||(remote&&remote[1]!==r.revision))throw Error('检索索引版本无效');
- const encoded=(engine||remote)?.[2];if(encoded){const path=decodeURIComponent(encoded);if(encodeURIComponent(path)!==encoded||path.split('/').some(s=>!s||s==='.'||s==='..'||s.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(s)))throw Error('检索索引路径无效');}
+ const local=/^item:[A-Za-z0-9_-]{1,120}$/.test(r.route),engine=/^engine-file:([A-Za-z0-9_-]{1,120}):(.+)$/.exec(r.route),remote=parseFixedAssetRoute(r.route);
+ if(!(local||engine||remote)||((local||engine)&&!/^[a-f0-9]{64}$/.test(r.revision))||(remote&&remote.sha!==r.revision))throw Error('检索索引版本无效');
+ const encoded=engine?.[2];if(encoded){const path=decodeURIComponent(encoded);if(encodeURIComponent(path)!==encoded||path.split('/').some(s=>!s||s==='.'||s==='..'||s.toLowerCase()==='.git'||/[\\:\x00-\x1f]/.test(s)))throw Error('检索索引路径无效');}
  if(r.kind==='pdf'?(!Number.isSafeInteger(r.page)||r.page!<1||r.page!>1000000):r.page!==undefined)throw Error('检索索引页码无效');
  return {route:r.route,revision:r.revision,title:r.title,path:r.path,text:r.text,kind:r.kind,...(r.page!==undefined?{page:r.page}:{})};
 }
