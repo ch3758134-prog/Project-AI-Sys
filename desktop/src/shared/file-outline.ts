@@ -39,3 +39,26 @@ export function cOutline(text:string,limit=1000):OutlineResult{
  }
  return {symbols,limited};
 }
+
+/** Convert the TypeScript language service navigation tree, excluding its synthetic file root. */
+type NavigationItem={text:string;kind:string;spans?:readonly {start:number}[];nameSpan?:{start:number};childItems?:readonly NavigationItem[]};
+export function navigationOutline(tree:NavigationItem|undefined,lineAt:(offset:number)=>number,textLength:number,limit=1000):OutlineResult{
+ const symbols:FileSymbol[]=[];const seen=new Set<string>();let limited=false;
+ function walk(items:readonly NavigationItem[],depth:number){
+  if(depth>30){if(items.length)limited=true;return;}
+  for(const item of items){
+   if(limited)return;
+   const start=item.nameSpan?.start??item.spans?.[0]?.start;
+   if(item.text&&typeof start==='number'&&Number.isInteger(start)&&start>=0&&start<=textLength){
+    const line=lineAt(start),key=item.text+':'+line;
+    if(!seen.has(key)){
+     if(symbols.length>=limit){limited=true;return;}
+     seen.add(key);symbols.push({name:item.text,kind:item.kind||'符号',line});
+    }
+   }
+   if(item.childItems)walk(item.childItems,depth+1);
+  }
+ }
+ walk(tree?.childItems??[],0);
+ return {symbols:symbols.sort((a,b)=>a.line-b.line),limited};
+}

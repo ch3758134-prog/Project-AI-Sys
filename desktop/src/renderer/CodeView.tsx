@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import {cOutline} from '../shared/file-outline.ts';
+import {cOutline,navigationOutline} from '../shared/file-outline.ts';
 import type {FileSymbol} from '../shared/file-outline.ts';
 let modelSequence=0;
 import * as monaco from 'monaco-editor';
@@ -85,10 +85,9 @@ export function CodeView({ source, before, line, identity, onExcerpt,jump,onLoca
       if(cFamily){const result=cOutline(source.text);setSymbols(result.symbols);setOutlineStatus('C 文件结构候选'+(result.limited?' · 达到上限':''));return;}
       if(!jsFamily)return;
       const model=editorRef.current?.getModel();if(!model)return;setOutlineStatus('读取文件符号…');
-      void (async()=>{const get=lang==='typescript'?await monaco.languages.typescript.getTypeScriptWorker():await monaco.languages.typescript.getJavaScriptWorker();const worker=await get(model.uri);const items=await worker.getNavigationBarItems(model.uri.toString());if(!live||model.isDisposed())return;const rows:FileSymbol[]=[];const seen=new Set<string>();
-        type Item={text?:string;kind?:string;spans?:{start:number}[];childItems?:Item[]};
-        function walk(items:Item[],depth=0){if(depth>30)return;for(const item of items){if(rows.length>=1000)return;const start=item.spans?.[0]?.start;if(item.text&&item.kind!=='script'&&item.kind!=='module'&&typeof start==='number'){const line=model!.getPositionAt(start).lineNumber,key=item.text+':'+line;if(!seen.has(key)){seen.add(key);rows.push({name:item.text,kind:item.kind||'符号',line});}}if(item.childItems)walk(item.childItems,depth+1);}}
-        walk(items);setSymbols(rows.sort((a,b)=>a.line-b.line));setOutlineStatus('文件符号'+(rows.length>=1000?' · 达到上限':''));
+      void (async()=>{const get=lang==='typescript'?await monaco.languages.typescript.getTypeScriptWorker():await monaco.languages.typescript.getJavaScriptWorker();const worker=await get(model.uri);const tree=await worker.getNavigationTree(model.uri.toString());if(!live||model.isDisposed())return;
+        const result=navigationOutline(tree,offset=>model.getPositionAt(offset).lineNumber,model.getValueLength());
+        setSymbols(result.symbols);setOutlineStatus('文件符号'+(result.limited?' · 达到上限':''));
       })().catch(e=>{if(live)setOutlineStatus('符号读取失败：'+String(e));});return()=>{live=false;};
     },[outline,source,before,identity,lang,cFamily,jsFamily]);
     function goSymbol(line:number){const e=editorRef.current;if(!e)return;e.setPosition({lineNumber:line,column:1});e.revealLineInCenter(line);e.focus();}

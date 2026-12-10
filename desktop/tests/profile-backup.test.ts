@@ -27,7 +27,12 @@ test('backup and isolated recovery retain records but exclude browser credential
 test('refuse nested destinations and symbolic links',async t=>{
     const {root,target}=await fixture(t);
     await assert.rejects(backupProfile(root,root),/目标目录/);
-    await fs.symlink(path.join(root,'Cookies'),path.join(root,'workspace','link'));
+    // Windows file symlinks require a privilege that ordinary users may not have.
+    // A real directory junction exercises the same lstat guard without elevation.
+    const link=path.join(root,'workspace','link');
+    await fs.symlink(target,link,process.platform==='win32'?'junction':'dir');
+    assert.equal((await fs.lstat(link)).isSymbolicLink(),true);
+    assert.equal(await fs.realpath(link),await fs.realpath(target));
     await assert.rejects(backupProfile(root,target),/符号链接/);
 });
 test('corrupt backup cannot produce valid recovery manifest',async t=>{
