@@ -6,7 +6,8 @@ import type {ObservedIndex,ObservedText} from '../shared/observed-text.ts';
 
 /** Project-scoped derived index. Caller serializes writes using the existing IPC queue. */
 export class ObservedStore {
- constructor(private readonly root:string){}
+ private readonly root:string;
+ constructor(root:string){this.root=root;}
  private file(pid:string){if(!/^[A-Za-z0-9_-]{1,120}$/.test(pid))throw Error('项目身份无效');return path.join(this.root,pid+'.json');}
  async read(pid:string):Promise<ObservedIndex>{
   const file=this.file(pid);

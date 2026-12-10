@@ -22,7 +22,7 @@ export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits
   if(hits.length>=limit)continue;
   const line=row.text.slice(0,at).split(/\r\n|\r|\n/).length,start=Math.max(0,at-85),end=Math.min(row.text.length,at+q.length+140);
   const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?undefined:row.path+' : '+line;
-  hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
+  hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',reference:{route:row.route,revision:row.revision,location:(location||'').slice(0,1000),title:row.title.slice(0,200),quote:row.text.slice(start,end).slice(0,4000)},snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
  }
  return {hits,total};
 }
