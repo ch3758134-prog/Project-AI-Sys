@@ -39,3 +39,27 @@ test('conflict and uncertain network outcomes never blindly retry',async()=>{
  const lost=transport('lost');assert.equal(await save(lost),true);assert.equal(lost.writes(),1);
  const unreadable=transport('unreadable');await assert.rejects(save(unreadable),/无法确认/);assert.equal(unreadable.writes(),1);
 });
+
+test('a normal Git repository without a project view can create its first output without overwriting concurrent creation',async()=>{
+ const first:OutputCommand={kind:'put',title:'Report',description:'',sources:[],newSources:[{title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md'}]};
+ let raw:Record<string,unknown>|undefined,writes=0;
+ const request:typeof fetch=async(input,init)=>{
+  if(String(input).endsWith('/commits/main'))return Response.json({sha});
+  if(init?.method==='PUT'){
+   writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,undefined);
+   raw=JSON.parse(Buffer.from(b.content,'base64').toString());return Response.json({commit:{sha}});
+  }
+  if(!raw)return new Response('',{status:404});
+  const bytes=Buffer.from(JSON.stringify(raw));return Response.json({type:'file',sha:blob,encoding:'base64',size:bytes.length,content:bytes.toString('base64')});
+ };
+ let n=0;
+ assert.equal(await saveRemoteOutputs(p,null,first,'fake',()=> 'new-'+(++n),async()=>true,request),true);
+ const v=parseProjectView(raw,p);assert.equal(v.outputs?.length,1);assert.equal(v.basis[0].sha,sha);assert.equal(v.topics.length,0);assert.match(v.summary,/尚未整理/);
+ await assert.rejects(saveRemoteOutputs(p,null,first,'fake',()=> 'new-'+(++n),async()=>true,request),/已有项目认识/);assert.equal(writes,1);
+});
+test('first registration refuses missing branch and never writes',async()=>{
+ let writes=0;
+ const request:typeof fetch=async(_input,init)=>{if(init?.method==='PUT')writes++;return new Response('',{status:404});};
+ await assert.rejects(saveRemoteOutputs(p,null,cmd,'fake',()=> 'new',async()=>true,request),/无法确认项目分支/);
+ assert.equal(writes,0);
+});

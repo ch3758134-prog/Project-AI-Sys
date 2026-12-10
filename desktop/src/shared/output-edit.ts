@@ -1,4 +1,4 @@
-import {parseProjectView} from './project-view.ts';
+import {parseProjectView,projectViewSchema} from './project-view.ts';
 import type {ProjectView,ViewScope,ViewSource,ViewOutput} from './project-view.ts';
 import {projectGitObject} from './asset-format.ts';
 export type OutputCommand={kind:'put';id?:string;title:string;description:string;sources:string[];newSources:{title:string;url:string}[]}|{kind:'remove';id:string};
@@ -32,4 +32,9 @@ export function editOutputs(raw:unknown,scope:Scope,command:OutputCommand,id:()=
  const rawOutputs=outputs.map(o=>{const prior=oldOutputs.find(x=>x.id===o.id);return prior?(command.kind==='put'&&command.id===o.id?{...prior,...o}:prior):o;});
  const next={...original,sources:[...oldSources,...sources.slice(v.sources.length)],outputs:rawOutputs};
  return {value:parseProjectView(next,scope),raw:next};
+}
+
+/** An initial registration records no inferred knowledge or acceptance. */
+export function initialOutputView(scope:ViewScope,at:string,head?:string):ProjectView{
+ return parseProjectView({schema:projectViewSchema,project:scope.name,repo:scope.repo,managementRef:scope.managementRef,asOf:at,goal:'尚未记录项目目标',summary:'尚未整理项目认识。此记录仅用于登记实际产出。',basis:scope.repo?[{ref:scope.managementRef,sha:head}]:[],sources:[],topics:[],actions:[],changes:[],outputs:[]},scope);
 }

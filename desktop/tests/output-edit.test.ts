@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {editOutputs} from '../src/shared/output-edit.ts';
+import {editOutputs,initialOutputView} from '../src/shared/output-edit.ts';
 const sha='a'.repeat(40),scope={name:'Research',repo:'owner/project',managementRef:'main',engines:[]};
 const view={schema:'project-ai-sys/project-view/1',project:'Research',repo:scope.repo,managementRef:'main',asOf:'2026-12-10T00:00:00Z',goal:'actual goal',summary:'actual summary',basis:[{ref:'main',sha}],sources:[{id:'paper',title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md',extra:'preserve'}],topics:[],actions:[],changes:[],extension:{preserve:true}};
 const ids=()=>{let i=0;return()=> 'new-'+(++i);};
@@ -24,4 +24,11 @@ test('unrelated output extensions and source definitions survive a targeted edit
  const updated=editOutputs(raw,scope,{kind:'put',id:'one',title:'Changed',description:'',sources:['paper'],newSources:[]},ids());
  assert.equal((updated.raw.outputs as Record<string,unknown>[])[0].extra,'keep');
  assert.deepEqual((updated.raw.outputs as unknown[])[1],raw.outputs[1]);
+});
+
+test('initial output registration does not fabricate project knowledge or acceptance',()=>{
+ const v=initialOutputView(scope,'2026-12-10T00:00:00Z',sha);
+ assert.deepEqual(v.topics,[]);assert.deepEqual(v.actions,[]);assert.deepEqual(v.changes,[]);assert.deepEqual(v.outputs,[]);
+ assert.equal(v.basis[0].sha,sha);assert.match(v.summary,/尚未整理/);
+ assert.throws(()=>initialOutputView(scope,'2026-12-10T00:00:00Z','main'));
 });

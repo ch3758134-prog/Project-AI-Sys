@@ -15,7 +15,7 @@ import { chatUrl } from '../shared/chat-routing.ts';
 import { ManagementStore,credential } from './management-store.ts';
 import { Workspaces } from './workspace.ts';
 import {saveRemoteOutputs} from './output-store.ts';
-import {editOutputs} from '../shared/output-edit.ts';
+import {editOutputs,initialOutputView} from '../shared/output-edit.ts';
 import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
@@ -265,13 +265,13 @@ async function init() {
     });
     register('editOutputs',async(pid,expected,command)=>{
         const p=store.project(pid),w=await workspaces.load(pid),stored=w.projectView;
-        if(!stored||JSON.stringify(stored.value)!==JSON.stringify(expected))throw Error('项目认识已变化，请刷新后编辑');
+        if(JSON.stringify(stored?.value??null)!==JSON.stringify(expected))throw Error('项目认识已变化，请刷新后编辑');
         if(w.archived)throw Error('请先恢复项目');
         if(!p.repo){
-            const next=editOutputs(stored.value,p,command,randomUUID);
+            const next=editOutputs(stored?.value??initialOutputView(p,new Date().toISOString()),p,command,randomUUID);
             return workspaces.installView(pid,p,next.value,'local');
         }
-        if(stored.origin!=='remote')throw Error('请先同步共享项目认识，再编辑产出；不会覆盖本地或历史认识');
+        if(stored&&stored.origin!=='remote')throw Error('请先同步共享项目认识，再编辑产出；不会覆盖本地或历史认识');
         const auth=await credential();if(!auth)throw Error('保存到 GitHub 需要本机 GitHub CLI 已登录');
         const saved=await saveRemoteOutputs(p,expected,command,auth,randomUUID,async detail=>(await dialog.showMessageBox(win!,{type:'question',message:'提交主要产出到 GitHub？',detail,buttons:['取消','提交'],defaultId:0,cancelId:0})).response===1);
         if(!saved)return null;
