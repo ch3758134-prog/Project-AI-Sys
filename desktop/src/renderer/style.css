@@ -2039,3 +2039,22 @@ footer {
 .output-source{min-width:0;gap:10px}.output-source small{display:block;overflow-wrap:anywhere;white-space:normal;min-width:0}.output-source>div{min-width:0;flex:1}.output-source>button{flex-shrink:0}.output-workspace section p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 .remote-history>.toolbar{flex-wrap:wrap}.remote-history>.toolbar label{display:flex;align-items:center;gap:6px;min-width:0}.remote-history>.toolbar select{min-width:100px;max-width:220px}.remote-history-body{display:grid;grid-template-columns:minmax(150px,27%) minmax(160px,29%) minmax(0,1fr);flex:1;min-height:0;min-width:0}.remote-commit-message{padding:8px 10px;max-height:160px;overflow:auto;border-bottom:1px solid var(--line)}.remote-commit-message p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.remote-patch-note{padding:6px 10px;overflow-wrap:anywhere}.remote-history .repo-patch .filebar strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.remote-history .repo-middle .toolbar{flex-wrap:wrap}
+
+/* Review commits in a wide history pane; reserve horizontal space for actual file review. */
+.repo-layout.repo-history-layout{grid-template-columns:minmax(130px,175px) minmax(0,1fr);grid-template-rows:minmax(130px,42%) minmax(0,1fr)}
+.repo-layout.repo-history-layout>.repo-refs{grid-row:1/3}.repo-history-layout>.repo-history-main{grid-column:2;grid-row:1}
+.repo-history-layout>.repo-detail{grid-column:2;grid-row:2;border-top:1px solid var(--line)}
+.repo-layout:not(.repo-history-layout){grid-template-columns:minmax(130px,175px) minmax(220px,32%) minmax(0,1fr)}
+.repo-detail{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.repo-detail-body{display:grid;grid-template-columns:minmax(120px,27%) minmax(0,1fr);flex:1;min-height:0;min-width:0}
+.repo-layout:not(.repo-history-layout) .repo-detail-body{grid-template-columns:minmax(100px,30%) minmax(0,1fr)}
+.repo-detail .repo-diff-files{max-height:none;min-height:0;overflow:auto;border-top:0;border-right:1px solid var(--line)}
+.repo-detail .repo-diff-files p{padding:8px;color:#64748b;font-size:12px}
+.repo-selected-commit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 12px;border-bottom:1px solid var(--line);background:#f5f7fa}
+.repo-selected-commit>strong{flex:1 1 100%;font-size:13px;overflow-wrap:anywhere}.repo-selected-commit small{color:#64748b}
+.repo-selected-commit label{display:flex;align-items:center;gap:5px;font-size:12px}.repo-history-search{width:180px;min-width:70px;max-width:30%}
+.repo-history-layout .repo-list strong{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.repo-history-layout .repo-list button{padding:6px 10px}.repo-history-layout .repo-list small{margin-top:2px}
+.repo-detail .filebar strong{min-width:0;max-width:100%;overflow-wrap:anywhere}.repo-detail .filebar button{white-space:nowrap;font-size:11px;padding:3px 5px}
+.repo-ref-create>button{border:1px solid var(--line);border-radius:4px;font-size:12px}
+@media(max-width:1100px){.repo-layout.repo-history-layout{grid-template-columns:minmax(100px,135px) minmax(0,1fr)}.repo-layout:not(.repo-history-layout){grid-template-columns:110px minmax(170px,32%) minmax(0,1fr)}.repo-history-search{max-width:100%;width:120px}}
