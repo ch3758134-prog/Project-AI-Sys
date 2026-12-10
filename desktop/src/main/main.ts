@@ -21,6 +21,8 @@ import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
 import { scoped, tree, readSource, decodeSource,validateRelative } from './files.ts';
 import {searchEngineering} from './engineering-search.ts';
+import {ObservedStore} from './observed-store.ts';
+import {parseObservedText} from '../shared/observed-text.ts';
 import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
@@ -67,6 +69,7 @@ async function init() {
     const store = new Projects(profile.workspace);
     await store.load();
     const workspaces = new Workspaces(profile.workspace);
+    const observed = new ObservedStore(path.join(profile.workspace,'observed-index'));
     const documents = new DocumentCache(path.join(app.getPath('userData'), 'document-revisions'));
     const assets = new AssetReader(path.join(app.getPath('userData'),'asset-revisions'),fetch,credential);
     const management = new ManagementStore(profile.workspace);
@@ -231,6 +234,8 @@ async function init() {
     register('readEngineeringAsset',async(pid,eid,file,revision)=>{const m=store.engineering(pid,eid),cacheId=engineeringCacheId(eid,file);return revision===undefined?assets.local(pid,cacheId,await scoped(m.root,file)):assets.localVersion(pid,cacheId,file,revision);});
     register('engineeringVersions',async(pid,eid,file)=>{store.engineering(pid,eid);return assets.versions(pid,engineeringCacheId(eid,file));});
     register('revealEngineeringAsset',async(pid,eid,file)=>{const m=store.engineering(pid,eid);validateRelative(file);const actual=await scoped(m.root,file);if(!(await fs.stat(actual)).isFile())throw Error('不是普通文件');shell.showItemInFolder(actual);});
+    register('observedIndex',async pid=>{store.project(pid);return observed.read(pid);});
+    register('observeText',async(pid,input)=>{const p=store.project(pid),r=parseObservedText(input);if(r.route.startsWith('item:')){const i=(await workspaces.load(pid)).items.find(x=>'item:'+x.id===r.route);if(!i?.attachment)throw Error('资料未登记');}else if(r.route.startsWith('engine-file:')){store.engineering(pid,r.route.split(':')[1]);}else if(!p.repo)throw Error('未关联仓库');await observed.add(pid,r);});
     register('readAsset',async(pid,sha,file)=>cacheOperation(()=>assets.remote(store.project(pid).repo,sha,file)),false);
     register('assetTree',async(pid,sha)=>assetTree(store.project(pid).repo,sha),false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
