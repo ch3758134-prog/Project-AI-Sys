@@ -59,6 +59,8 @@ try{
  await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
  await act('Git','.sidebar-modes button');
  await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
+ await until('choose modified repository UI source',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".repo-diff-files button")).find(e=>e.title==="desktop/src/renderer/RepositoryWorkspace.tsx");if(!e)return false;e.click();return true;})()'));
+ await check('unified patch rows are rendered vertically with real line numbers','(()=>{const r=[...document.querySelectorAll(".repo-patch .git-patch-row")];return r.length>5&&r[1].getBoundingClientRect().top>r[0].getBoundingClientRect().top&&r.some(e=>e.classList.contains("repo-hunk"))&&r.some(e=>e.querySelector(".git-patch-gutter")?.textContent.trim());})()');
  const before=await evaluate('JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])');
  if(!before.includes(expected))throw Error('Selected history revision is not the candidate');
  await check('Git toolbar fits available width','(()=>{const e=document.querySelector(".repo-main-toolbar");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
