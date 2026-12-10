@@ -2035,3 +2035,5 @@ footer {
 .repo-workspace>.toolbar{flex-wrap:wrap}.repo-workspace .toolbar select{max-width:100%;min-width:0}.resource-breadcrumb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.reading-explorer .explorer-controls select{min-width:0;max-width:100%;flex:1}
 
 .repository-registry .v6-line{min-width:0;gap:10px}.repository-registry .v6-line small{display:block;overflow-wrap:anywhere;white-space:normal;min-width:0}.repo-registry-path{overflow-wrap:anywhere;color:#526173}
+
+.output-source{min-width:0;gap:10px}.output-source small{display:block;overflow-wrap:anywhere;white-space:normal;min-width:0}.output-source>div{min-width:0;flex:1}.output-source>button{flex-shrink:0}.output-workspace section p{white-space:pre-wrap;overflow-wrap:anywhere}
