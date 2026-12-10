@@ -10,7 +10,7 @@ async function* matchingRoots(p:Project,repo:string,sha:string){
    const urls=(await git(root,['remote','get-url','--all','origin'])).toString('utf8').trim().split('\n');
    if(urls.length!==1||originRepo(urls[0]).toLowerCase()!==repo.toLowerCase())continue;
    const actual=(await git(root,['--no-replace-objects','rev-parse','--verify',sha+'^{commit}'])).toString('utf8').trim();
-   if(actual===sha)yield root;
+   if(actual===sha)yield {root,id:e.id};
   }catch{/* Not an available matching local object store. */}
  }
 }
@@ -19,7 +19,7 @@ async function* matchingRoots(p:Project,repo:string,sha:string){
 export async function localCommittedAsset(p:Project,repo:string,sha:string,file:string,limit:number):Promise<Buffer|undefined>{
  validateRelative(file);
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('需要确切提交');
- for await(const root of matchingRoots(p,repo,sha)){
+ for await(const {root} of matchingRoots(p,repo,sha)){
   try{
    const run=(args:string[],max=1024*1024)=>git(root,['--no-replace-objects',...args],max);
    const entry=(await run(['ls-tree','-z',sha,'--',file])).toString('utf8');
@@ -37,7 +37,7 @@ export async function localCommittedAsset(p:Project,repo:string,sha:string,file:
 
 export async function localCommittedTree(p:Project,repo:string,sha:string):Promise<{files:{path:string;size:number}[];truncated:boolean}|undefined>{
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('目录需要固定提交');
- for await(const root of matchingRoots(p,repo,sha)){
+ for await(const {root} of matchingRoots(p,repo,sha)){
   try{
    const raw=(await git(root,['--no-replace-objects','ls-tree','-r','-l','-z',sha],16*1024*1024)).toString('utf8');
    const rows=raw.split('\0');if(rows.pop()!=='')throw Error('Git 目录输出不完整');
@@ -53,5 +53,12 @@ export async function localCommittedTree(p:Project,repo:string,sha:string):Promi
    return {files,truncated};
   }catch{/* Continue with another worktree or remote tree. */}
  }
+ return undefined;
+}
+
+/** Locate an already-present commit, never fetch or switch a branch. */
+export async function localCommitLocation(p:Project,repo:string,sha:string):Promise<string|undefined>{
+ if(!/^[a-f0-9]{40}$/.test(sha))throw Error('需要确切提交');
+ for await(const {id} of matchingRoots(p,repo,sha))return id;
  return undefined;
 }

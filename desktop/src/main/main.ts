@@ -18,7 +18,7 @@ import {parseResearchReferences} from '../shared/research-references.ts';
 import { AssetReader,digest,limitedFile,parseAsset } from './asset-read.ts';
 import { relativeResource } from '../shared/document-reading.ts';
 import { assetFormat,assetLimit,projectRepositories,parseFixedAssetRoute } from '../shared/asset-format.ts';
-import {localCommittedAsset,localCommittedTree} from './local-git-asset.ts';
+import {localCommittedAsset,localCommittedTree,localCommitLocation} from './local-git-asset.ts';
 import {parseAssociatedRepositories,referencesRepository} from '../shared/associated-repositories.ts';
 import { DocumentCache } from './document-cache.ts';
 import catalog from './project-catalog.json';
@@ -342,6 +342,7 @@ async function init() {
         if(actual.root!==m.root||actual.repo!==m.repo)throw Error('关联目录或仓库已变化，请刷新');
         return executeRepositoryAction(actual.root,expected,action,actual.repo);
     });
+    register('localCommitLocation',async(pid,repo,sha)=>{const p=store.project(pid);if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');return await localCommitLocation(p,repo.toLowerCase(),sha);},false);
     register('repositoryView',async(pid,eid)=>repositoryView(store.engineering(pid,eid).root),false);
     register('repositoryHistory',async(pid,eid,sha,offset)=>repositoryHistory(store.engineering(pid,eid).root,sha,offset),false);
     register('repositoryDiff',async(pid,eid,target)=>repositoryDiff(store.engineering(pid,eid).root,target),false);
