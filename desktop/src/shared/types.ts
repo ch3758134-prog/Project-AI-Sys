@@ -155,6 +155,8 @@ export interface Bridge {
     assetTree(pid:string,sha:string,repo?:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     setRepositories(pid:string,repositories:import('./associated-repositories.ts').AssociatedRepository[]):Promise<Project[]>;
     repositoryHead(pid:string,repo:string,branch:string):Promise<string>;
+    remoteRepositoryHistory(pid:string,repo:string,head:string,page:number):Promise<import('./repository.ts').RepositoryHistory>;
+    remoteRepositoryCommit(pid:string,repo:string,target:string,page:number):Promise<import('./repository.ts').RemoteCommitDetail>;
     setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>;
     remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>;
     remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>;

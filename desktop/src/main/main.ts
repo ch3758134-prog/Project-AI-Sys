@@ -29,6 +29,8 @@ import {parseObservedText} from '../shared/observed-text.ts';
 import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {repositoryView,repositoryHistory,repositoryDiff,repositoryPatch} from './repository.ts';
+import {GitHubRead} from './github-read.ts';
+import {remoteRepositoryHistory,remoteRepositoryCommit} from './remote-repository.ts';
 import {prepareRepositoryAction,executeRepositoryAction} from './repository-actions.ts';
 import {prepareCandidateWorktree,prepareFixedWorktree} from './candidate-worktree.ts';
 import {cloneRepository,planClone} from './repository-clone.ts';
@@ -283,6 +285,13 @@ async function init() {
         const choice=await dialog.showMessageBox(win!,{type:'question',message:'保存项目关联仓库？',detail:checked.map(r=>r.name+' · '+r.repo+(r.branch?' / '+r.branch:'')).join('\n')||'不额外关联仓库。',buttons:['取消','保存关联'],defaultId:0,cancelId:0});
         return choice.response===1?store.setRepositories(pid,checked):store.list();
     });
+    function associatedRemoteReader(pid:string,repo:string){
+        const p=store.project(pid);
+        if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');
+        return new GitHubRead(repo.toLowerCase(),githubFetch,credential);
+    }
+    register('remoteRepositoryHistory',async(pid,repo,sha,page)=>remoteRepositoryHistory(associatedRemoteReader(pid,repo),sha,page),false);
+    register('remoteRepositoryCommit',async(pid,repo,sha,page)=>remoteRepositoryCommit(associatedRemoteReader(pid,repo),sha,page),false);
     register('repositoryHead',async(pid,repo,branch)=>{
         const p=store.project(pid);if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');
         return head(repo.toLowerCase(),branch);

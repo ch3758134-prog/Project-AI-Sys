@@ -9,3 +9,7 @@ export type RepositoryDiffTarget={kind:'commits';base:string|null;target:string}
 export type RepositoryDiff={target:RepositoryDiffTarget;files:{status:string;path:string}[]};
 export type RepositoryExpectation=Pick<RepositoryView,'head'|'branch'|'indexToken'>;
 export type RepositoryAction={kind:'stage'|'unstage';path:string}|{kind:'stageMany'|'unstageMany';paths:string[]}|{kind:'commit';message:string}|{kind:'branch'|'tag'|'switch';name:string;target:string}|{kind:'fetch'}|{kind:'fastForward';name:string;target:string}|{kind:'push';name:string;target:string};
+
+/** A fixed GitHub commit observation; server-provided patches may be absent or partial. */
+export type RemoteCommitFile={path:string;previousPath?:string;status:string;additions:number;deletions:number;openable:boolean;previousOpenable:boolean;patch?:string;patchLimited:boolean};
+export type RemoteCommitDetail={commit:RepositoryCommit;message:string;files:RemoteCommitFile[];more:boolean;limited:boolean};
