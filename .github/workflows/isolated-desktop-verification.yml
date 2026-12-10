@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4151625721fb41c4dbdaabbb091a93c76c20bfbe
+          ref: 443c98fc5e8f0571821f7d0207a5df7e5e0459c6
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -38,8 +38,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build exact candidate
         run: npm run build
+      - name: Full tests
+        run: npm test
       - name: Launch real desktop and exercise actual Git workflow
-        run: node ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 4151625721fb41c4dbdaabbb091a93c76c20bfbe
+        run: node ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 443c98fc5e8f0571821f7d0207a5df7e5e0459c6
       - uses: actions/upload-artifact@v4
         if: always()
         with:

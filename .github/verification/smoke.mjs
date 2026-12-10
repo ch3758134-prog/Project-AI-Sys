@@ -53,10 +53,14 @@ try{
  await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
  const before=await evaluate('JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])');
  if(!before.includes(expected))throw Error('Selected history revision is not the candidate');
+ await check('Git toolbar fits available width','(()=>{const e=document.querySelector(".repo-main-toolbar");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await check('changed file names show their basename','!!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong")?.textContent&&!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong").textContent.includes("/")');
  await capture('01-git-review');
  await act('本版本原件','.repo-patch button');
  await check('actual committed source reader opens','!!Array.from(document.querySelectorAll(".asset-reader,.monaco-editor")).find(e=>e.getClientRects().length>0)');
  await check('exact revision reader has visible contents','!!Array.from(document.querySelectorAll(".monaco-editor,.reader-content,.asset-reader .reader")).find(e=>e.getClientRects().length>0)&&!Array.from(document.querySelectorAll(".asset-read-notice")).some(e=>e.getClientRects().length>0&&e.innerText.includes("无法读取原件"))');
+ await check('fixed source directory appears in explorer','!!document.querySelector(".resource-breadcrumb")&&document.querySelector(".resource-breadcrumb").innerText.includes("desktop/src/renderer")&&Array.from(document.querySelectorAll(".explorer-tree button")).some(e=>e.getClientRects().length&&e.textContent.includes("RepositoryWorkspace.tsx"))');
+ await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
  await capture('02-fixed-source');
  await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
  await check('return preserves commit and selected file','!!document.querySelector(".repo-history-layout")?.getClientRects().length&&JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])==='+JSON.stringify(before));
@@ -71,9 +75,18 @@ try{
  await input('.output-pick-panel input[placeholder="搜索文件或目录"]','desktop/src/shared/output-edit.ts');
  await act('desktop/src/shared/output-edit.ts','.output-source-picker button');
  await check('selected real output source is pinned and submit is available without publishing','Array.from(document.querySelectorAll(".output-new-source input")).some(e=>e.value.includes("'+expected+'/desktop/src/shared/output-edit.ts"))&&Array.from(document.querySelectorAll(".output-edit-modal button")).some(e=>!e.disabled&&e.textContent.trim()==="提交到 GitHub")');
+ await check('output footer remains fully visible','(()=>{const r=document.querySelector(".output-edit-footer").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})()');
  await capture('03-output-registration');
  await act('取消','.output-edit-modal button');
  await check('cancel returns without output mutation','!document.querySelector(".output-edit-modal")');
+ await act('Git','.sidebar-modes button');
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await check('large viewport Git layout has no toolbar overflow','(()=>{const e=document.querySelector(".repo-main-toolbar");return innerWidth===1440&&!!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await capture('04-git-wide');
+ await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+ await check('medium viewport Git layout has no toolbar overflow','(()=>{const e=document.querySelector(".repo-main-toolbar");return innerWidth===1280&&!!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await capture('05-git-medium');
+ await call('Emulation.clearDeviceMetricsOverride');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){/* capture through a single independent CDP message if available */}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
