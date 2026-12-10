@@ -2076,3 +2076,56 @@ footer {
 .output-edit-modal{width:min(780px,90vw);max-height:90vh;overflow:auto}.output-source-picker{max-height:230px;overflow:auto;border:1px solid var(--line);padding:6px 10px}.output-source-picker label{display:flex;align-items:center;gap:8px;padding:5px 0;min-width:0}.output-source-picker label input{width:auto;flex:none}.output-source-picker label span{overflow-wrap:anywhere}.output-new-source{display:grid;grid-template-columns:minmax(100px,30%) minmax(0,1fr) auto;gap:6px}.output-edit-modal textarea{resize:vertical}
 
 .git-output-picker .output-pick-panel{border:1px solid var(--line);padding:10px;margin:6px 0;display:flex;flex-direction:column;gap:7px}.output-pick-panel .output-source-picker button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border:0;padding:5px 7px}.output-edit-modal .output-pick-panel select{max-width:100%}
+
+/* Runtime-led density: preserve working area, retain secondary actions without extra permanent rows. */
+.repo-workspace,.remote-history{container-type:inline-size}
+.repo-workspace>.repo-main-toolbar{gap:5px;padding:6px 10px;flex-wrap:nowrap;position:relative;z-index:3}
+.repo-main-toolbar>select{flex:0 1 145px;min-width:95px;max-width:180px}
+.repo-main-toolbar>button,.repo-more>summary{white-space:nowrap;font-size:12px;padding:5px 8px}
+.repo-more{position:relative;flex:none}
+.repo-more>summary{cursor:pointer;list-style:none;border:1px solid var(--line);background:white;border-radius:4px}
+.repo-more>summary::-webkit-details-marker{display:none}
+.repo-more>div{position:absolute;right:0;top:calc(100% + 4px);display:grid;gap:3px;min-width:130px;background:#fff;padding:5px;box-shadow:0 4px 14px #23334822;border:1px solid var(--line);border-radius:5px;z-index:10}
+.repo-more>div button{text-align:left;white-space:nowrap}
+.repo-status{gap:8px;padding:5px 10px;font-size:12px}
+.repo-workspace>.toolbar:not(.repo-main-toolbar){padding:5px 10px;gap:6px}
+.repo-history-main>.toolbar{padding:5px 8px;gap:5px}
+.repo-history-main>.toolbar input{min-width:75px}
+.repo-detail .filebar{padding:5px 8px;gap:5px}
+.repo-detail .filebar strong{font-size:12px}
+.repo-detail .filebar small{white-space:nowrap}
+.repo-selected-commit{padding:5px 9px;gap:5px}
+.repo-selected-commit>strong{line-height:1.3}
+.repo-file-name{display:flex;align-items:center;gap:5px;min-width:0}
+.repo-file-status{flex:none;color:#526173;font-size:11px}
+.repo-file-name strong{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.repo-file-parent{display:block;padding-left:14px;color:#64748b;font-size:10px;direction:rtl;text-align:left;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.repo-detail .repo-diff-files button{padding:5px 7px}
+.repo-detail .repo-diff-files h4{margin:6px 7px}
+.repo-commit-row{min-height:36px}
+.repo-commit-text{padding:4px 0}
+.repo-layout.repo-history-layout{grid-template-rows:minmax(110px,40%) minmax(0,1fr)}
+@container (max-width:760px){
+ .repo-workspace>.repo-main-toolbar{gap:4px;padding:5px 7px}
+ .repo-main-toolbar>button,.repo-more>summary{padding:4px 5px;font-size:11px}
+ .repo-main-toolbar>select{flex-basis:100px;min-width:80px;font-size:12px}
+ .repo-layout.repo-history-layout{grid-template-columns:minmax(92px,112px) minmax(0,1fr)}
+ .repo-detail-body{grid-template-columns:minmax(112px,30%) minmax(0,1fr)}
+ .repo-layout:not(.repo-history-layout){grid-template-columns:105px minmax(145px,30%) minmax(0,1fr)}
+ .repo-refs{padding:5px}.repo-refs button{padding:6px}
+}
+@container (max-width:570px){.repo-workspace>.repo-main-toolbar{flex-wrap:wrap}.repo-more>div{right:auto;left:0}}
+.output-edit-modal{padding:0;gap:0;overflow:hidden;box-sizing:border-box;width:min(760px,94vw);max-height:calc(100vh - 30px)}
+.output-edit-header,.output-edit-footer{flex:none;padding:12px 18px;display:flex;align-items:center;gap:8px;background:#fff}
+.output-edit-header{justify-content:space-between;border-bottom:1px solid var(--line)}
+.output-edit-header button{border:0;background:transparent;font-size:18px}
+.output-edit-body{flex:1;min-height:0;overflow:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+.output-edit-body>label{flex:none}
+.output-edit-section-title{font-size:13px;margin:2px 0 0}
+.output-edit-body .output-source-picker{min-height:0;flex:none;max-height:170px}
+.output-add-actions{display:flex;align-items:start;gap:8px;flex-wrap:wrap}
+.output-add-actions .git-output-picker:has(.output-pick-panel){flex:1 1 100%}
+.output-first-note{color:#64748b;font-size:11px}
+.output-edit-footer{border-top:1px solid var(--line);justify-content:flex-end}
+.code-reading-body{container-type:inline-size}
+@container (max-width:720px){.code-outline{width:175px;max-width:28%;min-width:105px}.code-outline .explorer-search{padding:4px;gap:3px}.code-outline .explorer-search input{min-width:0;width:100%;font-size:11px}}

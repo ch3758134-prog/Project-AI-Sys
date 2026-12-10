@@ -290,7 +290,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         if(!repo||!sha||!projectRepositories(project).includes(repo.toLowerCase()))return;
         const fixed={repo:repo.toLowerCase(),sha,path:file};const url=fixedAssetUrl(fixed);
         if(assetFormat(file)==='external'){void run(()=>api.openLink(url));return;}
-        const route=fixedAssetRoute(fixed,project.repo);const s=src(route);if(s)openSource(s);
+        const route=fixedAssetRoute(fixed,project.repo);const s=src(route);if(s){const key=treeKey(fixed.repo,sha),parent=file.split('/').slice(0,-1).join('/');if(selectedTree!==key)chooseTree(key);else if(!selectedFiles)void loadTree(key);setResourceDirectory(parent);setResourceQuery('');setResourceAll(true);setSkillMode(false);openSource(s);}
     }
     function openTreeFile(file:string){openRevisionFile(treeRepo,treeVersion,file);}
     function browseDirectory(){
