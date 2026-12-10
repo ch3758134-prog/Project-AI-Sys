@@ -70,7 +70,7 @@ try{
  await check('fixed source directory appears in explorer','!!document.querySelector(".resource-breadcrumb")&&document.querySelector(".resource-breadcrumb").innerText.includes("desktop/src/renderer")&&Array.from(document.querySelectorAll(".explorer-tree button")).some(e=>e.getClientRects().length&&e.textContent.includes("RepositoryWorkspace.tsx"))');
  await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
  await capture('02-fixed-source');
- const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=\"仓库及版本\"]")?.value');
+ const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=仓库及版本]")?.value');
  if(!firstVersion?.endsWith(expected))throw Error('Current source tree identity mismatch');
  await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
  await check('return preserves commit and selected file','!!document.querySelector(".repo-history-layout")?.getClientRects().length&&JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])==='+JSON.stringify(before));
