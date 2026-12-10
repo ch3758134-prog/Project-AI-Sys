@@ -53,3 +53,9 @@ D1 Git 是共用基础设施，非候选专用工具；D2 原生版本与业务�
 - 本轮复跑 15/15 实际 Linux 专项测试：既有 8 项、关联保护新增 1 项、repository-actions 原有 5 项及新增批量暂存 1 项。repository-actions.ts Blob 482ed8b41a3a3033db2c89db8915067e32128109、repository.ts 28d8f0adb3a325ef2aff4b5e87d849840d6c7ba9、repository-actions.test.ts f5fa5ef5990b1fd10297f072d5676ee24edeb5c7、associated-repositories.ts e1fb07d20b7b32aaf7d2f76286e66954f041bec5、associated-repositories.test.ts e70a3dbe6007ff82bc05d7955eb15aa2c64970af 与远端逐一核对一致。使用 Git/files 真实相关函数提取环境，并非整仓测试。
 - 本次继续修正普通 Git 仓库接入：知识索引可选，空索引表示根目录，真实文件树可独立取得；缺少可选管理文档不是失败。新增管理路径和普通仓库快照回归用例，尚未执行这两项新测试。保留旧项目索引规则，不改变已存在管理文件路径。不要求其他业务仓库写入测试内容。
 - 完整 npm 依赖及 GitHub/npm 网络仍不可用，未完成 TypeScript/Electron 整仓构建及 Windows 实机验证。当前统一代码集需要一次完整构建、全量测试和隔离运行作为交付门槛；不得以专项测试替代。
+
+
+## 远端 Git 审查与严格检查（2026-12-10）
+- 245f28c797735ca70ba5fc3ad57438e77634a746：关联仓库可在尚未克隆时直接查看远端提交历史和变化文件，分页固定分支观测到的完整 SHA；显示 GitHub 提供的 patch，明确本地显示截断与未提供 patch，重命名保留两侧路径，打开原件仍使用相同 repo+commit+path。GitHub 官方提交接口：https://docs.github.com/en/rest/commits/commits 。API 字段已使用本项目真实提交 f95aa9b 的只读 GitHub 响应核对，不代表 Electron 联网已验收。
+- 本轮严格 TypeScript 5.8.3 局部检查发现并修复 associated-repositories.ts 的两个 TS7006 隐式 any（校验后的仓库、名称、分支明确为 string）。修复后实际检查 repository.ts、repository-actions.ts、remote-repository.ts、associated-repositories.ts、对应三组专项测试及传递依赖通过；未覆盖 React/Electron 或完整项目的 TypeScript 5.9.2。
+- 复跑 17/17 PASS（前次 15 + 远端历史/提交数据两项传输注入测试）。实际本地 Git 仍使用临时真实仓库。受检 Blob：remote-repository.ts 5239c5d49052298892021ea32b83436023fd8d24；remote-repository.test.ts fe7108a350866604c01a21b7e2a277252ca31913；github-read.ts 7f6f51e8bb355c8ff24232eab9e30ac28ff617f9；github-transport.ts 71a1693e92d4ca8ecf9629dd8261911609a9245a；repository.ts 28d8f0adb3a325ef2aff4b5e87d849840d6c7ba9；associated-repositories.ts 修复后 ac20ca1dbcb24b74cf13361286ef4ea32179e03b。核心辅助函数为既有实现提取；整仓构建尚不可用。普通仓库接入测试仍待整仓执行；C4/C5 尚不满足接受门槛。
