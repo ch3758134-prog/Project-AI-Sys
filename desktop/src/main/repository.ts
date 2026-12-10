@@ -55,7 +55,7 @@ export async function repositoryView(directory:string):Promise<RepositoryView>{
 export async function repositoryHistory(directory:string,sha:string,offset=0):Promise<RepositoryHistory>{
  const root=await verifyRoot(directory);await commit(root,sha);
  if(!Number.isSafeInteger(offset)||offset<0||offset>100000)throw Error('历史分页范围无效');
- const raw=(await run(root,['log','--no-show-signature','--no-notes','--encoding=UTF-8','-101','--skip='+offset,'--format=%H%x00%P%x00%an%x00%aI%x00%s','-z',sha,'--'])).toString('utf8');
+ const raw=(await run(root,['log','--topo-order','--no-show-signature','--no-notes','--encoding=UTF-8','-101','--skip='+offset,'--format=%H%x00%P%x00%an%x00%aI%x00%s','-z',sha,'--'])).toString('utf8');
  const fields=raw.split('\0');if(fields.pop()!==''||fields.length%5)throw Error('Git 历史输出不完整');
  const commits:RepositoryCommit[]=[];
  for(let i=0;i<fields.length;i+=5){
