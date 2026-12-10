@@ -2,7 +2,7 @@ import {configureGitHubFetch,githubFetch} from './github-transport.ts';
 import { replay } from '../shared/management.ts';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import { requireConfirmedView } from '../shared/pending-context.ts';
-import { app, BrowserWindow, clipboard, dialog, ipcMain, net, protocol, session, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, protocol, session, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -83,6 +83,7 @@ async function init() {
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     let backingUp=false;
     async function readProjectAsset(pid:string,sha:string,file:string,repo?:string){
+        if(repo!==undefined&&typeof repo!=='string')throw Error('仓库标识无效');
         const p=store.project(pid),actual=(repo??p.repo).toLowerCase();
         if(!projectRepositories(p).includes(actual))throw Error('仓库未关联到当前项目');
         return assets.remote(actual,sha,file,()=>localCommittedAsset(p,actual,sha,file,assetLimit(assetFormat(file))));
@@ -419,6 +420,12 @@ async function init() {
         return issueDiscussion(p.repo,n);
     }, false);
     register('document', async (pid, sha, file) => { const repo = store.project(pid).repo; return documents.read(repo, sha, file, () => document(repo, sha, file)); });
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+        {label:'文件',submenu:[{label:'关闭窗口',role:'close'},{label:'退出',role:'quit'}]},
+        {label:'编辑',submenu:[{label:'撤销',role:'undo'},{label:'重做',role:'redo'},{type:'separator'},{label:'剪切',role:'cut'},{label:'复制',role:'copy'},{label:'粘贴',role:'paste'},{label:'全选',role:'selectAll'}]},
+        {label:'视图',submenu:[{label:'实际大小',role:'resetZoom'},{label:'放大',role:'zoomIn'},{label:'缩小',role:'zoomOut'},{label:'全屏',role:'togglefullscreen'}]},
+        {label:'窗口',submenu:[{label:'最小化',role:'minimize'}]}
+    ]));
     win = new BrowserWindow({ title: 'Project-AI-Sys · '+app.getPath('userData'), width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
     win.on('page-title-updated', e=>e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));

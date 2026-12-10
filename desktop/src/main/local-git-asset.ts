@@ -44,8 +44,8 @@ export async function localCommittedTree(p:Project,repo:string,sha:string):Promi
    const files:{path:string;size:number}[]=[];let truncated=false;
    for(const row of rows){
     const m=/^(100644|100755) blob [a-f0-9]{40} +(\d+)\t([^\0]+)$/.exec(row);
-    if(!m)continue;
-    try{validateRelative(m[3]);}catch{continue;}
+    if(!m){if(/^100(?:644|755) blob /.test(row))truncated=true;continue;}
+    try{validateRelative(m[3]);}catch{truncated=true;continue;}
     const size=Number(m[2]);if(!Number.isSafeInteger(size))continue;
     if(files.length===10000){truncated=true;break;}
     files.push({path:m[3],size});
