@@ -28,6 +28,8 @@ export function editOutputs(raw:unknown,scope:Scope,command:OutputCommand,id:()=
  // Preserve all unrelated fields, timestamps and existing raw source objects, including unknown extensions.
  const original=raw as Record<string,unknown>;
  const oldSources=original.sources as unknown[];
- const next={...original,sources:[...oldSources,...sources.slice(v.sources.length)],outputs};
+ const oldOutputs=(original.outputs||[]) as Record<string,unknown>[];
+ const rawOutputs=outputs.map(o=>{const prior=oldOutputs.find(x=>x.id===o.id);return prior?(command.kind==='put'&&command.id===o.id?{...prior,...o}:prior):o;});
+ const next={...original,sources:[...oldSources,...sources.slice(v.sources.length)],outputs:rawOutputs};
  return {value:parseProjectView(next,scope),raw:next};
 }

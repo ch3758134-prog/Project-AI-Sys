@@ -18,3 +18,10 @@ test('refuse moving branch links, foreign repositories and missing source IDs',(
  assert.throws(()=>editOutputs(view,scope,{...cmd,newSources:[{title:'foreign',url:'https://github.com/other/repo/commit/'+sha}]},ids()));
  assert.throws(()=>editOutputs(view,scope,{...cmd,newSources:[],sources:['missing']},ids()));
 });
+
+test('unrelated output extensions and source definitions survive a targeted edit',()=>{
+ const raw={...view,outputs:[{id:'one',title:'One',description:'',sources:['paper'],extra:'keep'},{id:'two',title:'Two',description:'',sources:['paper'],custom:3}]};
+ const updated=editOutputs(raw,scope,{kind:'put',id:'one',title:'Changed',description:'',sources:['paper'],newSources:[]},ids());
+ assert.equal((updated.raw.outputs as Record<string,unknown>[])[0].extra,'keep');
+ assert.deepEqual((updated.raw.outputs as unknown[])[1],raw.outputs[1]);
+});

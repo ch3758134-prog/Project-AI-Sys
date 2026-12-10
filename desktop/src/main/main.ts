@@ -274,7 +274,7 @@ async function init() {
         if(stored.origin!=='remote')throw Error('请先同步共享项目认识，再编辑产出；不会覆盖本地或历史认识');
         const auth=await credential();if(!auth)throw Error('保存到 GitHub 需要本机 GitHub CLI 已登录');
         const saved=await saveRemoteOutputs(p,expected,command,auth,randomUUID,async detail=>(await dialog.showMessageBox(win!,{type:'question',message:'提交主要产出到 GitHub？',detail,buttons:['取消','提交'],defaultId:0,cancelId:0})).response===1);
-        if(!saved)return w;
+        if(!saved)return null;
         try{const snapshot=await store.sync(pid);if(!snapshot.projectView)throw Error('未读取项目认识');return await workspaces.installView(pid,p,snapshot.projectView,'remote');}
         catch{throw Error('GitHub 已确认产出保存，但项目同步失败。请同步项目取得已提交版本，不要重复保存。');}
     });

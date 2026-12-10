@@ -33,7 +33,7 @@ export async function saveRemoteOutputs(p:Project,expected:ProjectView,command:O
  const next=editOutputs(current.raw,p,command,id);
  const body=Buffer.from(JSON.stringify(next.raw,null,2)+'\n','utf8');
  if(body.length>limit)throw Error('项目认识文件超过编辑上限');
- if(JSON.stringify(current.value)===JSON.stringify(next.value))return false;
+ if(JSON.stringify(current.value)===JSON.stringify(next.value))return true;
  if(!await confirm(p.repo+' / '+p.managementRef+'\n'+file+'\n'+(command.kind==='remove'?'移除产出登记（不删除原件）':'保存主要产出：'+command.title)+'\n只修改产出及新增来源，不改变目标、认识时间或验收。'))return false;
  let problem='';
  try{
