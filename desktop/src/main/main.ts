@@ -27,6 +27,7 @@ import {parseObservedText} from '../shared/observed-text.ts';
 import {discoverSkills} from './skill-discovery.ts';
 import { state, comparison, versionSource, fetchCandidate, applyCandidate,git } from './git.ts';
 import {repositoryView,repositoryHistory,repositoryDiff,repositoryPatch} from './repository.ts';
+import {prepareRepositoryAction,executeRepositoryAction} from './repository-actions.ts';
 import {prepareCandidateWorktree} from './candidate-worktree.ts';
 import {discoverEngineering,checkEntry,relativeEntry} from './engineering-discovery.ts';
 import {randomUUID} from 'node:crypto';
@@ -295,6 +296,12 @@ async function init() {
         throw new Error('未知文件版本'); const m = store.engineering(pid, eid); return version === 'working' ? readSource(m.root, file) : versionSource(m, file, version); });
     register('discoverSkills',async(pid,eid)=>discoverSkills(store.engineering(pid,eid).root),false);
     register('search',async(pid,eid,query)=>searchEngineering(store.engineering(pid,eid).root,query),false);
+    register('repositoryAction',async(pid,eid,expected,action)=>{
+        const m=store.engineering(pid,eid),prepared=await prepareRepositoryAction(m.root,expected,action);
+        const confirm=await dialog.showMessageBox(win!,{type:'question',message:prepared.description,detail:m.root+'\n'+(expected.branch||'分离 HEAD')+' · '+(expected.head||'尚无提交')+'\n仅对可信本地仓库操作；Git 原生 hooks、过滤器及签名配置可能运行。',buttons:['取消','执行 Git 操作'],defaultId:0,cancelId:0});
+        if(confirm.response!==1)return null;
+        return executeRepositoryAction(store.engineering(pid,eid).root,expected,action);
+    });
     register('repositoryView',async(pid,eid)=>repositoryView(store.engineering(pid,eid).root),false);
     register('repositoryHistory',async(pid,eid,sha,offset)=>repositoryHistory(store.engineering(pid,eid).root,sha,offset),false);
     register('repositoryDiff',async(pid,eid,target)=>repositoryDiff(store.engineering(pid,eid).root,target),false);

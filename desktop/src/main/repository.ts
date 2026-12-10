@@ -1,4 +1,5 @@
 import {git,verifyRoot,parseChanges} from './git.ts';
+import {createHash} from 'node:crypto';
 import {validateRelative} from './files.ts';
 import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff} from '../shared/repository.ts';
 
@@ -30,7 +31,11 @@ export async function repositoryView(directory:string):Promise<RepositoryView>{
  const rawStatus=(await run(root,['status','--porcelain=v1','-z','--no-renames','--untracked-files=all','--ignore-submodules=none'])).toString('utf8');
  const fields=rawStatus.split('\0');if(fields.pop()!=='')throw Error('Git 状态输出不完整');
  const changes=fields.map(row=>{if(row.length<4||row[2]!==' ')throw Error('Git 状态格式无效');return {index:row[0],working:row[1],path:row.slice(3)};});
- return {head,branch,refs,refsLimited:rows.length>300,changes,observedAt:new Date().toISOString()};
+ const indexToken=createHash('sha256').update(await run(root,['ls-files','--stage','-z'])).digest('hex');
+ const upstream=await text(root,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']).catch(()=>'');
+ let tracking:RepositoryView['tracking'];
+ if(head&&upstream){const counts=await text(root,['rev-list','--left-right','--count','HEAD...@{upstream}']).catch(()=>'');const m=/^(\d+)\s+(\d+)$/.exec(counts);if(m)tracking={ref:upstream,ahead:Number(m[1]),behind:Number(m[2])};}
+ return {head,branch,refs,refsLimited:rows.length>300,changes,indexToken,tracking,observedAt:new Date().toISOString()};
 }
 export async function repositoryHistory(directory:string,sha:string,offset=0):Promise<RepositoryHistory>{
  const root=await verifyRoot(directory);await commit(root,sha);
