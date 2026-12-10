@@ -2028,7 +2028,7 @@ footer {
 .repo-patch{display:flex;flex-direction:column}.repo-patch .filebar{overflow-wrap:anywhere;flex-wrap:wrap}.repo-patch pre{flex:1;min-height:0;margin:0;padding:12px;overflow:auto;white-space:pre;font-family:Consolas,monospace;font-size:12px;line-height:1.55}
 @media(max-width:1100px){.repo-body{grid-template-columns:minmax(105px,20%) minmax(165px,34%) minmax(0,1fr)}.repo-middle .toolbar{flex-wrap:wrap}}
 
-.repo-patch pre span{display:inline-block;min-width:100%}.repo-patch pre span.repo-add{background:#e5f5e9;color:#176837}.repo-patch pre span.repo-remove{background:#fdecec;color:#a52727}.repo-patch pre span.repo-hunk{color:#315e99;background:#eaf1fb}.picture-outputs article{padding:12px 0;border-bottom:1px solid var(--line)}.picture-outputs article p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.repo-compare input{min-width:0;width:100%}
+.repo-patch .git-patch-content{display:block;min-width:100%;width:max-content}.repo-patch .git-patch-row{display:grid;grid-template-columns:5ch 5ch max-content;min-height:1.55em;min-width:100%;align-items:baseline}.git-patch-gutter{color:#718096;text-align:right;padding-right:1ch;user-select:none}.git-patch-text{white-space:pre}.git-patch-row.repo-metadata{color:#64748b}.repo-patch pre span.repo-add{background:#e5f5e9;color:#176837}.repo-patch pre span.repo-remove{background:#fdecec;color:#a52727}.repo-patch pre span.repo-hunk{color:#315e99;background:#eaf1fb}.picture-outputs article{padding:12px 0;border-bottom:1px solid var(--line)}.picture-outputs article p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.repo-compare input{min-width:0;width:100%}
 
 .repo-ref-row,.repo-change-row{display:flex;align-items:center;min-width:0}.repo-ref-row>button:first-child,.repo-change-row>button:first-child{flex:1;min-width:0}.repo-ref-row .repo-compact,.repo-change-actions button{width:auto;white-space:nowrap;padding:4px 6px;border:1px solid var(--line);border-radius:4px;font-size:11px}.repo-change-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;padding-right:5px}.repo-commit,.repo-ref-create{padding:8px;border-top:1px solid var(--line)}.repo-commit textarea,.repo-ref-create input{width:100%;min-width:0;box-sizing:border-box}.repo-commit button{margin-top:5px}.repo-ref-create .toolbar{flex-wrap:wrap;padding:4px 0}
 
@@ -2129,3 +2129,5 @@ footer {
 .output-edit-footer{border-top:1px solid var(--line);justify-content:flex-end}
 .code-reading-body{container-type:inline-size}
 @container (max-width:720px){.code-outline{width:175px;max-width:28%;min-width:105px}.code-outline .explorer-search{padding:4px;gap:3px}.code-outline .explorer-search input{min-width:0;width:100%;font-size:11px}}
+
+.repo-patch .git-patch-lines{padding:6px 0}.git-patch-row .git-patch-text{padding-right:10px}.repo-patch .git-patch-row.repo-hunk{font-weight:500}
