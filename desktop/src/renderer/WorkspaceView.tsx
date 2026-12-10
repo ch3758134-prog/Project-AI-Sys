@@ -281,6 +281,17 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         finally{if(token===treeRequest.current)setTreeBusy(false);}
     }
     function chooseTree(key:string){treeRequest.current++;setTreeBusy(false);setTreeChoice(key);setDirectory('');setResourceDirectory('');setQuery('');setResourceQuery('');setTreeError('');void loadTree(key);}
+    // A reading tab identifies a repository and an exact commit, not the last browsed branch.
+    // Re-anchor only when entering a fixed file or directory-reading mode; manual tree navigation remains free.
+    useEffect(()=>{
+        if(!visible||!resourceAll||skillMode)return;
+        const fixed=parseFixedAssetRoute(current,project.repo);
+        if(!fixed||!projectRepositories(project).includes(fixed.repo))return;
+        const key=treeKey(fixed.repo,fixed.sha),parent=fixed.path.split('/').slice(0,-1).join('/');
+        if(selectedTree!==key)chooseTree(key);
+        else if(!selectedFiles)void loadTree(key);
+        setResourceDirectory(parent);setResourceQuery('');
+    },[current,resourceAll,skillMode,visible]);
     function openRepositoryVersion(repo:string,sha:string,path=''){
         if(!projectRepositories(project).includes(repo.toLowerCase()))return;
         chooseTree(treeKey(repo,sha));setDirectory(path);setResourceDirectory(path);setResourceMode('directory');setResourceAll(true);setSkillMode(false);go('resources','');
@@ -290,7 +301,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         if(!repo||!sha||!projectRepositories(project).includes(repo.toLowerCase()))return;
         const fixed={repo:repo.toLowerCase(),sha,path:file};const url=fixedAssetUrl(fixed);
         if(assetFormat(file)==='external'){void run(()=>api.openLink(url));return;}
-        const route=fixedAssetRoute(fixed,project.repo);const s=src(route);if(s){const key=treeKey(fixed.repo,sha),parent=file.split('/').slice(0,-1).join('/');if(selectedTree!==key)chooseTree(key);else if(!selectedFiles)void loadTree(key);setResourceDirectory(parent);setResourceQuery('');setResourceAll(true);setSkillMode(false);openSource(s);}
+        const route=fixedAssetRoute(fixed,project.repo);const s=src(route);if(s){setResourceAll(true);setSkillMode(false);openSource(s);}
     }
     function openTreeFile(file:string){openRevisionFile(treeRepo,treeVersion,file);}
     function browseDirectory(){
