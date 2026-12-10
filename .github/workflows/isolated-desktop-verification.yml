@@ -28,6 +28,14 @@ jobs:
           node-version: "22.16.0"
       - name: Install isolated dependencies
         run: npm install --no-audit --no-fund
+      - name: Verify Electron runtime installation
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          npm rebuild electron --ignore-scripts=false --foreground-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const fs=require('node:fs');const exe=require('electron');console.log(exe);if(typeof exe!=='string'||!fs.existsSync(exe))process.exit(1);"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build exact candidate
         run: npm run build
       - name: Launch real desktop and exercise actual Git workflow

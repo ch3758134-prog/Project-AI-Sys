@@ -5,6 +5,7 @@ import os from 'node:os';
 import net from 'node:net';
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
+import {createRequire} from 'node:module';
 const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expected=process.argv[4];
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
 if(git('rev-parse','HEAD')!==expected)throw Error('Wrong candidate checkout');
@@ -16,14 +17,17 @@ const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,manage
 await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project]));
 const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(resolve=>listener.close(resolve));
 const desktop=path.join(root,'desktop');
-const child=spawn(path.join(desktop,'node_modules','electron','dist','electron.exe'),['.','--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
+const electronPath=createRequire(path.join(desktop,'package.json'))('electron');
+if(typeof electronPath!=='string'||!(await fs.stat(electronPath)).isFile())throw Error('Electron runtime unavailable: '+electronPath);
+const child=spawn(electronPath,['.','--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
+let launchError;child.on('error',e=>{launchError=e;});
 const log=await fs.open(path.join(out,'electron.log'),'w');
 for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{void log.write(b).catch(()=>{});});
 const checks=[],exceptions=[];let socket;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(label,run,ms=60000){
  const deadline=Date.now()+ms;let error;
- while(Date.now()<deadline){if(child.exitCode!==null)throw Error('Electron exited '+child.exitCode+' during '+label);try{const v=await run();if(v)return v;}catch(e){error=e;}await delay(350);}
+ while(Date.now()<deadline){if(launchError)throw launchError;if(child.exitCode!==null)throw Error('Electron exited '+child.exitCode+' during '+label);try{const v=await run();if(v)return v;}catch(e){error=e;}await delay(350);}
  throw Error(label+' timeout '+(error||''));
 }
 try{
