@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {append,replay,parseJournal,goalValid,workValid,sameHistory} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
 import {currentPriorities,missingDependencies} from '../src/shared/continuity.ts';
-import {recoveryText} from '../src/shared/recovery-text.ts';
+import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
 
@@ -61,4 +61,11 @@ test('branch promotion keeps the former chat and the original branch source',()=
  assert.throws(()=>chat(j,{kind:'promote',id:'MGR',branchId:'v2',note:'接替',handoff:''}));
  j=chat(j,{kind:'promote',id:'MGR',branchId:'v2',note:'接替',handoff:'交接完成'});const n=parseChats(JSON.parse(JSON.stringify(j)));
  assert.equal(routedChat(n)?.url,b);assert.equal(n.roles[0].history[0].url,a);assert.equal(n.roles[0].branches.length,0);assert.deepEqual(n.roles[0].current?.promotedFrom,{parent:'v1',note:'探索方案',at});
+});
+
+test('object discussion retains exact evidence and does not require a work item',()=>{
+ const context=objectDiscussionText({project:'实际项目',title:'研究原件',entry:'https://github.com/owner/project/blob/management/INDEX.md',source:url,revision:'a'.repeat(40),location:'report.md : 26'});
+ assert.ok(context.includes(url));assert.match(context,/已定位版本：a{40}/);assert.match(context,/report.md : 26/);assert.match(context,/不是新的实施授权/);assert.match(context,/不要求先创建工作条目/);
+ const local=objectDiscussionText({project:'本地项目',title:'local.c',local:true,references:Array.from({length:10},(_,i)=>({title:'参考'+i,url:url+'#L'+(i+1)}))});
+ assert.match(local,/不一定能访问原件/);assert.match(local,/参考7/);assert.doesNotMatch(local,/参考8/);assert.doesNotMatch(local,/已定位版本/);
 });
