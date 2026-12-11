@@ -27,3 +27,17 @@ export function recoveryText(s:State|undefined,c:Context):string{
  lines.push('开始工作前确认实际变化；自主研究获准范围内的问题，保存真实成果及有效认识；重大变化按项目决定机制处理。');
  return lines.join('\n\n').slice(0,900000);
 }
+
+/** A focused discussion starts from the actual object, not a generated task or full project dump. */
+export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;references?:readonly {title:string;url:string}[]}):string{
+ const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
+ if(c.entry)lines.push('项目知识入口：'+c.entry);
+ if(c.scope)lines.push('关联内容：'+cut(c.scope,300));
+ if(c.source)lines.push('原件或来源引用：'+c.source);
+ if(c.revision)lines.push('已定位版本：'+c.revision);
+ if(c.location)lines.push('已定位位置：'+cut(c.location,1000));
+ if(c.local)lines.push('这是本地对象；当前对话不一定能访问原件。未实际取得内容时，请要求必要资料，不以其他版本代替。');
+ if(c.references?.length)lines.push('相关原件入口（按需读取）：',...c.references.slice(0,8).map(r=>cut(r.title,300)+'：'+r.url));
+ lines.push('请先核对实际对象和项目的有效约束，再围绕我接下来提出的问题开展讨论或研究。上述对象信息不是新的实施授权，不要求先创建工作条目；重要认识与决定按既有项目方法保存。');
+ return lines.join('\n');
+}

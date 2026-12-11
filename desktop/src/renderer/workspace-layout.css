@@ -104,3 +104,6 @@
 .domain-source-group .v6-line{width:100%;text-align:left;min-width:0}
 .domain-source-group .domain-source-versions{margin:0 0 6px 12px}
 .domain-source-group .v6-line span{overflow-wrap:anywhere}
+.output-open-title{font-weight:600;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.output-maintenance summary{cursor:pointer;white-space:nowrap}
+.output-maintenance .v6-links{margin-top:6px}
