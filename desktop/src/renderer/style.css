@@ -2206,3 +2206,26 @@ footer {
 .project-center .project-row{margin:0;height:100%;min-height:96px;grid-template-columns:40px minmax(0,1fr) minmax(80px,115px) auto;padding:11px;gap:10px}
 .project-center .project-row p{overflow-wrap:anywhere}
 @container(max-width:720px){.v6-main .v6-content{padding:12px}.picture-attention{grid-template-columns:1fr;gap:8px}.v6-main .v6-heading h1{font-size:19px}.v6-main .desk-read-actions select{max-width:90px}}
+
+/* Structured work queues, result review and collaboration share one interaction model. */
+.result-page{display:flex;flex-direction:column;overflow:auto}
+.result-page>.v6-heading,.result-page>.m2-caption{flex:none}
+.results-workspace{display:flex;flex:1;min-height:260px;min-width:0;flex-direction:column;gap:8px}
+.results-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.result-search{flex:none;margin:0}
+.result-search input{flex:1;min-width:120px}
+.result-split,.organization-split{display:flex;flex:1;min-height:240px;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.result-index,.organization-index{background:#f5f7fa;border-right:1px solid var(--line)}
+.result-detail,.organization-detail{padding:14px 18px;overflow-wrap:anywhere}
+.result-detail h2{font-size:17px;margin:0 0 6px}
+.result-record-list{flex:1;overflow:auto;min-height:0}
+.organization-split{min-height:160px;max-height:64vh}
+.organization-detail>.chat-role{border:0;margin:0;padding:0;background:white}
+.bounded-editor{box-sizing:border-box;padding:0;gap:0;overflow:hidden;max-height:calc(100vh - 30px)}
+.bounded-editor-header,.bounded-editor-footer{flex:none;display:flex;align-items:center;gap:8px;background:white;padding:12px 18px}
+.bounded-editor-header{border-bottom:1px solid var(--line)}
+.bounded-editor-footer{border-top:1px solid var(--line);justify-content:flex-end;flex-wrap:wrap}
+.bounded-editor-body{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;padding:14px 18px;overflow:auto}
+.bounded-editor-body>label{flex:none}
+.bounded-editor-body>p{margin:0}
+.picture-goals{margin:8px 0 14px}
