@@ -10,7 +10,7 @@
 当前权威事实、决策、设计、证据继续写在各自原位置。总管理整合专业成果、收敛冲突与过时判断，按实际认识变化修正相关主题；保留来源和历史，更新受影响的工作。不得要求用户重录既有资料。新增 PROJECT_VIEW.json 只是当前理解的可追溯投影，不是第二套权威事实库。与项目 INDEX（或已配置知识入口）放同目录；无有效认识时不创建空壳。重要目标、决策、成果或验证变化时及时更新，不需要每轮无意义改写，也不让用户手工维护 AI 的任务状态。专项仍按其责任写真实成果，不擅自更新整个项目的结论。总管理编写与审查投影，桌面软件只读取和呈现，不自行推断或验收。
 
 ## 4. 可交换格式（project-ai-sys/project-view/1）
-实现以 desktop/src/shared/project-view.ts 为准。实际根对象包括 schema、project、repo、managementRef、asOf（UTC ISO 时间）、goal、summary、basis、sources、topics、actions、changes。repo 是 owner/repo，managementRef 是项目选定的知识分支；本地无 Git 项目可使用空串并以实际项目名称匹配。basis 是 {ref,sha} 数组，远端项目至少有管理资料来源，sha 为实际读取的完整 commit；本地可为空。它指向认识依据的版本而不是生成该 JSON 的提交，避免自引用。单纯认识文件更新导致 ref 不同也只能提示复核来源变化，不能自动断定认识错误。
+实现以 desktop/src/shared/project-view.ts 为准。实际根对象包括 schema、project、repo、managementRef、asOf（UTC ISO 时间）、goal、summary、basis、sources、topics、actions、changes。repo 是 owner/repo，managementRef 是项目选定的知识分支；本地无 Git 项目可使用空串并以实际项目名称匹配。basis 是 {ref,sha} 数组，远端项目至少有管理资料来源，sha 为实际读取的完整 commit；本地可为空。它指向认识依据的版本而不是生成该 JSON 的提交，避免自引用。单纯认识文件更新导致 ref 不同也只能提示复核来源变化，不能自动断定认识错误。不要为了消除版本变化提示反复改写投影或把当前 HEAD 冒充研究依据。区分原件逻辑身份与证据版本：日常工作应能找到实际有效原件，审查与复现仍保留确切旧版本；同一文件路径的不同版本不应被无声替换或误认成多个独立成果。依据发生实质变化才复核相关认识，纯索引、投影和留档变更不自动触发维护工作。当前软件按 ref 比较的结果只说明已观测版本关系，不表示完成内容级差异核验。
 - sources: {id,title,url}，HTTP(S) 原始资料、优先固定版本链接；明确本地导入可用 {id,title,itemId} 引用真实本地知识记录。远端资料不得携带本机 ID。引用必须实际可定位，不凭空制造链接或来源。
 - topics: {id,title,parent? ,related,goal,understanding,state,gap,evidence}，parent 可选、related 为主题 ID 列表。state 是适配项目的实际状态文字，不强制固定阶段；gap 可空但不隐瞒已知问题。evidence 为非空 sources ID 列表。
 - actions: {id,title,topic,reason,actor,kind,evidence}，actor 为“研发”或“负责人”，kind 为“研究”“实施”“审查”“验证”“决定”“资料”之一。只有确需人参与的行动归负责人，不等同自动授权或执行。没有行动可留空。
