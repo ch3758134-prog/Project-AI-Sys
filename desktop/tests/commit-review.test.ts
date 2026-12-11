@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {commitReviewText,verificationDraft} from '../src/shared/commit-review.ts';
+import {commitReviewText,verificationDraft,verificationObservationText,verificationFeedbackText} from '../src/shared/commit-review.ts';
 const sha='a'.repeat(40),parent='b'.repeat(40);
 const commit={sha,parents:[parent],author:'author',date:'2026-12-10',subject:'actual commit'};
 test('review handoff carries the exact repository commit and selected file, not moving HEAD',()=>{
@@ -21,4 +21,12 @@ test('verification draft keeps candidate and observed checkout separate without 
  assert.match(x.body,/仍需确认实际受测版本/);
  const dirty=verificationDraft(undefined,{name:'worktree',repo:'owner/repo',head:sha,dirty:true});assert.equal(dirty.version,'');assert.match(dirty.body,/HEAD 不能标识/);
  const failed=verificationDraft(undefined,{name:'local',repo:'',error:'read error'});assert.match(failed.body,/本地版本读取失败：read error/);assert.equal(failed.version,'');
+});
+
+test('explicit observation and feedback do not replace the tested version or formal state',()=>{
+ const observed=verificationObservationText({name:'bench',repo:'owner/repo',head:sha,dirty:false,at:'2026-12-11T01:00:00Z'});
+ assert.match(observed,/观测时间：2026-12-11T01:00:00Z/);assert.match(observed,/仍需确认实际受测版本/);
+ const body='实际日志：第一行\n第二行';
+ const f=verificationFeedbackText('project',{title:'test',updated:'rev',version:'',status:'未执行',body},['w1']);
+ assert.match(f,/关联工作：w1/);assert.match(f,/实际受测版本 \/ 指纹：未记录/);assert.match(f,/非自动验收/);assert.ok(f.endsWith(body));
 });

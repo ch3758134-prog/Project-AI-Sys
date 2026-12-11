@@ -6,15 +6,19 @@ import type {Work} from '../shared/management.ts';
 import { Reader } from './Reader';
 import {ResearchSources} from './ResearchSources';
 import {appendReferences} from '../shared/research-references.ts';
+import type {Engineering} from '../shared/types.ts';
+import {verificationObservationText} from '../shared/commit-review.ts';
 
-export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean }) {
+export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false,engines }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean;engines?:Engineering[] }) {
     const [value,setValue]=useState<ItemInput>(initial),[filter,setFilter]=useState(''),[preview,setPreview]=useState(false);
+    const [engineId,setEngineId]=useState(''),[observing,setObserving]=useState(false);
     const previous=data.items.find(i=>i.id===value.id);
+    async function observeEngine(){const e=engines?.find(x=>x.id===engineId);if(!e||observing||busy)return;setObserving(true);let observation;try{const actual=await window.pais.gitState(data.projectId,e.id);observation=verificationObservationText({name:e.name,repo:e.repo,head:actual.head,dirty:actual.dirty,at:new Date().toISOString()});}catch(err){observation=verificationObservationText({name:e.name,repo:e.repo,error:String(err),at:new Date().toISOString()});}finally{setObserving(false);}setValue(v=>({...v,body:v.body+'\n\n'+observation}));}
     const choices=value.kind==='work'&&previous?[previous.status,...localWorkActions(previous)]:statuses[value.kind];
     function patch(p: Partial<ItemInput>) { setValue(v => ({ ...v, ...p })); }
     const dirty=JSON.stringify(value)!==JSON.stringify(initial)||!initial.id&&!!(initial.body.trim()||initial.references?.length);
-    function dismiss(){if(!busy&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
-    return <div className={reading?'reading-note-dock':'overlay'}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
+    function dismiss(){if(!busy&&!observing&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
+    return <div className={reading?'reading-note-dock':'overlay'}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();if(!observing)save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
         <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
         {error&&<div className="inline-error" role="alert">{error}</div>}
         <div className="record-workbench-body"><section className="record-writing">
@@ -28,7 +32,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
         <div className="form-grid"><label>状态<select value={value.status} onChange={e => patch({ status: e.target.value })}>{choices.filter(x => x !== '远端记录').map(x => <option key={x}>{x}</option>)}</select></label>
         <label>{value.kind === 'area' ? '上级内容' : '所属内容'}<select value={value.areaId?'area:'+value.areaId:value.topicId?'topic:'+value.topicId:''} onChange={e=>{const r=e.target.value;patch({areaId:r.startsWith('area:')?r.slice(5):'',topicId:r.startsWith('topic:')?r.slice(6):''});}}><option value="">项目根目录</option><optgroup label="本地内容">{data.items.filter(x=>x.kind==='area'&&x.id!==value.id).map(x=><option key={x.id} value={'area:'+x.id}>{x.title}</option>)}</optgroup><optgroup label="共享及历史内容">{[...new Map([...(data.projectView?.value.topics||[]),...(data.structure?.value.nodes||[])].map(t=>[t.id,t])).values()].map(t=><option key={t.id} value={'topic:'+t.id}>{t.title}</option>)}</optgroup></select></label>
         {!['milestone','area'].includes(value.kind) && <label>阶段目标<select value={value.milestoneId} onChange={e => patch({ milestoneId: e.target.value })}><option value="">未指定</option>{data.items.filter(x => x.kind === 'milestone').map(x => <option key={x.id} value={x.id}>{x.title}</option>)}</select></label>}
-        {['validation','delivery'].includes(value.kind) && <label>实际版本 / 文件指纹<input value={value.version} onChange={e => patch({ version: e.target.value })} placeholder="与验证或交付的实际版本一致"/></label>}</div>
+        {value.kind==='validation'&&!!engines?.length&&<div className="validation-observation"><label>实际本地工程<select disabled={observing||busy} value={engineId} onChange={e=>setEngineId(e.target.value)}><option value="">选择工程</option>{engines.map(e=><option key={e.id} value={e.id}>{e.name} · {e.repo||'本地目录'}</option>)}</select></label><button type="button" disabled={!engineId||observing||busy} onClick={()=>void observeEngine()}>{observing?'读取中…':'追加本地版本观测'}</button></div>}{['validation','delivery'].includes(value.kind) && <label>实际版本 / 文件指纹<input value={value.version} onChange={e => patch({ version: e.target.value })} placeholder="与验证或交付的实际版本一致"/></label>}</div>
         
 
         {value.kind==='work' && <><div className="form-grid"><label>责任<input value={value.assignee||''} onChange={e=>patch({assignee:e.target.value})} placeholder="本人或参与者"/></label><label>优先级<select value={value.priority||'普通'} onChange={e=>patch({priority:e.target.value as '普通'|'重点'})}><option>普通</option><option>重点</option></select></label><label>期限（可选）<input type="date" value={value.due||''} onChange={e=>patch({due:e.target.value})}/></label></div><label>完成条件（可选）<textarea rows={2} value={value.criteria||''} onChange={e=>patch({criteria:e.target.value})}/></label><label>成果检查 / 处理结论<textarea rows={2} value={value.review||''} onChange={e=>patch({review:e.target.value})}/></label></>}
@@ -39,7 +43,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
         <details className="link-editor"><summary>关联记录（{value.links.length}）</summary><input placeholder="查找可关联事项" value={filter} onChange={e => setFilter(e.target.value)}/><div>{data.items.filter(x => x.id !== value.id && (x.title.includes(filter) || value.links.includes(x.id))).map(x => <label key={x.id} className="check-row"><input type="checkbox" checked={value.links.includes(x.id)} onChange={e => patch({ links: e.target.checked ? [...value.links, x.id] : value.links.filter(id => id !== x.id) })}/>{labels[x.kind]} · {x.title}</label>)}</div></details>
 
         </aside></div>
-        <div className="editor-footer"><small>{dirty?'未保存修改':'Ctrl+S 保存'}</small><div className="actions"><button type="button" disabled={busy} onClick={dismiss}>取消</button><button className="primary" disabled={busy}>{busy?'保存中…':'保存'}</button></div></div>
+        <div className="editor-footer"><small>{dirty?'未保存修改':'Ctrl+S 保存'}</small><div className="actions"><button type="button" disabled={busy} onClick={dismiss}>取消</button><button className="primary" disabled={busy||observing}>{busy?'保存中…':'保存'}</button></div></div>
     </form></div>;
 }
 export function ItemList({ kind, data, open, create, importText }: { kind: Kind; data: Workspace; open: (x: Item) => void; create: (k: Kind) => void; importText: () => void }) {
