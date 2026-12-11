@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision} from '../src/shared/desk-location.ts';
+import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision,parseDirectoryLocation} from '../src/shared/desk-location.ts';
 test('same object at different versions and scopes has distinct history',()=>{
  const a=locationFor('item:a','area:one',{revision:'old',location:'Heading'});
  const b=locationFor('item:a','area:one',{revision:'new',location:'Heading'});
@@ -37,4 +37,18 @@ test('resuming a reader keeps the selected revision but consumes the entry ancho
 test('Markdown and HTML chapter links retain their exact decoded anchor',()=>{
  assert.deepEqual(sourcePosition('https://github.com/x/y/blob/abc/spec.md#GPIO-%E9%85%8D%E7%BD%AE-1','spec.md'),{location:'#GPIO-配置-1'});
  assert.equal(sourcePosition('https://github.com/x/y/blob/abc/a.c#name','a.c'),undefined);
+});
+
+test('fixed directory navigation retains repository, revision and path independently of reading tabs',()=>{
+ const a=locationFor('resources','topic:x',undefined,{repo:'Owner/Repo',sha:'a'.repeat(40),path:'docs'});
+ const b=locationFor('resources','',undefined,{repo:'owner/repo',sha:'b'.repeat(40),path:'docs'});
+ const c=locationFor('resources','',undefined,{repo:'owner/repo',sha:'b'.repeat(40),path:'src'});
+ assert.equal(a.scope,'');assert.equal(a.directory?.repo,'owner/repo');
+ assert.equal(sameLocation(a,b),false);assert.equal(sameLocation(b,c),false);
+ assert.deepEqual(appendLocation(appendLocation([a],b),c),[a,b,c]);
+ assert.deepEqual(parseLocation(JSON.parse(JSON.stringify(a))),a);
+ assert.deepEqual(resumeReading(b),b);assert.equal(locationFor('home','',undefined,a.directory).directory,undefined);
+ for(const path of ['../docs','x/.git','/src','x//y','x\\y'])assert.equal(parseDirectoryLocation({repo:'owner/repo',sha:'a'.repeat(40),path}),undefined);
+ assert.equal(parseDirectoryLocation({repo:'owner/repo',sha:'main',path:''}),undefined);
+ assert.equal(parseLocation({...a,route:'item:note'}),undefined);
 });
