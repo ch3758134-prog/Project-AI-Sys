@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -56,4 +56,23 @@ test('current submission is visible independently of historical knowledge and re
 test('explicit domain references override an outdated issue association',()=>{
  const {data,state}=fixture();data.projectView!.value.topics[1].evidence=['i6'];
  const r=projectPicture(p,data,state);assert.deepEqual(domainsForWork(r,'w').map(d=>d.route),['topic:firmware']);
+});
+
+test('explicit owner work, decisions and suggestions stay separate from engineering checks',()=>{
+ const {data,state}=fixture();state.definition={kind:'define',purpose:'p',scope:'s',success:'s',owner:'负责人',constraints:''};
+ state.works[0].state='blocked';state.works[1].state='submitted';state.works[2].state='active';state.works[2].responsible='负责人';
+ state.works[3].state='accepted';state.decisions=[{id:'d',title:'决定',note:'依据',state:'pending'}];
+ const action={id:'a',title:'待人决定',topic:'firmware',reason:'需要业务事实',actor:'负责人',kind:'决定',evidence:['i6']} as const;
+ const suggestions=[{...action,evidence:[...action.evidence]},{...action,id:'b',actor:'研发' as const,evidence:[...action.evidence]}];
+ const x=projectAttention(state,suggestions,()=>false);
+ assert.deepEqual(x.ownerWorks.map(w=>w.id),['old']);assert.deepEqual(x.engineeringChecks.map(w=>w.id),['w','h','other']);
+ assert.deepEqual(x.decisions.map(d=>d.id),['d']);assert.deepEqual(x.ownerSuggestions.map(a=>a.id),['a']);
+ state.lifecycle='archived';assert.deepEqual(projectAttention(state,suggestions,()=>false),{decisions:[],ownerWorks:[],engineeringChecks:[],ownerSuggestions:[]});
+ assert.equal(data.items.length,0);
+});
+
+test('domain source grouping keeps fixed evidence and project association distinct and preserves all references',()=>{
+ const src=[{id:'e',title:'旧依据',url:'https://github.com/a/b/blob/'+a+'/README.md'},{id:'file:'+b+':README.md',title:'README.md',url:'https://github.com/a/b/blob/'+b+'/README.md'},{id:'other',title:'另一仓库',url:'https://github.com/a/c/blob/'+b+'/README.md'},{id:'fragment',title:'章节引用',url:'https://github.com/a/b/blob/'+a+'/README.md#L1'},{id:'local',title:'本地原件',itemId:'local-id'}];
+ const before=JSON.stringify(src),groups=groupDomainSources(src);
+ assert.equal(groups.length,4);assert.equal(groups[0].primary.id,src[1].id);assert.deepEqual(groups[0].versions.map(x=>x.id),['e',src[1].id]);assert.equal(groups.reduce((n,g)=>n+g.versions.length,0),src.length);assert.equal(JSON.stringify(src),before);
 });

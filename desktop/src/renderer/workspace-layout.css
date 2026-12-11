@@ -96,3 +96,11 @@
 .app[data-density] .organization-combined>.v6-content{padding:0}
 .app[data-density] .adaptive-leading .output-index-row,.app[data-density] .adaptive-leading .plan-target,.app[data-density] .adaptive-leading .v6-line{margin:0;box-sizing:border-box}
 @container(max-width:720px){.app[data-density] .v6-main .v6-content{padding:12px}}
+
+/* Activity-first project views: keep content prominent and contextual checks compact. */
+.picture-overview .picture-owner .v6-line,.picture-overview .picture-focus .v6-line{width:100%;text-align:left;min-width:0}
+.picture-overview .picture-focus{display:block}
+.domain-source-group{min-width:0;border-bottom:1px solid var(--line,#e5e7eb)}
+.domain-source-group .v6-line{width:100%;text-align:left;min-width:0}
+.domain-source-group .domain-source-versions{margin:0 0 6px 12px}
+.domain-source-group .v6-line span{overflow-wrap:anywhere}

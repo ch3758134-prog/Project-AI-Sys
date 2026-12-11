@@ -66,3 +66,36 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
  return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 }
+
+/** 人的行动是显式责任或建议，不由普通研发状态推断。 */
+export function projectAttention(state:State|undefined,actions:readonly ViewAction[],valid:(s:State,w:Work)=>boolean){
+ const closed=state?.lifecycle==='ended'||state?.lifecycle==='archived';
+ const works=closed?[]:state?.works||[],owner=state?.definition?.owner;
+ const ownerWorks=works.filter(w=>!['accepted','cancelled','submitted','review'].includes(w.state)&&(w.responsible==='本人'||!!owner&&w.responsible===owner));
+ const engineeringChecks=works.filter(w=>!ownerWorks.includes(w)&&(['submitted','review','blocked'].includes(w.state)||w.state==='accepted'&&!!state&&!valid(state,w)));
+ return {decisions:closed?[]:state?.decisions.filter(d=>d.state==='pending')||[],ownerWorks,engineeringChecks,ownerSuggestions:closed?[]:actions.filter(a=>a.actor==='负责人')};
+}
+
+/** 只归组可确定的 Git 文件逻辑身份；不合并引用片段、不同仓库或路径。 */
+export function groupDomainSources(sources:readonly ViewSource[]){
+ const groups=new Map<string,{key:string;primary:ViewSource;versions:ViewSource[];path?:string}>();
+ for(const source of sources){
+  let key='source:'+source.id,path:string|undefined;
+  try{
+   const u=new URL(source.url||''),p=u.pathname.slice(1).split('/');
+   if(u.origin==='https://github.com'&&!u.username&&!u.password&&!u.search&&!u.hash&&/^[A-Za-z0-9_.-]+$/.test(p[0]||'')&&/^[A-Za-z0-9_.-]+$/.test(p[1]||'')&&p[2]==='blob'&&fullSha.test(p[3]||'')&&p.length>4){
+    const parts=p.slice(4).map(decodeURIComponent);
+    if(parts.every(x=>!!x&&x!=='.'&&x!=='..'&&!x.includes('/')&&!x.includes('\\'))){
+     path=parts.join('/');key='git:'+p.slice(0,2).join('/').toLowerCase()+'/'+path;
+    }
+   }
+  }catch{/* Non-Git sources retain their independent identity. */}
+  const group=groups.get(key);
+  if(!group)groups.set(key,{key,primary:source,versions:[source],path});
+  else{
+   group.versions.push(source);
+   if(source.id.startsWith('file:')&&!group.primary.id.startsWith('file:'))group.primary=source;
+  }
+ }
+ return [...groups.values()];
+}
