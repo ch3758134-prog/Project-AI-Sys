@@ -33,8 +33,8 @@ export function objectDiscussionText(c:{project:string;entry?:string;title:strin
  const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
  if(c.entry)lines.push('项目知识入口：'+c.entry);
  if(c.scope)lines.push('关联内容：'+cut(c.scope,300));
- if(c.source)lines.push('原件或来源引用：'+c.source);
- if(c.revision)lines.push('已定位版本：'+c.revision);
+ if(c.source)lines.push((c.local?'关联来源（不代表当前本地正文）：':'原件或来源引用：')+c.source);
+ if(c.revision)lines.push('已定位版本：'+c.revision+'（用于定位，不表示已完成原件验证）');
  if(c.location)lines.push('已定位位置：'+cut(c.location,1000));
  if(c.local)lines.push('这是本地对象；当前对话不一定能访问原件。未实际取得内容时，请要求必要资料，不以其他版本代替。');
  if(c.references?.length)lines.push('相关原件入口（按需读取）：',...c.references.slice(0,8).map(r=>cut(r.title,300)+'：'+r.url));

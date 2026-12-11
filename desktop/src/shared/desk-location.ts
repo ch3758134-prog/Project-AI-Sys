@@ -50,3 +50,14 @@ export function resumeReading(v:DeskLocation):DeskLocation{
 export function changeReadingRevision(v:DeskLocation,revision:string):DeskLocation{
  return locationFor(v.route,v.scope,revision?{revision}:undefined,v.directory);
 }
+
+/** Select the identity of the reader, not the identity of an attached citation. */
+export function readingObjectIdentity(input:{selectedRevision?:string;recordUpdated?:string;attachment?:boolean;engine?:boolean;remoteSha?:string}):{local:boolean;revision?:string}{
+ const {selectedRevision,recordUpdated,attachment,engine,remoteSha}=input;
+ const historicalRecord=!!recordUpdated&&!attachment&&!!selectedRevision&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(selectedRevision);
+ if(historicalRecord)return {local:true,revision:selectedRevision};
+ if(engine||attachment)return {local:true,revision:selectedRevision&&/^[a-f0-9]{64}$/.test(selectedRevision)?selectedRevision:undefined};
+ if(remoteSha&&/^[a-f0-9]{40}$/.test(remoteSha))return {local:false,revision:remoteSha};
+ if(recordUpdated)return {local:true,revision:recordUpdated};
+ return {local:false};
+}

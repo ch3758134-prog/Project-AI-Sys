@@ -2,6 +2,7 @@ import {RichText} from './MarkdownContent';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import type {ReactNode} from 'react';
 import type {Domain,Picture} from '../shared/project-picture.ts';
+import type {ViewAction} from '../shared/project-view.ts';
 import {groupDomainSources,projectAttention} from '../shared/project-picture.ts';
 import type {State,Work} from '../shared/management.ts';
 import {workValid} from '../shared/management.ts';
@@ -19,9 +20,9 @@ export function DomainTable({picture,state,go,openEvidence}:Props){
  const ordered:Domain[]=[];function visit(parent:string){for(const d of picture.domains.filter(x=>x.parent===parent)){ordered.push(d);visit(d.route);}}visit('');
  return <div className="picture-table"><table><thead><tr><th>项目领域</th><th>已有认识与基础</th><th>记录的关键差距</th><th>资料与成果</th></tr></thead><tbody>{ordered.map(d=><tr key={d.route}><td><button className="picture-link" style={{marginLeft:Math.min(depth(d),4)*12}} onClick={()=>go(d.route)}>{d.title} ›</button>{d.topic&&<small>{d.topic.state}</small>}</td><td>{d.topic?short(d.topic.understanding):d.area?.body?short(d.area.body):d.sources.length||d.records.length?'已有原件与关联记录':'—'}{d.latest?.progress&&<button className="picture-link picture-update" onClick={()=>go('managed-work:'+d.latest!.id)}>较新阶段记录：{short(d.latest.progress.finding,80)} ›</button>}</td><td>{d.topic?.gap?short(d.topic.gap):'—'}{d.latest?.progress&&<small>阶段差距：{short(d.latest.progress.gap,80)}</small>}</td><td>{d.submissions.slice(0,2).map(w=><div className="picture-artifact" key={w.id}><button title={w.title+' · '+w.submission!.version} className="picture-link" onClick={()=>go('managed-work:'+w.id)}>{name(state,w)} · {short(w.title,24)} ›</button>{(w.submission!.reference.startsWith('https://github.com/')||parseLocalEvidence(w.submission!.reference))&&<button className="picture-link" title={w.submission!.reference} onClick={()=>openEvidence(w.submission!.reference)}>成果原件 ↗</button>}</div>)}{d.sources.length||d.records.length?<button className="picture-link" onClick={()=>go(d.route)}>查看资料与认识 ›</button>:d.works.length?<button className="picture-link" onClick={()=>go(d.route)}>关联工作 ›</button>:'—'}</td></tr>)}</tbody></table>{!ordered.length&&<p className="v6-muted">还没有项目内容结构。可从已有专业资料组织内容，而非重新填写工作进度。</p>}</div>;
 }
-export function ProjectPicture({picture,state,go,openEvidence,actions,openSource,workspaces}:Props&{actions?:ReactNode;openSource?:(id:string)=>void;workspaces?:ReactNode}){
+export function ProjectPicture({picture,state,go,openEvidence,actions,openSource,workspaces,availableSuggestions}:Props&{actions?:ReactNode;openSource?:(id:string)=>void;workspaces?:ReactNode;availableSuggestions?:readonly ViewAction[]}){
  const priorities=state?currentPriorities(state):[];
- const suggestions=picture.domains.flatMap(d=>d.actions);
+ const suggestions=availableSuggestions||picture.domains.flatMap(d=>d.actions);
  const {decisions,ownerWorks,ownerSuggestions,engineeringChecks}=projectAttention(state,picture.view?.origin==='archive'?[]:suggestions,workValid);
  const researchSuggestions=suggestions.filter(a=>a.actor==='研发');
  const outputs=picture.view?.value.outputs||[];

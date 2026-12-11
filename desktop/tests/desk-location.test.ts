@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision,parseDirectoryLocation} from '../src/shared/desk-location.ts';
+import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision,parseDirectoryLocation,readingObjectIdentity} from '../src/shared/desk-location.ts';
 test('same object at different versions and scopes has distinct history',()=>{
  const a=locationFor('item:a','area:one',{revision:'old',location:'Heading'});
  const b=locationFor('item:a','area:one',{revision:'new',location:'Heading'});
@@ -51,4 +51,15 @@ test('fixed directory navigation retains repository, revision and path independe
  for(const path of ['../docs','x/.git','/src','x//y','x\\y'])assert.equal(parseDirectoryLocation({repo:'owner/repo',sha:'a'.repeat(40),path}),undefined);
  assert.equal(parseDirectoryLocation({repo:'owner/repo',sha:'main',path:''}),undefined);
  assert.equal(parseLocation({...a,route:'item:note'}),undefined);
+});
+
+test('discussion identity follows the actual reader instead of a local record citation',()=>{
+ const old='2026-12-08T01:00:00.000Z',now='2026-12-09T01:00:00.000Z',sha='a'.repeat(40),hash='b'.repeat(64);
+ assert.deepEqual(readingObjectIdentity({recordUpdated:now,selectedRevision:old,remoteSha:sha}),{local:true,revision:old});
+ assert.deepEqual(readingObjectIdentity({recordUpdated:now,remoteSha:sha}),{local:false,revision:sha});
+ assert.deepEqual(readingObjectIdentity({recordUpdated:now}),{local:true,revision:now});
+ assert.deepEqual(readingObjectIdentity({recordUpdated:now,attachment:true,selectedRevision:hash,remoteSha:sha}),{local:true,revision:hash});
+ assert.deepEqual(readingObjectIdentity({recordUpdated:now,attachment:true,remoteSha:sha}),{local:true,revision:undefined});
+ assert.deepEqual(readingObjectIdentity({engine:true,selectedRevision:hash}),{local:true,revision:hash});
+ assert.deepEqual(readingObjectIdentity({engine:true,selectedRevision:sha}),{local:true,revision:undefined});
 });

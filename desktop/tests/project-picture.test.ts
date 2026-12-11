@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -75,4 +75,15 @@ test('domain source grouping keeps fixed evidence and project association distin
  const src=[{id:'e',title:'旧依据',url:'https://github.com/a/b/blob/'+a+'/README.md'},{id:'file:'+b+':README.md',title:'README.md',url:'https://github.com/a/b/blob/'+b+'/README.md'},{id:'other',title:'另一仓库',url:'https://github.com/a/c/blob/'+b+'/README.md'},{id:'fragment',title:'章节引用',url:'https://github.com/a/b/blob/'+a+'/README.md#L1'},{id:'local',title:'本地原件',itemId:'local-id'}];
  const before=JSON.stringify(src),groups=groupDomainSources(src);
  assert.equal(groups.length,4);assert.equal(groups[0].primary.id,src[1].id);assert.deepEqual(groups[0].versions.map(x=>x.id),['e',src[1].id]);assert.equal(groups.reduce((n,g)=>n+g.versions.length,0),src.length);assert.equal(JSON.stringify(src),before);
+});
+
+test('adopted suggestions do not create duplicate attention in other views',()=>{
+ const {data,state}=fixture();
+ const action={id:'a',title:'待人决定',topic:'firmware',reason:'需要业务事实',actor:'负责人',kind:'决定',evidence:['i6']} as const;
+ const list=[{...action,evidence:['i6']},{...action,id:'b',evidence:['i6']},{...action,id:'c',evidence:['i6']},{...action,id:'d',evidence:['i6']}];
+ data.items.push({id:'i',kind:'work',title:'已关联',body:'',status:'待准备',areaId:'',milestoneId:'',links:[],version:'',next:'',updated:'2026-12-07',suggestionId:'a'});
+ data.workLinks=[{workId:'w',route:'suggestion:b'},{workId:'missing',route:'suggestion:c'}];
+ assert.deepEqual(unadoptedActions(list,data,state).map(a=>a.id),['c','d']);
+ assert.deepEqual(unadoptedActions(list,data).map(a=>a.id),['b','c','d']);
+ assert.deepEqual(list.map(a=>a.id),['a','b','c','d']);
 });

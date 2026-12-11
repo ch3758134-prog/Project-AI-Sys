@@ -7,7 +7,7 @@ import { isActualWork, workFinished } from '../shared/project-assets.ts';
 import type { Workspace } from '../shared/workspace.ts';
 import type { Project } from '../shared/types.ts';
 import { replay, workValid } from '../shared/management.ts';
-import {projectAttention} from '../shared/project-picture.ts';
+import {projectAttention,unadoptedActions} from '../shared/project-picture.ts';
 import type { ManagementView } from '../main/management-store.ts';
 import type {ProfileUsage} from '../main/profile-usage.ts';
 import { lifecycleNames } from './ManagedPanel';
@@ -71,7 +71,7 @@ function App() {
       if(loadErrors[p.id])return [];
       const m=currentManagement(p.id),w=workspaces[p.id],v=w?.projectView;
       if(w?.archived||m&&['ended','archived'].includes(m.lifecycle)||!m&&w?.localPlan&&['ended','paused','archived'].includes(w.localPlan.lifecycle))return [];
-      const suggestions=v&&v.origin!=='archive'&&v.value.repo===p.repo&&v.value.managementRef===p.managementRef&&(p.repo||v.value.project===p.name)?v.value.actions.filter(a=>!w?.items.some(i=>i.suggestionId===a.id)):[];
+      const suggestions=v&&v.origin!=='archive'&&v.value.repo===p.repo&&v.value.managementRef===p.managementRef&&(p.repo||v.value.project===p.name)?unadoptedActions(v.value.actions,w!,m):[];
       const x=projectAttention(m,suggestions,workValid);
       return [...x.decisions.map(d=>({pid:p.id,project:p.name,title:d.title,state:'负责人决定',route:'managed-decision:'+d.id})),
         ...x.ownerWorks.map(q=>({pid:p.id,project:p.name,title:q.title,state:q.state==='blocked'?'本人工作 · 等待':'本人工作',route:'managed-work:'+q.id})),
