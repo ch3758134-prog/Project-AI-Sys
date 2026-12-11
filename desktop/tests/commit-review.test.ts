@@ -29,4 +29,6 @@ test('explicit observation and feedback do not replace the tested version or for
  const body='实际日志：第一行\n第二行';
  const f=verificationFeedbackText('project',{title:'test',updated:'rev',version:'',status:'未执行',body},['w1']);
  assert.match(f,/关联工作：w1/);assert.match(f,/实际受测版本 \/ 指纹：未记录/);assert.match(f,/非自动验收/);assert.ok(f.endsWith(body));
+ const withEntry=verificationFeedbackText('project',{title:'test',updated:'rev',version:sha,status:'通过',body},['w1'],'https://github.com/owner/repo/blob/main/INDEX.md');
+ assert.match(withEntry,/项目知识入口：https:\/\/github.com\/owner\/repo\/blob\/main\/INDEX.md/);assert.ok(withEntry.endsWith(body));
 });

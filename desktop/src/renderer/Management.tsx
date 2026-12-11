@@ -19,7 +19,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
     const dirty=JSON.stringify(value)!==JSON.stringify(initial)||!initial.id&&!!(initial.body.trim()||initial.references?.length);
     function dismiss(){if(!busy&&!observing&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
     return <div className={reading?'reading-note-dock':'overlay'}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();if(!observing)save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
-        <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy}>×</button></div>
+        <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy||observing}>×</button></div>
         {error&&<div className="inline-error" role="alert">{error}</div>}
         <div className="record-workbench-body"><section className="record-writing">
         {!initial.id&&!initial.body.trim()&&!!initial.references?.length&&<label>保存到<select value={value.id||''} onChange={e=>{const id=e.target.value;if(id===value.id)return;if(dirty&&!window.confirm('切换目标笔记将替换尚未保存的编辑内容，继续？'))return;const target=data.items.find(i=>i.id===id);if(!target){setValue(initial);return;}try{setValue({...target,references:appendReferences(target.references||[],initial.references||[]),links:[...new Set([...target.links,...initial.links])].filter(x=>x!==target.id)});}catch(e){window.alert(String(e));}}}><option value="">新建摘录笔记</option>{data.items.filter(i=>i.kind==='knowledge'&&!i.attachment&&!i.sourceKey&&!initial.references?.some(r=>r.route==='item:'+i.id)).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></label>}
@@ -43,7 +43,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
         <details className="link-editor"><summary>关联记录（{value.links.length}）</summary><input placeholder="查找可关联事项" value={filter} onChange={e => setFilter(e.target.value)}/><div>{data.items.filter(x => x.id !== value.id && (x.title.includes(filter) || value.links.includes(x.id))).map(x => <label key={x.id} className="check-row"><input type="checkbox" checked={value.links.includes(x.id)} onChange={e => patch({ links: e.target.checked ? [...value.links, x.id] : value.links.filter(id => id !== x.id) })}/>{labels[x.kind]} · {x.title}</label>)}</div></details>
 
         </aside></div>
-        <div className="editor-footer"><small>{dirty?'未保存修改':'Ctrl+S 保存'}</small><div className="actions"><button type="button" disabled={busy} onClick={dismiss}>取消</button><button className="primary" disabled={busy||observing}>{busy?'保存中…':'保存'}</button></div></div>
+        <div className="editor-footer"><small>{dirty?'未保存修改':'Ctrl+S 保存'}</small><div className="actions"><button type="button" disabled={busy||observing} onClick={dismiss}>取消</button><button className="primary" disabled={busy||observing}>{busy?'保存中…':'保存'}</button></div></div>
     </form></div>;
 }
 export function ItemList({ kind, data, open, create, importText }: { kind: Kind; data: Workspace; open: (x: Item) => void; create: (k: Kind) => void; importText: () => void }) {

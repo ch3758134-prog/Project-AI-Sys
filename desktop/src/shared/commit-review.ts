@@ -43,6 +43,6 @@ export function verificationObservationText(observed:VerificationObservation):st
  return lines.join('\n\n');
 }
 
-export function verificationFeedbackText(project:string,record:{title:string;updated:string;version:string;status:string;body:string},workIds:readonly string[]):string{
- return ['项目：'+project,'本地验证记录：'+record.title,'记录修订：'+record.updated,'关联工作：'+(workIds.join('、')||'未关联'),'记录者声明的结果：'+record.status,'实际受测版本 / 指纹：'+(record.version||'未记录'), '以下为用户选择反馈的实际记录正文，非自动验收、非新的授权。请核对版本、证据及未完成项，不把本地记录存在等同于正式接受。',record.body].join('\n\n');
+export function verificationFeedbackText(project:string,record:{title:string;updated:string;version:string;status:string;body:string},workIds:readonly string[],entry?:string):string{
+ return ['项目：'+project,...(entry?['项目知识入口：'+entry]:[]),'本地验证记录：'+record.title,'记录修订：'+record.updated,'关联工作：'+(workIds.join('、')||'未关联'),'记录者声明的结果：'+record.status,'实际受测版本 / 指纹：'+(record.version||'未记录'), '以下为用户选择反馈的实际记录正文，非自动验收、非新的授权。请核对版本、证据及未完成项，不把本地记录存在等同于正式接受。',record.body].join('\n\n');
 }
