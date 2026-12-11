@@ -296,3 +296,16 @@ AI 的默认工作路线：有效入口与授权 → 必要事实和专业方法
 实际验证：Node 22.16.0 合并执行三个完整仓库测试文件，22/22 PASS（commit-review 4、desk-location 7、project-picture 11）。最新 commit-review.ts c6e4f03f07cfe7f0d43a7a16b806bfbb45c85c7f、测试 f3ab69669e4e6ced11fd54182868c58be7db9ef9；project-picture.ts 2c2610b50b5c0515b00017a271a04581f8198620、测试 93163e6ea93253bf8e4a933fd34eeeea3c218ee8、project-view.ts f0102d2507d473e4bd471fadf45a539e860adf7f、project-structure.ts c955e5bac74205bb62f78cf4ef26a6c5e174fe3e；desk-location.ts 8529dacca6a5573bbb51867ccb9c640fbe2d612f、测试 7bf4b2bc7af60f767e3b766fdb0f375820b097a8。隔离文件 hash-object 与对应实际远端一致。git ls-remote 仍 DNS 失败，未执行完整 Electron 构建、全量测试、Windows UI 或共享实际往返。22 项是本轮核心函数验证，不是全仓通过。补跑上轮完整投影测试弥补其验证缺口。
 
 设计方法：候选声明、现场观测、实际受测、结果与正式接受必须分别保留。程序可自动采集已有事实，不把推导变成实际验收，也不重复要求人转录。修订现有 system-design Skill，并将真实历史候选、脏工作树、原工作关联及手动反馈纳入 C4 实测。仍需整体交互及可靠性收敛，正式工作状态、main、其他项目不变。
+
+## 16. 方案 B 第四批：空间使用、编辑保护与恢复（2026-12-11 UTC）
+
+从 159c8626 继续读取真实 WorkspaceView、布局、各编辑器及主进程。实际缺口：笔记面板按百分比及窗口宽度占空间，无效对照选择仍影响预算；编辑器取消保护不一致，应用原生关闭没有未保存编辑保护；管理和产出表单可能因跨入口导航被卸载；记录保存成功但工作关系失败，仅显示错误而不直接呈现已保存对象。底层主进程已有串行 IPC 与 workspace 临时文件原子 rename，未重建存储。
+
+- bb8ccd8073299dd9e72a0d5dd993b512942598d8：有效对照才参与布局；实际剩余内容区至少741 CSS px 时并排编辑（正文最少420、编辑器最少320及1px边界），不足时使用现有浮窗，保留同一 RecordEditor 实例；阅读常用操作保留，跟进工作为次级入口。数值是维护者选择的候选设计阈值，需要 Windows DPI 与真实长文验证，不是已证实最优值。
+- 458a66d5846cd6bf96d5c0239d0fadce753340b1：已有编辑状态共同用于 beforeunload，主进程 will-prevent-unload 原生确认默认返回应用；覆盖记录、工作创建、管理、产出表单；管理表单编辑期间普通导航保护，取消修改有确认。不是自动保存或断电恢复保证，不放宽 IPC 或项目写权限。
+- 4e904f3b04b6c05d600fb82112dbd1f0e608ff0f：产出表单同样阻止卸载导航；路由/项目变化取消失效提交审查结果；记录保存成功但后续关系失败时提示真实记录并打开其对象关系，使用已有手动关联，不重复保存正文。尚需实机错误注入。
+- 2def3b76f28b4f75d28a702c6ce884b58856cec7：主要产出依实际空间响应式并排，窄屏单列；Git 工具栏换行，长标题和状态可换行，导航关键图标增加可访问名称。
+
+真实执行：Node 22.16.0 四套仓库测试合计28/28（project-picture 11、desk-location 7、commit-review 4、workspace-layout 6），四套测试和对应实际依赖的隔离文件 git hash-object 与远端一致。新增布局源码 blob 313b41823ff11cd28a1c49f79d8a9f0dc5c0349f、测试 1915c0fa8ebb91c0ec47b9175619413894300fe6；TS 5.8.3 --noEmit --strict 独立布局模块检查通过。真实 git ls-remote 仍不能解析 github.com。未运行 Electron 完整 typecheck/build、全量测试、实际窗口关闭对话、编辑器窄宽切换、关联失败恢复、Windows DPI/视觉或真实共享往返。不能把核心测试当作这些场景已通过。
+
+维护认识：布局应以内容所在的实际工作面而非外窗尺寸预算；普通关闭/导航不应悄悄丢失实际编辑；多步操作部分成功要保留已完成成果并给出可恢复入口，不重试已成功的写入。修订既有 system-design，补充原 C4 场景。保留共享 schema、正式状态、main、其他项目和基础工具，继续 W12 综合集成、验证和交付门槛核查，不提前宣称负责人验收。
