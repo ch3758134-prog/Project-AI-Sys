@@ -58,12 +58,16 @@ try{
  async function input(selector,value){await until('input '+selector,()=>evaluate('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||!e.getClientRects().length)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));}
  await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));
  await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
+ await check('desktop starts maximized in available screen','outerWidth>=screen.availWidth-18&&outerHeight>=screen.availHeight-18');
  await act('Git','.sidebar-modes button');
  await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
+ const reviewHead=git('log','-1','--format=%H','--','desktop/src/renderer/RepositoryWorkspace.tsx');
+ await until('select last actual source change',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".repo-history-main .repo-list>button")].find(e=>e.title.endsWith('+JSON.stringify(reviewHead)+'));if(!e)return false;e.click();return true;})()'));
+ await check('selected actual source change','document.querySelector(".repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
  await until('choose modified repository UI source',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".repo-diff-files button")).find(e=>e.title==="desktop/src/renderer/RepositoryWorkspace.tsx");if(!e)return false;e.click();return true;})()'));
  await check('unified patch rows are rendered vertically with real line numbers','(()=>{const r=[...document.querySelectorAll(".repo-patch .git-patch-row")];return r.length>5&&r[1].getBoundingClientRect().top>r[0].getBoundingClientRect().top&&r.some(e=>e.classList.contains("repo-hunk"))&&r.some(e=>e.querySelector(".git-patch-gutter")?.textContent.trim());})()');
  const before=await evaluate('JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])');
- if(!before.includes(expected))throw Error('Selected history revision is not the candidate');
+ if(!before.includes(reviewHead))throw Error('Selected history revision is not the candidate');
  await check('Git toolbar fits available width','(()=>{const e=document.querySelector(".repo-main-toolbar");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
  await check('changed file names show their basename','!!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong")?.textContent&&!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong").textContent.includes("/")');
  await capture('01-git-review');
@@ -74,15 +78,15 @@ try{
  await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
  await capture('02-fixed-source');
  const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=仓库及版本]")?.value');
- if(!firstVersion?.endsWith(expected))throw Error('Current source tree identity mismatch');
+ if(!firstVersion?.endsWith(reviewHead))throw Error('Current source tree identity mismatch');
  await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
  await check('return preserves commit and selected file','!!document.querySelector(".repo-history-layout")?.getClientRects().length&&JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])==='+JSON.stringify(before));
  await act('父 / 基准原件','.repo-patch button');
- const parent=git('rev-parse','HEAD^');
+ const parent=git('rev-parse',reviewHead+'^');
  await check('parent source uses exact parent tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(parent)+')');
  await check('parent source file is selected in tree','!!document.querySelector(".workspace-shell[data-active=true] .explorer-tree button.selected-file")');
  await until('switch to other fixed reading tab',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .v6-tabs>div:not(.active)>button:first-child");if(!e||!e.getClientRects().length)return false;e.click();return true;})()'));
- await check('switching fixed tabs restores exact source tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(expected)+')');
+ await check('switching fixed tabs restores exact source tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(reviewHead)+')');
  await act('项目管理','.sidebar-modes button');
  await act('主要产出','.v6-sidebar button');
  await act('＋ 新建产出');
@@ -116,7 +120,7 @@ try{
  await check('research file opens without engineering-specific requirements','!!Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .asset-reader,.workspace-shell[data-active=true] .monaco-editor,.workspace-shell[data-active=true] .reader")).find(e=>e.getClientRects().length>0)');
  await capture('06-research-project');
  await selectProject('runtime');
- await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(expected));
+ await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
  if(researchGit('status','--porcelain'))throw Error('Research fixture worktree changed');checks.push('research Git worktree unchanged');console.log('PASS research Git worktree unchanged');
 
 
