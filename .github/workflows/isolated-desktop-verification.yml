@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 94f36c2826275a84430e0b250a8bf9dedb618aea
+          ref: 82a216cb8e8eb240aff2cb7395572687a6cd0e2c
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -41,7 +41,7 @@ jobs:
       - name: Full tests
         run: npm test
       - name: Launch real desktop and exercise actual Git workflow
-        run: node ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 94f36c2826275a84430e0b250a8bf9dedb618aea
+        run: node ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 82a216cb8e8eb240aff2cb7395572687a6cd0e2c
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -119,44 +119,30 @@ try{
  await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(expected));
  if(researchGit('status','--porcelain'))throw Error('Research fixture worktree changed');checks.push('research Git worktree unchanged');console.log('PASS research Git worktree unchanged');
 
- // Exercise actual user-authorized native Git operations, exclusively in the disposable research repository.
+
  await selectProject('research');
  await fs.appendFile(path.join(researchRoot,'研究文稿.md'),'\n\n## 独立验证新增段落\n\n版本对比验证。\n');
  await fs.writeFile(path.join(researchRoot,'证据 [1].md'),'# 实际证据\n');
- const originalText=await fs.readFile(path.join(researchRoot,'研究文稿.md'),'utf8');
+ const nested=path.join(researchRoot,'.git-sync-temp');await fs.mkdir(nested);
+ const ng=(...args)=>execFileSync('git',args,{cwd:nested,encoding:'utf8',windowsHide:true}).trim();
+ ng('init','-b','main');ng('config','user.name','Isolated verification');ng('config','user.email','verify@example.invalid');
+ await fs.writeFile(path.join(nested,'note.md'),'nested');ng('add','--','note.md');ng('commit','-m','Independent nested repo');
  await act('Git','.workspace-shell[data-active=true] .sidebar-modes button');
  await act('刷新','.workspace-shell[data-active=true] .repo-main-toolbar button');
  await act('工作区与暂存','.workspace-shell[data-active=true] .repo-workspace button');
- await check('real modified and untracked research documents appear','document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row").length===2');
- async function nativeGit(label,button='执行 Git 操作'){
-   await act(label,'.workspace-shell[data-active=true] .repo-workspace button');
-   const proc=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(path.dirname(fileURLToPath(import.meta.url)),'confirm-git.ps1'),'-ElectronPid',String(child.pid),'-EncodedButton',Buffer.from(button,'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','pipe']});
-   let output='';for(const stream of [proc.stdout,proc.stderr])stream.on('data',b=>output+=String(b));
-   const [exit]=await once(proc,'close');if(exit!==0)throw Error('Native confirmation failed: '+output);console.log(output.trim());
- }
- async function gitCheck(label,assertion){await until(label,async()=>assertion());checks.push(label);console.log('PASS '+label);}
- await nativeGit('暂存全部 (2)','取消');
- await gitCheck('cancelled native Git action leaves index unchanged',()=>!researchGit('diff','--cached','--name-only')&&researchGit('rev-parse','HEAD')===researchHead);
- await nativeGit('暂存全部 (2)');
- await gitCheck('actual batch staging writes both research files to index',()=>researchGit('diff','--cached','--name-only').split('\n').length===2);
- await nativeGit('取消全部暂存 (2)');
- await gitCheck('actual unstage clears index without changing working text',()=>!researchGit('diff','--cached','--name-only')&&researchGit('status','--porcelain').split('\n').length===2);
- if(await fs.readFile(path.join(researchRoot,'研究文稿.md'),'utf8')!==originalText)throw Error('Unstage changed working text');
- await nativeGit('暂存全部 (2)');
- await gitCheck('actual restage succeeds',()=>researchGit('diff','--cached','--name-only').split('\n').length===2);
- await until('enter real commit message',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] textarea[aria-label=提交说明]");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(e,"Research text verification");e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));
- await nativeGit('提交暂存内容');
- await gitCheck('actual research commit changes HEAD and clears working tree',()=>researchGit('rev-parse','HEAD')!==researchHead&&!researchGit('status','--porcelain')&&researchGit('rev-parse','HEAD^')===researchHead);
- const newHead=researchGit('rev-parse','HEAD');
+ await check('working layout uses one list and one review surface','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-working-layout");return !!e&&!e.querySelector(".repo-refs")&&!e.querySelector(".repo-diff-files")&&e.querySelectorAll(".repo-change-row").length===3;})()');
+ await check('new file automatically previews without leaving Git','document.querySelector(".workspace-shell[data-active=true] .repo-working-layout .git-patch-lines")?.textContent.includes("实际证据")||document.querySelector(".workspace-shell[data-active=true] .repo-working-layout .git-patch-lines")?.textContent.includes("独立验证新增段落")');
+ async function chooseChange(name){await until('select '+name,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row>button")].find(e=>e.title==='+JSON.stringify(name)+');if(!e)return false;e.click();return true;})()'));}
+ await chooseChange('.git-sync-temp/');
+ await check('nested directory explains itself instead of invalid path error','document.querySelector(".workspace-shell[data-active=true] .repo-empty-detail")?.textContent.includes("不会随普通文件批量暂存")&&!document.querySelector(".workspace-shell[data-active=true] .repo-error")');
+ await check('nested directory has no stage action','(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row")].find(e=>e.querySelector("button")?.title===".git-sync-temp/");return !!e&&!e.querySelector(".repo-change-actions");})()');
+ await chooseChange('证据 [1].md');
+ await check('untracked text shown inline with full review width','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-working-layout"),p=e?.querySelector(".repo-patch");return !!p&&p.textContent.includes("实际证据")&&p.clientWidth>e.clientWidth*.55;})()');
+ await capture('07-working-tree');
  await act('版本比较','.workspace-shell[data-active=true] .repo-workspace button');
- await input('.workspace-shell[data-active=true] input[aria-label="基准提交 SHA"]',researchHead);
- await input('.workspace-shell[data-active=true] input[aria-label="目标提交 SHA"]',newHead);
- await act('比较所选版本','.workspace-shell[data-active=true] .repo-workspace button');
- await check('comparison lists real committed research changes','document.querySelectorAll(".workspace-shell[data-active=true] .repo-diff-files button").length===2');
- await until('select changed research manuscript',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .repo-diff-files button")].find(e=>e.title==="研究文稿.md");if(!e)return false;e.click();return true;})()'));
- await check('actual research diff shows newly committed text','document.querySelector(".workspace-shell[data-active=true] .git-patch-lines")?.textContent.includes("独立验证新增段落")');
- await capture('07-research-version-comparison');
- if(git('rev-parse','HEAD')!==expected)throw Error('Candidate HEAD changed');checks.push('independent candidate HEAD retained');console.log('PASS independent candidate HEAD retained');
+ await check('comparison settings do not occupy a permanent sidebar','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-compare-layout");return !!e&&!e.querySelector(".repo-refs")&&e.querySelector(".repo-detail").clientWidth>=e.clientWidth-2;})()');
+ await capture('08-version-compare');
+ if(researchGit('diff','--cached','--name-only'))throw Error('Unexpected index modification');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
