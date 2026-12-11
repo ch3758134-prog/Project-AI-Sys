@@ -456,6 +456,7 @@ async function init() {
     win = new BrowserWindow({ title: 'Project-AI-Sys · '+app.getPath('userData'), width: 1440, height: 900, minWidth: 960, minHeight: 620, backgroundColor: '#f6f7fa', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false } });
     win.on('page-title-updated', e=>e.preventDefault());
     win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+    win.webContents.on('will-prevent-unload', e=>{if(!win)return;const choice=dialog.showMessageBoxSync(win,{type:'warning',message:'仍有未保存的编辑或正在处理的操作。',detail:'建议返回应用保存或等待当前操作结束。强制退出可能丢失未保存的内容。',buttons:['返回应用','仍然退出'],defaultId:0,cancelId:0});if(choice===1)e.preventDefault();});
     win.webContents.on('will-navigate', e => e.preventDefault());
     win.webContents.on('will-frame-navigate',e=>{if(e.isMainFrame||![origin+'/diagram.html','about:blank','about:srcdoc'].includes(e.url))e.preventDefault();});
     win.webContents.on('will-attach-webview', e => e.preventDefault());

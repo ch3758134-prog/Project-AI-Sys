@@ -20,3 +20,8 @@ export function useAvailableWidth(initial=960){
  },[element]);
  return {ref,width};
 }
+
+/** Protect real unsaved work including editors in a temporarily hidden project. */
+export function useUnsavedClose(protectedWork:boolean){
+ useEffect(()=>{if(!protectedWork)return;function guard(e:BeforeUnloadEvent){e.preventDefault();e.returnValue='';}window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[protectedWork]);
+}

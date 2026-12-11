@@ -8,6 +8,7 @@ import {ResearchSources} from './ResearchSources';
 import {appendReferences} from '../shared/research-references.ts';
 import type {Engineering} from '../shared/types.ts';
 import {verificationObservationText} from '../shared/commit-review.ts';
+import {useUnsavedClose} from './pane-preferences';
 
 export function RecordEditor({ initial, data, save, close, error, busy,formalWorks,formalWork,chooseWork,reading=false,engines,dockWidth }: { initial: ItemInput; data: Workspace; save: (input: ItemInput) => void; close: () => void; error: string; busy: boolean;formalWorks?:Work[];formalWork?:string;chooseWork?:(id:string)=>void;reading?:boolean;engines?:Engineering[];dockWidth?:number }) {
     const [value,setValue]=useState<ItemInput>(initial),[filter,setFilter]=useState(''),[preview,setPreview]=useState(false);
@@ -17,6 +18,7 @@ export function RecordEditor({ initial, data, save, close, error, busy,formalWor
     const choices=value.kind==='work'&&previous?[previous.status,...localWorkActions(previous)]:statuses[value.kind];
     function patch(p: Partial<ItemInput>) { setValue(v => ({ ...v, ...p })); }
     const dirty=JSON.stringify(value)!==JSON.stringify(initial)||!initial.id&&!!(initial.body.trim()||initial.references?.length);
+    useUnsavedClose(dirty||busy||observing);
     function dismiss(){if(!busy&&!observing&&(!dirty||window.confirm('放弃尚未保存的修改？')))close();}
     return <div className={reading?'reading-note-dock':'overlay'} style={reading&&dockWidth?{flex:'0 0 '+dockWidth+'px',width:dockWidth,minWidth:0}:undefined}><form className={'modal record-editor record-workbench '+(reading?'reading-note-editor':'')} onSubmit={e=>{e.preventDefault();if(!observing)save(value);}} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();if(!busy)e.currentTarget.requestSubmit();}}}>
         <div className="editor-header"><div><h2>{value.id?'编辑':'新建'}{labels[value.kind]}</h2>{reading&&<small>保留当前阅读位置</small>}</div><button type="button" title="关闭" onClick={dismiss} disabled={busy||observing}>×</button></div>

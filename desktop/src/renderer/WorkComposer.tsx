@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {useUnsavedClose} from './pane-preferences';
 import type {FormEvent} from 'react';
 import type {Command,State} from '../shared/management.ts';
 import type {WorkLink} from '../shared/work-context.ts';
@@ -12,6 +13,7 @@ type Props={draft:WorkDraft;project:Project;state:State;data:Workspace;save:(dra
 export function WorkComposer({draft,project,state,data,save,close,view,objectTitle}:Props){
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[req,setReq]=useState(draft.requirements);
  const [dirty,setDirty]=useState(false),[dependencyQuery,setDependencyQuery]=useState('');
+ useUnsavedClose(dirty||busy||!!draft.requirements.trim());
  function dismiss(){if(!busy&&(!dirty||window.confirm('放弃尚未保存的工作要求？')))close();}
  const stale=(view.journal?.entries.length||0)!==draft.revision||view.token!==draft.token;
  const issueOptions=data.items.filter(i=>i.kind==='work'&&i.sourceKey?.startsWith(project.repo+':issue:')&&!state.works.some(w=>w.issue===Number(i.sourceKey!.split(':').at(-1))));
