@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-11T08:52:52Z",
+  "asOf": "2026-12-11T09:03:39.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "负责人已明确选择方案 B：保留基础能力、整体重组实际工作方式。已恢复实施，将按项目认识与成果、人机职责、专业工具与综合可靠性组织实际活动路径；现有数据、Git、阅读及工程能力保留。正式验收尚未完成。",
+  "summary": "负责人已选择方案 B，首批实际源码完成项目列表、项目概览、主要产出、专业主题及对象讨论路径重组。待人事项与普通 AI 研发检查分开；原件版本可追溯。核心投影回归10/10，真实自身资料归组及对象讨论纯函数通过；专业工具收敛、完整构建、Windows 综合验收及共享往返仍待完成。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
-      "sha": "17657c5bca0aef3f47a9e18717e5dd65f6d7dc44"
+      "sha": "a3e5f347a91550552a504a506b5d80c9f6982191"
     }
   ],
   "sources": [
     {
       "id": "research",
-      "title": "系统再研究与综合产品定义",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/project/research/system-reassessment.md"
+      "title": "系统再研究、已选方案与实施证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -25,13 +25,13 @@
     },
     {
       "id": "readme",
-      "title": "Desktop V0.15 候选说明",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/README.md"
+      "title": "Desktop 方案 B 实施候选说明",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/desktop/README.md"
     },
     {
       "id": "entry",
-      "title": "体系研发入口",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/AGENTS.md"
+      "title": "体系研发与实际实施入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/AGENTS.md"
     },
     {
       "id": "governance",
@@ -70,28 +70,38 @@
     },
     {
       "id": "management",
-      "title": "正式管理记录",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/project/PROJECT_MANAGEMENT.json"
+      "title": "正式管理记录及方案 B 决定",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/project/PROJECT_MANAGEMENT.json"
     },
     {
       "id": "outputs-code",
       "title": "实际主要产出视图源码",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/src/renderer/OutputWorkspace.tsx"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/src/renderer/OutputWorkspace.tsx"
     },
     {
       "id": "overview-code",
-      "title": "项目总览源码",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/src/renderer/ProjectPicture.tsx"
+      "title": "实际项目总览源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/src/renderer/ProjectPicture.tsx"
     },
     {
       "id": "desktop-candidate",
-      "title": "已存在的 Desktop 源码候选 b6e42a9",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/b6e42a92e7bb8fb7d9d5300e2238dac68b6ce924/desktop"
+      "title": "Desktop V0.15 方案 B 首批源码候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/aee4537c2a02940b5322c0e39c1480e6be203194/desktop"
     },
     {
       "id": "understanding-method",
       "title": "项目整体认识与版本使用方法",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/core/PROJECT_UNDERSTANDING.md"
+    },
+    {
+      "id": "workflow-core",
+      "title": "真实资料归组与待人事项核心回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/tests/project-picture.test.ts"
+    },
+    {
+      "id": "object-discussion",
+      "title": "当前对象讨论上下文",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/src/shared/recovery-text.ts"
     }
   ],
   "topics": [
@@ -103,15 +113,16 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "已形成以实际活动组织人的工作台、保留数据语义与专业工具的整体产品方案；核心投影以真实文件及源码实际运行验证。",
-      "state": "方案 B 已选择，恢复实施",
-      "gap": "需要实施完整实际活动路径并开展真实 Windows 及共享协作验证。",
+      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
+      "state": "已选择方案 B，正在实际实施",
+      "gap": "专业工具、复杂协作、实际验证与集成仍待连续收敛。",
       "evidence": [
         "research",
         "baseline",
         "overview-code",
         "outputs-code",
-        "understanding-method"
+        "understanding-method",
+        "workflow-core"
       ]
     },
     {
@@ -122,15 +133,17 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "已存在 V0.15 候选及项目树、原件阅读、Git、成果和工作管理能力；主要产出依赖显式认识投影。",
-      "state": "现有候选保留",
-      "gap": "核心解析已通过；领域原件存在同路径不同版本并列及 ref 变化提示，待按活动路径设计收敛，Windows 实测未进行。",
+      "understanding": "已有 V0.15 专业能力保留。项目列表、概览、主要产出、专业主题、目录与原件讨论已完成首批源码重组。",
+      "state": "方案 B 首批源码候选",
+      "gap": "完整构建、Windows 界面与操作连续性尚未验证。",
       "evidence": [
         "desktop-candidate",
         "readme",
         "outputs-code",
         "overview-code",
-        "verify"
+        "verify",
+        "workflow-core",
+        "object-discussion"
       ]
     },
     {
@@ -141,13 +154,14 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "沿用 ChatGPT 与 GitHub；其他项目 AI 使用并反馈，公共框架维护 AI 统一研究及迭代。普通工作不要求人逐项审批。",
+      "understanding": "沿用 ChatGPT 与 GitHub；其他项目 AI 使用并反馈，公共框架维护 AI 统一研究及迭代。普通工作不要求人逐项审批。 已实现从当前原件或主题复制必要对象信息并打开既有对话；需人粘贴发送，不自动创建工作或扩展授权。",
       "state": "机制研究与改进",
       "gap": "独立会话接续、跨项目新反馈与真实往返仍未充分验证。",
       "evidence": [
         "collaboration",
         "governance",
-        "research"
+        "research",
+        "object-discussion"
       ]
     },
     {
@@ -178,27 +192,29 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "原 C4 候选及正式 W/S 合同保留；当前研究优先于局部改造，未确认正式接受。",
+      "understanding": "核心 project-picture 原有及新增10项实际回归全部通过；自身46次来源关联归组41个入口，原引用保留；对象讨论纯函数隔离验证通过。正式验收未完成。",
       "state": "待综合验证",
-      "gap": "本轮尚未执行 Windows 实测、独立会话和综合验收。",
+      "gap": "未运行完整 continuity 套件、全量构建测试、Windows UI 和实际共享往返。",
       "evidence": [
         "verify",
         "management",
-        "research"
+        "research",
+        "workflow-core",
+        "object-discussion"
       ]
     }
   ],
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "实施实际工作路径重组并验证",
-      "topic": "product",
-      "reason": "负责人已经明确选择方案 B；先贯通实际认识、主要成果、专业内容及人的参与事项，再统一验证。",
+      "title": "继续专业工具、协作与整体产品收敛",
+      "topic": "desktop",
+      "reason": "首批工作路径源码已实现且核心回归通过；继续按既有 W/S 合同收敛剩余真实路径，统一实测与验收。",
       "actor": "研发",
-      "kind": "验证",
+      "kind": "实施",
       "evidence": [
         "research",
-        "outputs-code",
+        "desktop-candidate",
         "verify"
       ]
     }
@@ -227,13 +243,23 @@
         "research",
         "baseline"
       ]
+    },
+    {
+      "title": "方案 B 首批真实源码实施",
+      "detail": "以现有核心和数据贯通人的实际工作路径；核心回归通过，不改变正式工作接受或发布。",
+      "evidence": [
+        "research",
+        "desktop-candidate",
+        "workflow-core",
+        "object-discussion"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "综合产品方案、实际核心解析与投影证据、布局取舍及实施验证顺序。候选，尚非批准的新架构。",
+      "description": "综合产品定义、负责人已选方案 B、真实源码实施和验证依据；未正式接受软件。",
       "sources": [
         "research"
       ]
@@ -255,11 +281,13 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "已有真实源代码及原候选说明；尚未完成综合验收，不作为正式发布。",
+      "description": "实际方案 B 首批源码候选，保留现有基础能力；项目列表、概览、产出、主题与原件讨论路径已重组，核心回归10/10，尚未完成综合验收。",
       "sources": [
         "desktop-candidate",
         "readme",
-        "verify"
+        "verify",
+        "workflow-core",
+        "object-discussion"
       ]
     }
   ]
