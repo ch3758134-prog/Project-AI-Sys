@@ -1,0 +1,519 @@
+[
+  {
+    "schema": "project-ai-sys/project-view/1",
+    "project": "BrakeSync",
+    "repo": "ch3758134-prog/sync_Brake",
+    "managementRef": "management",
+    "asOf": "2026-12-07T06:29:00Z",
+    "goal": "实现独立运行的拖挂式房车同步制动控制系统。当前目标 V1 基础功能验证，之后 V2 LCD、V3 App。",
+    "summary": "需求及三版路线已经确定；基础固件与 App 已有实际工程，总体设计、控制原理和共同接口已有研究，但尚未形成核心控制与整机验证闭环。当前首先核实真实工程能力和系统接口，不能以外设源码数量代替产品进展。",
+    "basis": [
+      {
+        "ref": "management",
+        "sha": "3cb0542143516d4fcd7df5563a75fb5b22977708"
+      },
+      {
+        "ref": "firmware",
+        "sha": "22d9941ea16fb0a3b42ba505db65b0505f25e1a2"
+      },
+      {
+        "ref": "app",
+        "sha": "e004a65c63499177661f41f1f71386837c32df28"
+      },
+      {
+        "ref": "evidence/bs-fw",
+        "sha": "102ef30cdecee82a8b298bb4baec889d085dcd5f"
+      }
+    ],
+    "sources": [
+      {
+        "id": "system",
+        "title": "产品需求与阶段目标",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/SYSTEM.md"
+      },
+      {
+        "id": "design",
+        "title": "有效设计原则",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/DESIGN.md"
+      },
+      {
+        "id": "architecture",
+        "title": "系统总体设计工作稿",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/design/SYSTEM_ARCHITECTURE.md"
+      },
+      {
+        "id": "runtime",
+        "title": "控制原理与运行机制",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/design/CONTROL_AND_RUNTIME.md"
+      },
+      {
+        "id": "ble",
+        "title": "蓝牙与 App 系统设计",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/design/BLE_APP_SYSTEM.md"
+      },
+      {
+        "id": "device",
+        "title": "器件原件复核",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/design/DEVICE_SOURCE_REVIEW.md"
+      },
+      {
+        "id": "hardware",
+        "title": "硬件资料索引",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/assets/hardware/README.md"
+      },
+      {
+        "id": "firmware",
+        "title": "固件工程与验证说明",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/22d9941ea16fb0a3b42ba505db65b0505f25e1a2/README.md"
+      },
+      {
+        "id": "fw-receipt",
+        "title": "固件专项回执",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/102ef30cdecee82a8b298bb4baec889d085dcd5f/evidence/BS-FW/BS-FW-01/status.json"
+      },
+      {
+        "id": "app",
+        "title": "HBuilderX 工程说明",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/app/README.md"
+      },
+      {
+        "id": "migration",
+        "title": "App 迁移与验证记录",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/evidence/BS-APP/BS-APP-01/hbuilderx-native-migration.md"
+      },
+      {
+        "id": "app-receipt",
+        "title": "App 专项回执",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/e004a65c63499177661f41f1f71386837c32df28/evidence/BS-APP/BS-APP-01/status.json"
+      },
+      {
+        "id": "lab",
+        "title": "离线协议候选",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/design/LAB_PROTOCOL_V0.1.md"
+      },
+      {
+        "id": "decision",
+        "title": "已确认的工程与分支决定",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/decisions/002-fixed-branches.md"
+      },
+      {
+        "id": "history",
+        "title": "历史验证入口",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/blob/3cb0542143516d4fcd7df5563a75fb5b22977708/docs/verification/INDEX.md"
+      },
+      {
+        "id": "issue3",
+        "title": "总管理与组织",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/issues/3"
+      },
+      {
+        "id": "issue6",
+        "title": "固件任务原文",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/issues/6"
+      },
+      {
+        "id": "issue7",
+        "title": "App 任务原文",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/issues/7"
+      },
+      {
+        "id": "issue8",
+        "title": "系统设计任务原文",
+        "url": "https://github.com/ch3758134-prog/sync_Brake/issues/8"
+      }
+    ],
+    "topics": [
+      {
+        "id": "product",
+        "title": "产品目标与需求",
+        "related": [
+          "system",
+          "integration"
+        ],
+        "goal": "实现独立同步制动及可验证的阶段成果",
+        "understanding": "V1 核心功能测试；V2 本地 LCD；V3 无线交互。主控不依赖 HMI 持续在线。",
+        "state": "目标已确定",
+        "gap": "详细需求原件与有效决定仍需持续核对。",
+        "evidence": [
+          "system",
+          "design"
+        ]
+      },
+      {
+        "id": "system",
+        "title": "系统与控制方案",
+        "related": [
+          "hardware",
+          "firmware",
+          "communication"
+        ],
+        "goal": "建立统一的系统责任、运行机制和接口",
+        "understanding": "已有总体架构及控制原理工作稿；提出 ASW/BSW 与协作周期运行候选，尚非正式详细接口。",
+        "state": "研究设计",
+        "gap": "控制目标、时序预算、输入质量、正式模块合同待收敛。",
+        "evidence": [
+          "architecture",
+          "runtime",
+          "issue8"
+        ]
+      },
+      {
+        "id": "hardware",
+        "title": "硬件与器件",
+        "related": [
+          "system",
+          "firmware"
+        ],
+        "goal": "确定真实产品硬件与工程条件",
+        "understanding": "已有器件资料索引和原件复核；已确认当前云途 EVB，不能等同最终产品。",
+        "state": "资料与方案核实",
+        "gap": "最终 PCB、负载与接口事实待核；BMA510 仅限隔离研究，WLT8016 电平和实际固件待核。",
+        "evidence": [
+          "hardware",
+          "device",
+          "architecture"
+        ]
+      },
+      {
+        "id": "firmware",
+        "title": "基础固件",
+        "related": [
+          "system",
+          "hardware"
+        ],
+        "goal": "形成可复现、可验证的基础软件与设备能力",
+        "understanding": "固件已有基础运行环境及 ADC、PWM、Flash、CAN 等新增驱动；实际 Keil 工程存在。最新工程与专项回执版本不一致。",
+        "state": "已有源码，验证待补",
+        "gap": "最新完整 Keil 构建和新增模块现场证据缺失；正式产品运行调度尚未完成。",
+        "evidence": [
+          "firmware",
+          "fw-receipt",
+          "issue6",
+          "decision"
+        ]
+      },
+      {
+        "id": "communication",
+        "title": "通信与共用接口",
+        "related": [
+          "system",
+          "mobile"
+        ],
+        "goal": "统一参数、状态、诊断及通信事务语义",
+        "understanding": "蓝牙设备层和离线协议候选已经存在；共同业务合同尚未冻结。",
+        "state": "已有研究候选",
+        "gap": "实际模块、协议兼容、两端独立验证与产品接口尚未完成。",
+        "evidence": [
+          "ble",
+          "lab",
+          "device"
+        ]
+      },
+      {
+        "id": "mobile",
+        "title": "手机 App",
+        "related": [
+          "communication"
+        ],
+        "goal": "实现面向用户的状态与参数交互",
+        "understanding": "App 已迁移为 HBuilderX 原生 uni-app Vue3 工程，专项记录结构和纯领域模型检查通过。",
+        "state": "已有工程，运行待验证",
+        "gap": "尚未确认 HBuilderX 实际构建、页面运行和真机；没有真实 BLE 功能验收。",
+        "evidence": [
+          "app",
+          "migration",
+          "app-receipt",
+          "issue7"
+        ]
+      },
+      {
+        "id": "integration",
+        "title": "系统集成与验证",
+        "related": [
+          "system",
+          "firmware",
+          "hardware"
+        ],
+        "goal": "证明实际产品链路达到当前阶段目标",
+        "understanding": "存在历史 Host、EVB 局部及离线协议研究记录，但不能证明当前整机链路通过。",
+        "state": "尚未完成集成",
+        "gap": "先补齐版本对应的非功率验证、系统合同及真实硬件条件；实际制动功率需独立安全准入。",
+        "evidence": [
+          "history",
+          "architecture",
+          "firmware"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "a1",
+        "title": "验证最新固件完整构建",
+        "topic": "firmware",
+        "reason": "当前工程比专项验证记录更新，先取得对应版本的 Keil 实际证据。",
+        "actor": "负责人",
+        "kind": "验证",
+        "evidence": [
+          "firmware",
+          "fw-receipt"
+        ]
+      },
+      {
+        "id": "a2",
+        "title": "打开 App 原生工程验证页面",
+        "topic": "mobile",
+        "reason": "专项已迁移 HBuilderX，真实运行仍需本机验证。",
+        "actor": "负责人",
+        "kind": "验证",
+        "evidence": [
+          "app",
+          "migration"
+        ]
+      },
+      {
+        "id": "a3",
+        "title": "收敛系统运行与共同接口",
+        "topic": "system",
+        "reason": "驱动和 App 的独立成果还不能形成完整系统，需要明确实际责任、依赖和验证依据。",
+        "actor": "研发",
+        "kind": "研究",
+        "evidence": [
+          "architecture",
+          "runtime",
+          "ble"
+        ]
+      },
+      {
+        "id": "a4",
+        "title": "核实硬件与器件条件",
+        "topic": "hardware",
+        "reason": "产品 PCB 与器件实际条件影响后续系统设计。",
+        "actor": "研发",
+        "kind": "资料",
+        "evidence": [
+          "hardware",
+          "device"
+        ]
+      },
+      {
+        "id": "a5",
+        "title": "复核离线通信成果",
+        "topic": "communication",
+        "reason": "区分参考自检与两端真实独立验证，不提前冻结协议。",
+        "actor": "研发",
+        "kind": "审查",
+        "evidence": [
+          "lab",
+          "ble"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "title": "App 工程迁移",
+        "detail": "最新 App 记录确认原生 HBuilderX 方向；当前未验证真实构建。",
+        "evidence": [
+          "migration",
+          "app-receipt"
+        ]
+      },
+      {
+        "title": "基础驱动增加",
+        "detail": "当前固件 HEAD 有四个新增外设驱动，最新回执早于代码。",
+        "evidence": [
+          "firmware",
+          "fw-receipt"
+        ]
+      },
+      {
+        "title": "系统研究积累",
+        "detail": "已有总体、运行机制、蓝牙和离线协议工作稿，保留候选性质。",
+        "evidence": [
+          "architecture",
+          "runtime",
+          "ble",
+          "lab"
+        ]
+      }
+    ]
+  },
+  {
+    "schema": "project-ai-sys/project-view/1",
+    "project": "印度尼西亚历史研究",
+    "repo": "ch3758134-prog/aca",
+    "managementRef": "main",
+    "asOf": "2026-12-07T06:29:00Z",
+    "goal": "围绕1965年前后的政治转折，建立可追溯、连续而有解释力的印尼历史研究；按证据需要延展时期与主题。",
+    "summary": "仓库已经有连续历史正文、人物事件索引、专题章节与研究档案。当前核心问题不是补齐任务数量，而是深化证据链、地区与组织关系，并把研究转化为可连续阅读的正文。此视图基于已核查的仓库索引与目录说明，不声称全文史料已经核验。",
+    "basis": [
+      {
+        "ref": "main",
+        "sha": "b94dd06e595de705db9e5e5e50dbdf475b6d3021"
+      }
+    ],
+    "sources": [
+      {
+        "id": "index",
+        "title": "研究总体说明",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/README.md"
+      },
+      {
+        "id": "reader",
+        "title": "连续正文及专题目录",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/briefs/readable-history/README.md"
+      },
+      {
+        "id": "history",
+        "title": "连续历史正文 1830—2026",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/briefs/readable-history/indonesia-left-history-continuous-1830-2026.html"
+      },
+      {
+        "id": "reference",
+        "title": "人物与事件说明",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/briefs/readable-history/people-events-reference-1830-2026.html"
+      },
+      {
+        "id": "audit",
+        "title": "全稿复核记录",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/briefs/readable-history/review-1830-2026-2026-11-14.md"
+      },
+      {
+        "id": "goal",
+        "title": "长期研究目标与执行原则",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/project/goal-continuity.md"
+      },
+      {
+        "id": "gap",
+        "title": "研究缺口总账",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/archive/records/global-gap-tracker.md"
+      },
+      {
+        "id": "continuity",
+        "title": "研究证据链与接力记录",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/archive/records/continuity-status.md"
+      },
+      {
+        "id": "scope",
+        "title": "范围演变记录",
+        "url": "https://github.com/ch3758134-prog/aca/blob/b94dd06e595de705db9e5e5e50dbdf475b6d3021/research/indonesia-1965/project/scope-change-log.md"
+      }
+    ],
+    "topics": [
+      {
+        "id": "scope",
+        "title": "研究问题与范围",
+        "related": [
+          "sources",
+          "narrative"
+        ],
+        "goal": "形成关于政治转折及其前后关系的系统性解释",
+        "understanding": "项目不以固定前史起点限制证据；核心范围包含苏加诺、1965年政治转折、其后社会变化和国际关系。",
+        "state": "研究范围已建立",
+        "gap": "根据实际解释需要继续扩展，不将年代覆盖等同于完成。",
+        "evidence": [
+          "index",
+          "scope"
+        ]
+      },
+      {
+        "id": "sources",
+        "title": "史料与事实依据",
+        "related": [
+          "scope",
+          "narrative"
+        ],
+        "goal": "使事实主张可追溯，并保留争议与局限",
+        "understanding": "项目保存来源登记、主张台账、检索日志、覆盖矩阵及续查记录，区分原文与摘要。",
+        "state": "持续核验",
+        "gap": "目录明确存在原件未得、重复来源与预登记消歧问题。",
+        "evidence": [
+          "index",
+          "continuity",
+          "gap"
+        ]
+      },
+      {
+        "id": "narrative",
+        "title": "连续历史正文",
+        "related": [
+          "sources",
+          "topics"
+        ],
+        "goal": "形成面向读者的中文连续历史叙述",
+        "understanding": "目录列有跨1830—2026的十四章连续正文及人物事件说明，另有详细档案版。",
+        "state": "已有成稿，持续深化",
+        "gap": "跨时期正文仍有地区、年代、证据链缺口，不视为研究终结。",
+        "evidence": [
+          "reader",
+          "history",
+          "reference",
+          "audit"
+        ]
+      },
+      {
+        "id": "topics",
+        "title": "地方与专题深读",
+        "related": [
+          "narrative",
+          "sources"
+        ],
+        "goal": "以具体地方、组织和社会关系深化总体认识",
+        "understanding": "目录已有区域外交、地方社会、土地与经济、妇女及幸存者权利等专题。",
+        "state": "已有专题成果",
+        "gap": "仍需将区域材料与全国叙述有机联系，区分史实、分析和作者判断。",
+        "evidence": [
+          "reader",
+          "index",
+          "gap"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "r1",
+        "title": "持续核验关键证据与缺口",
+        "topic": "sources",
+        "reason": "研究目标要求原始证据、主张关联及去重，不以检索次数代替核验。",
+        "actor": "研发",
+        "kind": "研究",
+        "evidence": [
+          "index",
+          "gap",
+          "continuity"
+        ]
+      },
+      {
+        "id": "r2",
+        "title": "综合专题材料并深化连续正文",
+        "topic": "narrative",
+        "reason": "读者需要连续历史而不是资料列表，需将有依据的局部认识形成完整叙述。",
+        "actor": "研发",
+        "kind": "研究",
+        "evidence": [
+          "reader",
+          "history",
+          "audit"
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "title": "已有连续阅读成果",
+        "detail": "十四章连续阅读版、人物事件说明和较详细档案版已在仓库登记。",
+        "evidence": [
+          "reader",
+          "history",
+          "reference"
+        ]
+      },
+      {
+        "title": "研究持续性",
+        "detail": "现有项目说明明确不能因为年代跨度扩大而认定研究完成。",
+        "evidence": [
+          "index",
+          "goal"
+        ]
+      }
+    ]
+  }
+]

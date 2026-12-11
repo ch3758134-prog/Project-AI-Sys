@@ -1,0 +1,18 @@
+{
+  "schema": "project-ai-sys/worker-receipt/1",
+  "project": "PROJECT",
+  "issue": 0,
+  "assignment": "ASSIGNMENT",
+  "worker": "WORKER",
+  "epoch": 1,
+  "revision": 1,
+  "sequence": 1,
+  "state": "active",
+  "recorded_at": "YYYY-MM-DDTHH:MM:SSZ",
+  "input_refs": [],
+  "artifacts": [],
+  "summary": "实际取得的进展",
+  "next": "下一项实际工作",
+  "blockers": [],
+  "decision_requests": []
+}

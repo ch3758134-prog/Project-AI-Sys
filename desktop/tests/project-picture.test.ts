@@ -1,0 +1,78 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {parseStructure} from '../src/shared/project-structure.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources} from '../src/shared/project-picture.ts';
+import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
+import type {Workspace,Item} from '../src/shared/workspace.ts';
+import type {State,Work} from '../src/shared/management.ts';
+const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40);
+const p:Project={id:'p',name:'项目',repo:'a/b',managementRef:'management',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[{name:'研发',branch:'evidence',path:'receipt.json',engineeringBranch:'firmware'}]};
+const work=(id:string,issue?:number):Work=>({id,title:id,goalId:'g',requirements:'研究',expected:'成果',completion:'检查',issue,dependsOn:[],responsible:id==='w'?'FW':'MGR',boundary:'研究',state:'active',note:''});
+function fixture(){
+ const data:Workspace={schema:1,projectId:'p',description:'',archived:false,items:[],structure:{sha:b,observedAt:'2026-12-07T05:00:00Z',value:{schema:'project-ai-sys/structure/1',repo:p.repo,managementRef:p.managementRef,nodes:[{id:'firmware',title:'固件',issues:[6],documents:['README.md']},{id:'hardware',title:'硬件',issues:[5],documents:[]}]}},projectView:{origin:'archive',value:{schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-07T01:00:00Z',goal:'产品',summary:'已有基础工程',basis:[{ref:'management',sha:a},{ref:'firmware',sha:b},{ref:'evidence',sha:c}],sources:[{id:'i6',title:'固件任务',url:'https://github.com/a/b/issues/6'},{id:'i7',title:'旧研究',url:'https://github.com/a/b/issues/7'}],topics:[{id:'firmware',title:'固件旧名称',related:[],goal:'固件',understanding:'实际已有工程',state:'研究',gap:'待实测',evidence:['i6']},{id:'old',title:'历史研究',related:[],goal:'资料',understanding:'已有研究',state:'历史',gap:'待核对',evidence:['i7']}],actions:[],changes:[]}}};
+ const state:State={lifecycle:'active',focus:[],goals:[],decisions:[],works:[work('w',6),work('h',5),work('old',7),work('other')]};
+ const snapshot:RemoteSnapshot={at:'2026-12-07T05:00:00Z',managementSha:b,status:'',index:'',issues:[],engines:[{name:'固件',branch:'firmware',entry:'',sha:b,readme:'',message:''}],receipts:[],errors:[]};
+ return {data,state,snapshot};
+}
+test('unifies existing understanding, explicit structure, work and fixed document links without modifying input',()=>{
+ const {data,state,snapshot}=fixture(),before=JSON.stringify(data),result=projectPicture(p,data,state,snapshot);
+ const fw=result.domains.find(d=>d.route==='topic:firmware')!;
+ assert.equal(fw.title,'固件');assert.equal(fw.topic?.understanding,'实际已有工程');assert.equal(fw.topic?.gap,'待实测');assert.deepEqual(fw.works.map(w=>w.id),['w']);assert.equal(fw.sources.length,2);assert.ok(fw.sources.some(s=>s.url==='https://github.com/a/b/blob/'+b+'/README.md'));
+ assert.deepEqual(result.domains.map(d=>d.route),['topic:firmware','topic:hardware','topic:old']);assert.deepEqual(result.unassigned.map(w=>w.id),['other']);assert.deepEqual(domainsForWork(result,'h').map(d=>d.route),['topic:hardware']);assert.equal(JSON.stringify(data),before);
+});
+test('historical view cannot be promoted to current and missing branch is not treated as verified',()=>{
+ const {data,state,snapshot}=fixture();let r=projectPicture(p,data,state,snapshot);assert.equal(r.label,'历史认识');assert.deepEqual(r.changed,['management']);assert.deepEqual(r.unknown,['evidence']);
+ data.projectView!.origin='remote';r=projectPicture(p,data,state,snapshot);assert.equal(r.label,'来源版本已变化');snapshot.managementSha=a;r=projectPicture(p,data,state,snapshot);assert.match(r.label,/部分来源未核对/);snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];r=projectPicture(p,data,state,snapshot);assert.match(r.label,/所观测版本一致/);
+});
+test('new work observation adds evidence without replacing historical understanding',()=>{
+ const {data,state}=fixture();state.works[0].progress={id:'obs',at:'2026-12-07T03:00:00Z',actor:'FW',finding:'完成新的研究',gap:'待复核',next:'验证'};
+ let r=projectPicture(p,data,state);assert.equal(r.domains[0].latest?.id,'w');assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.match(pictureContext(r,'FW',false),/完成新的研究/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);assert.match(pictureContext(r,'MGR',true),/历史研究/);
+ state.works[0].progress!.at='2026-12-06T03:00:00Z';r=projectPicture(p,data,state);assert.equal(r.domains[0].latest,undefined);
+});
+test('cross-project sources are rejected and unlinked work is not guessed from names',()=>{
+ const {data,state}=fixture();const r=projectPicture({...p,repo:'other/repo'},data,state);assert.equal(r.view,undefined);assert.equal(r.domains.length,0);assert.equal(r.unassigned.length,4);
+});
+test('local content works without a remote view, and mixed ancestry cannot introduce a loop',()=>{
+ const {data,state}=fixture();data.projectView=undefined;data.structure=undefined;
+ const area=(id:string,areaId:string):Item=>({id,kind:'area',title:id,body:'已有资料',status:'进行中',areaId,milestoneId:'',links:[],version:'',next:'',updated:'2026-12-07'});
+ data.items=[area('x','y'),area('y','x'),{...area('record','x'),kind:'knowledge',status:'已记录'}];const r=projectPicture({...p,repo:'',managementRef:''},data,state);
+ assert.equal(r.domains.length,2);assert.ok(r.domains.some(d=>!d.parent));assert.equal(r.domains.find(d=>d.route==='area:x')?.records[0].id,'record');assert.equal(r.unassigned.length,4);
+});
+
+test('formal work IDs associate without legacy Issues and remain validated',()=>{
+ const {data,state}=fixture();const n=data.structure!.value.nodes[0];n.workIds=['other','other'];
+ data.structure!.value=parseStructure(data.structure!.value,p.repo,p.managementRef);
+ assert.deepEqual(data.structure!.value.nodes[0].workIds,['other']);
+ const r=projectPicture(p,data,state);assert.deepEqual(domainsForWork(r,'other').map(d=>d.route),['topic:firmware']);assert.equal(r.unassigned.length,0);
+ data.structure!.value.nodes[0].workIds=['../outside'];assert.throws(()=>parseStructure(data.structure!.value,p.repo,p.managementRef));
+});
+test('current submission is visible independently of historical knowledge and remains linked to its work',()=>{
+ const {data,state}=fixture();const w=state.works[0];w.state='submitted';w.submission={id:'sub',note:'提交历史',version:'v2',reference:'https://github.com/a/b/blob/'+b+'/README.md'};
+ let r=projectPicture(p,data,state);
+ assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.deepEqual(r.domains[0].submissions.map(w=>w.id),['w']);assert.match(pictureContext(r,'FW',false),/当前提交（非自动验收）：w · v2/);
+ data.projectView=undefined;r=projectPicture(p,data,state);assert.match(pictureContext(r,'FW',false),/原件索引/);assert.match(pictureContext(r,'FW',false),/README.md/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);
+ w.state='cancelled';assert.equal(projectPicture(p,data,state).domains[0].submissions.length,0);
+});
+test('explicit domain references override an outdated issue association',()=>{
+ const {data,state}=fixture();data.projectView!.value.topics[1].evidence=['i6'];
+ const r=projectPicture(p,data,state);assert.deepEqual(domainsForWork(r,'w').map(d=>d.route),['topic:firmware']);
+});
+
+test('explicit owner work, decisions and suggestions stay separate from engineering checks',()=>{
+ const {data,state}=fixture();state.definition={kind:'define',purpose:'p',scope:'s',success:'s',owner:'负责人',constraints:''};
+ state.works[0].state='blocked';state.works[1].state='submitted';state.works[2].state='active';state.works[2].responsible='负责人';
+ state.works[3].state='accepted';state.decisions=[{id:'d',title:'决定',note:'依据',state:'pending'}];
+ const action={id:'a',title:'待人决定',topic:'firmware',reason:'需要业务事实',actor:'负责人',kind:'决定',evidence:['i6']} as const;
+ const suggestions=[{...action,evidence:[...action.evidence]},{...action,id:'b',actor:'研发' as const,evidence:[...action.evidence]}];
+ const x=projectAttention(state,suggestions,()=>false);
+ assert.deepEqual(x.ownerWorks.map(w=>w.id),['old']);assert.deepEqual(x.engineeringChecks.map(w=>w.id),['w','h','other']);
+ assert.deepEqual(x.decisions.map(d=>d.id),['d']);assert.deepEqual(x.ownerSuggestions.map(a=>a.id),['a']);
+ state.lifecycle='archived';assert.deepEqual(projectAttention(state,suggestions,()=>false),{decisions:[],ownerWorks:[],engineeringChecks:[],ownerSuggestions:[]});
+ assert.equal(data.items.length,0);
+});
+
+test('domain source grouping keeps fixed evidence and project association distinct and preserves all references',()=>{
+ const src=[{id:'e',title:'旧依据',url:'https://github.com/a/b/blob/'+a+'/README.md'},{id:'file:'+b+':README.md',title:'README.md',url:'https://github.com/a/b/blob/'+b+'/README.md'},{id:'other',title:'另一仓库',url:'https://github.com/a/c/blob/'+b+'/README.md'},{id:'fragment',title:'章节引用',url:'https://github.com/a/b/blob/'+a+'/README.md#L1'},{id:'local',title:'本地原件',itemId:'local-id'}];
+ const before=JSON.stringify(src),groups=groupDomainSources(src);
+ assert.equal(groups.length,4);assert.equal(groups[0].primary.id,src[1].id);assert.deepEqual(groups[0].versions.map(x=>x.id),['e',src[1].id]);assert.equal(groups.reduce((n,g)=>n+g.versions.length,0),src.length);assert.equal(JSON.stringify(src),before);
+});

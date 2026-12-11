@@ -1,0 +1,43 @@
+import {goalValid,workValid,conditionMet} from './management.ts';
+import type {State,Work} from './management.ts';
+import {currentPriorities} from './continuity.ts';
+
+type Context={project:string;entry:string;revision?:number;observation:'available'|'missing'|'failed';role:string;manager:boolean;generation?:number;workId?:string;previous?:string};
+const cut=(s:string,max=3000)=>s.length>max?s.slice(0,max)+'…（此处截断，请读原件）':s;
+function workText(w:Work){
+ return [w.id+' · '+w.title+' ['+w.state+']','责任：'+(w.responsible||'尚未分配'),'要求：'+cut(w.requirements),'预期成果：'+cut(w.expected),'完成条件：'+cut(w.completion),'当前授权：'+(w.boundary?cut(w.boundary):'未分配，不据此开展实施'),w.dependsOn.length?'前置工作：'+w.dependsOn.join('、'):'',w.note?'最近操作记录：'+cut(w.note):'',w.progress?['阶段记录（不等于验收）：'+cut(w.progress.finding),'差距：'+cut(w.progress.gap),'下一步：'+cut(w.progress.next),'依据：'+(w.progress.reference?w.progress.reference+' · '+w.progress.version:'记录者陈述，未附版本原件')].join('\n'):'',w.submission?'最近提交（是否有效须核对当前状态与依赖）：'+w.submission.reference+' · '+w.submission.version+'；'+cut(w.submission.note):''].filter(Boolean).join('\n');
+}
+export function recoveryText(s:State|undefined,c:Context):string{
+ const lines=['接续 '+c.project+' / '+c.role+(c.generation?'（本地第 '+c.generation+' 代对话）':''),'项目管理入口：'+c.entry,'本机观察修订：'+(c.revision??'未知')+'；读取状态：'+({available:'已取得记录',missing:'没有管理记录',failed:'刷新失败，可能为旧缓存'}[c.observation]),'这是接续材料，不是新的授权或验收。先核对最新共享管理记录、项目规范、实际工程版本、授权 epoch 和成果通道；对话代次不能代替远端授权。'];
+ if(s){
+  if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'约束：'+cut(s.definition.constraints,6000));
+  lines.push('目标路线：',...s.goals.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+'\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((c,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(c,600)).join('；')));
+  const p=currentPriorities(s);if(s.priorities)lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束）：'+(p.map(w=>w.id+' · '+w.title).join(' → ')||'无'));
+  const relevant=s.works.filter(w=>c.manager||w.responsible===c.role);
+  const orderedBase=[...p,...s.works.filter(w=>!p.some(x=>x.id===w.id))];
+  const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
+  lines.push('当前责任工作（'+ordered.length+' 项）：',...ordered.slice(0,20).map(workText));
+  if(ordered.length>20)lines.push('其余工作请读实际管理记录。');
+  const done=relevant.filter(w=>w.submission&&workValid(s,w)).slice(-10);
+  if(done.length)lines.push('在所观察记录中有效接受的工作：',...done.map(w=>w.id+' · '+w.title+' · '+w.submission!.version+' · '+w.submission!.reference));
+  const resolved=s.decisions.filter(d=>d.state!=='pending').slice(-10);if(resolved.length)lines.push('近期已处理决定（仍需回读最新约束）：',...resolved.map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)));
+  const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push('未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)));
+ }
+ if(c.previous)lines.push('上一代本地交接原文（仅历史参考，不代表当前授权）：'+cut(c.previous,2000));
+ lines.push('开始工作前确认实际变化；自主研究获准范围内的问题，保存真实成果及有效认识；重大变化按项目决定机制处理。');
+ return lines.join('\n\n').slice(0,900000);
+}
+
+/** A focused discussion starts from the actual object, not a generated task or full project dump. */
+export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;references?:readonly {title:string;url:string}[]}):string{
+ const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
+ if(c.entry)lines.push('项目知识入口：'+c.entry);
+ if(c.scope)lines.push('关联内容：'+cut(c.scope,300));
+ if(c.source)lines.push('原件或来源引用：'+c.source);
+ if(c.revision)lines.push('已定位版本：'+c.revision);
+ if(c.location)lines.push('已定位位置：'+cut(c.location,1000));
+ if(c.local)lines.push('这是本地对象；当前对话不一定能访问原件。未实际取得内容时，请要求必要资料，不以其他版本代替。');
+ if(c.references?.length)lines.push('相关原件入口（按需读取）：',...c.references.slice(0,8).map(r=>cut(r.title,300)+'：'+r.url));
+ lines.push('请先核对实际对象和项目的有效约束，再围绕我接下来提出的问题开展讨论或研究。上述对象信息不是新的实施授权，不要求先创建工作条目；重要认识与决定按既有项目方法保存。');
+ return lines.join('\n');
+}

@@ -1,0 +1,132 @@
+{
+  "schema": "project-ai-sys/plan/1",
+  "projectId": "project-ai-sys",
+  "name": "Project-AI-Sys",
+  "purpose": "形成能够由负责人实际使用、支持自主研究和研发的通用项目管理产品。",
+  "scope": "独立本地项目管理、知识资料与成果阅读、ChatGPT 网页研发协作、GitHub 共享资产及可选工程管理；不限定专业领域，不以部署 AI 服务为前置条件。",
+  "owner": "项目负责人",
+  "constraints": [
+    "网页端 AI 承担研究设计和源码研发，本地执行构建、启动和实际验证。",
+    "重要设计、架构与正式交付由负责人确认；保护已有用户数据、正式分支与其他项目。",
+    "不以任务数、文档数或提交数证明目标完成。"
+  ],
+  "baseline": "candidate",
+  "source": {
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "ref": "work/1-controlled-orchestration"
+  },
+  "focus": [
+    "management-core"
+  ],
+  "goals": [
+    {
+      "id": "management-core",
+      "title": "稳定的项目管理内核",
+      "expected": "AI、GitHub 与 Desktop 使用统一的目标、工作和成果管理语义，并可从真实记录恢复。",
+      "criteria": [
+        {
+          "id": "contract",
+          "revision": 1,
+          "description": "统一计划、目标、接受条件和原工作引用；校验身份、状态、依赖、版本和变更，不重复维护 Issue 状态。"
+        },
+        {
+          "id": "authority",
+          "revision": 1,
+          "description": "明确并验证管理者、执行者和负责人权限及正式工作状态转换，区分自报、检查和接受。"
+        },
+        {
+          "id": "integration",
+          "revision": 1,
+          "description": "Desktop 与网页研发从同一权威信息恢复项目，真实缺项及同步冲突可辨识，不依赖 AI 临时综述。"
+        }
+      ],
+      "dependsOn": [],
+      "workRefs": [
+        "issue:1"
+      ],
+      "assessments": [
+        {
+          "id": "contract-initial-20261207",
+          "criterionId": "contract",
+          "revision": 1,
+          "result": "partial",
+          "assessor": "网页研发 AI（技术自查）",
+          "evidence": [
+            "https://github.com/ch3758134-prog/Project-AI-Sys/commit/fb397ae710f0d2a262f1581fd2adf07c6d0b5166"
+          ],
+          "reason": "初步目标合同及独立测试已实现；尚未贯通工作状态机、实际身份授权和 Desktop 数据服务。未请求或取得阶段验收。"
+        }
+      ]
+    },
+    {
+      "id": "desktop-closed-loop",
+      "title": "本地独立项目管理闭环",
+      "expected": "负责人能在 Desktop 中建立并恢复项目、管理计划工作、阅读原件、检查成果及调整项目。",
+      "criteria": [
+        {
+          "id": "local",
+          "revision": 1,
+          "description": "无 GitHub 或 AI 条件下完整管理一项实际工作和对应成果，重启后可恢复。"
+        },
+        {
+          "id": "existing",
+          "revision": 1,
+          "description": "实际接入工程研发及历史研究两类项目，不丢失原始资产、身份和历史，可靠阅读长文档。"
+        },
+        {
+          "id": "usability",
+          "revision": 1,
+          "description": "Windows 实际构建运行，负责人实际使用并确认管理与阅读体验满足需要。"
+        }
+      ],
+      "dependsOn": [
+        "management-core"
+      ],
+      "workRefs": [],
+      "assessments": [
+        {
+          "id": "local-commands-initial",
+          "criterionId": "local",
+          "revision": 1,
+          "result": "partial",
+          "assessor": "网页研发 AI（技术自查）",
+          "evidence": [
+            "https://github.com/ch3758134-prog/Project-AI-Sys/commit/47387090588b797220b0eaaafdc06c6e1e8bf175",
+            "https://github.com/ch3758134-prog/Project-AI-Sys/commit/78514d27377d42485bc0218572772a5c41245a8f"
+          ],
+          "reason": "本地项目定义、目标、条件、评价、接受和生命周期命令已接入现有工作区、IPC 与界面；7 项隔离业务测试通过。持久化集成测试已提交未执行，尚缺完整构建、重启恢复及负责人实际使用验证。仅为部分满足，不作阶段接受。"
+        }
+      ]
+    },
+    {
+      "id": "shared-collaboration",
+      "title": "网页 AI 与 GitHub 真实协作闭环",
+      "expected": "用户可从聊天或 Desktop 发起工作，网页 AI 自主开展研发并共享实际成果，用户本地直接管理和审查。",
+      "criteria": [
+        {
+          "id": "roundtrip",
+          "revision": 1,
+          "description": "在获准项目真实完成一个工作发布、接管、执行、成果回读、审查或退回的往返。"
+        },
+        {
+          "id": "resume",
+          "revision": 1,
+          "description": "新会话从现有目标、规范、实际工作及成果接续；并行与过期授权冲突不静默覆盖。"
+        },
+        {
+          "id": "engineering",
+          "revision": 1,
+          "description": "工程项目候选版本与本地实际受测版本和回执准确对应；非工程项目无需工程工具。"
+        }
+      ],
+      "dependsOn": [
+        "management-core",
+        "desktop-closed-loop"
+      ],
+      "workRefs": [
+        "issue:1"
+      ],
+      "assessments": []
+    }
+  ]
+}

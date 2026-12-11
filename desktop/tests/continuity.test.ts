@@ -1,0 +1,71 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {append,replay,parseJournal,goalValid,workValid,sameHistory} from '../src/shared/management.ts';
+import type {Command,Journal,Role} from '../src/shared/management.ts';
+import {currentPriorities,missingDependencies} from '../src/shared/continuity.ts';
+import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
+import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
+import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
+
+const at='2026-12-07T00:00:00Z',url='https://github.com/owner/project/blob/'+'a'.repeat(40)+'/report.md';
+function act(j:Journal,command:Command,role:Role='owner',name='负责人',eventId='e'+(j.entries.length+1)){return append(j,j.entries.length,{id:eventId,at,actor:{role,name},command});}
+function setup(shared=false,start=true){
+ let j:Journal={schema:'project-ai-sys/management/1',projectId:'project',name:'项目',source:shared?{repo:'owner/project',ref:'management'}:undefined,entries:[]};
+ j=act(j,{kind:'define',purpose:'完成研究',scope:'离线研究',success:'核实结论',owner:'负责人',constraints:'禁止扩大授权'});
+ j=act(j,{kind:'goal',title:'目标',expected:'可靠结论',conditions:['核实原件'],dependsOn:[]},'manager','MGR','g');
+ if(start)j=act(j,{kind:'lifecycle',target:'active',note:'开展'});
+ j=act(j,{kind:'work',title:'调查原件',goalId:'g',requirements:'调查',expected:'结论',completion:'检查原件',dependsOn:[]},'manager','MGR','w');
+ return act(j,{kind:'assign',id:'w',responsible:'FW',boundary:'仅离线调查',start},'manager','MGR');
+}
+function enable(j:Journal){return act(j,{kind:'enablePlanning',note:'明确采用扩展'});}
+const report:Command={kind:'checkpoint',id:'w',finding:'已发现实际证据',gap:'缺少独立核对',next:'核对原件',reference:url,version:'a'.repeat(40)};
+function acceptWork(j:Journal){j=act(j,{kind:'transition',id:'w',action:'submit',note:'候选',reference:url,version:'v1'},'worker','FW');return act(j,{kind:'transition',id:'w',action:'reviewAccept',note:'已检查'},'manager','MGR');}
+test('legacy journal still replays and completes without planning events',()=>{
+ let j=acceptWork(setup(true));assert.equal(replay(j).planning,undefined);
+ j=act(j,{kind:'evaluate',goalId:'g',condition:0,workId:'w',result:'met',note:'核对'},'manager','MGR');j=act(j,{kind:'acceptGoal',id:'g',note:'接受'});
+ assert.equal(goalValid(replay(parseJournal(JSON.parse(JSON.stringify(j)))),replay(j).goals[0]),true);
+});
+test('planning requires owner opt-in, and observations require current assignment',()=>{
+ const j=setup(true);assert.throws(()=>act(j,report,'worker','FW'),/尚未启用/);assert.throws(()=>act(j,{kind:'enablePlanning',note:'自行启用'},'manager','MGR'),/负责人/);
+ const n=enable(j);assert.throws(()=>act(n,report,'worker','APP'),/未被分配/);assert.throws(()=>enable(n),/已启用/);
+ let draft=enable(setup(false,false));draft=act(draft,{kind:'transition',id:'w',action:'block',note:'等待'},'worker','FW');assert.throws(()=>act(draft,report,'worker','FW'),/尚未开展/);
+});
+test('checkpoint evidence is paired and immutable, never implicitly accepted',()=>{
+ const j=enable(setup(true));assert.throws(()=>act(j,{...report,reference:'https://github.com/owner/project/blob/main/report.md'},'worker','FW'),/确切/);
+ assert.throws(()=>act(j,{...report,version:undefined},'worker','FW'),/同时提供/);
+ const n=act(j,report,'worker','FW');const s=replay(n);assert.equal(s.works[0].progress?.reference,url);assert.equal(s.works[0].state,'active');assert.equal(workValid(s,s.works[0]),false);
+ assert.throws(()=>act(n,{kind:'evaluate',goalId:'g',condition:0,workId:'w',result:'met',note:'过早'},'manager','MGR'),/已接受/);
+});
+test('rolling priorities do not grant authorization, and closed work exits the current list',()=>{
+ let j=enable(setup());j=act(j,{kind:'work',title:'后续工作',goalId:'g',requirements:'后续',expected:'报告',completion:'审查',dependsOn:['w']},'manager','MGR','w2');
+ assert.throws(()=>act(j,{kind:'priorities',ids:['w2'],note:'专项排序'},'worker','FW'),/管理权限/);
+ j=act(j,{kind:'priorities',ids:['w2','w'],note:'先关注差距'},'manager','MGR');
+ const s=replay(j);assert.deepEqual(currentPriorities(s).map(w=>w.id),['w2','w']);assert.deepEqual(missingDependencies(s,s.works[1],workValid).map(w=>w.id),['w']);assert.throws(()=>act(j,{kind:'assign',id:'w2',responsible:'FW',boundary:'研究',start:true},'manager','MGR'),/前置/);
+ j=acceptWork(j);assert.deepEqual(currentPriorities(replay(j)).map(w=>w.id),['w2']);assert.throws(()=>act(j,{kind:'priorities',ids:['w'],note:'已结束'}),/尚未结束/);
+});
+test('work revision retains historical checkpoint but revokes current progress and authority',()=>{
+ const j=act(enable(setup()),report,'worker','FW');const n=act(j,{kind:'reviseWork',id:'w',requirements:'新调查',expected:'新结论',completion:'新检查',dependsOn:[],note:'新认识'},'manager','MGR');
+ assert.equal(replay(n).works[0].progress,undefined);assert.equal(replay(n).works[0].responsible,'');assert.equal(sameHistory(j,n),true);assert.throws(()=>act(n,report,'worker','FW'),/当前工作/);
+ const next=act(n,{kind:'assign',id:'w',responsible:'APP',boundary:'新的授权',start:true},'manager','MGR');assert.throws(()=>act(next,report,'worker','FW'),/未被分配/);
+});
+test('recovery packet contains actual role work, versions and stale observation warning',()=>{
+ let j=act(enable(setup(true)),report,'worker','FW');j=act(j,{kind:'work',title:'其他专项工作',goalId:'g',requirements:'另外研究',expected:'报告',completion:'检查',dependsOn:[]},'manager','MGR','w2');j=act(j,{kind:'assign',id:'w2',responsible:'APP',boundary:'其他专项授权',start:true},'manager','MGR');
+ const text=recoveryText(replay(j),{project:'项目',entry:'实际管理入口',revision:j.entries.length,observation:'failed',role:'FW',manager:false,generation:2});
+ assert.match(text,/刷新失败/);assert.match(text,/仅离线调查/);assert.match(text,/缺少独立核对/);assert.match(text,/不等于验收/);assert.ok(text.includes(url));assert.ok(!text.includes('其他专项授权'));
+ const manager=recoveryText(replay(j),{project:'项目',entry:'实际管理入口',observation:'available',role:'MGR',manager:true});assert.match(manager,/其他专项授权/);
+});
+test('branch promotion keeps the former chat and the original branch source',()=>{
+ const a='https://chatgpt.com/c/aaaaaaaa-1111',b='https://chatgpt.com/c/bbbbbbbb-2222';
+ function chat(j:Chats,c:ChatCommand){return changeChats(j,j.revision,c,'v'+(j.revision+1),at);}
+ let j=chat(emptyChats(),{kind:'bind',id:'MGR',title:'管理',url:a,note:'',manager:true});j=chat(j,{kind:'branch',id:'MGR',url:b,note:'探索方案'});
+ assert.throws(()=>chat(j,{kind:'promote',id:'MGR',branchId:'v2',note:'接替',handoff:''}));
+ j=chat(j,{kind:'promote',id:'MGR',branchId:'v2',note:'接替',handoff:'交接完成'});const n=parseChats(JSON.parse(JSON.stringify(j)));
+ assert.equal(routedChat(n)?.url,b);assert.equal(n.roles[0].history[0].url,a);assert.equal(n.roles[0].branches.length,0);assert.deepEqual(n.roles[0].current?.promotedFrom,{parent:'v1',note:'探索方案',at});
+});
+
+test('object discussion retains exact evidence and does not require a work item',()=>{
+ const context=objectDiscussionText({project:'实际项目',title:'研究原件',entry:'https://github.com/owner/project/blob/management/INDEX.md',source:url,revision:'a'.repeat(40),location:'report.md : 26'});
+ assert.ok(context.includes(url));assert.match(context,/已定位版本：a{40}/);assert.match(context,/report.md : 26/);assert.match(context,/不是新的实施授权/);assert.match(context,/不要求先创建工作条目/);
+ const local=objectDiscussionText({project:'本地项目',title:'local.c',local:true,references:Array.from({length:10},(_,i)=>({title:'参考'+i,url:url+'#L'+(i+1)}))});
+ assert.match(local,/不一定能访问原件/);assert.match(local,/参考7/);assert.doesNotMatch(local,/参考8/);assert.doesNotMatch(local,/已定位版本/);
+});

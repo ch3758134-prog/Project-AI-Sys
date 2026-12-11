@@ -1,0 +1,263 @@
+import {githubFetch} from './github-transport.ts';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { parseRegistry } from './profile.ts';
+import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
+import { GitHubRead } from './github-read.ts';
+import { credential } from './management-store.ts';
+import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
+import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
+import { validateRelative, decodeSource } from './files.ts';
+import { parsePlan } from '../shared/project-plan.ts';
+import type { PlanObservation } from '../shared/plan-observation.ts';
+import { parseStructure } from '../shared/project-structure.ts';
+import type { ProjectStructure } from '../shared/project-structure.ts';
+import { parseProjectView } from '../shared/project-view.ts';
+import type { ProjectView } from '../shared/project-view.ts';
+// 每个项目独立登记工程。新安装为空白项目中心；已有项目配置不覆盖。
+export class Projects {
+    private records: Project[] = [];
+    private readonly directory: string;
+    constructor(directory: string) { this.directory = directory; }
+    async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
+        const obj = parseRegistry(JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8')));
+        if (!Array.isArray(obj) || obj.some(p => !p || typeof p.id !== 'string' || (p.repo !== '' && (!validRepo(p.repo) || !validBranch(p.managementRef))) || !Array.isArray(p.engines) || !Array.isArray(p.remoteEngines) || !Array.isArray(p.receipts)))
+            throw new Error('项目配置无效，请备份后修复');
+        this.records = obj as Project[];
+    }
+    catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT')
+            throw e;
+        this.records = [];
+        await this.save();
+    } }
+    list(): Project[] { return structuredClone(this.records); }
+    project(id: string): Project { const p = this.records.find(x => x.id === id); if (!p)
+        throw new Error('项目不存在'); return p; }
+    engineering(pid: string, eid: string): Engineering { const m = this.project(pid).engines.find(x => x.id === eid); if (!m)
+        throw new Error('工程未关联'); return m; }
+    private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
+    async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
+        throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
+    async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
+        const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
+        await this.save(this.records.map(x=>x.id===pid?{...x,repositories:checked}:x));return this.list();
+    }
+    async setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>{
+        const p=this.project(pid);if(!p.repo)throw Error('本地项目没有共享仓库');
+        if(!Array.isArray(engines)||!Array.isArray(receipts)||engines.length>100||receipts.length>100)throw Error('远端资源登记格式无效');
+        const name=(v:unknown)=>{if(typeof v!=='string'||!v.trim()||v.length>120)throw Error('资源名称无效');return v.trim();};
+        const checkedEngines=engines.map(e=>{if(!e||typeof e.branch!=='string'||!validBranch(e.branch))throw Error('工程分支无效');validateRelative(e.entry,true);return {name:name(e.name),branch:e.branch,entry:e.entry};});
+        const checkedReceipts=receipts.map(r=>{if(!r||typeof r.branch!=='string'||!validBranch(r.branch)||typeof r.engineeringBranch!=='string'||r.engineeringBranch&&!checkedEngines.some(e=>e.branch===r.engineeringBranch))throw Error('回执分支或工程关联无效');validateRelative(r.path);return {name:name(r.name),branch:r.branch,path:r.path,engineeringBranch:r.engineeringBranch};});
+        if(new Set(checkedEngines.map(e=>e.branch)).size!==checkedEngines.length||new Set(checkedReceipts.map(r=>r.name)).size!==checkedReceipts.length||new Set(checkedReceipts.map(r=>r.branch+'\n'+r.path)).size!==checkedReceipts.length)throw Error('重复登记资源');
+        await this.save(this.records.map(x=>x.id===pid?{...x,remoteEngines:checkedEngines,receipts:checkedReceipts}:x));return this.list();
+    }
+    async associate(pid: string, name: string, root: string, branch: string, entry: string): Promise<Project[]> { const p = this.project(pid); if (typeof name !== 'string' || !name.trim() || name.length > 120 || (branch && !validBranch(branch)))
+        throw new Error('工程名称或候选分支无效'); validateRelative(entry, true); const real = await fs.realpath(root); if (!(await fs.stat(real)).isDirectory()) throw new Error('请选择目录'); if (branch) await verifyRoot(real); if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === '')))
+        throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo }; await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,repo,engine.name),engines:[...x.engines,engine]}:x)); return this.list(); }
+    async updateEngineering(pid:string,eid:string,name:string,branch:string,entry:string):Promise<Project[]>{
+        const current=this.engineering(pid,eid);
+        if(typeof name!=='string'||!name.trim()||name.length>120||(branch&&!validBranch(branch)))throw Error('工程名称或候选分支无效');
+        validateRelative(entry,true);
+        if(branch)await verifyRoot(current.root);
+        const origin=(await verifyRoot(current.root).then(()=>git(current.root,['config','--get','remote.origin.url'])).catch(()=>Buffer.alloc(0))).toString('utf8');
+        const repo=originRepo(origin);
+        await this.save(this.records.map(p=>p.id===pid?{...p,repositories:preserveRepositoryAssociation(preserveRepositoryAssociation(p.repositories,p.repo,current.repo,current.name),p.repo,repo,name.trim()),engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
+        return this.list();
+    }
+    async remove(pid: string, eid: string): Promise<Project[]> { const p=this.project(pid),old=this.engineering(pid,eid); await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,old.repo,old.name),engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
+    async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
+        return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
+    }
+    catch (e) {
+        if ((e as NodeJS.ErrnoException).code === 'ENOENT')
+            return null;
+        throw e;
+    } }
+    async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); try { await fs.writeFile(temp, JSON.stringify(s, null, 2),{flag:'wx'}); await fs.rename(temp, file); } finally { await fs.rm(temp,{force:true}); } return s; }
+}
+const reader=(repo:string)=>new GitHubRead(repo,githubFetch,credential);
+const shaPattern = /^[a-f0-9]{40}$/;
+export async function head(repo: string, ref: string, read=reader(repo)): Promise<string> { if (!validBranch(ref))
+    throw new Error('无效分支'); const r = await read.json('/commits/' + encodeURIComponent(ref)) as {
+    sha: string;
+}; if (!shaPattern.test(r.sha))
+    throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
+export async function document(repo: string, sha: string, relative: string, read=reader(repo)): Promise<Source> { if (!shaPattern.test(sha))
+    throw new Error('文档需固定 SHA'); validateRelative(relative); const r = await read.json('/contents/' + relative.split('/').map(encodeURIComponent).join('/') + '?ref=' + sha) as {
+    type: string;
+    encoding: string;
+    size: number;
+    content: string;
+}; if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 1000000 || typeof r.content !== 'string')
+    throw new Error('仅支持 GitHub 1 MB 内文本文件'); return decodeSource(relative, Buffer.from(r.content, 'base64')); }
+export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
+    const managementSha = await head(p.repo, p.managementRef,read);
+    const errors: string[] = [];
+    async function doc(ref: string, file: string, optional=false): Promise<string> { try {
+        return (await document(p.repo, ref, file,read)).text;
+    }
+    catch (e) {
+        if(!optional||!String(e).includes('GitHub HTTP 404'))errors.push(file + '：' + String(e));
+        return '';
+    } }
+    let projectView: ProjectView | undefined;
+    try {
+        const file = path.posix.join(path.posix.dirname(p.index), 'PROJECT_VIEW.json');
+        const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file,read)).text), p);
+        if (candidate.sources.some(x => x.itemId)) throw new Error('远程认识不得引用本机资料 ID');
+        projectView = candidate;
+    } catch (e) {
+        if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
+    }
+    let plan:PlanObservation;
+    try {
+        const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read)).text));
+        if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
+        plan={kind:'available',value};
+    }catch(e){
+        plan=String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};
+        if(plan.kind==='failed')errors.push('项目计划：'+plan.reason);
+    }
+    let structure: ProjectStructure | undefined;
+    const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
+    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef); }
+    catch(e){if(!String(e).includes('GitHub HTTP 404'))errors.push('项目结构：'+String(e));}
+    let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
+    async function issuePages(): Promise<any[] | null> {
+        const rows: any[] = [];
+        try {
+            for (let page=1; page<=20; page++) {
+                const result=await read.json('/issues?state=all&per_page=100&page='+page);
+                if (!Array.isArray(result)) throw new Error('Issue 返回格式无效');
+                rows.push(...result);
+                if (result.length<100) { issueCoverage='complete'; return rows; }
+            }
+            issueCoverage='partial';
+            errors.push('Issue 索引达到 2000 条安全上限，可能不完整');
+            return rows;
+        } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
+    }
+    const [index, status, issuesRaw] = await Promise.all([p.index?doc(managementSha, p.index):Promise.resolve(''), doc(managementSha, statusPath,true), issuePages()]);
+    const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
+    // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
+    const links = new Map<string, string>();
+    for (const m of index.matchAll(/\[([^\]]+)\]\(([^)\s#]+\.md)(?:#[^)]*)?\)/gi)) {
+        if (/^[a-z][a-z0-9+.-]*:/i.test(m[2]) || m[2].startsWith('/')) continue;
+        try {
+            const target = path.posix.normalize(path.posix.join(path.posix.dirname(p.index), decodeURIComponent(m[2])));
+            validateRelative(target);
+            if (target !== p.index && target !== statusPath) links.set(target, m[1]);
+        } catch { /* 不接受越界的文档路径。 */ }
+    }
+    const documents: NonNullable<RemoteSnapshot['documents']> = [];
+    const targets = [...links.entries()].slice(0, 16);
+    for (let i = 0; i < targets.length; i += 4) {
+        const batch = await Promise.all(targets.slice(i, i + 4).map(async ([file, title]) => ({ path: file, title, text: await doc(managementSha, file) })));
+        documents.push(...batch.filter(x => x.text));
+    }
+    if (links.size > targets.length) errors.push('本次最多导入 16 份索引文档，其余保留原始索引入口');
+    const engines: RemoteSnapshot['engines'] = [];
+    for (const m of p.remoteEngines) {
+        try {
+            const sha = await head(p.repo, m.branch,read);
+            if(m.entry){const observed=await assetTree(p.repo,sha,read);if(!observed.files.some(f=>f.path===m.entry))throw Error(observed.truncated?'索引不完整，未核对工程入口':'该版本不存在工程入口');}
+            const detail = await read.json('/commits/' + sha) as {
+                commit: {
+                    message: string;
+                };
+            };
+            engines.push({ ...m, sha, message: detail.commit.message, readme: await doc(sha, 'README.md') });
+        }
+        catch (e) {
+            engines.push({ ...m, sha: '', message: '', readme: '', error: String(e) });
+        }
+    }
+    const receipts: RemoteSnapshot['receipts'] = [];
+    for (const r of p.receipts) {
+        try {
+            const h = await head(p.repo, r.branch,read);
+            const v = JSON.parse((await document(p.repo, h, r.path,read)).text);
+            if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
+                throw new Error('回执格式无效');
+            const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
+            const codeRef = matches.at(-1) ?? null, actual = engines.find(m => m.branch === r.engineeringBranch)?.sha;
+            const artifactPaths:string[]=[];if(Array.isArray(v.artifacts))for(const raw of v.artifacts.slice(0,100)){const f=typeof raw==='string'?raw:raw?.path;if(typeof f==='string'){try{validateRelative(f);artifactPaths.push(f);}catch{/* untrusted receipt path is not opened */}}}
+            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence: v.sequence, aligned: actual && codeRef ? actual === codeRef : null,worker:typeof v.worker==='string'?v.worker.slice(0,120):undefined,assignment:typeof v.assignment==='string'?v.assignment.slice(0,120):undefined,epoch:Number.isSafeInteger(v.epoch)&&v.epoch>0?v.epoch:undefined,revision:Number.isSafeInteger(v.revision)&&v.revision>0?v.revision:undefined,state:['active','blocked','awaiting_decision','submitted'].includes(v.state)?v.state:undefined,recordedAt:typeof v.recorded_at==='string'&&Number.isFinite(Date.parse(v.recorded_at))?v.recorded_at:undefined,artifactPaths });
+        }
+        catch (e) {
+            receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
+        }
+    }
+    let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
+    try {
+        const observed=await assetTree(p.repo,managementSha,read);files=observed.files;filesTruncated=observed.truncated;
+        if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
+    }catch(e){errors.push('仓库文件索引：'+String(e));}
+    if (plan.kind!=='available' && !structure && !projectView && !index && !status && !Array.isArray(issuesRaw)&&!files)
+        throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
+    const repositories:NonNullable<RemoteSnapshot['repositories']>=[];
+    const registered=(p.repositories||[]).filter(r=>r.branch);
+    for(let i=0;i<registered.length;i+=4){
+        repositories.push(...await Promise.all(registered.slice(i,i+4).map(async r=>{
+            try{return {...r,sha:await head(r.repo,r.branch)};}
+            catch(e){return {...r,sha:'',error:String(e)};}
+        })));
+    }
+    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated,repositories };
+}
+
+/** Read actual issue comments only on request; never infer acceptance from a comment. */
+export async function issueDiscussion(repo:string, number:number):Promise<IssueDiscussion>{
+    if(!Number.isSafeInteger(number)||number<1)throw new Error('无效 Issue 编号');
+    const read=reader(repo);
+    const comments:IssueDiscussion['comments']=[];
+    let truncated=false;
+    for(let page=1;page<=5;page++){
+        const rows=await read.json('/issues/'+number+'/comments?per_page=100&page='+page);
+        if(!Array.isArray(rows))throw new Error('未取得有效 Issue 评论');
+        for(const row of rows){
+            if(!Number.isSafeInteger(row.id)||typeof row.body!=='string'||typeof row.created_at!=='string'||typeof row.updated_at!=='string')throw new Error('Issue 评论格式无效');
+            comments.push({id:row.id,author:typeof row.user?.login==='string'?row.user.login:'未知账号',body:row.body,createdAt:row.created_at,updatedAt:row.updated_at,url:'https://github.com/'+repo+'/issues/'+number+'#issuecomment-'+row.id});
+        }
+        if(rows.length<100)break;
+        if(page===5)truncated=true;
+    }
+    return {observedAt:new Date().toISOString(),truncated,comments};
+}
+
+/** Indexed file tree for an explicit immutable project version. */
+export async function assetTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
+ if(!shaPattern.test(sha))throw Error('目录需要固定提交');
+ const commit=await read.json('/git/commits/'+sha) as {tree?:{sha?:string}};
+ const treeSha=commit.tree?.sha;if(!treeSha||!shaPattern.test(treeSha))throw Error('无法确定文件树');
+ const tree=await read.json('/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
+ if(!Array.isArray(tree.tree))throw Error('目录索引格式无效');
+ const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
+ return {files,truncated:!!tree.truncated};
+}
+
+/** Discover actual repository choices, without fetching or changing local Git. */
+export async function remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>{
+ const read=reader(repo),meta=await read.json('/branches?per_page=100&page=1');
+ if(!Array.isArray(meta))throw Error('分支列表无效');
+ const branches=new Set<string>();
+ let rows=meta,truncated=false;
+ for(let page=1;page<=5;page++){
+  for(const row of rows)if(typeof row?.name==='string'&&validBranch(row.name))branches.add(row.name);
+  if(rows.length<100)break;
+  if(page===5){truncated=true;break;}
+  const next=await read.json('/branches?per_page=100&page='+(page+1));
+  if(!Array.isArray(next))throw Error('分支列表无效');
+  rows=next;
+ }
+ // GitHub repository metadata is not under the session's repository child route.
+ // Prefer an observed conventional branch only as an initial choice, never invent one.
+ const values=[...branches].sort();
+ return {branches:values,preferredBranch:values.includes('main')?'main':values.includes('master')?'master':values.length===1?values[0]:'',truncated};
+}
+export async function remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>{
+ const read=reader(repo),sha=await head(repo,branch,read);
+ return {sha,...await assetTree(repo,sha,read)};
+}

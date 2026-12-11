@@ -1,0 +1,97 @@
+{
+  "schema": "project-ai-sys/structure/1",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "managementRef": "work/1-controlled-orchestration",
+  "nodes": [
+    {
+      "id": "product",
+      "title": "产品研究与设计",
+      "issues": [],
+      "documents": [
+        "project/research/system-reassessment.md",
+        "desktop/docs/PRODUCT_MANAGEMENT_RESEARCH.md",
+        "desktop/docs/PRODUCT_BUSINESS_DESIGN.md",
+        "desktop/docs/WORKSPACE_REDESIGN.md",
+        "project/requirements/BASELINE.md",
+        "project/research/controlled-autonomy-lifecycle.md",
+        "project/design/MANAGEMENT_CONTRACT_M1.md",
+        "project/PROJECT_PLAN.json",
+        "project/design/MANAGEMENT_SYSTEM_M2.md",
+        "project/PROJECT_MANAGEMENT.json",
+        "project/design/V1_RELEASE_ROADMAP.md",
+        "project/design/V1_IMPLEMENTATION_PLAN.md"
+      ],
+      "workIds": [
+        "v1-w01",
+        "v1-w03"
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop 软件",
+      "issues": [],
+      "documents": [
+        "desktop/README.md",
+        "desktop/package.json"
+      ],
+      "workIds": [
+        "v1-w07",
+        "v1-w09",
+        "v1-w10",
+        "v1-w11"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "共享研发与协作",
+      "issues": [
+        1
+      ],
+      "documents": [
+        "desktop/docs/WEB_GITHUB_COLLABORATION.md",
+        "adapters/chatgpt-web.md",
+        "orchestration/WORK.md",
+        "github/GOVERNANCE.md"
+      ],
+      "workIds": [
+        "v1-w04",
+        "v1-w05",
+        "s1-collaboration"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "title": "项目知识与专业能力",
+      "issues": [],
+      "documents": [
+        "core/KNOWLEDGE.md",
+        "core/PROJECT_UNDERSTANDING.md",
+        "skills/INDEX.md"
+      ],
+      "workIds": [
+        "v1-w02",
+        "v1-w06",
+        "s2-assets"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "产品验证与交付",
+      "issues": [
+        1
+      ],
+      "documents": [
+        "desktop/README.md",
+        "project/verification/operating-environment.md",
+        "project/STATUS.md"
+      ],
+      "workIds": [
+        "integration-m2",
+        "v1-w08",
+        "v1-w12",
+        "s3-product",
+        "s4-release"
+      ]
+    }
+  ]
+}

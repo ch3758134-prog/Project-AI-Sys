@@ -1,0 +1,41 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {discoverEngineering,relativeEntry,checkEntry} from '../src/main/engineering-discovery.ts';
+import {git} from '../src/main/git.ts';
+
+test('discover actual IDE files, ignore generated and linked directories, and validate native selection',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-engine-'));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ await fs.mkdir(path.join(root,'target','keil'),{recursive:true});
+ await fs.mkdir(path.join(root,'node_modules'),{recursive:true});
+ await fs.writeFile(path.join(root,'target','keil','固件.uvprojx'),'project');
+ await fs.writeFile(path.join(root,'Host.sln'),'solution');
+ await fs.writeFile(path.join(root,'node_modules','ignored.sln'),'ignored');
+ await fs.writeFile(path.join(root,'readme.md'),'notes');
+ const result=await discoverEngineering(root);
+ assert.equal(result.name,path.basename(root));
+ assert.deepEqual(result.entries,['Host.sln','target/keil/固件.uvprojx']);
+ assert.equal(result.repo,'');
+ assert.equal(await relativeEntry(root,path.join(root,'target','keil','固件.uvprojx')),'target/keil/固件.uvprojx');
+ assert.equal(await checkEntry(root,''),'');
+ await assert.rejects(relativeEntry(root,path.join(root,'..','outside.sln')));
+ await assert.rejects(checkEntry(root,'readme.md'));
+ await assert.rejects(checkEntry(root,'missing.sln'));
+});
+test('local Git observation identifies actual origin, branch, and known remote refs without a fetch',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-engine-git-'));
+ t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ await git(root,['init','-b','firmware']);
+ await git(root,['-c','user.name=Test','-c','user.email=test@example.invalid','commit','--allow-empty','-m','initial']);
+ await git(root,['remote','add','origin','https://github.com/owner/repo.git']);
+ await git(root,['update-ref','refs/remotes/origin/firmware','HEAD']);
+ await git(root,['update-ref','refs/remotes/origin/candidate','HEAD']);
+ const before=(await git(root,['status','--porcelain'])).toString();
+ const result=await discoverEngineering(root);
+ assert.equal(result.repo,'owner/repo');assert.equal(result.branch,'firmware');
+ assert.deepEqual(result.branches,['candidate','firmware']);
+ assert.equal((await git(root,['status','--porcelain'])).toString(),before);
+});

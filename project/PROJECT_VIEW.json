@@ -1,0 +1,266 @@
+{
+  "schema": "project-ai-sys/project-view/1",
+  "project": "Project-AI-Sys",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "managementRef": "work/1-controlled-orchestration",
+  "asOf": "2026-12-11T08:52:52Z",
+  "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
+  "summary": "负责人已明确选择方案 B：保留基础能力、整体重组实际工作方式。已恢复实施，将按项目认识与成果、人机职责、专业工具与综合可靠性组织实际活动路径；现有数据、Git、阅读及工程能力保留。正式验收尚未完成。",
+  "basis": [
+    {
+      "ref": "work/1-controlled-orchestration",
+      "sha": "17657c5bca0aef3f47a9e18717e5dd65f6d7dc44"
+    }
+  ],
+  "sources": [
+    {
+      "id": "research",
+      "title": "系统再研究与综合产品定义",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/project/research/system-reassessment.md"
+    },
+    {
+      "id": "baseline",
+      "title": "用户需求基线",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/project/requirements/BASELINE.md"
+    },
+    {
+      "id": "readme",
+      "title": "Desktop V0.15 候选说明",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/README.md"
+    },
+    {
+      "id": "entry",
+      "title": "体系研发入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/AGENTS.md"
+    },
+    {
+      "id": "governance",
+      "title": "公共体系治理",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/core/GOVERNANCE.md"
+    },
+    {
+      "id": "research-skill",
+      "title": "系统研究 Skill",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/skills/system-research/SKILL.md"
+    },
+    {
+      "id": "knowledge-skill",
+      "title": "知识管理 Skill",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/skills/knowledge-management/SKILL.md"
+    },
+    {
+      "id": "progress-skill",
+      "title": "项目推进 Skill",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/skills/project-progression/SKILL.md"
+    },
+    {
+      "id": "design-skill",
+      "title": "系统设计 Skill",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/skills/system-design/SKILL.md"
+    },
+    {
+      "id": "collaboration",
+      "title": "人机协同与环境设计",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/docs/WEB_GITHUB_COLLABORATION.md"
+    },
+    {
+      "id": "verify",
+      "title": "C4 综合验证要求",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+    },
+    {
+      "id": "management",
+      "title": "正式管理记录",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/project/PROJECT_MANAGEMENT.json"
+    },
+    {
+      "id": "outputs-code",
+      "title": "实际主要产出视图源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/src/renderer/OutputWorkspace.tsx"
+    },
+    {
+      "id": "overview-code",
+      "title": "项目总览源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/desktop/src/renderer/ProjectPicture.tsx"
+    },
+    {
+      "id": "desktop-candidate",
+      "title": "已存在的 Desktop 源码候选 b6e42a9",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/b6e42a92e7bb8fb7d9d5300e2238dac68b6ce924/desktop"
+    },
+    {
+      "id": "understanding-method",
+      "title": "项目整体认识与版本使用方法",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/core/PROJECT_UNDERSTANDING.md"
+    }
+  ],
+  "topics": [
+    {
+      "id": "product",
+      "title": "产品研究与设计",
+      "related": [
+        "knowledge",
+        "desktop"
+      ],
+      "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
+      "understanding": "已形成以实际活动组织人的工作台、保留数据语义与专业工具的整体产品方案；核心投影以真实文件及源码实际运行验证。",
+      "state": "方案 B 已选择，恢复实施",
+      "gap": "需要实施完整实际活动路径并开展真实 Windows 及共享协作验证。",
+      "evidence": [
+        "research",
+        "baseline",
+        "overview-code",
+        "outputs-code",
+        "understanding-method"
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "Desktop 软件",
+      "related": [
+        "product",
+        "validation"
+      ],
+      "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
+      "understanding": "已存在 V0.15 候选及项目树、原件阅读、Git、成果和工作管理能力；主要产出依赖显式认识投影。",
+      "state": "现有候选保留",
+      "gap": "核心解析已通过；领域原件存在同路径不同版本并列及 ref 变化提示，待按活动路径设计收敛，Windows 实测未进行。",
+      "evidence": [
+        "desktop-candidate",
+        "readme",
+        "outputs-code",
+        "overview-code",
+        "verify"
+      ]
+    },
+    {
+      "id": "collaboration",
+      "title": "共享研发与协作",
+      "related": [
+        "knowledge",
+        "product"
+      ],
+      "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
+      "understanding": "沿用 ChatGPT 与 GitHub；其他项目 AI 使用并反馈，公共框架维护 AI 统一研究及迭代。普通工作不要求人逐项审批。",
+      "state": "机制研究与改进",
+      "gap": "独立会话接续、跨项目新反馈与真实往返仍未充分验证。",
+      "evidence": [
+        "collaboration",
+        "governance",
+        "research"
+      ]
+    },
+    {
+      "id": "knowledge",
+      "title": "项目知识与专业能力",
+      "related": [
+        "product",
+        "collaboration"
+      ],
+      "goal": "使认识、证据和方法在后续真实工作中有效复用。",
+      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。",
+      "state": "候选方法已修订",
+      "gap": "缺独立会话和真实使用效率验证；须避免新的重复维护。",
+      "evidence": [
+        "entry",
+        "research-skill",
+        "knowledge-skill",
+        "progress-skill",
+        "design-skill",
+        "understanding-method"
+      ]
+    },
+    {
+      "id": "validation",
+      "title": "产品验证与交付",
+      "related": [
+        "desktop",
+        "product"
+      ],
+      "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
+      "understanding": "原 C4 候选及正式 W/S 合同保留；当前研究优先于局部改造，未确认正式接受。",
+      "state": "待综合验证",
+      "gap": "本轮尚未执行 Windows 实测、独立会话和综合验收。",
+      "evidence": [
+        "verify",
+        "management",
+        "research"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "verify-current-workflow",
+      "title": "实施实际工作路径重组并验证",
+      "topic": "product",
+      "reason": "负责人已经明确选择方案 B；先贯通实际认识、主要成果、专业内容及人的参与事项，再统一验证。",
+      "actor": "研发",
+      "kind": "验证",
+      "evidence": [
+        "research",
+        "outputs-code",
+        "verify"
+      ]
+    }
+  ],
+  "changes": [
+    {
+      "title": "综合产品定义与自我迭代方法",
+      "detail": "依据已有研究及实际源码形成候选产品取舍；首次使用现有认识投影呈现自身真实成果。不是正式验收。",
+      "evidence": [
+        "research",
+        "design-skill"
+      ]
+    },
+    {
+      "title": "实际核心验证与产品方案",
+      "detail": "用 Git blob 一致的真实 TypeScript 和投影执行核心验证；形成保留既有数据的活动驱动产品方案，区分事实、推导和未实测事项。",
+      "evidence": [
+        "research",
+        "understanding-method"
+      ]
+    },
+    {
+      "title": "负责人选择方案 B",
+      "detail": "从研究进入实际实施；原正式验收状态不变。",
+      "evidence": [
+        "research",
+        "baseline"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "id": "product-reassessment",
+      "title": "系统再研究与综合产品定义",
+      "description": "综合产品方案、实际核心解析与投影证据、布局取舍及实施验证顺序。候选，尚非批准的新架构。",
+      "sources": [
+        "research"
+      ]
+    },
+    {
+      "id": "framework-candidate",
+      "title": "公共研发框架与能力方法",
+      "description": "已有研发入口、治理及四项经本项目实际修订的通用 Skill；属于当前研发候选，不自动升级其他项目。",
+      "sources": [
+        "entry",
+        "governance",
+        "research-skill",
+        "knowledge-skill",
+        "progress-skill",
+        "design-skill",
+        "understanding-method"
+      ]
+    },
+    {
+      "id": "desktop-candidate",
+      "title": "Desktop V0.15 实际软件候选",
+      "description": "已有真实源代码及原候选说明；尚未完成综合验收，不作为正式发布。",
+      "sources": [
+        "desktop-candidate",
+        "readme",
+        "verify"
+      ]
+    }
+  ]
+}
