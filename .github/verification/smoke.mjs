@@ -205,6 +205,17 @@ try{
  await check('selecting an output changes actual detail','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"');
  await capture('14-output');
 
+
+ await until('open layout menu',()=>evaluate('(()=>{const e=document.querySelector(".app-layout-menu summary");if(!e)return false;e.click();return true;})()'));
+ await act('标准布局','.app-layout-menu button');
+ await check('density changes without changing project selection','document.querySelector(".app")?.dataset.density==="standard"&&document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"');
+ await act('紧凑布局','.app-layout-menu button');
+ await check('compact density can be restored','document.querySelector(".app")?.dataset.density==="compact"');
+ await adjust('调整产出列表宽度','ArrowRight');
+ const customized=await paneWidth('调整产出列表宽度');
+ await act('恢复当前项目及阅读面板尺寸','.app-layout-menu button');
+ await check('reset restores pane dimensions without closing selected output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"&&Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整产出列表宽度")?.getAttribute("aria-valuenow"))<'+customized);
+ await capture('15-layout-settings');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
