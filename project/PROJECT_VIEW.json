@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-11T08:35:16Z",
+  "asOf": "2026-12-11T08:44:42.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "当前优先进行系统再研究。综合产品定义已形成候选：围绕项目实际对象、有效认识和主要成果组织人机工作，而非将全部活动转为管理任务。现有 Desktop 候选与正式合同保留；已迭代四项公共 Skill。当前试用已有成果投影，检验人的阅读与 AI 自主管理是否真正衔接。重大产品取舍尚待共同讨论，未宣布验收。",
+  "summary": "核心认识解析和领域投影已通过真实源码的隔离运行验证。综合产品方案建议保留既有数据、Git 与专业工具，按人的实际活动重组概览、成果、专业内容和推进，区分待人事项与 AI 日常状态，分层呈现当前资料及历史证据。重大设计待共同讨论，未进行 Windows 验收。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
-      "sha": "7f15f6cdf54f91244e355f10aa14b3410eee4516"
+      "sha": "17657c5bca0aef3f47a9e18717e5dd65f6d7dc44"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究与综合产品定义",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7f15f6cdf54f91244e355f10aa14b3410eee4516/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -87,6 +87,11 @@
       "id": "desktop-candidate",
       "title": "已存在的 Desktop 源码候选 b6e42a9",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/b6e42a92e7bb8fb7d9d5300e2238dac68b6ce924/desktop"
+    },
+    {
+      "id": "understanding-method",
+      "title": "项目整体认识与版本使用方法",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/17657c5bca0aef3f47a9e18717e5dd65f6d7dc44/core/PROJECT_UNDERSTANDING.md"
     }
   ],
   "topics": [
@@ -98,14 +103,15 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "综合产品定义已形成候选：以实际对象、知识和成果为中心，公共框架、共享资产、人的工作台及专业环境各自承担必要责任。",
-      "state": "产品再研究",
-      "gap": "需要用真实投影验证已有工作台，再确定产品布局和重大改造取舍。",
+      "understanding": "已形成以实际活动组织人的工作台、保留数据语义与专业工具的整体产品方案；核心投影以真实文件及源码实际运行验证。",
+      "state": "集中产品方案待讨论",
+      "gap": "需要采纳重要产品取舍后实施完整活动路径，并在真实 Windows 环境验证。",
       "evidence": [
         "research",
         "baseline",
         "overview-code",
-        "outputs-code"
+        "outputs-code",
+        "understanding-method"
       ]
     },
     {
@@ -118,7 +124,7 @@
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "已存在 V0.15 候选及项目树、原件阅读、Git、成果和工作管理能力；主要产出依赖显式认识投影。",
       "state": "现有候选保留",
-      "gap": "真实使用路径、信息优先级、Windows 综合验收仍待确认。",
+      "gap": "核心解析已通过；领域原件存在同路径不同版本并列及 ref 变化提示，待按活动路径设计收敛，Windows 实测未进行。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -152,7 +158,7 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。",
+      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。",
       "state": "候选方法已修订",
       "gap": "缺独立会话和真实使用效率验证；须避免新的重复维护。",
       "evidence": [
@@ -160,7 +166,8 @@
         "research-skill",
         "knowledge-skill",
         "progress-skill",
-        "design-skill"
+        "design-skill",
+        "understanding-method"
       ]
     },
     {
@@ -184,15 +191,27 @@
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "检验真实研究成果在现有工作台中的可达性",
+      "title": "完成现有工作台实际活动路径验证",
       "topic": "product",
-      "reason": "先区分真实数据使用缺口与软件设计缺口，再确定产品改造范围；在实际 Windows 环境具备条件时验证。",
+      "reason": "已验证真实解析与投影；待总体产品方案确认后实施并进行 Windows 使用与共享往返验证。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
         "research",
         "outputs-code",
         "verify"
+      ]
+    },
+    {
+      "id": "review-product-direction",
+      "title": "共同讨论综合产品方案与重大改造取舍",
+      "topic": "product",
+      "reason": "依现有治理，重要产品设计需要明确采纳，不能凭一般研究授权替代。",
+      "actor": "负责人",
+      "kind": "决定",
+      "evidence": [
+        "research",
+        "baseline"
       ]
     }
   ],
@@ -204,13 +223,21 @@
         "research",
         "design-skill"
       ]
+    },
+    {
+      "title": "实际核心验证与产品方案",
+      "detail": "用 Git blob 一致的真实 TypeScript 和投影执行核心验证；形成保留既有数据的活动驱动产品方案，区分事实、推导和未实测事项。",
+      "evidence": [
+        "research",
+        "understanding-method"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "当前研究原件：综合认识、真实案例、源码检查、产品取舍与后续验证。候选，尚非批准的新架构。",
+      "description": "综合产品方案、实际核心解析与投影证据、布局取舍及实施验证顺序。候选，尚非批准的新架构。",
       "sources": [
         "research"
       ]
@@ -225,7 +252,8 @@
         "research-skill",
         "knowledge-skill",
         "progress-skill",
-        "design-skill"
+        "design-skill",
+        "understanding-method"
       ]
     },
     {
