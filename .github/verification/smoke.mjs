@@ -19,7 +19,14 @@ const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
 researchGit('init','-b','main');researchGit('config','user.name','Isolated verification');researchGit('config','user.email','verification@example.invalid');
 await fs.copyFile(path.join(root,'project','design','GIT_FIRST_PRODUCT_DECISIONS.md'),path.join(researchRoot,'研究文稿.md'));
-researchGit('add','--','研究文稿.md');researchGit('commit','-m','Import actual design text into isolated research repository');
+// Small format fixtures are generated solely for the isolated reader test.
+const csvRows=git('log','-6','--format=%h,%ad','--date=short');
+await fs.writeFile(path.join(researchRoot,'版本记录.csv'),'Commit,Date\n'+csvRows+'\n');
+const pdfText=['BT /F1 18 Tf 40 740 Td (Project workbench - isolated reader check) Tj ET','BT /F1 16 Tf 40 740 Td (Second page - panel resizing check) Tj ET'];
+const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',...pdfText.map(t=>'<< /Length '+Buffer.byteLength(t)+' >>\nstream\n'+t+'\nendstream')];
+let pdf='%PDF-1.4\n',offsets=[0];for(let i=0;i<objs.length;i++){offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}const xref=Buffer.byteLength(pdf);pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+await fs.writeFile(path.join(researchRoot,'阅读验证.pdf'),pdf);
+researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf');researchGit('commit','-m','Import actual design text and isolated format fixtures');
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
 await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research]));
@@ -183,10 +190,17 @@ try{
  await adjust('调整目标列表宽度','ArrowLeft');
  await check('goal pane can be resized independently','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))<'+goalWidth);
  const remembered=await paneWidth('调整目标列表宽度');
+ await check('goal list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .plan-target-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
  await capture('10-goals');
  await navigation('工作');
  await check('actual work list has selected work detail','document.querySelector(".workspace-shell[data-active=true] .work-queue-list")?.querySelectorAll(".v6-line").length>0&&!!document.querySelector(".workspace-shell[data-active=true] .work-queue-detail .work-detail")');
+ await check('work list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .work-queue-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await check('management controls are not duplicated in the page header','!document.querySelector(".workspace-shell[data-active=true] .m2-page>.v6-heading .v6-links button")&&!!document.querySelector(".workspace-shell[data-active=true] .v6-side-foot button")');
  await capture('11-work');
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await check('wide work queue keeps a bounded list and large detail','(()=>{const p=document.querySelector(".workspace-shell[data-active=true] .work-queue-layout"),l=p?.querySelector(".work-queue-list"),d=p?.querySelector(".work-queue-detail");return !!l&&!!d&&l.clientWidth<=480&&d.clientWidth>p.clientWidth*.5;})()');
+ await capture('11-work-wide');
+ await call('Emulation.clearDeviceMetricsOverride');
  await navigation('目标与计划');
  await check('goal pane remembers width after leaving scene','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))==='+remembered);
  await navigation('研发组织');
@@ -216,6 +230,20 @@ try{
  await act('恢复当前项目及阅读面板尺寸','.app-layout-menu button');
  await check('reset restores pane dimensions without closing selected output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"&&Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整产出列表宽度")?.getAttribute("aria-valuenow"))<'+customized);
  await capture('15-layout-settings');
+
+ await act('文件',active+'.sidebar-modes button');
+ async function openFile(name){await until('open '+name,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] button.tree-row")].find(x=>x.title==='+JSON.stringify(name)+');if(!e||e.disabled)return false;e.click();return true;})()'));}
+ await openFile('版本记录.csv');
+ await check('real Git-derived CSV appears as a table','document.querySelector(".workspace-shell[data-active=true] .csv-scroll table tbody")?.children.length>=2');
+ await capture('16-csv');
+ await openFile('阅读验证.pdf');
+ await check('PDF renders actual page canvas','!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ await act('目录',active+'.pdf-reader button');
+ await act('本页文字',active+'.pdf-reader button');
+ await check('PDF both auxiliary panels preserve center page space','(()=>{const p=document.querySelector(".workspace-shell[data-active=true] .asset-pdf-body"),c=p?.querySelector(".asset-pdf-scroll");return !!p&&!!c&&!!p.querySelector(".asset-outline")&&!!p.querySelector(".asset-page-text")&&c.clientWidth>=220;})()');
+ await adjust('调整 PDF 文字面板宽度','ArrowRight');
+ await check('PDF extracted actual page text remains available','document.querySelector(".workspace-shell[data-active=true] .asset-page-text pre")?.textContent.includes("isolated reader check")');
+ await capture('17-pdf');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
