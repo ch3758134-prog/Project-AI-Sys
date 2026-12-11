@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-11T09:26:26.000Z",
+  "asOf": "2026-12-11T09:40:13.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "方案 B 连续实施三批：项目理解/产出/专业内容与待人事项优先；固定版本阅读、目录、讨论与证据连续；实际成果审查、本地验证、反馈接续。三套真实核心回归22/22；整体交互及工程集成、完整构建、Windows UI 和共享实测尚未完成。未进入正式验收。",
+  "summary": "方案 B 已连续实施四批：项目认识、实际成果及待人事项；固定版本与活动连续；成果审查、工程验证与反馈；实际空间、编辑与导航保护、部分成功恢复。四套核心回归28/28，最新布局独立严格检查通过；完整产品集成、全量构建测试、Windows 操作及真实共享往返仍待验证。未进入正式验收。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
-      "sha": "d0d8c69a894589ea9b65c1c3a222cab61903b818"
+      "sha": "2a96005723973d0cc5929f94742bc1aaa645dcd6"
     }
   ],
   "sources": [
     {
       "id": "research",
-      "title": "系统再研究、方案 B 及三批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/d0d8c69a894589ea9b65c1c3a222cab61903b818/project/research/system-reassessment.md"
+      "title": "系统再研究、方案 B 及四批实际实施证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2a96005723973d0cc5929f94742bc1aaa645dcd6/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -55,8 +55,8 @@
     },
     {
       "id": "design-skill",
-      "title": "系统设计 Skill：实际活动连续性及验证事实区分",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/d0d8c69a894589ea9b65c1c3a222cab61903b818/skills/system-design/SKILL.md"
+      "title": "系统设计 Skill：活动连续性、验证及恢复",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2a96005723973d0cc5929f94742bc1aaa645dcd6/skills/system-design/SKILL.md"
     },
     {
       "id": "collaboration",
@@ -65,8 +65,8 @@
     },
     {
       "id": "verify",
-      "title": "C4 实际活动连续性验收要求",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/d0d8c69a894589ea9b65c1c3a222cab61903b818/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+      "title": "C4 实际活动、空间及恢复验收要求",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2a96005723973d0cc5929f94742bc1aaa645dcd6/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     },
     {
       "id": "management",
@@ -76,17 +76,17 @@
     {
       "id": "outputs-code",
       "title": "实际主要产出视图源码",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/src/renderer/OutputWorkspace.tsx"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2def3b76f28b4f75d28a702c6ce884b58856cec7/desktop/src/renderer/OutputWorkspace.tsx"
     },
     {
       "id": "overview-code",
       "title": "实际项目总览源码",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/aee4537c2a02940b5322c0e39c1480e6be203194/desktop/src/renderer/ProjectPicture.tsx"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2def3b76f28b4f75d28a702c6ce884b58856cec7/desktop/src/renderer/ProjectPicture.tsx"
     },
     {
       "id": "desktop-candidate",
-      "title": "Desktop V0.15 方案 B 第三批实际源码候选",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/dfb4e85178ad1621380b58587c21ffe2aea33718/desktop"
+      "title": "Desktop V0.15 方案 B 第四批实际源码候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/2def3b76f28b4f75d28a702c6ce884b58856cec7/desktop"
     },
     {
       "id": "understanding-method",
@@ -112,6 +112,11 @@
       "id": "verification-core",
       "title": "实际候选、观测及验证反馈回归",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/dfb4e85178ad1621380b58587c21ffe2aea33718/desktop/tests/commit-review.test.ts"
+    },
+    {
+      "id": "layout-core",
+      "title": "实际可用空间预算回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2def3b76f28b4f75d28a702c6ce884b58856cec7/desktop/tests/workspace-layout.test.ts"
     }
   ],
   "topics": [
@@ -125,7 +130,7 @@
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
       "state": "已选择方案 B，正在实际实施",
-      "gap": "继续整体操作空间、工程集成、数据安全及综合可靠性。",
+      "gap": "继续 W12 综合集成、可靠性与交付门槛核对。",
       "evidence": [
         "research",
         "baseline",
@@ -143,9 +148,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "保留原基础能力，项目工作路径、阅读身份及导航收敛；正式成果/历史版本直接审查和记录验证，本地工程观测与实际受测分开，真实反馈接续 AI。",
-      "state": "方案 B 三批源码已实施",
-      "gap": "整体交互、工程集成、可靠性及完整构建/实机仍待收敛。",
+      "understanding": "保留原基础能力，重组人的工作路径；有效空间预算、原生关闭及表单导航保护、保存关联失败后恢复入口已实施。",
+      "state": "方案 B 四批源码已实施",
+      "gap": "完整工程集成、全量构建、Windows DPI/视觉、编辑保护和异常恢复实测待验证。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -155,7 +160,8 @@
         "workflow-core",
         "object-discussion",
         "navigation-core",
-        "verification-core"
+        "verification-core",
+        "layout-core"
       ]
     },
     {
@@ -185,7 +191,7 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。 依据实际导航与阅读路径修订系统设计 Skill，强调跨活动对象身份和定位。 从实际验证路径提炼候选声明、现场观测、实际受测、结果与正式接受的区分，更新原设计 Skill。",
+      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。 依据实际导航与阅读路径修订系统设计 Skill，强调跨活动对象身份和定位。 从实际验证路径提炼候选声明、现场观测、实际受测、结果与正式接受的区分，更新原设计 Skill。 从第四批真实交互改造补充实际工作面预算、编辑保护及部分成功恢复的设计方法。",
       "state": "候选方法已修订",
       "gap": "缺独立会话和真实使用效率验证；须避免新的重复维护。",
       "evidence": [
@@ -205,7 +211,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "三套最新完整核心回归22/22：项目投影11、导航7、提交审查与验证4，受检文件与远端 blob 一致。C4 增加实际历史候选与验证反馈路径，尚未实机执行。",
+      "understanding": "四套完整核心回归28/28：项目投影11、导航7、提交审查验证4、布局6；受检实际文件与远端 blob 一致；布局独立严格 TypeScript 检查通过。C4 新场景尚未实机执行。",
       "state": "待综合验证",
       "gap": "未运行完整 continuity 套件、全量构建测试、Windows UI 和实际共享往返。",
       "evidence": [
@@ -215,16 +221,17 @@
         "workflow-core",
         "object-discussion",
         "navigation-core",
-        "verification-core"
+        "verification-core",
+        "layout-core"
       ]
     }
   ],
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "继续整体交互、工程集成和综合可靠性",
+      "title": "完成整体产品集成、可靠性及交付门槛核对",
       "topic": "desktop",
-      "reason": "前三批实际实现及核心回归已留档；沿既有工作合同完成整体产品收敛后统一构建与验收。",
+      "reason": "四批实际实现和核心回归已留档；继续既有 W/S 合同，集中验证全部适用场景，不提前接受。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
@@ -286,6 +293,15 @@
         "verification-core",
         "verify"
       ]
+    },
+    {
+      "title": "实际空间、编辑保护和恢复入口",
+      "detail": "第四批源码修改，实际核心回归28/28；原底层保存和授权不变，待完整实机。",
+      "evidence": [
+        "research",
+        "layout-core",
+        "verify"
+      ]
     }
   ],
   "outputs": [
@@ -314,7 +330,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "方案 B 第三批实际源码候选；项目主路径、对象连续性、成果审查和验证反馈已实施，核心22/22；未完成整体验收。",
+      "description": "实际方案 B 第四批源码候选：四批主路径、对象、验证及交互保护收敛，核心28/28；完整产品验收未完成。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -322,7 +338,8 @@
         "workflow-core",
         "object-discussion",
         "navigation-core",
-        "verification-core"
+        "verification-core",
+        "layout-core"
       ]
     }
   ]
