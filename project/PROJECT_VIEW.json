@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-11T08:44:42.000Z",
+  "asOf": "2026-12-11T08:52:52Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "核心认识解析和领域投影已通过真实源码的隔离运行验证。综合产品方案建议保留既有数据、Git 与专业工具，按人的实际活动重组概览、成果、专业内容和推进，区分待人事项与 AI 日常状态，分层呈现当前资料及历史证据。重大设计待共同讨论，未进行 Windows 验收。",
+  "summary": "负责人已明确选择方案 B：保留基础能力、整体重组实际工作方式。已恢复实施，将按项目认识与成果、人机职责、专业工具与综合可靠性组织实际活动路径；现有数据、Git、阅读及工程能力保留。正式验收尚未完成。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
@@ -104,8 +104,8 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "已形成以实际活动组织人的工作台、保留数据语义与专业工具的整体产品方案；核心投影以真实文件及源码实际运行验证。",
-      "state": "集中产品方案待讨论",
-      "gap": "需要采纳重要产品取舍后实施完整活动路径，并在真实 Windows 环境验证。",
+      "state": "方案 B 已选择，恢复实施",
+      "gap": "需要实施完整实际活动路径并开展真实 Windows 及共享协作验证。",
       "evidence": [
         "research",
         "baseline",
@@ -191,27 +191,15 @@
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "完成现有工作台实际活动路径验证",
+      "title": "实施实际工作路径重组并验证",
       "topic": "product",
-      "reason": "已验证真实解析与投影；待总体产品方案确认后实施并进行 Windows 使用与共享往返验证。",
+      "reason": "负责人已经明确选择方案 B；先贯通实际认识、主要成果、专业内容及人的参与事项，再统一验证。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
         "research",
         "outputs-code",
         "verify"
-      ]
-    },
-    {
-      "id": "review-product-direction",
-      "title": "共同讨论综合产品方案与重大改造取舍",
-      "topic": "product",
-      "reason": "依现有治理，重要产品设计需要明确采纳，不能凭一般研究授权替代。",
-      "actor": "负责人",
-      "kind": "决定",
-      "evidence": [
-        "research",
-        "baseline"
       ]
     }
   ],
@@ -230,6 +218,14 @@
       "evidence": [
         "research",
         "understanding-method"
+      ]
+    },
+    {
+      "title": "负责人选择方案 B",
+      "detail": "从研究进入实际实施；原正式验收状态不变。",
+      "evidence": [
+        "research",
+        "baseline"
       ]
     }
   ],

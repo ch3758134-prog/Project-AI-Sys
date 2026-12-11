@@ -751,6 +751,33 @@
         "boundary": "负责人本轮授权按既定实施合同开展；候选分支普通研发，保留 main、其他项目及用户数据；重大变更、共享协议和发布仍须确认。实际实施 960b6af206633de8fc85bbda12a9be3f2ae9f91c：关系校验、历史引用保护、路径限制及新增核心测试；完整构建和容量归档未解决。 不视为完成。",
         "start": true
       }
+    },
+    {
+      "id": "product-workflow-direction-20261211",
+      "at": "2026-12-11T08:52:52Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "保留基础能力，整体重组实际工作方式（方案 B）",
+        "note": "依据系统再研究第11节（c42891293ed6a9e3b163d568a0aaa59ef15cf194）：保留数据语义、Git、阅读、工程和安全能力，以实际项目内容与成果、人机职责、实际活动路径重新组织 Desktop；不重建底层、不新增管理体系。"
+      }
+    },
+    {
+      "id": "product-workflow-direction-20261211-accepted",
+      "at": "2026-12-11T08:52:52Z",
+      "actor": {
+        "name": "项目负责人明确授权（网页 AI 据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "product-workflow-direction-20261211",
+        "approved": true,
+        "note": "负责人明确选择：“保留基础能力，整体重组实际工作方式”。据此实施方案 B；不等同于软件验收、共享协议变更或正式发布授权。"
+      }
     }
   ]
 }
