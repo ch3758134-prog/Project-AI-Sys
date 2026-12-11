@@ -130,7 +130,7 @@ try{
  await check('real modified and untracked research documents appear','document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row").length===2');
  async function nativeGit(label,button='执行 Git 操作'){
    await act(label,'.workspace-shell[data-active=true] .repo-workspace button');
-   const proc=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(path.dirname(fileURLToPath(import.meta.url)),'confirm-git.ps1'),'-ElectronPid',String(child.pid),'-Button',button],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+   const proc=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(path.dirname(fileURLToPath(import.meta.url)),'confirm-git.ps1'),'-ElectronPid',String(child.pid),'-EncodedButton',Buffer.from(button,'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','pipe']});
    let output='';for(const stream of [proc.stdout,proc.stderr])stream.on('data',b=>output+=String(b));
    const [exit]=await once(proc,'close');if(exit!==0)throw Error('Native confirmation failed: '+output);console.log(output.trim());
  }
