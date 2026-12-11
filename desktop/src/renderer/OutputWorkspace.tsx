@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useState,useEffect} from 'react';
 import {useUnsavedClose} from './pane-preferences';
 import {AdaptiveSplit} from './AdaptiveSplit';
 import type {OutputCommand} from '../shared/output-edit.ts';
@@ -9,13 +9,14 @@ import {projectGitObject,assetFormat} from '../shared/asset-format.ts';
 import type {ProjectView,ViewSource} from '../shared/project-view.ts';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
 
-export function OutputWorkspace({project,picture,selection,onSelection,openSource,openVersion,review,openEvidence,go,update,save}:{project:Project;picture:Picture;selection:{query:string;selected:string};onSelection:(selection:{query:string;selected:string})=>void;openSource:(id:string)=>void;openVersion:(repo:string,sha:string,path?:string)=>void;review:(repo:string,branch:string,sha:string)=>void;openEvidence:(url:string)=>void;go:(route:string)=>void;update:()=>void;save:(command:OutputCommand,expected:ProjectView|null)=>Promise<boolean>}){
+export function OutputWorkspace({onEditingChange,project,picture,selection,onSelection,openSource,openVersion,review,openEvidence,go,update,save}:{onEditingChange?:(open:boolean)=>void;project:Project;picture:Picture;selection:{query:string;selected:string};onSelection:(selection:{query:string;selected:string})=>void;openSource:(id:string)=>void;openVersion:(repo:string,sha:string,path?:string)=>void;review:(repo:string,branch:string,sha:string)=>void;openEvidence:(url:string)=>void;go:(route:string)=>void;update:()=>void;save:(command:OutputCommand,expected:ProjectView|null)=>Promise<boolean>}){
  const view=picture.view?.value,outputs=view?.outputs||[];
  const {query,selected}=selection;
  const [draft,setDraft]=useState<Extract<OutputCommand,{kind:'put'}>>(),[sourceQuery,setSourceQuery]=useState(''),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const [editBase,setEditBase]=useState<ProjectView|null>(null);
  const editable=(!project.repo||!view||picture.view?.origin==='remote')&&(!!view||!!project.repo);
  useUnsavedClose(!!draft||saving);
+ useEffect(()=>{onEditingChange?.(!!draft||saving);return()=>onEditingChange?.(false);},[!!draft,saving,onEditingChange]);
  function dismiss(){if(!saving&&window.confirm('放弃尚未保存的产出编辑？'))setDraft(undefined);}
  function begin(o?:typeof outputs[number]){setEditBase(view??null);setError('');setSourceQuery('');setDraft({kind:'put',id:o?.id,title:o?.title||'',description:o?.description||'',sources:[...(o?.sources||[])],newSources:[]});}
  async function submit(command:OutputCommand){setSaving(true);setError('');try{if(await save(command,command.kind==='put'?editBase:view??null))setDraft(undefined);}catch(e){setError(String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,''));}finally{setSaving(false);}}
