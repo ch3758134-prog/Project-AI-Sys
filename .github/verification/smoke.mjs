@@ -147,6 +147,14 @@ try{
  await check('comparison settings do not occupy a permanent sidebar','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-compare-layout");return !!e&&!e.querySelector(".repo-refs")&&e.querySelector(".repo-detail").clientWidth>=e.clientWidth-2;})()');
  await capture('08-version-compare');
  if(researchGit('diff','--cached','--name-only'))throw Error('Unexpected index modification');
+
+ await selectProject('runtime');
+ await act('项目管理','.workspace-shell[data-active=true] .sidebar-modes button');
+ await until('collapse project navigation',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] button[title=收起导航]");if(!e)return false;e.click();return true;})()'));
+ await check('collapsed navigation keeps workspaces reachable','!!document.querySelector(".workspace-shell[data-active=true] select[aria-label=切换工作区]")&&!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
+ await act('☰','.workspace-shell[data-active=true] .v6-top button');
+ await check('navigation can be restored','!!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
+ await capture('09-global-navigation');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
