@@ -6,7 +6,7 @@ import net from 'node:net';
 import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createRequire} from 'node:module';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expected=process.argv[4];
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
 if(git('rev-parse','HEAD')!==expected)throw Error('Wrong candidate checkout');
@@ -23,6 +23,23 @@ researchGit('add','--','研究文稿.md');researchGit('commit','-m','Import actu
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
 await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research]));
+// The software project uses its actual checked-in management journal; the disposable research
+// project uses explicit test records referencing the real manuscript copied above.
+const shared=JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_MANAGEMENT.json'),'utf8'));
+await fs.writeFile(path.join(profile,'workspace','runtime.management.json'),JSON.stringify({state:'available',journal:shared,token:git('rev-parse','HEAD:project/PROJECT_MANAGEMENT.json'),observedAt:new Date().toISOString()}));
+const loadShared=name=>import(pathToFileURL(path.join(root,'desktop','src','shared',name+'.ts')).href);
+const {startLocalJournal,appendLocalCompound}=await loadShared('local-batch'),{append,replay}=await loadShared('management');
+let eventId=0;const at=new Date().toISOString(),event=command=>({id:'layout-fixture-'+(++eventId),at,actor:{name:'隔离测试负责人',role:'owner'},command});
+let journal=startLocalJournal(research,{definition:{kind:'define',purpose:'验证真实研究文稿的管理与阅读',scope:'仅隔离研究目录',success:'能够阅读并比较原件',owner:'隔离测试负责人',constraints:'不写入业务仓库'},goal:{kind:'goal',title:'研究文稿整理',expected:'真实文稿',conditions:['阅读原件并检查版本'],dependsOn:[]}},event);
+const e=event({kind:'work',title:'整理实际研究文稿',goalId:replay(journal).goals[0].id,requirements:'阅读实际设计原文',expected:'研究文稿原件',completion:'确认文稿内容可读',dependsOn:[]});
+journal=appendLocalCompound(journal,journal.entries.length,e,'start',event);
+journal=append(journal,journal.entries.length,event({kind:'transition',id:e.id,action:'submit',note:'隔离验证提交原件，不代表正式接受',reference:'研究文稿.md',version:researchHead}));
+journal=append(journal,journal.entries.length,event({kind:'decision',title:'研究稿件的待核对问题',note:'隔离测试记录，不是业务决定'}));
+await fs.writeFile(path.join(profile,'workspace','research.management.json'),JSON.stringify({state:'available',journal,token:journal.entries.at(-1).id,observedAt:at}));
+const text=await fs.readFile(path.join(researchRoot,'研究文稿.md'),'utf8');
+const source={id:'manuscript',kind:'knowledge',title:'实际研究文稿',body:text,status:'已记录',areaId:'',milestoneId:'',links:[],version:researchHead,next:'',updated:at};
+const value={schema:'project-ai-sys/project-view/1',project:research.name,repo:'',managementRef:'',asOf:at,goal:'验证研究稿件的阅读与版本管理',summary:'仅供隔离验证，来源为实际仓库文稿。',basis:[],sources:[{id:'manuscript',title:source.title,itemId:source.id}],topics:[],actions:[],changes:[],outputs:[{id:'draft',title:'研究文稿',description:'实际文稿原件',sources:['manuscript']},{id:'reference',title:'设计依据',description:'同一实际原件的第二个登记用途',sources:['manuscript']}]};
+await fs.writeFile(path.join(profile,'workspace','research.workspace.json'),JSON.stringify({schema:1,projectId:research.id,description:'隔离研究验证',archived:false,items:[source],projectView:{value,origin:'local'}}));
 const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(resolve=>listener.close(resolve));
 const desktop=path.join(root,'desktop');
 const electronPath=createRequire(path.join(desktop,'package.json'))('electron');
@@ -155,6 +172,39 @@ try{
  await act('☰','.workspace-shell[data-active=true] .v6-top button');
  await check('navigation can be restored','!!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
  await capture('09-global-navigation');
+
+ const active='.workspace-shell[data-active=true] ';
+ async function navigation(label){await act(label,active+'.v6-sidebar button');}
+ async function adjust(label,key='ArrowRight'){await until('resize '+label,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!e)return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}));return true;})()'));}
+ async function paneWidth(label){return evaluate('Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+')?.getAttribute("aria-valuenow"))');}
+ await navigation('目标与计划');
+ await check('actual project management goals and conditions render','document.querySelector(".workspace-shell[data-active=true] .plan-target-list")?.children.length>=2&&!!document.querySelector(".workspace-shell[data-active=true] .plan-target-detail .m2-condition")');
+ const goalWidth=await paneWidth('调整目标列表宽度');
+ await adjust('调整目标列表宽度','ArrowLeft');
+ await check('goal pane can be resized independently','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))<'+goalWidth);
+ const remembered=await paneWidth('调整目标列表宽度');
+ await capture('10-goals');
+ await navigation('工作');
+ await check('actual work list has selected work detail','document.querySelector(".workspace-shell[data-active=true] .work-queue-list")?.querySelectorAll(".v6-line").length>0&&!!document.querySelector(".workspace-shell[data-active=true] .work-queue-detail .work-detail")');
+ await capture('11-work');
+ await navigation('目标与计划');
+ await check('goal pane remembers width after leaving scene','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))==='+remembered);
+ await navigation('研发组织');
+ await check('actual observed role displayed with isolated detail','!!document.querySelector(".workspace-shell[data-active=true] .organization-index .chosen")&&!!document.querySelector(".workspace-shell[data-active=true] .organization-detail .chat-role")');
+ await capture('12-organization');
+ await selectProject('research');
+ await act('项目管理',active+'.sidebar-modes button');
+ await navigation('成果与决定');
+ await check('submitted research version appears with details','document.querySelector(".workspace-shell[data-active=true] .result-detail")?.textContent.includes("整理实际研究文稿")');
+ await until('select decisions',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .results-toolbar button")].find(x=>x.textContent.startsWith("问题与决定"));if(!e)return false;e.click();return true;})()'));
+ await check('actual pending decision has focused detail','document.querySelector(".workspace-shell[data-active=true] .result-detail")?.textContent.includes("研究稿件的待核对问题")');
+ await capture('13-result-decision');
+ await navigation('主要产出');
+ await check('registered research outputs have adjustable list and detail','document.querySelector(".workspace-shell[data-active=true] .output-index")?.querySelectorAll(".output-index-row").length===2&&!!document.querySelector(".workspace-shell[data-active=true] .output-detail .output-asset")');
+ await until('select second actual output',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .output-index-row")].find(x=>x.textContent.includes("设计依据"));if(!e)return false;e.click();return true;})()'));
+ await check('selecting an output changes actual detail','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"');
+ await capture('14-output');
+
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
