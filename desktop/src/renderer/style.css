@@ -2131,3 +2131,31 @@ footer {
 @container (max-width:720px){.code-outline{width:175px;max-width:28%;min-width:105px}.code-outline .explorer-search{padding:4px;gap:3px}.code-outline .explorer-search input{min-width:0;width:100%;font-size:11px}}
 
 .repo-patch .git-patch-lines{padding:6px 0}.git-patch-row .git-patch-text{padding-right:10px}.repo-patch .git-patch-row.repo-hunk{font-weight:500}
+
+/* Git workspace by activity: working tree = one change list and one review surface. */
+.repo-layout.repo-working-layout{grid-template-columns:minmax(255px, min(32%, 365px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.repo-working-layout>.repo-middle{grid-column:1;grid-row:1}
+.repo-working-layout>.repo-detail{grid-column:2;grid-row:1}
+.repo-working-layout .repo-detail-body{grid-template-columns:minmax(0,1fr)}
+.repo-working-layout .repo-patch{border-right:0}
+.repo-working-commit{padding:10px;display:grid;gap:7px;border-top:0;border-bottom:1px solid var(--line);background:#f7f9fc}
+.repo-working-commit textarea{resize:vertical;min-height:46px;max-height:150px}
+.repo-working-commit button{width:100%;margin:0}
+.repo-working-list{min-height:0}
+.repo-working-list section{border-bottom:1px solid var(--line)}
+.repo-working-list section>header{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 9px;background:#f1f4f8;color:#455468;font-size:12px}
+.repo-working-list section>header button{width:auto;border:1px solid var(--line);border-radius:4px;padding:4px 7px;background:#fff;font-size:11px}
+.repo-working-list .repo-change-row.chosen{background:#e2ecfa;box-shadow:inset 3px 0 #4478bf}
+.repo-working-list .repo-change-row>button{padding:9px 10px}
+.repo-working-list .repo-change-row small{margin:3px 0 0;font-size:11px}
+.repo-working-list .repo-group-empty{display:block;padding:9px 12px;color:#758195;font-size:12px}
+.repo-empty-detail{padding:18px 22px;color:#64748b;overflow:auto;overflow-wrap:anywhere}
+.repo-empty-detail h3{font-size:14px;color:#334155;margin:0 0 12px}
+.repo-empty-detail p{padding:0;max-width:52ch;line-height:1.6}
+.repo-layout.repo-compare-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.repo-compare-layout>.repo-middle{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+.repo-compare-layout .repo-compare{display:grid;grid-template-columns:minmax(125px,1fr) minmax(100px,.8fr) minmax(125px,1fr) minmax(100px,.8fr) auto;align-items:center;gap:8px;padding:9px 12px}
+.repo-compare-layout .repo-detail-body{grid-template-columns:minmax(155px,23%) minmax(0,1fr)}
+.repo-layout.repo-history-layout.repo-refs-hidden{grid-template-columns:minmax(0,1fr)}
+.repo-refs-hidden>.repo-history-main,.repo-refs-hidden>.repo-detail{grid-column:1}
+@container(max-width:760px){.repo-layout.repo-working-layout{grid-template-columns:minmax(205px,34%) minmax(0,1fr)}.repo-compare-layout .repo-compare{grid-template-columns:minmax(100px,1fr) minmax(100px,1fr)}.repo-compare-layout .repo-compare>button{grid-column:1/-1;justify-self:start}}

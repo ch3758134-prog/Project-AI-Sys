@@ -74,3 +74,17 @@ test('batch stage and unstage preserve literal paths, working files and unrelate
  await assert.rejects(act({kind:'stageMany',paths:[names[0],names[0]]}));
  assert.deepEqual((await repositoryView(root)).changes.filter(c=>c.index==='M').map(c=>c.path),['keep.md']);
 });
+
+test('untracked nested repository is visible but never staged as an accidental gitlink',async t=>{
+ const {root,run,act}=await fixture(t);
+ const nested=path.join(root,'.git-sync-temp');await fs.mkdir(nested);
+ await git(nested,['init','-b','trunk']);await git(nested,['config','user.name','Nested']);await git(nested,['config','user.email','nested@example.invalid']);await git(nested,['config','commit.gpgsign','false']);
+ await fs.writeFile(path.join(nested,'note.md'),'nested');await git(nested,['add','--','note.md']);await git(nested,['commit','-m','nested']);
+ await fs.writeFile(path.join(root,'actual.md'),'ordinary');
+ const v=await repositoryView(root);assert.ok(v.changes.some(c=>c.path==='.git-sync-temp/'&&c.index==='?'));
+ await assert.rejects(act({kind:'stage',path:'.git-sync-temp/'}),/未跟踪目录/);
+ await assert.rejects(act({kind:'stageMany',paths:['actual.md','.git-sync-temp/']}),/未跟踪目录/);
+ await act({kind:'stageMany',paths:['actual.md']});
+ assert.equal((await run('ls-files','--stage')).toString().trim().split('\t').at(-1),'actual.md');
+ assert.equal(await fs.readFile(path.join(nested,'note.md'),'utf8'),'nested');
+});

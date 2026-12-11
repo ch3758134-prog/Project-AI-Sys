@@ -13,3 +13,6 @@ export type RepositoryAction={kind:'stage'|'unstage';path:string}|{kind:'stageMa
 /** A fixed GitHub commit observation; server-provided patches may be absent or partial. */
 export type RemoteCommitFile={path:string;previousPath?:string;status:string;additions:number;deletions:number;openable:boolean;previousOpenable:boolean;patch?:string;patchLimited:boolean};
 export type RemoteCommitDetail={commit:RepositoryCommit;message:string;files:RemoteCommitFile[];more:boolean;limited:boolean};
+
+/** Porcelain reports an untracked directory with a trailing slash (often an embedded repository). */
+export function untrackedDirectory(c:RepositoryChange):boolean{return c.index==='?'&&c.working==='?'&&c.path.endsWith('/');}

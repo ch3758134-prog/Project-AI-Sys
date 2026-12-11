@@ -460,6 +460,7 @@ async function init() {
     win.webContents.on('will-frame-navigate',e=>{if(e.isMainFrame||![origin+'/diagram.html','about:blank','about:srcdoc'].includes(e.url))e.preventDefault();});
     win.webContents.on('will-attach-webview', e => e.preventDefault());
     win.on('closed', () => { win = null; });
+    win.maximize();
     await win.loadURL(origin + '/index.html');
 }
 try {

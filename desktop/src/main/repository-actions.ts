@@ -6,6 +6,7 @@ import os from 'node:os';
 import {git,verifyRoot,originRepo,validRepo} from './git.ts';
 import {validateRelative} from './files.ts';
 import {repositoryView} from './repository.ts';
+import {untrackedDirectory} from '../shared/repository.ts';
 import type {RepositoryAction,RepositoryExpectation,RepositoryView} from '../shared/repository.ts';
 
 const execute=promisify(execFile);
@@ -52,8 +53,9 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
  let args:string[],description:string,paths:string[]|undefined;
  switch(action.kind){
   case 'stage':case 'unstage':{
-   validateRelative(action.path);
    const c=v.changes.find(x=>x.path===action.path);
+   if(c&&untrackedDirectory(c))throw Error('未跟踪目录可能包含独立 Git 仓库，请在原生 Git 工具中确认后处理');
+   validateRelative(action.path);
    if(!c)throw Error('文件变化已不存在，请刷新');
    if(action.kind==='stage'){
     if(c.working===' ')throw Error('没有未暂存变化');
@@ -69,8 +71,9 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
    if(paths.length!==action.paths.length)throw Error('重复的文件路径');
    const changes=new Map(v.changes.map(c=>[c.path,c]));
    for(const file of paths){
-    validateRelative(file);
     const c=changes.get(file);
+    if(c&&untrackedDirectory(c))throw Error('未跟踪目录可能包含独立 Git 仓库，请单独处理：'+file);
+    validateRelative(file);
     if(!c|| (action.kind==='stageMany'?c.working===' ':c.index===' '||c.index==='?'))throw Error('文件状态已变化，请刷新：'+file);
    }
    if(Buffer.byteLength(paths.join('\0'),'utf8')>4*1024*1024)throw Error('所选路径过多，请分批处理');

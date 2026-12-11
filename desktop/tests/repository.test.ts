@@ -30,3 +30,12 @@ test('unborn repository and staged versus unstaged changes preserve the actual G
  assert.match(await repositoryPatch(root,{kind:'staged'},'report.md'),/\+staged/);assert.match(await repositoryPatch(root,{kind:'working'},'report.md'),/\+working/);
  assert.equal((await run('show',':report.md')).toString(),'staged\n');assert.equal(await fs.readFile(path.join(root,'report.md'),'utf8'),'working\n');
 });
+
+test('working comparison includes untracked text files and previews real content without changing the index',async t=>{
+ const {root,run}=await fixture(t);await fs.writeFile(path.join(root,'new [1].md'),'first\r\nsecond');
+ const diff=await repositoryDiff(root,{kind:'working'});assert.deepEqual(diff.files,[{status:'?',path:'new [1].md'}]);
+ const patch=await repositoryPatch(root,{kind:'working'},'new [1].md');
+ assert.match(patch,/@@ -0,0 \+1,2 @@\n\+first\n\+second/);assert.match(patch,/No newline at end of file/);
+ assert.equal((await run('ls-files','--stage')).toString(),'');assert.equal(await fs.readFile(path.join(root,'new [1].md'),'utf8'),'first\r\nsecond');
+ await fs.writeFile(path.join(root,'binary.dat'),Buffer.from([0,1,2]));assert.match(await repositoryPatch(root,{kind:'working'},'binary.dat'),/无法预览文本/);
+});

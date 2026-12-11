@@ -1,6 +1,7 @@
 import {git,verifyRoot,parseChanges} from './git.ts';
 import {createHash} from 'node:crypto';
-import {validateRelative} from './files.ts';
+import {validateRelative,readSource} from './files.ts';
+import {untrackedDirectory} from '../shared/repository.ts';
 import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff,RepositoryWorktree} from '../shared/repository.ts';
 
 const shaPattern=/^[a-f0-9]{40}$/;
@@ -84,9 +85,24 @@ async function diffArgs(root:string,target:RepositoryDiffTarget,patch:boolean,fi
 }
 export async function repositoryDiff(directory:string,target:RepositoryDiffTarget):Promise<RepositoryDiff>{
  const root=await verifyRoot(directory),args=await diffArgs(root,target,false);
- return {target,files:parseChanges(await run(root,args)).map(({status,path})=>({status,path}))};
+ const files=parseChanges(await run(root,args)).map(({status,path})=>({status,path}));
+ if(target.kind==='working')for(const c of (await repositoryView(root)).changes)if(c.index==='?'&&c.working==='?'&&!untrackedDirectory(c))files.push({status:'?',path:c.path});
+ return {target,files};
 }
 export async function repositoryPatch(directory:string,target:RepositoryDiffTarget,file:string):Promise<string>{
  const root=await verifyRoot(directory),args=await diffArgs(root,target,true,file);
+ if(target.kind==='working'){
+  const raw=(await run(root,['status','--porcelain=v1','-z','--no-renames','--untracked-files=all','--',file])).toString('utf8');
+  if(raw.split('\0').includes('?? '+file)){
+   // A new file has no index side. Read only the explicitly selected ordinary file.
+   try{
+    const source=await readSource(root,file),content=source.text.replace(/\r\n|\r/g,'\n');
+    if(!content)return '未跟踪文件 · 空文件';
+    const lines=content.split('\n');const terminated=lines.at(-1)==='';if(terminated)lines.pop();
+    if(lines.length>30000)return '未跟踪文件 · 行数超过预览上限，请打开原件';
+    return ['未跟踪文件 · '+source.encoding,'@@ -0,0 +1,'+lines.length+' @@',...lines.map(l=>'+'+l),...(!terminated?['\\ No newline at end of file']:[])].join('\n');
+   }catch{return '未跟踪文件 · 无法预览文本（文件过大、二进制、链接或已变化），请检查原件';}
+  }
+ }
  return (await run(root,args,2*1024*1024)).toString('utf8');
 }
