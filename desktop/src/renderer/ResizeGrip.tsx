@@ -6,6 +6,6 @@ export function ResizeGrip({value,min,max,change,label,reverse=false,unitsPerPix
  const end=()=>{target.removeEventListener('pointermove',move);target.removeEventListener('lostpointercapture',end);};
  target.addEventListener('pointermove',move);target.addEventListener('lostpointercapture',end);
  }
- function key(e:KeyboardEvent<HTMLDivElement>){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(limit(value+(e.key==='ArrowRight'?16:-16)*unitsPerPixel()*(reverse?-1:1)));}}
+ function key(e:KeyboardEvent<HTMLDivElement>){if(e.key==='Home'||e.key==='End'){e.preventDefault();change(e.key==='Home'?min:max);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(limit(value+(e.key==='ArrowRight'?16:-16)*unitsPerPixel()*(reverse?-1:1)));}}
  return <div className="desk-resize" role="separator" aria-label={label} aria-orientation="vertical" aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} tabIndex={0} onPointerDown={start} onKeyDown={key} title={label}/>;
 }
