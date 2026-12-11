@@ -2136,7 +2136,7 @@ footer {
 .repo-layout.repo-working-layout{grid-template-columns:minmax(255px, min(32%, 365px)) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 .repo-working-layout>.repo-middle{grid-column:1;grid-row:1}
 .repo-working-layout>.repo-detail{grid-column:2;grid-row:1}
-.repo-working-layout .repo-detail-body{grid-template-columns:minmax(0,1fr)}
+.repo-layout.repo-working-layout .repo-detail-body{grid-template-columns:minmax(0,1fr)}
 .repo-working-layout .repo-patch{border-right:0}
 .repo-working-commit{padding:10px;display:grid;gap:7px;border-top:0;border-bottom:1px solid var(--line);background:#f7f9fc}
 .repo-working-commit textarea{resize:vertical;min-height:46px;max-height:150px}
@@ -2155,7 +2155,7 @@ footer {
 .repo-layout.repo-compare-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .repo-compare-layout>.repo-middle{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
 .repo-compare-layout .repo-compare{display:grid;grid-template-columns:minmax(125px,1fr) minmax(100px,.8fr) minmax(125px,1fr) minmax(100px,.8fr) auto;align-items:center;gap:8px;padding:9px 12px}
-.repo-compare-layout .repo-detail-body{grid-template-columns:minmax(155px,23%) minmax(0,1fr)}
+.repo-layout.repo-compare-layout .repo-detail-body{grid-template-columns:minmax(155px,23%) minmax(0,1fr)}
 .repo-layout.repo-history-layout.repo-refs-hidden{grid-template-columns:minmax(0,1fr)}
 .repo-refs-hidden>.repo-history-main,.repo-refs-hidden>.repo-detail{grid-column:1}
 @container(max-width:760px){.repo-layout.repo-working-layout{grid-template-columns:minmax(205px,34%) minmax(0,1fr)}.repo-compare-layout .repo-compare{grid-template-columns:minmax(100px,1fr) minmax(100px,1fr)}.repo-compare-layout .repo-compare>button{grid-column:1/-1;justify-self:start}}
