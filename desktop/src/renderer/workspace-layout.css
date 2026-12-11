@@ -121,3 +121,16 @@
 .validation-observation{display:grid;gap:4px;margin-bottom:8px;min-width:0}
 .validation-observation select{width:100%;min-width:0}
 @container(max-width:720px){.v6-main .v6-top{align-items:center}.v6-main .desk-read-actions{flex-wrap:wrap;gap:3px}.v6-main .v6-crumb{flex-basis:80px}}
+
+/* Fit the actual work surface, including the navigation and high-DPI compact view. */
+.picture-output-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;align-items:start}
+.picture-overview .picture-output-grid article{min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:5px}
+.picture-output-grid .v6-links{flex-wrap:wrap;min-width:0}
+.picture-output-grid .v6-links button{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.repo-workspace>.repo-main-toolbar{flex-wrap:wrap}
+.repo-main-toolbar>button,.repo-main-toolbar>details{flex:none}
+.repo-status>strong,.repo-status>span,.repo-status>small{min-width:0;overflow-wrap:anywhere}
+.repo-more>div{max-width:min(260px,90%);min-width:130px}
+.repo-more>div button{white-space:normal;overflow-wrap:anywhere}
+.v6-heading h1,.v6-section-head h2,.v6-section-head h3{min-width:0;overflow-wrap:anywhere}
+@container(max-width:720px){.picture-output-grid{grid-template-columns:minmax(0,1fr)}}
