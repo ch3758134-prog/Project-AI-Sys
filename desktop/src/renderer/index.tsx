@@ -14,6 +14,7 @@ import { WorkspaceView } from './WorkspaceView';
 import {BranchChoice,RemoteFileChoice,repositoryName,useBranches} from './ResourcePicker';
 import {resetPanePreferences} from './pane-preferences';
 import './style.css';
+import './workspace-layout.css';
 
 const api = window.pais;
 function preference(key: string, fallback = '') { try { return localStorage.getItem(key) || fallback; } catch { return fallback; } }
