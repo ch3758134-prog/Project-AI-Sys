@@ -2229,3 +2229,27 @@ footer {
 .bounded-editor-body>label{flex:none}
 .bounded-editor-body>p{margin:0}
 .picture-goals{margin:8px 0 14px}
+
+.app-header{position:relative;z-index:12}
+.app-layout-menu{position:relative;flex:none;font-size:12px}
+.app-layout-menu>summary{cursor:pointer;list-style:none;padding:5px 9px;border:1px solid var(--line);background:white;border-radius:4px;white-space:nowrap}
+.app-layout-menu>summary::-webkit-details-marker{display:none}
+.app-layout-menu>div{position:absolute;right:0;top:calc(100% + 4px);display:grid;gap:4px;min-width:200px;max-width:300px;padding:5px;border:1px solid var(--line);border-radius:5px;background:white;box-shadow:0 5px 20px #25395122;z-index:15}
+.app-layout-menu>div button{text-align:left}
+.v6-sidebar{container:workspace-nav / inline-size}
+@container workspace-nav (max-width:225px){.sidebar-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container workspace-nav (min-width:226px){.sidebar-modes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pdf-reader .asset-outline,.pdf-reader .asset-page-text{min-width:0;max-width:none;box-sizing:border-box}
+.pdf-reader .asset-pdf-scroll{min-width:0}
+.app[data-density=compact] .v6-content{padding:14px 18px 20px}
+.app[data-density=compact] .v6-section{margin-top:12px}
+.app[data-density=compact] .v6-line{padding-top:6px;padding-bottom:6px}
+.app[data-density=compact] .output-index-row,.app[data-density=compact] .plan-target{padding:8px 10px}
+.app[data-density=compact] .picture-table td{padding:7px 9px}
+.app[data-density=compact] .work-queue-list .v6-line{min-height:40px}
+.app[data-density=compact] .m2-block{padding-top:9px;padding-bottom:9px}
+.app[data-density=compact] .csv-scroll td,.app[data-density=compact] .csv-scroll th{padding:5px 8px}
+.app[data-density=standard] .v6-content{padding:20px 25px 28px}
+.app[data-density=standard] .v6-line{padding-top:10px;padding-bottom:10px}
+.app[data-density=standard] .output-index-row,.app[data-density=standard] .plan-target{padding:12px 14px}
+@container(max-width:720px){.app[data-density] .v6-main .v6-content{padding:12px}}

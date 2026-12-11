@@ -17,3 +17,13 @@ export function shellBudget(available:number,nav:number,inspector:number,navVisi
  const inspectorMax=inspectorOverlay?Math.max(180,Math.min(480,remaining-20)):Math.min(480,remaining-mainMin-5);
  return {navWidth,navMax,inspectorOverlay,inspectorWidth:paneWidth(inspector,180,inspectorMax,280),inspectorMax};
 }
+
+/** Restore presentation settings only; never touch routes, tabs, notes or actual project records. */
+export function isPanePreference(key:string,pid:string):boolean{
+ const prefix='desk6.'+pid+'.';
+ return !!pid&&(key.startsWith(prefix+'navWidth.')||key.startsWith(prefix+'relationWidth.')||key===prefix+'sideWidth'||key===prefix+'inspectorWidth'||key.startsWith('layout.split.'+pid+'.'))||['layout.reader.outline','layout.reader.rawRatio','layout.code.outline','layout.pdf.outline','layout.pdf.text'].includes(key);
+}
+export function readerPaneBudget(available:number,preferred:number,otherOpen:boolean){
+ const max=Math.max(100,Math.min(380,Math.floor((available-240)/(otherOpen?2:1)),Math.floor(available*.36)));
+ return {width:paneWidth(preferred,100,max,190),max};
+}
