@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {paneWidth,splitBudget,shellBudget,isPanePreference,readerPaneBudget} from '../src/shared/workspace-layout.ts';
+import {paneWidth,splitBudget,shellBudget,isPanePreference,readerPaneBudget,readingEditorBudget} from '../src/shared/workspace-layout.ts';
 test('invalid preference falls back and valid preference is bounded',()=>{
  assert.equal(paneWidth(NaN,150,460,240),240);assert.equal(paneWidth(0,150,460,240),240);assert.equal(paneWidth(900,150,460,240),460);
 });
@@ -22,4 +22,13 @@ test('layout reset never removes project routes, tabs, other projects or documen
 test('PDF auxiliary panels reserve central reading space and honor preferred width when wide',()=>{
  assert.deepEqual(readerPaneBudget(700,380,true),{width:230,max:230});
  assert.equal(readerPaneBudget(1300,250,false).width,250);
+});
+
+test('reading editor uses a dock only when the actual remaining surface fits both objects',()=>{
+ assert.deepEqual(readingEditorBudget(740),{docked:false,width:0,max:0});
+ assert.deepEqual(readingEditorBudget(741),{docked:true,width:320,max:320});
+ assert.deepEqual(readingEditorBudget(960,620),{docked:true,width:539,max:539});
+ assert.deepEqual(readingEditorBudget(1600,420),{docked:true,width:420,max:620});
+ assert.equal(readingEditorBudget(NaN).docked,false);
+ for(let w=741;w<1800;w+=7){const b=readingEditorBudget(w,600);assert.ok(b.width>=320&&w-b.width-1>=420);}
 });

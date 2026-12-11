@@ -27,3 +27,12 @@ export function readerPaneBudget(available:number,preferred:number,otherOpen:boo
  const max=Math.max(100,Math.min(380,Math.floor((available-240)/(otherOpen?2:1)),Math.floor(available*.36)));
  return {width:paneWidth(preferred,100,max,190),max};
 }
+
+/** A reading editor shares the surface only when both actual activities fit. */
+export function readingEditorBudget(available:number,preferred=420){
+ const minimumReader=420,minimumEditor=320,gap=1;
+ const width=Math.max(0,Number.isFinite(available)?available:0);
+ const docked=width>=minimumReader+minimumEditor+gap;
+ const max=docked?Math.min(620,width-minimumReader-gap):0;
+ return {docked,width:docked?paneWidth(preferred,minimumEditor,max,420):0,max};
+}

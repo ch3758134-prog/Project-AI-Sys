@@ -109,3 +109,15 @@
 .output-maintenance .v6-links{margin-top:6px}
 .project-current-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;margin:3px 0;font-size:12px;line-height:1.5}
 .project-center .project-row .muted{overflow-wrap:anywhere}
+
+/* Main-object space is calculated from the actual surface, not the outer window. */
+.v6-main .v6-crumb{min-width:0;flex:1 1 100px}
+.v6-main .desk-read-actions{min-width:0;flex:0 1 auto}
+.reading-follow-menu{position:relative;flex:none}
+.reading-follow-menu>summary{cursor:pointer;list-style:none;padding:4px 7px;border:1px solid var(--line);border-radius:4px;font-size:12px;background:white}
+.reading-follow-menu>summary::-webkit-details-marker{display:none}
+.reading-follow-menu>div{position:absolute;z-index:14;right:0;top:calc(100% + 3px);padding:4px;background:white;box-shadow:0 4px 15px #25395122;border:1px solid var(--line);border-radius:4px}
+.v6-top{position:relative;z-index:10}
+.validation-observation{display:grid;gap:4px;margin-bottom:8px;min-width:0}
+.validation-observation select{width:100%;min-width:0}
+@container(max-width:720px){.v6-main .v6-top{align-items:center}.v6-main .desk-read-actions{flex-wrap:wrap;gap:3px}.v6-main .v6-crumb{flex-basis:80px}}
