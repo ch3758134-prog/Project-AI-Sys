@@ -113,7 +113,8 @@ try{
  await check('switching fixed tabs restores exact source tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(reviewHead)+')');
  await act('项目管理','.sidebar-modes button');
  await act('主要产出','.v6-sidebar button');
- await act('＋ 新建产出');
+ await act('产出维护','.output-maintenance summary');
+ await act('＋ 登记产出','.output-maintenance button');
  await check('ordinary Git project can start output registration','!!document.querySelector(".output-edit-modal")');
  await input('.output-edit-modal label input[required]','候选软件');
  await act('＋ 从仓库选择原件');
@@ -124,7 +125,11 @@ try{
  await check('selected real output source is pinned and submit is available without publishing','Array.from(document.querySelectorAll(".output-new-source input")).some(e=>e.value.includes("'+expected+'/desktop/src/shared/output-edit.ts"))&&Array.from(document.querySelectorAll(".output-edit-modal button")).some(e=>!e.disabled&&e.textContent.trim()==="提交到 GitHub")');
  await check('output footer remains fully visible','(()=>{const r=document.querySelector(".output-edit-footer").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})()');
  await capture('03-output-registration');
+ // Respond only to the explicit discard confirmation in this disposable profile.
+ const discard=event=>{const m=JSON.parse(String(event.data));if(m.method==='Page.javascriptDialogOpening'&&m.params.type==='confirm'&&m.params.message==='放弃尚未保存的产出编辑？')void call('Page.handleJavaScriptDialog',{accept:true});};
+ socket.addEventListener('message',discard);
  await act('取消','.output-edit-modal button');
+ socket.removeEventListener('message',discard);
  await check('cancel returns without output mutation','!document.querySelector(".output-edit-modal")');
  await act('Git','.sidebar-modes button');
  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
@@ -181,7 +186,7 @@ try{
  await capture('09-global-navigation');
 
  const active='.workspace-shell[data-active=true] ';
- async function navigation(label){await act(label,active+'.v6-sidebar button');}
+ async function navigation(label){if(['目标与计划','工作','研发组织','成果与决定'].includes(label))await evaluate('(()=>{const d=[...document.querySelectorAll(".workspace-shell[data-active=true] .v6-sidebar details")].find(x=>x.querySelector("summary")?.textContent==="研发推进与管理");if(d)d.open=true;return true;})()');await act(label,active+'.v6-sidebar button');}
  async function adjust(label,key='ArrowRight'){await until('resize '+label,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!e)return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}));return true;})()'));}
  async function paneWidth(label){return evaluate('Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+')?.getAttribute("aria-valuenow"))');}
  await navigation('目标与计划');

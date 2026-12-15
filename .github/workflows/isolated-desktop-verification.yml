@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b6e42a92e7bb8fb7d9d5300e2238dac68b6ce924
+          ref: 7bfd2a45a5f11305721c355aadd7fcf2f08c2a49
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -39,12 +39,15 @@ jobs:
       - name: Build exact candidate
         run: npm run build
       - name: Full tests
+        if: success() || failure()
         run: npm test
       - name: Launch real desktop and exercise actual Git workflow
-        run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence b6e42a92e7bb8fb7d9d5300e2238dac68b6ce924
+        run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 7bfd2a45a5f11305721c355aadd7fcf2f08c2a49
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: desktop-runtime-evidence
-          path: smoke-evidence
+          path: |
+            smoke-evidence
+            candidate/desktop/package-lock.json
           if-no-files-found: warn
