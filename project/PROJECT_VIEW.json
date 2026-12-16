@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T05:58:59Z",
+  "asOf": "2026-12-16T06:19:13Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main，5领域、3项主要产出，正式管理历史48事件。体系以真实研发检验快速接续、整体判断、专业生产、知识复用、人机协作与验证。五轮自评17→18→18→18→18→18/32，评价V1.4，非验收率；已实际简化入口、普通Git接续、跨项目声明路径识别、建议依据、指定工作和直接依赖。af0c80d CI通过；91c8e1f及3006f0d CI核对时运行中。独立接续、真实共享、原数据和正式接受未完成。",
+  "summary": "唯一 main，5领域、3项主要产出，48条正式事件。十轮自身迭代已覆盖真实接续、来源状态、项目认识与实际活动、专业研究生产、知识复用、协作、版本与接受失效。自评 V1.9，19/32（非验收率）。第五至八轮完整CI通过（315、317、320、322项）；第九轮全量测试与真实运行通过、打包未结束，第十轮CI待完成。独立AI接续、真实共享、原用户数据、实际DPI与正式接受待验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "3006f0d656dd72c10e3f109549124a2a6c5382a8"
+      "sha": "f5f260e90cc198db28bbc6a9535936bef523a405"
     }
   ],
   "sources": [
@@ -180,13 +180,63 @@
     },
     {
       "id": "self-cross-ci",
-      "title": "第四轮实际 CI（核对时运行中）",
+      "title": "第四轮实际 CI（已成功）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730789421"
     },
     {
       "id": "self-focused-ci",
-      "title": "第五轮实际 CI（核对时运行中）",
+      "title": "第五轮实际 CI（已成功）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730862229"
+    },
+    {
+      "id": "self-r6",
+      "title": "第6轮 来源状态与失效恢复",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/017c6d7f0d5be3c2ddfaee1da4cc6763d459f3bc"
+    },
+    {
+      "id": "self-r6-ci",
+      "title": "第6轮实际 CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49732624484"
+    },
+    {
+      "id": "self-r7",
+      "title": "第7轮 整体认识与真实活动上下文",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/c3540898c9097479d949b70be7cd825ce6faf9c1"
+    },
+    {
+      "id": "self-r7-ci",
+      "title": "第7轮实际 CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49732813089"
+    },
+    {
+      "id": "self-r8",
+      "title": "第8轮 专业研究生产与接续",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/074f90df3ae54bc44e6f30a2b128c38f289cb324"
+    },
+    {
+      "id": "self-r8-ci",
+      "title": "第8轮实际 CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733068490"
+    },
+    {
+      "id": "self-r9",
+      "title": "第9轮 真实项目与非代码生产循环集成",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/e07174698995f9673e51502d7390259b5c7df5ea"
+    },
+    {
+      "id": "self-r9-ci",
+      "title": "第9轮实际 CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733417579"
+    },
+    {
+      "id": "self-r10",
+      "title": "第10轮 依赖接受失效与成果复核",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/f5f260e90cc198db28bbc6a9535936bef523a405"
+    },
+    {
+      "id": "self-r10-ci",
+      "title": "第10轮实际 CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733812935"
     }
   ],
   "topics": [
@@ -198,9 +248,9 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。 项目级研发接续使用简明索引，具体工作仍保留完整授权与要求。 自身以快速接续、实际行动、真实证据、整体再认识为生产循环，使用实际自评而非功能计数。 第四、五轮按项目声明、工作对象及真实活动分层认知，非机械统一目录或全文搬运。",
+      "understanding": "以整个实际生产循环而非管理功能数量定义体系价值。十轮自身迭代基于真实接管及三种项目的只读反例；项目目标、对象、行动和成果按活动组织，普通研究不强制 M2、角色或任务。每轮自评依据真实证据，V1.9 19/32。",
       "state": "自身实际使用驱动迭代",
-      "gap": "验证既有 main 项目直接同步、阅读真实成果和后续工作成本。",
+      "gap": "独立AI接续、真实专业质量及全流程使用成本待反证。",
       "evidence": [
         "research",
         "baseline",
@@ -213,7 +263,10 @@
         "self-entry-v1",
         "self-method-v11",
         "self-cross-project",
-        "self-focused-work"
+        "self-focused-work",
+        "self-r7",
+        "self-r8",
+        "self-r9"
       ]
     },
     {
@@ -224,9 +277,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。 主线新增接续和版本观测可靠性修正；冲突观测归未核对，不由遍历顺序决定一致性。 普通 Git 项目无正式管理记录时提供实际仓库入口、标明候选路径，不强加 epoch 或建任务；读取失败仍保持严格警告，新增回归待 CI。 指定工作完整合同、前置状态及相关领域优先，其余索引；建议保留依据、不是授权。",
-      "state": "独立完整构建和运行通过",
-      "gap": "真实原数据副本、实际DPI、原生退出及失败恢复仍需集中实测。",
+      "understanding": "已实现来源未核对/缺失/失败区分，旧缓存保留但不用于确认当前一致；项目目标、资料、直接工作关联、研究正文与确切引用接续，未绑定角色仍可主动复制到网页；派生有效接受与失效原因一致呈现。",
+      "state": "第八轮完整CI通过；后续候选验证中",
+      "gap": "原数据副本、实际DPI、完整新候选运行及失败恢复仍待集中实测。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -243,7 +296,11 @@
         "main-observation-fix",
         "self-ordinary-git",
         "self-focused-work",
-        "self-cross-project"
+        "self-cross-project",
+        "self-r6",
+        "self-r7",
+        "self-r8",
+        "self-r10"
       ]
     },
     {
@@ -254,15 +311,17 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "当前不存在实际独立写入者或并行分工必要；统一 main，确切 commit 区分版本；其他项目 AI 仅使用及反馈。",
-      "state": "单主线、单维护 AI",
-      "gap": "真实授权共享仍待验证，不凭空建立专项角色。",
+      "understanding": "单主线、单维护AI；必要时才绑定真实角色，普通研究不强制正式工作。现有研究与实际产出可明确分享，正式授权和接受须核对有效版本及依赖，其他项目固定引用不自动变化。",
+      "state": "自身实际使用；独立协同未验证",
+      "gap": "独立新会话、真实授权共享、未知结果恢复待实测。",
       "evidence": [
         "collaboration",
         "governance",
         "research",
         "object-discussion",
-        "verification-core"
+        "verification-core",
+        "self-r8",
+        "self-r10"
       ]
     },
     {
@@ -273,9 +332,9 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。 依据实际导航与阅读路径修订系统设计 Skill，强调跨活动对象身份和定位。 从实际验证路径提炼候选声明、现场观测、实际受测、结果与正式接受的区分，更新原设计 Skill。 从第四批真实交互改造补充实际工作面预算、编辑保护及部分成功恢复的设计方法。 按任务最小充分上下文，实际读取首轮入口2461字符，保留关键写入完整核查；自评随真实证据调整。 两个实际项目只读反例验证声明路径优先，固定框架版本和知识隐私不因维护者迭代变化。",
-      "state": "候选方法已修订",
-      "gap": "缺独立会话和真实使用效率验证；须避免新的重复维护。",
+      "understanding": "实际声明路径优先；最小充分上下文与必要原件回读。真实原件检索、草稿保存、重载、引用及反馈已取得确定场景集成测试通过证据；区分专业论证质量与程序运行。既有 Skill 随实际反例修订。",
+      "state": "确定场景知识复用闭环通过",
+      "gap": "独立会话专业复用、实际效率与长期使用尚未验证。",
       "evidence": [
         "entry",
         "research-skill",
@@ -285,7 +344,11 @@
         "understanding-method",
         "self-entry-v1",
         "self-method-v11",
-        "self-cross-project"
+        "self-cross-project",
+        "self-r7",
+        "self-r8",
+        "self-r9",
+        "self-r9-ci"
       ]
     },
     {
@@ -296,9 +359,9 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。 8e679707 主线 CI 完成成功，23db348 的独立 main CI 已成功；af0c80d CI 已成功；第四、五轮新源码 CI 核对时运行中。",
-      "state": "集中候选独立验证通过",
-      "gap": "迁回 main 后的来源一致性、实际用户同步及原数据副本；历史验证不代替新接入实测。",
+      "understanding": "历史候选308/308及双66项实际运行证据保留。第五至八轮完整CI成功，315、317、320、322项通过；第九轮构建、全量测试、实际运行与审计步骤成功，打包尚未结束；第十轮CI待完成。依赖接受失效不能继承原接受。",
+      "state": "持续验证，未正式接受",
+      "gap": "新候选完整CI、制品证据、真实授权共享、原数据、DPI及负责人接受。",
       "evidence": [
         "verify",
         "management",
@@ -314,7 +377,12 @@
         "self-main-verified",
         "self-ordinary-ci",
         "self-cross-ci",
-        "self-focused-ci"
+        "self-focused-ci",
+        "self-r6-ci",
+        "self-r7-ci",
+        "self-r8-ci",
+        "self-r9-ci",
+        "self-r10-ci"
       ]
     }
   ],
@@ -460,6 +528,22 @@
         "self-cross-ci",
         "self-focused-ci"
       ]
+    },
+    {
+      "title": "第六至十轮：实际生产链整体收敛",
+      "detail": "来源状态与失败恢复、项目认识和对象关系、非代码研究接续、真实原件集成、依赖接受失效统一推进。评价V1.9，19/32；独立使用与正式验收不冒充已通过。",
+      "evidence": [
+        "self-r6",
+        "self-r6-ci",
+        "self-r7",
+        "self-r7-ci",
+        "self-r8",
+        "self-r8-ci",
+        "self-r9",
+        "self-r9-ci",
+        "self-r10",
+        "self-r10-ci"
+      ]
     }
   ],
   "outputs": [
@@ -474,7 +558,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "已有研发入口、治理及四项经本项目实际修订的通用 Skill；属于当前研发候选，不自动升级其他项目。",
+      "description": "实际使用的公共框架与持续修订的既有 Skill；十轮反例驱动，评价 V1.9，非正式发行，不自动升级其他项目。",
       "sources": [
         "entry",
         "governance",
@@ -485,13 +569,16 @@
         "understanding-method",
         "self-entry-v1",
         "self-method-v11",
-        "self-cross-project"
+        "self-cross-project",
+        "self-r7",
+        "self-r8",
+        "self-r9"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "方案 B 集中验收候选，308/308、源码及打包EXE各66/66、生产及开发审计0；可获取实际ZIP，未正式发行。",
+      "description": "历史集中候选及后续 main 迭代；第八轮322/322完整CI通过，第九轮运行通过、打包未结束，第十轮验证中。未正式发行。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -509,7 +596,10 @@
         "self-ordinary-git",
         "self-focused-work",
         "self-cross-ci",
-        "self-focused-ci"
+        "self-focused-ci",
+        "self-r8-ci",
+        "self-r9-ci",
+        "self-r10"
       ]
     }
   ]

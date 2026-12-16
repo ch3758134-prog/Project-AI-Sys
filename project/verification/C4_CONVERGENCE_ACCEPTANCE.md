@@ -1,5 +1,8 @@
 # C4 集中候选验收
 
+## 最新实际候选证据（优先于下方历史候选）
+第八轮 `074f90df3ae54bc44e6f30a2b128c38f289cb324` 的 [CI 49733068490](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733068490) 已完成成功，日志322/322，0 fail/0 skipped；完整步骤包括构建、实际 Desktop/Git、审计、打包与制品检查。本次尚未下载该轮制品或核对操作数量。第九轮 `e07174698995f9673e51502d7390259b5c7df5ea` 的 [CI 49733417579](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733417579) 核对时构建、全量测试、真实运行、审计成功，打包仍进行；第十轮 `f5f260e90cc198db28bbc6a9535936bef523a405` 的 [CI 49733812935](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733812935) 尚未完成。后续交付须选择实际完成核验的固定提交，不能将最新 HEAD 自动当作受测版本。当前负责人要求继续整体自主迭代，不触发本机逐轮验收；实际原 profile 隔离副本、真实授权共享、实际 DPI、独立 AI 接续及正式接受仍未完成。原验收合同与旧候选历史证据保留。
+
 ## main 持续迭代后的候选选择（2026-12-16 UTC）
 下方固定候选与原始验收证据保留历史效力，不再将有新 Desktop 源码改动的 main HEAD 自动视为相同候选。8e679707 的 [主线 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49727382326) 已完成成功；23db348 的 [主线 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49728790219) 尚未完成核对。实际交付前应选择已有完整证据的确切 commit，核对该候选自身的实际结果及制品；后续文档提交仅在 Desktop 文件树确实不变时可复用该源码证据。不得用历史测试数量代替新候选数据。原数据保护、真实共享、实际用户操作及正式接受仍按下方合同执行。
 

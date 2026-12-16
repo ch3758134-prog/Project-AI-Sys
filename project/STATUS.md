@@ -2,8 +2,9 @@
 
 ## 当前接续摘要（2026-12-16 UTC）
 唯一 main；自身开发用于检验公共框架、Desktop、人机协同、工程及知识生产的整体有效性。负责人要求优先提升维护 AI 快速自如使用能力，每轮依据真实结果重新认识并自评，评价标准可修订但不得虚构验证。普通改进连续实施；正式接受和发布不变。
-- `af0c80dbd7a36e61f611f1adf2d88be351ba931a` 的 [main CI 49729897697](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49729897697) completed/success。第四、第五轮源码候选分别为 `91c8e1f8`、`3006f0d6`，[CI 49730789421](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730789421) 与 [CI 49730862229](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730862229) 核对时运行中。原数据副本、真实共享、实际 DPI、独立接续及负责人接受仍待实测。
-- 五轮自我迭代已提交：入口简化、按活动接管及自评、普通Git接续、跨项目反例与建议依据、指定工作及依赖精简。自评17→18→18→18→18→18/32，评价 V1.4，非验收率。详见[系统再研究第17–21节](research/system-reassessment.md#17-自身连续系统再认识初始基线与第一轮入口实验2026-12-16-utc)。两个实际项目只读检查，未改其固定引用或披露私有资料。
+- 自身第六至十轮已连续实施并提交：观测状态与失败恢复、真实项目目标/资料/工作关系、研究生产与显式接续、实际原件闭环集成、依赖接受失效复核。详见[系统再研究第17–26节](research/system-reassessment.md)。评价 V1.9，八维3/2/3/3/3/2/1/2=19/32，非验收率；三种实际项目只读反例，未改固定引用或披露私有资料。
+- [第五轮 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730862229) 315/315；第六至八轮完整 Windows CI 均成功（317、320、322 项通过，0失败、0跳过）。第九轮 [CI 49733417579](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733417579) 已核对构建、全量测试、真实运行与审计 success，打包尚未结束；第十轮候选 `f5f260e90cc198db28bbc6a9535936bef523a405` 的 [CI 49733812935](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49733812935) 尚未完成。不用历史结果替代新候选。
+- 当前优先反证：独立 AI 接续、真实专业产出质量与使用成本、真实共享及原用户数据/实际 DPI；不要求负责人逐次编译。正式接受与发布未改变。
 
 ---
 
