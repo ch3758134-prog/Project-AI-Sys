@@ -8,7 +8,7 @@
 3. 授权目标仓库的必要读取/写入权限。若仅提供项目名称，AI 应尝试定位仓库和管理分支；有歧义再询问。
 
 ## 每次接管
-读取项目入口 → 解析框架 ref → 读取框架 AGENTS.md、core/OPERATING.md、core/GOVERNANCE.md、core/KNOWLEDGE.md、skills/INDEX.md → 读取项目索引及状态 → 根据任务加载 Skill 与领域知识 → 研发 → 同步有效知识和进展。
+先定位实际目标项目与其固定框架 ref，读取目标 AGENTS、项目当前状态与索引的有效部分；框架入口中的自身研发事实不属于使用项目。依据本次活动按 [project-context](../skills/project-context/SKILL.md) 形成最小充分上下文，再读取固定版本的能力目录、所需 Skill 和原件。core/OPERATING.md、core/GOVERNANCE.md、core/KNOWLEDGE.md 为有效约束，已实际读取且版本一致的内容可复用；新接管、权限不明或关键写入前必须核对相关完整规则，不能将摘要当授权。研究到实施、写入或验收时主动补足相应依据，不要求重复全文加载已知且未变材料。
 GitHub URL 可使用 blob/<ref>/<path> 或相应文件读取工具。不要假定远程链接自动展开；必须主动读取内容。项目入口固定 ref 可由用户授权升级。不要重复加载无关文档，任务变化时补充读取。
 
 ## 失败与权限
