@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle,recognitionNeedsReview} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle,recognitionNeedsReview,narrativeExcerpt} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -246,4 +246,17 @@ test('bounded domain continuation preserves prioritized fixed judgment evidence 
  const result=projectPicture(p,data,state),brief=pictureContext(result,'MGR',true,undefined,true),focused=pictureContext(result,'FW',false,'w');
  assert.ok(result.domains[0].sources.some(s=>s.url===current));assert.ok(brief.includes(old));assert.ok(brief.includes(proof));assert.ok(!brief.includes(current));assert.ok(focused.includes(old));assert.ok(focused.includes(current));
  assert.deepEqual(view.topics[0].evidence,['fixed','proof','i6']);
+});
+
+
+test('long evolving recognition retains both edges and explicit omission within a bounded reading packet',()=>{
+ const {data,state}=fixture();const view=data.projectView!.value;
+ view.summary='目标和业务边界'+ '中间历史'.repeat(800)+'实际后续修订仍未完成现场验证';
+ view.topics[0].understanding='原始认识'+'背景'.repeat(400)+'新的实际成果';
+ view.topics[0].gap='前置缺口'+'背景'.repeat(200)+'最终验证未执行';
+ const result=projectPicture(p,data,state),brief=pictureContext(result,'MGR',true,undefined,true);
+ for(const term of ['目标和业务边界','实际后续修订仍未完成现场验证','原始认识','新的实际成果','前置缺口','最终验证未执行','中间省略'])assert.ok(brief.includes(term),term);
+ assert.ok(Array.from(narrativeExcerpt('😀'.repeat(1500),160)).length<=160);
+ assert.ok(!narrativeExcerpt('😀'.repeat(1500),160).includes('\uFFFD'));
+ assert.equal(narrativeExcerpt('完整原件',160),'完整原件');
 });
