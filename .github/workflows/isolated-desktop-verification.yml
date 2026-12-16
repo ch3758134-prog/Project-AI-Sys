@@ -4,10 +4,11 @@ on:
     branches: ["verify/desktop-4151625"]
 permissions:
   contents: read
+  actions: read
 jobs:
   runtime:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: candidate/desktop
@@ -26,8 +27,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.16.0"
-      - name: Install isolated dependencies
-        run: npm install --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          name: desktop-runtime-evidence
+          run-id: 49562675872
+          github-token: ${{ github.token }}
+          path: previous-evidence
+      - name: Verify and restore the exact tested lock
+        shell: pwsh
+        run: |
+          $lock = '../../previous-evidence/candidate/desktop/package-lock.json'
+          $hash = (Get-FileHash $lock -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne 'dc32ef7df4d79057b968a2a6146cb0add7872c2df378dab4c22d4c429bf72b5c') { throw 'Lock mismatch' }
+          Copy-Item $lock package-lock.json
+          node -e "const fs=require('node:fs');const l=JSON.parse(fs.readFileSync('package-lock.json'));const p=JSON.parse(fs.readFileSync('package.json'));const eq=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort());if(!eq(l.packages[''].dependencies,p.dependencies)||!eq(l.packages[''].devDependencies,p.devDependencies))process.exit(1);"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # The artifact is already retained. Emit exact public dependency metadata in chunks for Git blob verification.
+          node -e "const b=require('node:fs').readFileSync('package-lock.json').toString('base64');for(let i=0;i<b.length;i+=3000)console.log('LOCK_CHUNK '+i+' '+b.slice(i,i+3000));"
+      - name: Clean install from tested lock
+        run: npm ci --no-audit --no-fund
       - name: Verify Electron runtime installation
         shell: pwsh
         run: |
@@ -37,12 +55,46 @@ jobs:
           node -e "const fs=require('node:fs');const exe=require('electron');console.log(exe);if(typeof exe!=='string'||!fs.existsSync(exe))process.exit(1);"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build exact candidate
+        id: build
         run: npm run build
       - name: Full tests
         if: success() || failure()
         run: npm test
       - name: Launch real desktop and exercise actual Git workflow
         run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 7bfd2a45a5f11305721c355aadd7fcf2f08c2a49
+      - name: Audit actual resolved dependencies
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ../../release-evidence | Out-Null
+          cmd /d /c "npm audit --omit=dev --json > ..\..\release-evidence\audit-production.json"
+          $prod=$LASTEXITCODE
+          cmd /d /c "npm audit --json > ..\..\release-evidence\audit-all.json"
+          $all=$LASTEXITCODE
+          Write-Output "AUDIT_EXIT prod=$prod all=$all"
+          foreach ($f in @('audit-production.json','audit-all.json')) {
+            try {
+              $j=Get-Content "../../release-evidence/$f" -Raw | ConvertFrom-Json
+              Write-Output "$f : $($j.metadata.vulnerabilities | ConvertTo-Json -Compress)"
+              if ($j.error) { Write-Output ($j.error | ConvertTo-Json -Compress) }
+            } catch { Write-Output "$f audit JSON not available" }
+          }
+          exit 0
+      - name: Build isolated Windows release archive
+        if: steps.build.outcome == 'success'
+        timeout-minutes: 10
+        run: npx --no-install electron-forge make --platform=win32 --arch=x64
+      - name: Check actual release archive
+        if: steps.build.outcome == 'success' && success()
+        shell: pwsh
+        run: |
+          $zip=Get-ChildItem out/make -Recurse -File -Filter *.zip
+          if (!$zip) { throw 'No release archive' }
+          $zip | ForEach-Object { Get-FileHash $_.FullName -Algorithm SHA256 | Format-List; Write-Output $_.FullName }
+          $exe=Get-ChildItem out -Recurse -File -Filter 'Project-AI-Sys.exe' | Select-Object -First 1
+          if (!$exe) { throw 'Packaged executable not found' }
+          node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../packaged-smoke-evidence 7bfd2a45a5f11305721c355aadd7fcf2f08c2a49 "$($exe.FullName)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,4 +102,13 @@ jobs:
           path: |
             smoke-evidence
             candidate/desktop/package-lock.json
+            release-evidence
+            packaged-smoke-evidence
           if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-windows-release-archive
+          path: candidate/desktop/out/make/**/*.zip
+          if-no-files-found: warn
+          retention-days: 7
