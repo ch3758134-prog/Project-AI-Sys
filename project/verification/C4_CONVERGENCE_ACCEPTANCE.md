@@ -1,5 +1,9 @@
 # C4 集中候选验收
 
+
+## 第35–37轮实际证据（当前，不触发验收）
+第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。
+
 ## 第31–34轮共因修复证据（当前，不触发验收）
 - 第31轮 共享入口发现与原登记修正：[3bf10d18](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3bf10d18a11485c1b3f4cd93ec0fd39d56bae030) / [CI 49753562654](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753562654)，核对状态 success，358/358，失败0。
 - 第32轮 确切历史核对与旧数据保护：[9062fec9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/9062fec91cc4677a98cbd02010c2f103a4b79172) / [CI 49753918363](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753918363)，核对状态 Build isolated Windows release archive。
