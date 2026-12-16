@@ -69,3 +69,13 @@ test('object discussion retains exact evidence and does not require a work item'
  const local=objectDiscussionText({project:'本地项目',title:'local.c',local:true,references:Array.from({length:10},(_,i)=>({title:'参考'+i,url:url+'#L'+(i+1)}))});
  assert.match(local,/不一定能访问原件/);assert.match(local,/参考7/);assert.doesNotMatch(local,/参考8/);assert.doesNotMatch(local,/已定位版本/);
 });
+
+test('general shared project recovery is a concise index; focused work retains the actual full contract',()=>{
+ let j=setup(true);
+ for(let i=0;i<12;i++){const id='more-'+i;j=act(j,{kind:'work',title:'额外工作'+i,goalId:'g',requirements:'实际工作说明'.repeat(240),expected:'成果',completion:'真实检查',dependsOn:[]},'manager','MGR',id);j=act(j,{kind:'assign',id,responsible:'MGR',boundary:'具体实施限制',start:true},'manager','MGR');}
+ const c={project:'项目',entry:'管理入口',knowledgeEntry:'知识入口',observedSha:'a'.repeat(40),observation:'available' as const,role:'MGR',manager:true};
+ const full=recoveryText(replay(j),c),brief=recoveryText(replay(j),{...c,compact:true});
+ assert.ok(brief.length<full.length/3);assert.match(brief,/知识入口/);assert.match(brief,/最近观测资料提交/);assert.match(brief,/额外工作11/);assert.match(brief,/完整要求、授权、依赖/);assert.match(brief,/禁止扩大授权/);
+ const focused=recoveryText(replay(j),{...c,compact:true,workId:'more-0'});
+ assert.match(focused,/具体实施限制/);assert.match(focused,/实际工作说明/);
+});

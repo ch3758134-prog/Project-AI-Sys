@@ -59,12 +59,13 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  return {view,domains,unassigned,changed,unknown,label};
 }
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
-export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string):string{
+export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
  const view=picture.view?.value;
  if(!view&&!picture.domains.length)return '';
  const chosen=picture.domains.filter(d=>manager||d.works.some(w=>w.id===workId||w.responsible===role));
+ const concise=compact&&!workId;
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
- return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.sources.slice(0,10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+ return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:100).map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding,concise?500:1500):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 }
 
 /** 已经进入现有工作路径的建议不再作为独立待办；原件仍保留。 */

@@ -26,7 +26,7 @@ test('historical view cannot be promoted to current and missing branch is not tr
 });
 test('new work observation adds evidence without replacing historical understanding',()=>{
  const {data,state}=fixture();state.works[0].progress={id:'obs',at:'2026-12-07T03:00:00Z',actor:'FW',finding:'完成新的研究',gap:'待复核',next:'验证'};
- let r=projectPicture(p,data,state);assert.equal(r.domains[0].latest?.id,'w');assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.match(pictureContext(r,'FW',false),/完成新的研究/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);assert.match(pictureContext(r,'MGR',true),/历史研究/);
+ let r=projectPicture(p,data,state);assert.equal(r.domains[0].latest?.id,'w');assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.match(pictureContext(r,'FW',false),/完成新的研究/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);assert.match(pictureContext(r,'MGR',true),/历史研究/);assert.match(pictureContext(r,'MGR',true,undefined,true),/其余原件、完整认识/);assert.match(pictureContext(r,'MGR',true,undefined,true),/历史研究/);
  state.works[0].progress!.at='2026-12-06T03:00:00Z';r=projectPicture(p,data,state);assert.equal(r.domains[0].latest,undefined);
 });
 test('cross-project sources are rejected and unlinked work is not guessed from names',()=>{
