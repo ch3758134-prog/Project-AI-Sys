@@ -1,5 +1,9 @@
 # C4 集中候选验收
 
+## 当前单主线说明（2026-12-16 UTC，优先于历史交接）
+负责人明确要求唯一 main。已将原研发与验证历史集中到 main，来源一致；原已验证候选 `6c7d0b2dd8e46825eb8010d09dd869115335f5be` 的 Desktop 文件树不变。已经运行的本机隔离候选不因项目资料来源调整而重新编译。既有项目使用 main 和 project/INDEX.md 读取并同步，不创建重复项目；如旧索引路径或网络访问不一致先核对，不覆盖原 profile。以后实际研发与验证采用 main 的确切提交，隔离 CI 不需分支。独立验证证据仍属于实际受测 SHA；新来源实测和真实授权共享仍待核对，正式接受及发行不自动发生。
+
+
 ## 2026-12-16 UTC — 当前交付入口（优先于下方历史记录）
 受测候选 `21bf89d62aa204289c3ed2415696f9c90a4c901a`，desktop tree `ddbe2c1e37f36a882939c6549babcbbc3e1b8e66`。独立 Windows run [49708713182](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182) / job 153123637433：受控 lock 与 manifest 校验、npm ci、完整构建、308/308 自动化测试（0 fail、0 skipped）、源码启动 66/66、Windows x64 ZIP 打包、打包 EXE 同一套66/66，合计132次实际操作检查，两个 summary.json 均 passed=true、exceptions=[]。已下载并读取[实际证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16958612808)的两个 summary.json、两个审计 JSON、manifest 与 lock，并检查部分运行截图（共40张文件）；生产及全部依赖 audit 均0。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`；manifest SHA-256 `ac4ee71c7818a8ca368c6225884b52d11ff1bf92aa31df765cef8c2e78c38508`。实际[Windows ZIP 制品](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16959321379)（Actions 临时产物，不是正式发布）内层ZIP SHA-256 `42258b31b45b6a9df703fa575df77708cc1843d13c7c66682c03201aed4a97f7`。新增7项检查覆盖宽屏笔记并排、正文输入、窄屏浮窗保留草稿、恢复宽屏标题正文、拒绝放弃保留、确认放弃回原件、不产生记录。运行截图10-goals显示真实GitHub请求HTTP403，软件保留上次记录、暂不可写；不据此声称共享在线成功。运行使用独立数据、仓库、虚拟窗口尺寸；不等同真实用户DPI、原profile升级、正式身份/授权或全量人工验收。
 

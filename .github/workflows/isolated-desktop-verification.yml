@@ -1,0 +1,112 @@
+name: Main desktop verification
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/isolated-desktop-verification.yml"
+      - ".github/verification/**"
+permissions:
+  contents: read
+  actions: read
+jobs:
+  runtime:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: candidate/desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+          sparse-checkout: .github/verification
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+      - name: Verify exact checked-out commit and tracked lock
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne '${{ github.sha }}') { throw 'Candidate mismatch' }
+          git ls-files --error-unmatch package.json package-lock.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- package.json package-lock.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash package.json,package-lock.json -Algorithm SHA256 | Format-List
+      - name: Clean install from controlled lock
+        run: npm ci --no-audit --no-fund
+      - name: Verify Electron runtime installation
+        shell: pwsh
+        run: |
+          Remove-Item Env:ELECTRON_SKIP_BINARY_DOWNLOAD -ErrorAction SilentlyContinue
+          npm rebuild electron --ignore-scripts=false --foreground-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const fs=require('node:fs');const exe=require('electron');console.log(exe);if(typeof exe!=='string'||!fs.existsSync(exe))process.exit(1);"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build exact candidate
+        id: build
+        run: npm run build
+      - name: Full tests
+        if: success() || failure()
+        run: npm test
+      - name: Launch real desktop and exercise actual Git workflow
+        run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence ${{ github.sha }}
+      - name: Audit actual resolved dependencies
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ../../release-evidence | Out-Null
+          cmd /d /c "npm audit --omit=dev --json > ..\..\release-evidence\audit-production.json"
+          $prod=$LASTEXITCODE
+          cmd /d /c "npm audit --json > ..\..\release-evidence\audit-all.json"
+          $all=$LASTEXITCODE
+          Write-Output "AUDIT_EXIT prod=$prod all=$all"
+          foreach ($f in @('audit-production.json','audit-all.json')) {
+            try {
+              $j=Get-Content "../../release-evidence/$f" -Raw | ConvertFrom-Json
+              Write-Output "$f : $($j.metadata.vulnerabilities | ConvertTo-Json -Compress)"
+              if ($j.error) { Write-Output ($j.error | ConvertTo-Json -Compress) }
+            } catch { Write-Output "$f audit JSON not available" }
+          }
+          exit 0
+      - name: Build isolated Windows release archive
+        if: steps.build.outcome == 'success'
+        timeout-minutes: 10
+        run: npx --no-install electron-forge make --platform=win32 --arch=x64
+      - name: Check actual release archive
+        if: steps.build.outcome == 'success' && success()
+        shell: pwsh
+        run: |
+          $zip=Get-ChildItem out/make -Recurse -File -Filter *.zip
+          if (!$zip) { throw 'No release archive' }
+          $zip | ForEach-Object { Get-FileHash $_.FullName -Algorithm SHA256 | Format-List; Write-Output $_.FullName }
+          $exe=Get-ChildItem out -Recurse -File -Filter 'Project-AI-Sys.exe' | Select-Object -First 1
+          if (!$exe) { throw 'Packaged executable not found' }
+          node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../packaged-smoke-evidence ${{ github.sha }} "$($exe.FullName)"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-runtime-evidence
+          path: |
+            smoke-evidence
+            candidate/desktop/package-lock.json
+            candidate/desktop/package.json
+            release-evidence
+            packaged-smoke-evidence
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-windows-release-archive
+          path: candidate/desktop/out/make/**/*.zip
+          if-no-files-found: warn
+          retention-days: 14

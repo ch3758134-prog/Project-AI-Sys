@@ -9,14 +9,14 @@
   "basis": [
     {
       "ref": "main",
-      "sha": "6c7d0b2dd8e46825eb8010d09dd869115335f5be"
+      "sha": "a6b5923fbb06675e630fa495bef17ec407fed4c3"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6c7d0b2dd8e46825eb8010d09dd869115335f5be/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -31,7 +31,7 @@
     {
       "id": "entry",
       "title": "体系研发与实际实施入口",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/AGENTS.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/AGENTS.md"
     },
     {
       "id": "governance",
@@ -66,12 +66,12 @@
     {
       "id": "verify",
       "title": "C4 实际活动、空间及恢复验收要求",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6c7d0b2dd8e46825eb8010d09dd869115335f5be/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     },
     {
       "id": "management",
       "title": "正式管理记录及方案 B 决定",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a3e5f347a91550552a504a506b5d80c9f6982191/project/PROJECT_MANAGEMENT.json"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/project/PROJECT_MANAGEMENT.json"
     },
     {
       "id": "outputs-code",

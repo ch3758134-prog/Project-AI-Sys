@@ -1,0 +1,301 @@
+// Isolated runtime verification, never uses a real operator profile or publishes to GitHub.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import net from 'node:net';
+import {spawn,execFileSync} from 'node:child_process';
+import {once} from 'node:events';
+import {createRequire} from 'node:module';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expected=process.argv[4];
+const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
+if(git('rev-parse','HEAD')!==expected)throw Error('Wrong candidate checkout');
+await fs.mkdir(out,{recursive:true});
+const profile=await fs.mkdtemp(path.join(os.tmpdir(),'pais-runtime-'));
+await fs.mkdir(path.join(profile,'workspace'));
+const repo='ch3758134-prog/Project-AI-Sys';
+const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
+const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
+const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
+researchGit('init','-b','main');researchGit('config','user.name','Isolated verification');researchGit('config','user.email','verification@example.invalid');
+await fs.copyFile(path.join(root,'project','design','GIT_FIRST_PRODUCT_DECISIONS.md'),path.join(researchRoot,'研究文稿.md'));
+// Small format fixtures are generated solely for the isolated reader test.
+const csvRows=git('log','-6','--format=%h,%ad','--date=short');
+await fs.writeFile(path.join(researchRoot,'版本记录.csv'),'Commit,Date\n'+csvRows+'\n');
+const pdfText=['BT /F1 18 Tf 40 740 Td (Project workbench - isolated reader check) Tj ET','BT /F1 16 Tf 40 740 Td (Second page - panel resizing check) Tj ET'];
+const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',...pdfText.map(t=>'<< /Length '+Buffer.byteLength(t)+' >>\nstream\n'+t+'\nendstream')];
+let pdf='%PDF-1.4\n',offsets=[0];for(let i=0;i<objs.length;i++){offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}const xref=Buffer.byteLength(pdf);pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+await fs.writeFile(path.join(researchRoot,'阅读验证.pdf'),pdf);
+researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf');researchGit('commit','-m','Import actual design text and isolated format fixtures');
+const researchHead=researchGit('rev-parse','HEAD');
+const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
+await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research]));
+// The software project uses its actual checked-in management journal; the disposable research
+// project uses explicit test records referencing the real manuscript copied above.
+const shared=JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_MANAGEMENT.json'),'utf8'));
+if(shared.source?.repo!==repo||shared.source?.ref!==project.managementRef)throw Error('Actual self-management source does not match main');
+const {parseProjectView}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-view.ts')).href);
+const {parseStructure}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-structure.ts')).href);
+const ownView=parseProjectView(JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_VIEW.json'),'utf8')),project);
+const ownStructure=parseStructure(JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_STRUCTURE.json'),'utf8')),repo,project.managementRef);
+if(!ownView.topics.length||!ownView.outputs?.length||!ownStructure.nodes.length)throw Error('Actual self-project content missing');
+console.log('PASS actual main project sources agree: '+ownView.topics.length+' topics, '+ownView.outputs.length+' outputs, '+shared.entries.length+' events');
+
+await fs.writeFile(path.join(profile,'workspace','runtime.management.json'),JSON.stringify({state:'available',journal:shared,token:git('rev-parse','HEAD:project/PROJECT_MANAGEMENT.json'),observedAt:new Date().toISOString()}));
+const loadShared=name=>import(pathToFileURL(path.join(root,'desktop','src','shared',name+'.ts')).href);
+const {startLocalJournal,appendLocalCompound}=await loadShared('local-batch'),{append,replay}=await loadShared('management');
+let eventId=0;const at=new Date().toISOString(),event=command=>({id:'layout-fixture-'+(++eventId),at,actor:{name:'隔离测试负责人',role:'owner'},command});
+let journal=startLocalJournal(research,{definition:{kind:'define',purpose:'验证真实研究文稿的管理与阅读',scope:'仅隔离研究目录',success:'能够阅读并比较原件',owner:'隔离测试负责人',constraints:'不写入业务仓库'},goal:{kind:'goal',title:'研究文稿整理',expected:'真实文稿',conditions:['阅读原件并检查版本'],dependsOn:[]}},event);
+const e=event({kind:'work',title:'整理实际研究文稿',goalId:replay(journal).goals[0].id,requirements:'阅读实际设计原文',expected:'研究文稿原件',completion:'确认文稿内容可读',dependsOn:[]});
+journal=appendLocalCompound(journal,journal.entries.length,e,'start',event);
+journal=append(journal,journal.entries.length,event({kind:'transition',id:e.id,action:'submit',note:'隔离验证提交原件，不代表正式接受',reference:'研究文稿.md',version:researchHead}));
+journal=append(journal,journal.entries.length,event({kind:'decision',title:'研究稿件的待核对问题',note:'隔离测试记录，不是业务决定'}));
+await fs.writeFile(path.join(profile,'workspace','research.management.json'),JSON.stringify({state:'available',journal,token:journal.entries.at(-1).id,observedAt:at}));
+const text=await fs.readFile(path.join(researchRoot,'研究文稿.md'),'utf8');
+const source={id:'manuscript',kind:'knowledge',title:'实际研究文稿',body:text,status:'已记录',areaId:'',milestoneId:'',links:[],version:researchHead,next:'',updated:at};
+const value={schema:'project-ai-sys/project-view/1',project:research.name,repo:'',managementRef:'',asOf:at,goal:'验证研究稿件的阅读与版本管理',summary:'仅供隔离验证，来源为实际仓库文稿。',basis:[],sources:[{id:'manuscript',title:source.title,itemId:source.id}],topics:[],actions:[],changes:[],outputs:[{id:'draft',title:'研究文稿',description:'实际文稿原件',sources:['manuscript']},{id:'reference',title:'设计依据',description:'同一实际原件的第二个登记用途',sources:['manuscript']}]};
+await fs.writeFile(path.join(profile,'workspace','research.workspace.json'),JSON.stringify({schema:1,projectId:research.id,description:'隔离研究验证',archived:false,items:[source],projectView:{value,origin:'local'}}));
+const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(resolve=>listener.close(resolve));
+const desktop=path.join(root,'desktop');
+const packagedExe=process.argv[5]?path.resolve(process.argv[5]):undefined;
+const electronPath=packagedExe||createRequire(path.join(desktop,'package.json'))('electron');
+if(typeof electronPath!=='string'||!(await fs.stat(electronPath)).isFile())throw Error('Electron runtime unavailable: '+electronPath);
+const child=spawn(electronPath,[...(packagedExe?[]:['.']),'--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
+let launchError;child.on('error',e=>{launchError=e;});
+const log=await fs.open(path.join(out,'electron.log'),'w');
+for(const stream of [child.stdout,child.stderr])stream.on('data',b=>{void log.write(b).catch(()=>{});});
+const checks=[],exceptions=[];let socket;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(label,run,ms=60000){
+ const deadline=Date.now()+ms;let error;
+ while(Date.now()<deadline){if(launchError)throw launchError;if(child.exitCode!==null)throw Error('Electron exited '+child.exitCode+' during '+label);try{const v=await run();if(v)return v;}catch(e){error=e;}await delay(350);}
+ throw Error(label+' timeout '+(error||''));
+}
+try{
+ const target=await until('desktop debug target',async()=>{
+  const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)}),rows=await r.json();
+  return rows.find(t=>t.type==='page'&&String(t.url).startsWith('pais://workbench/'));
+ });
+ const wsUrl=new URL(target.webSocketDebuggerUrl);
+ socket=new WebSocket('ws://127.0.0.1:'+port+wsUrl.pathname);
+ await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',()=>reject(Error('CDP connection failed')),{once:true});setTimeout(()=>reject(Error('CDP open timeout')),10000).unref();});
+ let seq=0;const pending=new Map();
+ socket.addEventListener('message',e=>{const m=JSON.parse(String(e.data));if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);clearTimeout(p.timer);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')exceptions.push(m.params.exceptionDetails?.exception?.description||m.params.exceptionDetails?.text||'exception');});
+ function call(method,params={}){return new Promise((resolve,reject)=>{const id=++seq,timer=setTimeout(()=>{pending.delete(id);reject(Error(method+' timeout'));},20000);pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,params}));});}
+ await call('Runtime.enable');await call('Page.enable');
+ async function evaluate(expression){const v=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.exception?.description||v.exceptionDetails.text);return v.result.value;}
+ const helper="const visible=e=>!!e&&e.getClientRects().length>0&&!e.disabled;const byText=(selector,label)=>Array.from(document.querySelectorAll(selector)).find(e=>visible(e)&&e.textContent.trim()===label);";
+ async function act(label,selector='button'){await until('button '+label,()=>evaluate('(()=>{'+helper+'const e=byText('+JSON.stringify(selector)+','+JSON.stringify(label)+');if(!e)return false;e.click();return true;})()'));}
+ async function check(label,expr){await until(label,()=>evaluate(expr));checks.push(label);console.log('PASS '+label);}
+ async function capture(name){await delay(300);const r=await call('Page.captureScreenshot',{format:'png',fromSurface:true});await fs.writeFile(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
+ async function input(selector,value){await until('input '+selector,()=>evaluate('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||!e.getClientRects().length)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));}
+ await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));
+ await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
+ await check('desktop starts maximized in available screen','outerWidth>=screen.availWidth-18&&outerHeight>=screen.availHeight-18');
+ await act('Git','.sidebar-modes button');
+ await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
+ const reviewHead=git('log','-1','--format=%H','--','desktop/src/renderer/RepositoryWorkspace.tsx');
+ await until('select last actual source change',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".repo-history-main .repo-list>button")].find(e=>e.title.endsWith('+JSON.stringify(reviewHead)+'));if(!e)return false;e.click();return true;})()'));
+ await check('selected actual source change','document.querySelector(".repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
+ await until('choose modified repository UI source',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".repo-diff-files button")).find(e=>e.title==="desktop/src/renderer/RepositoryWorkspace.tsx");if(!e)return false;e.click();return true;})()'));
+ await check('unified patch rows are rendered vertically with real line numbers','(()=>{const r=[...document.querySelectorAll(".repo-patch .git-patch-row")];return r.length>5&&r[1].getBoundingClientRect().top>r[0].getBoundingClientRect().top&&r.some(e=>e.classList.contains("repo-hunk"))&&r.some(e=>e.querySelector(".git-patch-gutter")?.textContent.trim());})()');
+ const before=await evaluate('JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])');
+ if(!before.includes(reviewHead))throw Error('Selected history revision is not the candidate');
+ await check('Git toolbar fits available width','(()=>{const e=document.querySelector(".repo-main-toolbar");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await check('changed file names show their basename','!!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong")?.textContent&&!document.querySelector(".repo-diff-files button.chosen .repo-file-name strong").textContent.includes("/")');
+ await capture('01-git-review');
+ await act('本版本原件','.repo-patch button');
+ await check('actual committed source reader opens','!!Array.from(document.querySelectorAll(".asset-reader,.monaco-editor")).find(e=>e.getClientRects().length>0)');
+ await check('exact revision reader has visible contents','!!Array.from(document.querySelectorAll(".monaco-editor,.reader-content,.asset-reader .reader")).find(e=>e.getClientRects().length>0)&&!Array.from(document.querySelectorAll(".asset-read-notice")).some(e=>e.getClientRects().length>0&&e.innerText.includes("无法读取原件"))');
+ await check('fixed source directory appears in explorer','!!document.querySelector(".resource-breadcrumb")&&document.querySelector(".resource-breadcrumb").innerText.includes("desktop/src/renderer")&&Array.from(document.querySelectorAll(".explorer-tree button")).some(e=>e.getClientRects().length&&e.textContent.includes("RepositoryWorkspace.tsx"))');
+ await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
+ await capture('02-fixed-source');
+ const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=仓库及版本]")?.value');
+ if(!firstVersion?.endsWith(reviewHead))throw Error('Current source tree identity mismatch');
+ await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
+ await check('return preserves commit and selected file','!!document.querySelector(".repo-history-layout")?.getClientRects().length&&JSON.stringify([document.querySelector(".repo-selected-commit small")?.title,document.querySelector(".repo-diff-files button.chosen")?.title])==='+JSON.stringify(before));
+ await act('父 / 基准原件','.repo-patch button');
+ const parent=git('rev-parse',reviewHead+'^');
+ await check('parent source uses exact parent tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(parent)+')');
+ await check('parent source file is selected in tree','!!document.querySelector(".workspace-shell[data-active=true] .explorer-tree button.selected-file")');
+ await until('switch to other fixed reading tab',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .v6-tabs>div:not(.active)>button:first-child");if(!e||!e.getClientRects().length)return false;e.click();return true;})()'));
+ await check('switching fixed tabs restores exact source tree','document.querySelector(".workspace-shell[data-active=true] select[aria-label=\\"仓库及版本\\"]")?.value.endsWith('+JSON.stringify(reviewHead)+')');
+ await act('项目管理','.sidebar-modes button');
+ await act('主要产出','.v6-sidebar button');
+ await act('产出维护','.output-maintenance summary');
+ await act('＋ 登记产出','.output-maintenance button');
+ await check('ordinary Git project can start output registration','!!document.querySelector(".output-edit-modal")');
+ await input('.output-edit-modal label input[required]','候选软件');
+ await act('＋ 从仓库选择原件');
+ await until('choose local Git version',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".output-pick-panel select")).find(s=>Array.from(s.options).some(o=>o.value==="candidate"));if(!e)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,"candidate");e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()'));
+ await check('actual local Git directory at exact SHA','document.querySelector(".output-pick-panel")?.innerText.includes("'+expected.slice(0,12)+'")');
+ await input('.output-pick-panel input[placeholder="搜索文件或目录"]','desktop/src/shared/output-edit.ts');
+ await act('desktop/src/shared/output-edit.ts','.output-source-picker button');
+ await check('selected real output source is pinned and submit is available without publishing','Array.from(document.querySelectorAll(".output-new-source input")).some(e=>e.value.includes("'+expected+'/desktop/src/shared/output-edit.ts"))&&Array.from(document.querySelectorAll(".output-edit-modal button")).some(e=>!e.disabled&&e.textContent.trim()==="提交到 GitHub")');
+ await check('output footer remains fully visible','(()=>{const r=document.querySelector(".output-edit-footer").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;})()');
+ await capture('03-output-registration');
+ // Respond only to the explicit discard confirmation in this disposable profile.
+ const discard=event=>{const m=JSON.parse(String(event.data));if(m.method==='Page.javascriptDialogOpening'&&m.params.type==='confirm'&&m.params.message==='放弃尚未保存的产出编辑？')void call('Page.handleJavaScriptDialog',{accept:true});};
+ socket.addEventListener('message',discard);
+ await act('取消','.output-edit-modal button');
+ socket.removeEventListener('message',discard);
+ await check('cancel returns without output mutation','!document.querySelector(".output-edit-modal")');
+ await act('Git','.sidebar-modes button');
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await check('large viewport Git layout has no toolbar overflow','(()=>{const e=document.querySelector(".repo-main-toolbar");return innerWidth===1440&&!!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await capture('04-git-wide');
+ await call('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+ await check('medium viewport Git layout has no toolbar overflow','(()=>{const e=document.querySelector(".repo-main-toolbar");return innerWidth===1280&&!!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await capture('05-git-medium');
+ await call('Emulation.clearDeviceMetricsOverride');
+ async function selectProject(id){await until('switch '+id,()=>evaluate('(()=>{const e=document.querySelector("select[aria-label=\\"切换项目\\"]");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,'+JSON.stringify(id)+');e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()'));}
+ await selectProject('research');
+ await check('separate research project opens','document.querySelector(".workspace-shell[data-active=true] .v6-side-head")?.textContent.includes("独立研究项目验证")');
+ await act('Git','.workspace-shell[data-active=true] .sidebar-modes button');
+ await check('research repository shows its own real commit','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(researchHead));
+ await act('文件','.workspace-shell[data-active=true] .sidebar-modes button');
+ await until('open actual research markdown',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] button.tree-row[title=\\"研究文稿.md\\"]");if(!e||e.disabled)return false;e.click();return true;})()'));
+ await check('research file opens without engineering-specific requirements','!!Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .asset-reader,.workspace-shell[data-active=true] .monaco-editor,.workspace-shell[data-active=true] .reader")).find(e=>e.getClientRects().length>0)');
+ await capture('06-research-project');
+ await selectProject('runtime');
+ await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
+ if(researchGit('status','--porcelain'))throw Error('Research fixture worktree changed');checks.push('research Git worktree unchanged');console.log('PASS research Git worktree unchanged');
+
+
+ await selectProject('research');
+ await fs.appendFile(path.join(researchRoot,'研究文稿.md'),'\n\n## 独立验证新增段落\n\n版本对比验证。\n');
+ await fs.writeFile(path.join(researchRoot,'证据 [1].md'),'# 实际证据\n');
+ const nested=path.join(researchRoot,'.git-sync-temp');await fs.mkdir(nested);
+ const ng=(...args)=>execFileSync('git',args,{cwd:nested,encoding:'utf8',windowsHide:true}).trim();
+ ng('init','-b','main');ng('config','user.name','Isolated verification');ng('config','user.email','verify@example.invalid');
+ await fs.writeFile(path.join(nested,'note.md'),'nested');ng('add','--','note.md');ng('commit','-m','Independent nested repo');
+ await act('Git','.workspace-shell[data-active=true] .sidebar-modes button');
+ await act('刷新','.workspace-shell[data-active=true] .repo-main-toolbar button');
+ await act('工作区与暂存','.workspace-shell[data-active=true] .repo-workspace button');
+ await check('working layout uses one list and one review surface','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-working-layout");return !!e&&!e.querySelector(".repo-refs")&&!e.querySelector(".repo-diff-files")&&e.querySelectorAll(".repo-change-row").length===3;})()');
+ await check('new file automatically previews without leaving Git','document.querySelector(".workspace-shell[data-active=true] .repo-working-layout .git-patch-lines")?.textContent.includes("实际证据")||document.querySelector(".workspace-shell[data-active=true] .repo-working-layout .git-patch-lines")?.textContent.includes("独立验证新增段落")');
+ async function chooseChange(name){await until('select '+name,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row>button")].find(e=>e.title==='+JSON.stringify(name)+');if(!e)return false;e.click();return true;})()'));}
+ await chooseChange('.git-sync-temp/');
+ await check('nested directory explains itself instead of invalid path error','document.querySelector(".workspace-shell[data-active=true] .repo-empty-detail")?.textContent.includes("不会随普通文件批量暂存")&&!document.querySelector(".workspace-shell[data-active=true] .repo-error")');
+ await check('nested directory has no stage action','(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .repo-change-row")].find(e=>e.querySelector("button")?.title===".git-sync-temp/");return !!e&&!e.querySelector(".repo-change-actions");})()');
+ await chooseChange('证据 [1].md');
+ await check('untracked text shown inline with full review width','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-working-layout"),p=e?.querySelector(".repo-patch");return !!p&&p.textContent.includes("实际证据")&&p.clientWidth>e.clientWidth*.55;})()');
+ await capture('07-working-tree');
+ await act('版本比较','.workspace-shell[data-active=true] .repo-workspace button');
+ await check('comparison settings do not occupy a permanent sidebar','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .repo-compare-layout");return !!e&&!e.querySelector(".repo-refs")&&e.querySelector(".repo-detail").clientWidth>=e.clientWidth-2;})()');
+ await capture('08-version-compare');
+ if(researchGit('diff','--cached','--name-only'))throw Error('Unexpected index modification');
+
+ await selectProject('runtime');
+ await act('项目管理','.workspace-shell[data-active=true] .sidebar-modes button');
+ await until('collapse project navigation',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] button[title=收起导航]");if(!e)return false;e.click();return true;})()'));
+ await check('collapsed navigation keeps workspaces reachable','!!document.querySelector(".workspace-shell[data-active=true] select[aria-label=切换工作区]")&&!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
+ await act('☰','.workspace-shell[data-active=true] .v6-top button');
+ await check('navigation can be restored','!!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
+ await capture('09-global-navigation');
+
+ const active='.workspace-shell[data-active=true] ';
+ async function navigation(label){if(['目标与计划','工作','研发组织','成果与决定'].includes(label))await evaluate('(()=>{const d=[...document.querySelectorAll(".workspace-shell[data-active=true] .v6-sidebar details")].find(x=>x.querySelector("summary")?.textContent==="研发推进与管理");if(d)d.open=true;return true;})()');await act(label,active+'.v6-sidebar button');}
+ async function adjust(label,key='ArrowRight'){await until('resize '+label,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!e)return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}));return true;})()'));}
+ async function paneWidth(label){return evaluate('Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+')?.getAttribute("aria-valuenow"))');}
+ await navigation('目标与计划');
+ await check('actual project management goals and conditions render','document.querySelector(".workspace-shell[data-active=true] .plan-target-list")?.children.length>=2&&!!document.querySelector(".workspace-shell[data-active=true] .plan-target-detail .m2-condition")');
+ const goalWidth=await paneWidth('调整目标列表宽度');
+ await adjust('调整目标列表宽度','ArrowLeft');
+ await check('goal pane can be resized independently','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))<'+goalWidth);
+ const remembered=await paneWidth('调整目标列表宽度');
+ await check('goal list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .plan-target-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await capture('10-goals');
+ await navigation('工作');
+ await check('actual work list has selected work detail','document.querySelector(".workspace-shell[data-active=true] .work-queue-list")?.querySelectorAll(".v6-line").length>0&&!!document.querySelector(".workspace-shell[data-active=true] .work-queue-detail .work-detail")');
+ await check('work list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .work-queue-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
+ await check('management controls are not duplicated in the page header','!document.querySelector(".workspace-shell[data-active=true] .m2-page>.v6-heading .v6-links button")&&!!document.querySelector(".workspace-shell[data-active=true] .v6-side-foot button")');
+ await capture('11-work');
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+ await check('wide work queue keeps a bounded list and large detail','(()=>{const p=document.querySelector(".workspace-shell[data-active=true] .work-queue-layout"),l=p?.querySelector(".work-queue-list"),d=p?.querySelector(".work-queue-detail");return !!l&&!!d&&l.clientWidth<=480&&d.clientWidth>p.clientWidth*.5;})()');
+ await capture('11-work-wide');
+ await call('Emulation.clearDeviceMetricsOverride');
+ await navigation('目标与计划');
+ await check('goal pane remembers width after leaving scene','Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整目标列表宽度")?.getAttribute("aria-valuenow"))==='+remembered);
+ await navigation('研发组织');
+ await check('actual observed role displayed with isolated detail','!!document.querySelector(".workspace-shell[data-active=true] .organization-index .chosen")&&!!document.querySelector(".workspace-shell[data-active=true] .organization-detail .chat-role")');
+ await capture('12-organization');
+ await selectProject('research');
+ await act('项目管理',active+'.sidebar-modes button');
+ await navigation('成果与决定');
+ await check('submitted research version appears with details','document.querySelector(".workspace-shell[data-active=true] .result-detail")?.textContent.includes("整理实际研究文稿")');
+ await act('记录此版本验证',active+'.result-detail button');
+ await check('validation draft preserves declared version but leaves actual tested version empty','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .record-editor");return !!e&&e.querySelector(".record-body-input")?.value.includes("申报候选版本：'+researchHead+'")&&e.querySelector("input[placeholder=\\"与验证或交付的实际版本一致\\"]")?.value===""&&[...e.querySelectorAll("select")].some(s=>s.value==="未执行");})()');
+ await until('select actual local project for observation',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .validation-observation select");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,"documents");e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()'));
+ await act('追加本地版本观测',active+'.validation-observation button');
+ await check('dirty observed checkout is reported separately from actual tested version','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .record-editor");const body=e?.querySelector(".record-body-input")?.value||"";return body.includes("本地观测 HEAD：'+researchHead+'")&&body.includes("存在未提交修改")&&e.querySelector("input[placeholder=\\"与验证或交付的实际版本一致\\"]")?.value==="";})()');
+ await capture('18-validation-observation');
+ await act('保存',active+'.record-editor .editor-footer button');
+ await check('validation editor closes after save','!document.querySelector(".workspace-shell[data-active=true] .record-editor")');
+ await until('actual validation and original work relationship persisted',async()=>{const data=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.workspace.json'),'utf8'));const record=data.items.find(i=>i.kind==='validation'&&i.body.includes('本地观测 HEAD：'+researchHead));return !!record&&record.status==='未执行'&&record.version===''&&data.workLinks?.some(l=>l.workId===e.id&&l.route==='item:'+record.id);});
+ checks.push('actual unexecuted validation and work link persisted');console.log('PASS actual unexecuted validation and work link persisted');
+ await until('select decisions',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .results-toolbar button")].find(x=>x.textContent.startsWith("问题与决定"));if(!e)return false;e.click();return true;})()'));
+ await check('actual pending decision has focused detail','document.querySelector(".workspace-shell[data-active=true] .result-detail")?.textContent.includes("研究稿件的待核对问题")');
+ await capture('13-result-decision');
+ await navigation('主要产出');
+ await check('registered research outputs have adjustable list and detail','document.querySelector(".workspace-shell[data-active=true] .output-index")?.querySelectorAll(".output-index-row").length===2&&!!document.querySelector(".workspace-shell[data-active=true] .output-detail .output-asset")');
+ await until('select second actual output',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .output-index-row")].find(x=>x.textContent.includes("设计依据"));if(!e)return false;e.click();return true;})()'));
+ await check('selecting an output changes actual detail','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"');
+ await capture('14-output');
+
+
+ await until('open layout menu',()=>evaluate('(()=>{const e=document.querySelector(".app-layout-menu summary");if(!e)return false;e.click();return true;})()'));
+ await act('标准布局','.app-layout-menu button');
+ await check('density changes without changing project selection','document.querySelector(".app")?.dataset.density==="standard"&&document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"');
+ await act('紧凑布局','.app-layout-menu button');
+ await check('compact density can be restored','document.querySelector(".app")?.dataset.density==="compact"');
+ await adjust('调整产出列表宽度','ArrowRight');
+ const customized=await paneWidth('调整产出列表宽度');
+ await act('恢复当前项目及阅读面板尺寸','.app-layout-menu button');
+ await check('reset restores pane dimensions without closing selected output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="设计依据"&&Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==="调整产出列表宽度")?.getAttribute("aria-valuenow"))<'+customized);
+ await capture('15-layout-settings');
+
+ await act('文件',active+'.sidebar-modes button');
+ async function openFile(name){await until('open '+name,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] button.tree-row")].find(x=>x.title==='+JSON.stringify(name)+');if(!e||e.disabled)return false;e.click();return true;})()'));}
+ await openFile('版本记录.csv');
+ await check('real Git-derived CSV appears as a table','document.querySelector(".workspace-shell[data-active=true] .csv-scroll table tbody")?.children.length>=2');
+ await capture('16-csv');
+ await openFile('阅读验证.pdf');
+ await check('PDF renders actual page canvas','!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ await act('目录',active+'.pdf-reader button');
+ await act('本页文字',active+'.pdf-reader button');
+ await check('PDF both auxiliary panels preserve center page space','(()=>{const p=document.querySelector(".workspace-shell[data-active=true] .asset-pdf-body"),c=p?.querySelector(".asset-pdf-scroll");return !!p&&!!c&&!!p.querySelector(".asset-outline")&&!!p.querySelector(".asset-page-text")&&c.clientWidth>=220;})()');
+ await adjust('调整 PDF 文字面板宽度','ArrowRight');
+ await check('PDF extracted actual page text remains available','document.querySelector(".workspace-shell[data-active=true] .asset-page-text pre")?.textContent.includes("isolated reader check")');
+ await capture('17-pdf');
+ // Same real reader and editor across a large and narrow actual viewport; no project mutation.
+ await call('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+ await act('＋ 笔记',active+'.desk-read-actions button');
+ await check('wide reading note docks beside the same original','!!document.querySelector(".workspace-shell[data-active=true] .reading-note-dock .record-editor")&&!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ await input(active+'.record-editor input[required]','隔离窗口草稿验证');
+ const draftText='未保存草稿：宽窄切换与取消确认';
+ await until('write actual note draft',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .record-body-input");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(e,'+JSON.stringify(draftText)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));
+ await check('note draft accepts actual edited text','document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ await call('Emulation.setDeviceMetricsOverride',{width:720,height:720,deviceScaleFactor:1,mobile:false});
+ await check('narrow reader uses overlay without losing actual draft','!!document.querySelector(".workspace-shell[data-active=true] .overlay .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ await capture('19-narrow-reading-draft');
+ await call('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+ await check('return to wide reader keeps same title and body','!!document.querySelector(".workspace-shell[data-active=true] .reading-note-dock .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-editor input[required]")?.value==="隔离窗口草稿验证"&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ const respondDraft=accept=>event=>{const m=JSON.parse(String(event.data));if(m.method==='Page.javascriptDialogOpening'&&m.params.type==='confirm'&&m.params.message==='放弃尚未保存的修改？')void call('Page.handleJavaScriptDialog',{accept});};
+ let answer=respondDraft(false);socket.addEventListener('message',answer);
+ await act('取消',active+'.record-editor .editor-footer button');socket.removeEventListener('message',answer);
+ await check('declining actual discard preserves draft','document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ answer=respondDraft(true);socket.addEventListener('message',answer);
+ await act('取消',active+'.record-editor .editor-footer button');socket.removeEventListener('message',answer);
+ await check('explicit discard returns to original reader','!document.querySelector(".workspace-shell[data-active=true] .record-editor")&&!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ const afterDraft=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.workspace.json'),'utf8'));
+ if(afterDraft.items.some(i=>i.title==='隔离窗口草稿验证'))throw Error('Cancelled draft was persisted');
+ checks.push('cancelled reading draft did not mutate records');console.log('PASS cancelled reading draft did not mutate records');
+ if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
+} catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
+finally{
+ await fs.writeFile(path.join(out,'summary.json'),JSON.stringify({candidate:expected,checks,exceptions,passed:process.exitCode!==1},null,2));
+ socket?.close();
+ try{execFileSync('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true,stdio:'ignore'});}catch{}
+ await log.close();
+}

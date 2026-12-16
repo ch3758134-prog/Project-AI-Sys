@@ -1,4 +1,6 @@
 # V1.0 全范围实施计划（V0.15 起点）
+
+> 2026-12-16 UTC：自身研发及管理来源统一 main。下文旧分支、候选隔离说明为历史依据，不再作为当前分支指令；原产品范围及验收条件不变。
 基线：64c0ab20ec3d74d5b3e2520f78d8a0fa92c7e262；分支 work/1-controlled-orchestration。负责人已要求完整产品收敛，并明确反对围绕每次局部反馈反复发布。本文将已形成的设计落实为工作范围与验收方法，不批准新重大架构、发布或其他项目协议升级。
 ## 1. 有效依据与推进修正
 原始需求 requirements/BASELINE.md R01–R12、十类职责 organization/ROLES.md、B1 desktop/docs/PRODUCT_BUSINESS_DESIGN.md P01–P13、WORKSPACE_REDESIGN.md、C1 WEB_GITHUB_COLLABORATION.md C01–C08、M2 与 V1_RELEASE_ROADMAP.md A01–A14 都继续有效。M2 替代 C1 中旧 Issue 权威方案；内容树及场景视图取 B1/工作空间设计而非机械复制研发分类。正式目标、工作、接受与状态仍由 PROJECT_MANAGEMENT.json 唯一管理。本文是这些正式工作 ID 的详细实施合同，不保存第二份任务状态。旧 S0–S4 保留身份与历史，改为综合关口；新增 W01–W12 是具体可交付工作，允许独立研究、实现，关口之间仍有验收先后。不得把实现依赖误作所有研究必须等待上游验收。既有架构与权威不重造。
