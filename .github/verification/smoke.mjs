@@ -260,6 +260,29 @@ try{
  await adjust('调整 PDF 文字面板宽度','ArrowRight');
  await check('PDF extracted actual page text remains available','document.querySelector(".workspace-shell[data-active=true] .asset-page-text pre")?.textContent.includes("isolated reader check")');
  await capture('17-pdf');
+ // Same real reader and editor across a large and narrow actual viewport; no project mutation.
+ await call('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+ await act('＋ 笔记',active+'.desk-read-actions button');
+ await check('wide reading note docks beside the same original','!!document.querySelector(".workspace-shell[data-active=true] .reading-note-dock .record-editor")&&!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ await input(active+'.record-editor input[required]','隔离窗口草稿验证');
+ const draftText='未保存草稿：宽窄切换与取消确认';
+ await until('write actual note draft',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .record-body-input");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(e,'+JSON.stringify(draftText)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));
+ await check('note draft accepts actual edited text','document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ await call('Emulation.setDeviceMetricsOverride',{width:720,height:720,deviceScaleFactor:1,mobile:false});
+ await check('narrow reader uses overlay without losing actual draft','!!document.querySelector(".workspace-shell[data-active=true] .overlay .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ await capture('19-narrow-reading-draft');
+ await call('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
+ await check('return to wide reader keeps same title and body','!!document.querySelector(".workspace-shell[data-active=true] .reading-note-dock .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-editor input[required]")?.value==="隔离窗口草稿验证"&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ const respondDraft=accept=>event=>{const m=JSON.parse(String(event.data));if(m.method==='Page.javascriptDialogOpening'&&m.params.type==='confirm'&&m.params.message==='放弃尚未保存的修改？')void call('Page.handleJavaScriptDialog',{accept});};
+ let answer=respondDraft(false);socket.addEventListener('message',answer);
+ await act('取消',active+'.record-editor .editor-footer button');socket.removeEventListener('message',answer);
+ await check('declining actual discard preserves draft','document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ answer=respondDraft(true);socket.addEventListener('message',answer);
+ await act('取消',active+'.record-editor .editor-footer button');socket.removeEventListener('message',answer);
+ await check('explicit discard returns to original reader','!document.querySelector(".workspace-shell[data-active=true] .record-editor")&&!!document.querySelector(".workspace-shell[data-active=true] .pdf-sheet canvas")');
+ const afterDraft=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.workspace.json'),'utf8'));
+ if(afterDraft.items.some(i=>i.title==='隔离窗口草稿验证'))throw Error('Cancelled draft was persisted');
+ checks.push('cancelled reading draft did not mutate records');console.log('PASS cancelled reading draft did not mutate records');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
