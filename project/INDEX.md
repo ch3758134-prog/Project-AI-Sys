@@ -1,5 +1,7 @@
 # Project-AI-Sys 自身项目知识入口
 
+**当前实际研发阶段：** [C4 集中验收候选与本机交接](verification/C4_CONVERGENCE_ACCEPTANCE.md)（2026-12-16 UTC）；独立构建、全量回归、运行、安全和打包已通过；原数据与实际协作待负责人集中验收。下方研究与实施记录用于追溯，不表示需要重复实施。
+
 ## 产品再研究与方案 B 实施
 - **当前研发入口**：[系统再研究：知识生产、人的能力与 AI 自我迭代](research/system-reassessment.md) 第11–13节。负责人明确选择保留基础能力、整体重组实际工作方式，已进入源码实施，正式决定及接受记录见 PROJECT_MANAGEMENT.json。现有正式合同和验收状态保留。
 - [Git-first 初轮综合决策与分批实施合同](design/GIT_FIRST_PRODUCT_DECISIONS.md)：记录已研究的方案、实际源码改造及未完成范围；不替代正式验收。

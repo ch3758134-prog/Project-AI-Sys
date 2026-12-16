@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-16T03:14:35Z",
+  "asOf": "2026-12-16T03:22:09Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "方案 B 已完成四批集成；安全试验生产与全部依赖审计均0，308/308、源码/打包EXE各59/59；受控锁已入库。最后标签导航保护改动需最终整仓复验；原 profile 副本、实际共享及正式接受未发生。",
+  "summary": "方案 B 集中验收候选已交付：受控锁、完整Windows构建、308/308自动化、源码与打包EXE各66/66、双审计0。原profile隔离副本、实际授权共享、真实DPI与未覆盖可靠性需集中验收；未正式接受或发布。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
-      "sha": "96eeb330b61e82084f48f8f8495d02822a1f82e0"
+      "sha": "21bf89d62aa204289c3ed2415696f9c90a4c901a"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/96eeb330b61e82084f48f8f8495d02822a1f82e0/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/work/1-controlled-orchestration/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -66,7 +66,7 @@
     {
       "id": "verify",
       "title": "C4 实际活动、空间及恢复验收要求",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/96eeb330b61e82084f48f8f8495d02822a1f82e0/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/work/1-controlled-orchestration/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     },
     {
       "id": "management",
@@ -86,7 +86,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 方案 B 第四批实际源码候选",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/96eeb330b61e82084f48f8f8495d02822a1f82e0/desktop"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/21bf89d62aa204289c3ed2415696f9c90a4c901a/desktop"
     },
     {
       "id": "understanding-method",
@@ -117,6 +117,16 @@
       "id": "layout-core",
       "title": "实际可用空间预算回归",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/2def3b76f28b4f75d28a702c6ce884b58856cec7/desktop/tests/workspace-layout.test.ts"
+    },
+    {
+      "id": "final-windows-evidence",
+      "title": "固定源码的 Windows 完整构建、自动化、真实运行与审计",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182"
+    },
+    {
+      "id": "final-windows-package",
+      "title": "实际 Windows x64 ZIP 验收制品（临时产物）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16959321379"
     }
   ],
   "topics": [
@@ -129,15 +139,16 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
-      "state": "已选择方案 B，正在实际实施",
-      "gap": "最后确切候选整仓复验与原数据副本、实际共享验收。",
+      "state": "进入C4集中验收",
+      "gap": "依据实际项目使用评估认识、生产与协作，不再扩展范围；正式接受未发生。",
       "evidence": [
         "research",
         "baseline",
         "overview-code",
         "outputs-code",
         "understanding-method",
-        "workflow-core"
+        "workflow-core",
+        "final-windows-evidence"
       ]
     },
     {
@@ -148,9 +159,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "保留原基础能力，重组人的工作路径；有效空间预算、原生关闭及表单导航保护、保存关联失败后恢复入口已实施。",
-      "state": "方案 B 四批源码已实施",
-      "gap": "最新标签导航保护与草稿宽窄切换补充实机验证；原数据副本及正式接受。",
+      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。",
+      "state": "独立完整构建和运行通过",
+      "gap": "真实原数据副本、实际DPI、原生退出及失败恢复仍需集中实测。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -161,7 +172,8 @@
         "object-discussion",
         "navigation-core",
         "verification-core",
-        "layout-core"
+        "layout-core",
+        "final-windows-evidence"
       ]
     },
     {
@@ -211,9 +223,9 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "依赖安全试验全量308/308、源码与打包EXE各59/59、双审计0；具体试验源码与最终候选严格区分。",
-      "state": "安全试验通过，最终候选整仓复验",
-      "gap": "最后源码、受控锁复验；原 profile/共享及未覆盖实机。",
+      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。",
+      "state": "集中候选独立验证通过",
+      "gap": "实际用户数据、授权共享和未覆盖实机；负责人接受后才可正式发布。",
       "evidence": [
         "verify",
         "management",
@@ -222,22 +234,23 @@
         "object-discussion",
         "navigation-core",
         "verification-core",
-        "layout-core"
+        "layout-core",
+        "final-windows-evidence"
       ]
     }
   ],
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "固定最后候选，整仓复验及交付前核对",
-      "topic": "desktop",
-      "reason": "依赖31项全部关闭，最后导航保护源码待同一候选完整验证。",
-      "actor": "研发",
-      "kind": "实施",
+      "title": "一次集中使用验收",
+      "topic": "validation",
+      "reason": "独立构建、全量回归、安全与打包已通过；需要真实原数据隔离运行、实际项目使用及授权共享验证，并由负责人决定是否接受。",
+      "actor": "负责人",
+      "kind": "验证",
       "evidence": [
-        "research",
+        "verify",
         "desktop-candidate",
-        "verify"
+        "final-windows-evidence"
       ]
     }
   ],
@@ -318,6 +331,15 @@
         "verify",
         "desktop-candidate"
       ]
+    },
+    {
+      "title": "集中验收候选交付",
+      "detail": "真实锁、完整构建、308项及两套66项均通过；实际原数据和真实共享需集中验收。",
+      "evidence": [
+        "verify",
+        "final-windows-evidence",
+        "final-windows-package"
+      ]
     }
   ],
   "outputs": [
@@ -346,7 +368,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "方案 B 已完成独立 Windows 完整构建及308项自动化回归；固定依赖后源码及打包EXE各59项实机检查通过，零渲染异常；尚非正式发行。",
+      "description": "方案 B 集中验收候选，308/308、源码及打包EXE各66/66、生产及开发审计0；可获取实际ZIP，未正式发行。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -355,7 +377,9 @@
         "object-discussion",
         "navigation-core",
         "verification-core",
-        "layout-core"
+        "layout-core",
+        "final-windows-evidence",
+        "final-windows-package"
       ]
     }
   ]

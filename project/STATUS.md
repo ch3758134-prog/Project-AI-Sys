@@ -1,5 +1,10 @@
 # 当前研发状态
 
+## 当前：方案 B 集中验收候选已交付（2026-12-16 UTC）
+受测候选 `21bf89d62aa204289c3ed2415696f9c90a4c901a`，desktop tree `ddbe2c1e37f36a882939c6549babcbbc3e1b8e66`。独立 Windows run [49708713182](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182) / job 153123637433：受控 lock 与 manifest 校验、npm ci、完整构建、308/308 自动化测试（0 fail、0 skipped）、源码启动 66/66、Windows x64 ZIP 打包、打包 EXE 同一套66/66，合计132次实际操作检查，两个 summary.json 均 passed=true、exceptions=[]。已下载并读取[实际证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16958612808)的两个 summary.json、两个审计 JSON、manifest 与 lock，并检查部分运行截图（共40张文件）；生产及全部依赖 audit 均0。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`；manifest SHA-256 `ac4ee71c7818a8ca368c6225884b52d11ff1bf92aa31df765cef8c2e78c38508`。实际[Windows ZIP 制品](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16959321379)（Actions 临时产物，不是正式发布）内层ZIP SHA-256 `42258b31b45b6a9df703fa575df77708cc1843d13c7c66682c03201aed4a97f7`。新增7项检查覆盖宽屏笔记并排、正文输入、窄屏浮窗保留草稿、恢复宽屏标题正文、拒绝放弃保留、确认放弃回原件、不产生记录。运行截图10-goals显示真实GitHub请求HTTP403，软件保留上次记录、暂不可写；不据此声称共享在线成功。运行使用独立数据、仓库、虚拟窗口尺寸；不等同真实用户DPI、原profile升级、正式身份/授权或全量人工验收。
+
+已完成独立侧集成，按[当前 C4 集中交接](verification/C4_CONVERGENCE_ACCEPTANCE.md)一次本机备份、受控构建、隔离运行及实际使用验收。仍需真实授权共享往返、原数据及实际DPI/未覆盖可靠性实测，未正式接受，不发布。下方均为历史记录，不再执行旧候选安装说明。
+
 ## 安全收敛完成，最后整仓验证
 2026-12-16 UTC：针对 node-gyp 的 tar 依赖采用精确 override 8.0.2，保留已验证的 Forge 8.1.1/Vite 6.4.6 与其余直接依赖。独立 Windows 试验基于 2ce32f3d4042d3a6cddb03081aac56a3514e942d：npm ci、完整构建、308/308、源码及打包EXE各59/59、零渲染异常；实际 npm audit --omit=dev 与全部依赖审计均为0（两份 JSON 已回读）。真实 package.json blob 31fe3c8917ea9362bfe381a8e9d9b4901dcf8454、lock blob af48e985b1b02fc5742dbcf66ea115dc59dcaa51、lock SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49707751692，artifact 16958446784；试验 ZIP artifact 16957274225，内部 ZIP SHA-256 5607b03d21d91d5b50b6c06ec1d45601e59a5b2feabf136cb7873dd5d0cd0c9d。纳入原始验证文件。另有 c39f77b 标签导航保护修正，未包含在上述试验源码中，最终候选需整仓复验。真实共享往返、原数据副本和正式接受仍独立验证。
 
