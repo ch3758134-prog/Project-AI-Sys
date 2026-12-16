@@ -197,3 +197,10 @@ test('AI handoff treats failed registration as a candidate, preserves the succes
  assert.ok(packet.includes(s.definition!.success));assert.ok(packet.includes(s.definition!.owner));assert.ok(packet.includes(w.boundary));assert.match(packet,/当前状态不表示可以继续实施/);
  assert.doesNotMatch(packet,/当前授权：/);
 });
+
+
+test('retained formal snapshot never presents its work selection or dependency as confirmed current',()=>{
+ const s=replay(setup()),ctx={project:'项目',entry:'旧入口',role:'FW',manager:false,workId:'w'};
+ for(const observation of ['failed','unobserved','missing'] as const){const packet=recoveryText(s,{...ctx,observation});assert.match(packet,/管理记录历史快照/);assert.match(packet,/历史指定工作/);assert.match(packet,/不据此继续实施、提交、写入或接受/);assert.doesNotMatch(packet,/本次指定工作（完整要求/);assert.match(recoveryText(s,{...ctx,workId:undefined,observation}),/历史责任工作/);}
+ const available=recoveryText(s,{...ctx,observation:'available'});assert.match(available,/本次指定工作/);assert.doesNotMatch(available,/管理记录历史快照/);
+});

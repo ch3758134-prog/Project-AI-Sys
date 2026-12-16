@@ -18,6 +18,8 @@ export function recoveryText(s:State|undefined,c:Context):string{
  if(c.managementError)lines.push('管理来源核对问题：'+cut(c.managementError,2000)+'。保留已取得历史；不得据此新建替代管理记录或推定授权。');
  if(c.entryAlternatives?.length)lines.push('其他已观测项目入口候选（须回读现行入口，不自动切换权威）：',...c.entryAlternatives.slice(0,20),c.entryAlternatives.length>20?'其余候选查实际树。':'');
  if(s){
+  const historical=c.observation!=='available';
+  if(historical)lines.push('以下为已保留的管理记录历史快照；目标、分配、依赖、接受和决定均未确认仍有效。可用于调查，不据此继续实施、提交、写入或接受；先重新取得现行权威并核对实际授权。');
   if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),'记录的项目负责人：'+cut(s.definition.owner,500),'约束：'+cut(s.definition.constraints,6000));
   const relevant=s.works.filter(w=>workInContext(w,c.role,c.manager,c.workId));
   const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
@@ -28,7 +30,7 @@ export function recoveryText(s:State|undefined,c:Context):string{
   else if(s.lifecycle==='paused'||s.lifecycle==='draft')lines.push('项目当前未处于正式开展状态：工作索引不授予开工权限。');
   if(c.workId){
    if(focused){
-    lines.push('本次指定工作（完整要求；不代表新增授权）：',workText(s,focused,true));
+    lines.push(historical?'历史指定工作（完整记录；当前授权未核对）：':'本次指定工作（完整要求；不代表新增授权）：',workText(s,focused,true));
     if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?[id+' · '+w.title+' ['+workStatus(s,w)+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'),w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:'',w.progress?.reference?'阶段依据：'+w.progress.reference+' · '+w.progress.version:''].filter(Boolean).join('；'):id+' · 未找到';}));
    }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
   }
@@ -36,13 +38,13 @@ export function recoveryText(s:State|undefined,c:Context):string{
   const goalOrder=[...s.goals.filter(g=>g.id===focused?.goalId),...s.goals.filter(g=>g.id!==focused?.goalId&&s.focus.includes(g.id)),...s.goals.filter(g=>g.id!==focused?.goalId&&!s.focus.includes(g.id))];
   lines.push('目标路线：',...goalOrder.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact||!!c.workId&&g.id!==focused?.goalId?'':('\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((condition,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(condition,600)).join('；')+(g.conditions.length>20?'；另有 '+(g.conditions.length-20)+' 项接受条件，须查完整目标原件。':'')))));
   if(goalOrder.length>20)lines.push('另有 '+(goalOrder.length-20)+' 个目标，按管理入口读取。');
-  if(c.manager&&!c.workId){const roots=dependencyFrontier(s,workValid);if(roots.length)lines.push('实际依赖瓶颈（派生影响范围，不是新增优先级或授权）：',...roots.slice(0,8).map(row=>row.work.id+' · '+row.work.title+' ['+workStatus(s,row.work)+']；影响 '+row.downstream.length+' 项工作：'+row.downstream.slice(0,5).map(w=>w.title).join('、')));}
+  if(c.manager&&!c.workId){const roots=dependencyFrontier(s,workValid);if(roots.length)lines.push(historical?'历史依赖瓶颈（当前未核对）：':'实际依赖瓶颈（派生影响范围，不是新增优先级或授权）：',...roots.slice(0,8).map(row=>row.work.id+' · '+row.work.title+' ['+workStatus(s,row.work)+']；影响 '+row.downstream.length+' 项工作：'+row.downstream.slice(0,5).map(w=>w.title).join('、')));}
   const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
   const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',readinessLabel(s,w,workValid),w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
   if(c.workId){
    const other=ordered.filter(w=>w.id!==c.workId);
    if(other.length)lines.push('其他相关工作索引（'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
-  }else lines.push('当前责任工作（'+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?briefWork(w):workText(s,w)));
+  }else lines.push((historical?'历史责任工作（':'当前责任工作（')+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?briefWork(w):workText(s,w)));
   if(compact)lines.push('这是项目接续索引。开始具体工作前从管理入口核对其完整要求、授权、依赖和完成条件；不要求先登记即时研究，不由摘要推定授权。');
   if(ordered.length>20)lines.push('其余工作请读实际管理记录。');
   const invalidated=relevant.filter(w=>w.state==='accepted'&&!workValid(s,w));

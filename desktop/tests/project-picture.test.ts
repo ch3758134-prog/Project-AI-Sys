@@ -106,7 +106,7 @@ test('project continuation includes research actions with provenance without dec
  const {data,state}=fixture();
  data.projectView!.value.actions=[{id:'next',title:'检查真实依据',topic:'firmware',reason:'需要核对当前证据',actor:'研发',kind:'研究',evidence:['i6']},{id:'other',title:'历史主题建议',topic:'old',reason:'历史',actor:'负责人',kind:'决定',evidence:['i7']}];
  const result=projectPicture(p,data,state),brief=pictureContext(result,'MGR',true,undefined,true),focused=pictureContext(result,'FW',false,'w');
- assert.match(brief,/研究\/行动建议（非授权或已登记工作）：检查真实依据/);assert.match(brief,/需要核对当前证据/);assert.ok(brief.includes('https://github.com/a/b/issues/6'));
+ assert.match(brief,/历史或待核对的研究\/行动建议（须重新核对，非授权或已登记工作）：检查真实依据/);assert.match(brief,/需要核对当前证据/);assert.ok(brief.includes('https://github.com/a/b/issues/6'));
  assert.match(brief,/历史主题建议/);assert.doesNotMatch(focused,/历史主题建议/);
  assert.equal(state.works.length,4);assert.equal(data.projectView!.value.actions.length,2);
 });
@@ -133,7 +133,7 @@ test('non-M2 local project has usable goal and existing record context without i
  data.items=[area,rec,{...rec,id:'root-note',title:'根资料',areaId:''}];
  const picture=projectPicture({...p,repo:'',managementRef:''},data);
  const text=pictureContext(picture,'',true,undefined,true);
- assert.match(text,/已登记项目目标：研究实际问题/);assert.match(text,/尚无综合认识/);assert.match(text,/研究方向/);assert.match(text,/实际原件/);assert.match(text,/根资料/);assert.match(text,/未自动传输正文或附件/);assert.doesNotMatch(text,/private|不得自动复制/);
+ assert.match(text,/已登记项目目标（与认识原件分别保留）：研究实际问题/);assert.match(text,/尚无综合认识/);assert.match(text,/研究方向/);assert.match(text,/实际原件/);assert.match(text,/根资料/);assert.match(text,/未自动传输正文或附件/);assert.doesNotMatch(text,/private|不得自动复制/);
 });
 test('focused work retains direct original and exact revision even when not assigned a topic',()=>{
  const {data,state}=fixture();
@@ -208,4 +208,12 @@ test('historical understanding does not replace the registered project purpose o
  const {data,state,snapshot}=fixture();data.description='旧本地简介';state.definition={purpose:'现行正式项目目标',success:'可验证成果',owner:'负责人'} as State['definition'];
  const picture=projectPicture(p,data,state,snapshot);assert.equal(understandingTitle(picture),'历史项目认识');assert.equal(picture.localGoal,'现行正式项目目标');const context=pictureContext(picture,'MGR',true);assert.match(context,/已登记项目目标.*现行正式项目目标/);assert.match(context,/历史认识中的项目目标（仅供回顾）：产品/);assert.doesNotMatch(context,/旧本地简介/);
  data.projectView!.origin='remote';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'共享项目认识（来源待核对）');data.projectView!.origin='local';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'本地项目认识');
+});
+
+
+test('formal purpose and cached management status remain distinct from historical and unverified understanding',()=>{
+ const {data,state,snapshot}=fixture();state.definition={kind:'define',purpose:'正式目的',scope:'范围',success:'条件',owner:'负责人',constraints:'边界'};data.description='旧本地简介';data.projectView!.origin='remote';data.projectView!.value.actions=[{id:'a',title:'待查建议',topic:'firmware',reason:'依据',actor:'研发',kind:'研究',evidence:['i6']}];
+ const stale=projectPicture(p,data,state,snapshot,false,'登记来源未核对');const packet=pictureContext(stale,'MGR',true);
+ assert.match(packet,/历史正式管理记录中的项目目标（现行来源未核对）：正式目的/);assert.match(packet,/只能作为历史记录，不代表当前授权或接受/);assert.match(packet,/历史或待核对的研究\/行动建议/);assert.doesNotMatch(packet,/旧本地简介/);
+ snapshot.managementSha=a;snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];const fresh=pictureContext(projectPicture(p,data,state,snapshot),'MGR',true);assert.match(fresh,/正式管理记录中的项目目标：正式目的/);assert.match(fresh,/研究\/行动建议（非授权或已登记工作）：待查建议/);assert.doesNotMatch(fresh,/历史或待核对的研究/);
 });
