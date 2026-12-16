@@ -1,4 +1,4 @@
-name: Main desktop verification
+name: Main project verification
 on:
   workflow_dispatch:
   push:
@@ -7,11 +7,69 @@ on:
       - "desktop/**"
       - ".github/workflows/isolated-desktop-verification.yml"
       - ".github/verification/**"
+      - "project/**"
+      - "core/**"
+      - "skills/**"
+      - "adapters/**"
+      - "AGENTS.md"
+      - "README.md"
 permissions:
   contents: read
   actions: read
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      desktop: ${{ steps.paths.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Determine actual changed verification inputs
+        id: paths
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          desktop=true
+          if [[ "$GITHUB_EVENT_NAME" == push && "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- desktop .github/workflows/isolated-desktop-verification.yml .github/verification; then
+              desktop=false
+            fi
+          fi
+          echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
+          echo "Desktop/runtime verification required: $desktop"
+  knowledge:
+    needs: scope
+    if: needs.scope.outputs.desktop == 'false'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+      - name: Verify fixed knowledge inputs and actual continuation
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD).Trim() -ne '${{ github.sha }}') { throw 'Candidate mismatch' }
+          node --experimental-strip-types --test tests/workspace.test.ts tests/project-picture.test.ts tests/project-assets.test.ts tests/project-view.test.ts tests/management.test.ts tests/continuity.test.ts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   runtime:
+    needs: scope
+    if: ${{ always() && !cancelled() && needs.scope.outputs.desktop != 'false' }}
     runs-on: windows-latest
     timeout-minutes: 30
     defaults:
