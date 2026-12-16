@@ -86,3 +86,7 @@ C0/C1/C2/C3 的未执行实机或共享验证与 C4 一次集中执行，不将�
 - 第二次 [固定依赖复验及打包](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49695273924)：同一源码，校验实际 lock SHA-256 `dc32ef7df4d79057b968a2a6146cb0add7872c2df378dab4c22d4c429bf72b5c` 后 `npm ci` 成功，308/308 自动化测试；源码59/59，打包后EXE59/59，两个 summary.json 均 passed=true 且 exceptions=[]。新增验证草稿实际受测版本空值、候选版本保留、脏工作树观测及原工作关系持久化。证据 artifact 16953545640；隔离 Windows ZIP artifact 16951789428（临时保留7日），内部发布 ZIP SHA-256 `25db5a75174971dd848e584e56c35468714e446bd76698a06b0874c76e6be06a`。该 ZIP 是验证产物，不是正式发布。
 - 本提交纳入的锁是第二次验证使用的确切原始文件，Git blob `22cae0feebb2f20117cc2a6bb56eb1080236d18e`；不修改现有运行源码。npm audit --omit=dev 0，完整审计31（critical 1、高20、中7、低3）；主要是 Forge 7 构建工具链和 Vite 6.3.6，不能以生产审计0掩盖构建风险。待隔离试验升级并重新全量验证，不先强制升级用户现有依赖。
 - 负责人正式接受仍未发生，原 profile 与其他项目未触碰；原生关闭/保存失败恢复、真实共享授权写入及原数据隔离副本运行仍待验证。最终交接以最新证据对应的精确 SHA 为准；旧文档中的 292/292 只属历史候选。不得把测试场景替代实际用户验收。
+
+
+### 构建安全收敛第一轮
+2026-12-16 UTC：独立试验升级 Forge CLI/maker-zip 7.10.2→8.1.1、Vite 6.3.6→6.4.6，其他直接依赖不变，实际 npm ci、完整构建、308/308、源码及打包EXE各59/59均通过，零渲染异常。生产审计0、全部依赖1 high（tar 7.5.24，node-gyp 的间接依赖），由31降至1；须继续验证 tar 修复，不以生产审计0代替构建安全。实际 package.json blob db517059ced990bc87a0e115d8647669d06f0100，lock blob 75ac12fd3f37210542a3ab088b24e42044517351，lock SHA256 91f076012882a65861848c13a98cf541b561fab331c34f5e0e11350c2980903b。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49697353260（artifact 16953922827，试验ZIP 16953367308）。此次纳入经过验证的原始两份文件，不修改业务源码。

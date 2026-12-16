@@ -1,5 +1,8 @@
 # 当前研发状态
 
+## 构建安全收敛最新证据
+2026-12-16 UTC：独立试验升级 Forge CLI/maker-zip 7.10.2→8.1.1、Vite 6.3.6→6.4.6，其他直接依赖不变，实际 npm ci、完整构建、308/308、源码及打包EXE各59/59均通过，零渲染异常。生产审计0、全部依赖1 high（tar 7.5.24，node-gyp 的间接依赖），由31降至1；须继续验证 tar 修复，不以生产审计0代替构建安全。实际 package.json blob db517059ced990bc87a0e115d8647669d06f0100，lock blob 75ac12fd3f37210542a3ab088b24e42044517351，lock SHA256 91f076012882a65861848c13a98cf541b561fab331c34f5e0e11350c2980903b。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49697353260（artifact 16953922827，试验ZIP 16953367308）。此次纳入经过验证的原始两份文件，不修改业务源码。
+
 ## 最新实际交付验证（2026-12-16 UTC）
 同一产品源码 `7bfd2a45a5f11305721c355aadd7fcf2f08c2a49`：独立 Windows 完整构建、308/308 全量回归、55/55 实际运行检查通过，零渲染异常（[运行与证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49562675872)）。从该次实际产物获取锁文件并验证 SHA-256 后，独立 `npm ci` 重建同版，308/308、源码运行59/59、Windows ZIP打包及打包后EXE运行59/59均通过，零渲染异常（[锁定复验与打包](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49695273924)）。新增4项检查验证候选版本与实际受测版本分离、脏工作树观测及原工作关联持久化；仅隔离测试数据。真实锁 `desktop/package-lock.json` SHA-256 dc32ef7df4d79057b968a2a6146cb0add7872c2df378dab4c22d4c429bf72b5c。生产 npm 审计0项，全部依赖31项（开发链1 critical、20 high、7 moderate、3 low），具体见 C4 证据。仍需开发工具链安全收敛、未覆盖的原生退出/失败恢复实机路径、负责人原 profile 隔离副本、实际授权的共享往返及正式验收；不将独立检查作为正式接受。
 
