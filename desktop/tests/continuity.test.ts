@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {append,replay,parseJournal,goalValid,workValid,sameHistory} from '../src/shared/management.ts';
+import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,acceptanceIssues} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
 import {currentPriorities,missingDependencies} from '../src/shared/continuity.ts';
 import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
@@ -106,4 +106,20 @@ test('unobserved remote project is not described as confirmed missing or authori
  const unknown=recoveryText(undefined,{...c,observation:'unobserved'});
  assert.match(unknown,/尚未核对共享管理记录/);assert.match(unknown,/候选入口（尚未核对）/);assert.doesNotMatch(unknown,/未发现正式管理记录|无需为了研究先建立/);
  const missing=recoveryText(undefined,{...c,observation:'missing',observedAt:at});assert.match(missing,/记录观测时间：/);assert.match(missing,/未发现正式管理记录/);
+});
+
+ test('former downstream acceptance remains historical after upstream reacceptance, consistently in work and AI context',()=>{
+ let j=acceptWork(setup(true));
+ j=act(j,{kind:'work',title:'下游成果',goalId:'g',requirements:'形成下游成果',expected:'报告',completion:'审查',dependsOn:['w']},'manager','MGR','w2');
+ j=act(j,{kind:'assign',id:'w2',responsible:'FW',boundary:'已授权调查',start:true},'manager','MGR');
+ j=act(j,{kind:'transition',id:'w2',action:'submit',note:'下游原件',reference:url,version:'v1'},'worker','FW');
+ j=act(j,{kind:'transition',id:'w2',action:'reviewAccept',note:'原检查'},'manager','MGR');
+ let s=replay(j);assert.equal(workStatus(s,s.works[1]),'已接受');
+ j=act(j,{kind:'transition',id:'w',action:'reopen',note:'原件改变'},'manager','MGR');s=replay(j);
+ assert.equal(workStatus(s,s.works[1]),'接受需复核');assert.match(acceptanceIssues(s,s.works[1])[0].reason,/尚未有效接受/);
+ j=act(j,{kind:'transition',id:'w',action:'start',note:'重新核查'},'worker','FW');j=acceptWork(j);s=replay(j);
+ assert.equal(s.works[1].state,'accepted');assert.equal(workValid(s,s.works[1]),false);assert.match(acceptanceIssues(s,s.works[1])[0].reason,/前置接受版本已变化/);
+ const packet=recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'FW',manager:false,workId:'w2'});
+ assert.match(packet,/下游成果 \[接受需复核\]/);assert.match(packet,/前置接受版本已变化/);assert.match(packet,/不自动重开或扩大授权/);assert.doesNotMatch(packet,/下游成果 \[已接受\]/);
+ assert.deepEqual(replay(j),s);
 });

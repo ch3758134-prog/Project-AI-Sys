@@ -5,12 +5,11 @@ import type {Domain,Picture} from '../shared/project-picture.ts';
 import type {ViewAction} from '../shared/project-view.ts';
 import {groupDomainSources,projectAttention} from '../shared/project-picture.ts';
 import type {State,Work} from '../shared/management.ts';
-import {workValid} from '../shared/management.ts';
+import {workValid,workStatus} from '../shared/management.ts';
 import {currentPriorities} from '../shared/continuity.ts';
-const workNames={planned:'待准备',ready:'待分配',assigned:'待开展',active:'进行中',blocked:'等待',submitted:'已提交',review:'检查中',accepted:'已接受',cancelled:'取消'} as const;
 type Props={picture:Picture;state?:State;go:(r:string)=>void;openEvidence:(url:string)=>void};
 function short(s:string,n=160){return s.length>n?s.slice(0,n)+'…':s;}
-function name(s:State|undefined,w:Work){return w.state==='accepted'&&s&&!workValid(s,w)?'接受需复核':workNames[w.state];}
+function name(s:State|undefined,w:Work){return workStatus(s,w);}
 export function PictureOrigin({picture}:{picture:Picture}){
  const v=picture.view?.value;if(!v)return null;
  return <details className="picture-origin"><summary>{picture.label} · {new Date(v.asOf).toLocaleDateString('zh-CN')}</summary><p>认识对应整理时的依据；版本变化不等于认识失效或需要重新验收。</p>{picture.observation?.failed&&<p className="inline-error">最近同步失败；原有资料仍可阅读，不能确认当前来源。</p>}{picture.observation?.at&&<p>最近资料观测：{new Date(picture.observation.at).toLocaleString('zh-CN')}</p>}{picture.changed.length>0&&<p>已观察到版本变化：{picture.changed.join('、')}</p>}{picture.unknown.length>0&&<p>尚未核对的来源：{picture.unknown.join('、')}</p>}{v.basis.map(b=><div key={(b.repo||v.repo)+'@'+b.ref}><code>{b.repo?b.repo+' / ':''}{b.ref} @ {b.sha.slice(0,12)}</code></div>)}</details>;

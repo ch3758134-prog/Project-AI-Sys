@@ -38,6 +38,23 @@ export function goalValid(s:State,g:Goal):boolean{
  return !!g.acceptance&&g.conditions.every((_,i)=>conditionMet(s,g,i))&&g.dependsOn.every(d=>{const p=s.goals.find(x=>x.id===d);return !!p&&goalValid(s,p)&&p.acceptance?.id===g.acceptance?.prerequisites[d];});
 }
 export function workValid(s:State,w:Work):boolean{return w.state==='accepted'&&!!w.acceptance&&w.dependsOn.every(d=>{const p=s.works.find(x=>x.id===d);return !!p&&workValid(s,p)&&p.acceptance===w.prerequisites?.[d];});}
+/** Derived presentation only. A former acceptance is not a current valid acceptance. */
+export function workStatus(s:State|undefined,w:Work):string{
+ if(w.state==='accepted'&&(!s||!workValid(s,w)))return '接受需复核';
+ return ({planned:'待准备',ready:'待分配',assigned:'待开展',active:'进行中',blocked:'等待',submitted:'已提交',review:'检查中',accepted:'已接受',cancelled:'取消'} as const)[w.state];
+}
+export function acceptanceIssues(s:State,w:Work):{id:string;title:string;reason:string}[]{
+ if(w.state!=='accepted')return [];
+ const result:{id:string;title:string;reason:string}[]=[];
+ if(!w.acceptance)result.push({id:w.id,title:w.title,reason:'缺少原接受记录'});
+ for(const id of w.dependsOn){
+  const p=s.works.find(x=>x.id===id);
+  if(!p)result.push({id,title:id,reason:'前置工作未找到'});
+  else if(!workValid(s,p))result.push({id,title:p.title,reason:'前置工作尚未有效接受'});
+  else if(p.acceptance!==w.prerequisites?.[id])result.push({id,title:p.title,reason:'前置接受版本已变化'});
+ }
+ return result;
+}
 export function conditionMet(s:State,g:Goal,i:number):boolean{
  const e=g.evaluations.find(x=>x.condition===i),w=s.works.find(x=>x.id===e?.workId);
  return e?.result==='met'&&!!w&&workValid(s,w)&&w.acceptance===e.acceptance;
