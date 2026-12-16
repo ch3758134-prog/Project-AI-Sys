@@ -79,3 +79,15 @@ test('general shared project recovery is a concise index; focused work retains t
  const focused=recoveryText(replay(j),{...c,compact:true,workId:'more-0'});
  assert.match(focused,/具体实施限制/);assert.match(focused,/实际工作说明/);
 });
+
+test('ordinary Git project continuation distinguishes missing management from failed observation',()=>{
+ const c={project:'普通Git项目',entry:'https://github.com/owner/project/blob/main/PROJECT_MANAGEMENT.json',repositoryEntry:'https://github.com/owner/project/tree/main',role:'项目接续',manager:true,compact:true};
+ const plain=recoveryText(undefined,{...c,observation:'missing'});
+ assert.match(plain,/实际仓库入口/);assert.ok(plain.includes(c.repositoryEntry));assert.match(plain,/候选路径（未确认存在）/);assert.match(plain,/无需为了研究先建立正式管理记录/);assert.match(plain,/不据未发现记录推定权限/);assert.doesNotMatch(plain,/授权 epoch/);
+ const failed=recoveryText(undefined,{...c,observation:'failed'});
+ assert.match(failed,/刷新失败/);assert.match(failed,/授权 epoch/);assert.doesNotMatch(failed,/无需为了研究先建立/);
+ const managed=recoveryText(replay(setup(true)),{...c,observation:'available'});
+ assert.match(managed,/项目管理入口/);assert.match(managed,/授权 epoch/);assert.match(managed,/调查原件/);
+ const local=recoveryText(undefined,{project:'本地',entry:'本地项目',role:'项目接续',manager:true,observation:'missing'});
+ assert.match(local,/本地项目，没有已取得/);assert.doesNotMatch(local,/候选路径/);
+});
