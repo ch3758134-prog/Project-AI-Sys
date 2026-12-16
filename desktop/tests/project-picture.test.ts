@@ -87,3 +87,17 @@ test('adopted suggestions do not create duplicate attention in other views',()=>
  assert.deepEqual(unadoptedActions(list,data).map(a=>a.id),['b','c','d']);
  assert.deepEqual(list.map(a=>a.id),['a','b','c','d']);
 });
+
+test('conflicting observations of one branch never prove project knowledge current',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';
+ snapshot.managementSha=a;
+ snapshot.engines.push({name:'主线工程',branch:'management',entry:'',sha:b,readme:'',message:''},{name:'主线复读',branch:'management',entry:'',sha:a,readme:'',message:''});
+ snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
+ let result=projectPicture(p,data,state,snapshot);
+ assert.deepEqual(result.changed,[]);assert.deepEqual(result.unknown,['management']);assert.match(result.label,/部分来源未核对/);
+ snapshot.engines.reverse();result=projectPicture(p,data,state,snapshot);
+ assert.deepEqual(result.unknown,['management']);
+ snapshot.engines.forEach(e=>{if(e.branch==='management')e.sha=a;});
+ result=projectPicture(p,data,state,snapshot);
+ assert.deepEqual(result.unknown,[]);assert.match(result.label,/所观测版本一致/);
+});

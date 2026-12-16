@@ -4,7 +4,7 @@
 
 通用人机协同项目研究、设计、决策、管理与持续推进体系。
 
-状态：v0.1 基础文本框架已建立，尚未通过新会话接管与实际项目验收。
+状态：V1.0 收敛候选持续在 main 研发；此前已有独立 Windows 构建、全量测试及运行证据，具体受测版本和未验收范围见 [C4 集中验收](project/verification/C4_CONVERGENCE_ACCEPTANCE.md) 与 [当前状态](project/STATUS.md)。负责人正式接受、真实共享及原数据验证仍待完成。
 
 **使用入口：[AGENTS.md](AGENTS.md) · [能力目录](skills/INDEX.md) · [网页端接入](adapters/chatgpt-web.md) · [当前状态](project/STATUS.md)**
 

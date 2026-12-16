@@ -48,12 +48,20 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  }
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
  const observed:Record<string,string>=Object.create(null);
- if(snapshot){
-  if(fullSha.test(snapshot.managementSha))observed[p.managementRef]=snapshot.managementSha;
-  for(const e of snapshot.engines)if(!e.error&&fullSha.test(e.sha))observed[e.branch]=e.sha;
-  for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error&&fullSha.test(r.head))observed[matches[0].branch]=r.head;}
+ const conflicts=new Set<string>();
+ // A branch can be sampled more than once during a sync. Conflicting reads
+ // cannot prove consistency; never let iteration order choose the evidence.
+ function observe(key:string,sha:string){
+  if(!fullSha.test(sha)||conflicts.has(key))return;
+  if(Object.hasOwn(observed,key)&&observed[key]!==sha){delete observed[key];conflicts.add(key);return;}
+  observed[key]=sha;
  }
- if(snapshot)for(const r of snapshot.repositories||[]){if(!r.error&&fullSha.test(r.sha)&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observed[basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo)]=r.sha;}
+ if(snapshot){
+  observe(p.managementRef,snapshot.managementSha);
+  for(const e of snapshot.engines)if(!e.error)observe(e.branch,e.sha);
+  for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error)observe(matches[0].branch,r.head);}
+ }
+ if(snapshot)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
  return {view,domains,unassigned,changed,unknown,label};
