@@ -149,3 +149,13 @@ test('focused recovery retains the entire selected contract and accepted depende
  assert.ok(text.includes(long));assert.match(text,/未分配，不据此开展实施/);assert.match(text,/直接前置工作/);assert.ok(text.includes(url+' · v1'));assert.doesNotMatch(text,/无关目标长正文|无关验收条件|无关未分配工作|不应导入的工作正文/);
  assert.doesNotMatch(recoveryText(s,{...ctx,workId:undefined}),/选定工作|无关未分配工作/);
 });
+
+ test('large goal context preserves focused contract and names omitted acceptance conditions',()=>{
+ const s=replay(setup(true));s.goals[0].conditions=Array.from({length:60},(_,i)=>'目标条件'+i+'：'+'x'.repeat(20000-20));s.works[0].requirements='实际完整要求'+ 'y'.repeat(19000)+'末端';
+ const packet=recoveryText(s,{project:'项目',entry:'入口',role:'FW',manager:false,workId:'w',observation:'available'});
+ assert.ok(packet.includes(s.works[0].requirements));assert.ok(packet.indexOf('本次指定工作')<packet.indexOf('目标路线'));assert.match(packet,/另有 40 项接受条件/);assert.match(packet,/须查完整目标原件/);assert.ok(packet.length<100000);
+ });
+ test('shared prerequisite graph remains tractable and validity changes immediately after upstream revocation',()=>{
+ const s=replay(setup());const base=s.works[0];s.works=Array.from({length:45},(_,i)=>({...base,id:'d'+i,state:'accepted' as const,acceptance:'a'+i,dependsOn:i<2?[]:['d'+(i-1),'d'+(i-2)],prerequisites:i<2?{}:{['d'+(i-1)]:'a'+(i-1),['d'+(i-2)]:'a'+(i-2)}}));
+ assert.equal(workValid(s,s.works[44]),true);s.works[0].acceptance='changed';assert.equal(workValid(s,s.works[44]),false);
+ });

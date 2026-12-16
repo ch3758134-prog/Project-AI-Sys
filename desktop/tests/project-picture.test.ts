@@ -189,3 +189,10 @@ test('ordinary project shows actual work across domains even without formal mana
  assert.match(text,/实际普通项目工作/);assert.match(text,/实际研究工作/);assert.match(text,/查证原件/);assert.match(text,/不等于正式分配或接受/);
  data.archived=true;assert.deepEqual(projectPicture({...p,repo:'',managementRef:''},data).ordinaryWorks,[]);
 });
+
+ test('compact knowledge prioritizes active domains and groups duplicate historical versions',()=>{
+ const {data,state}=fixture();const picture=projectPicture(p,data,state);const domain=picture.domains.find(d=>d.works.some(w=>w.id==='w'))!;assert.ok(domain);
+ domain.sources=[{id:'historical',title:'历史同一文件',url:'https://github.com/a/b/blob/'+a+'/same.md'},{id:'file:current',title:'当前同一文件',url:'https://github.com/a/b/blob/'+b+'/same.md'},{id:'other-source',title:'另一原件',url:'https://github.com/a/b/blob/'+b+'/other.md'}];
+ picture.domains=[...Array.from({length:25},(_,i)=>({route:'empty:'+i,title:'空领域'+i,parent:'',works:[],records:[],sources:[],actions:[],submissions:[]})),domain];
+ const brief=pictureContext(picture,'MGR',true,undefined,true);assert.match(brief,/当前同一文件/);assert.match(brief,/另一原件/);assert.doesNotMatch(brief,/历史同一文件/);assert.match(brief,/其余领域从项目知识入口读取/);
+ });

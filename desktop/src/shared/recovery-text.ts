@@ -17,20 +17,23 @@ export function recoveryText(s:State|undefined,c:Context):string{
   if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'约束：'+cut(s.definition.constraints,6000));
   const relevant=s.works.filter(w=>workInContext(w,c.role,c.manager,c.workId));
   const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
-  const goalOrder=[...s.goals.filter(g=>g.id===focused?.goalId),...s.goals.filter(g=>g.id!==focused?.goalId)];
-  lines.push('目标路线：',...goalOrder.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact||!!c.workId&&g.id!==focused?.goalId?'':('\n预期成果：'+(focused?.goalId===g.id?g.expected:cut(g.expected,1500))+'\n接受条件：'+(focused?.goalId===g.id?g.conditions:g.conditions.slice(0,20)).map((c,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+ (focused?.goalId===g.id?c:cut(c,600))).join('；')))));
   const p=currentPriorities(s);if(s.priorities&&s.lifecycle!=='ended'&&s.lifecycle!=='archived')lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束）：'+(p.map(w=>w.id+' · '+w.title).join(' → ')||'无'));
   const activity=observedWorkFocus(s,workValid);
   const orderedBase=[...activity.explicit,...activity.inProgress,...activity.review,...activity.waiting,...activity.toPrepare];
   if(activity.closed)lines.push('项目已经结束或归档：以下只用于历史回顾，不能据此开展新工作。');
   else if(s.lifecycle==='paused'||s.lifecycle==='draft')lines.push('项目当前未处于正式开展状态：工作索引不授予开工权限。');
-  const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
-  const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
   if(c.workId){
    if(focused){
     lines.push('本次指定工作（完整要求；不代表新增授权）：',workText(s,focused,true));
     if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?[id+' · '+w.title+' ['+workStatus(s,w)+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'),w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:'',w.progress?.reference?'阶段依据：'+w.progress.reference+' · '+w.progress.version:''].filter(Boolean).join('；'):id+' · 未找到';}));
    }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
+  }
+  const goalOrder=[...s.goals.filter(g=>g.id===focused?.goalId),...s.goals.filter(g=>g.id!==focused?.goalId&&s.focus.includes(g.id)),...s.goals.filter(g=>g.id!==focused?.goalId&&!s.focus.includes(g.id))];
+  lines.push('目标路线：',...goalOrder.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact||!!c.workId&&g.id!==focused?.goalId?'':('\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((condition,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(condition,600)).join('；')+(g.conditions.length>20?'；另有 '+(g.conditions.length-20)+' 项接受条件，须查完整目标原件。':'')))));
+  if(goalOrder.length>20)lines.push('另有 '+(goalOrder.length-20)+' 个目标，按管理入口读取。');
+  const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
+  const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
+  if(c.workId){
    const other=ordered.filter(w=>w.id!==c.workId);
    if(other.length)lines.push('其他相关工作索引（'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
   }else lines.push('当前责任工作（'+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?briefWork(w):workText(s,w)));
@@ -45,7 +48,8 @@ export function recoveryText(s:State|undefined,c:Context):string{
  }
  if(c.previous)lines.push('上一代本地交接原文（仅历史参考，不代表当前授权）：'+cut(c.previous,compact?600:2000));
  lines.push('开始工作前确认实际变化；自主研究获准范围内的问题，保存真实成果及有效认识；重大变化按项目决定机制处理。');
- return lines.join('\n\n').slice(0,900000);
+ const packet=lines.join('\n\n');
+ return packet.length<=900000?packet:packet.slice(0,899800)+'\n\n【接续材料超出容量，后续内容未完整呈现；必须读取实际管理入口及原件，不得以此摘要代替授权、约束或验收。】';
 }
 
 /** A focused discussion starts from the actual object, not a generated task or full project dump. */

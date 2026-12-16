@@ -34,10 +34,27 @@ function id(x:unknown):string{const s=str(x);check(/^[A-Za-z0-9][A-Za-z0-9_.-]{0
 function arr<T>(x:unknown,f:(v:unknown)=>T):T[]{check(Array.isArray(x)&&x.length<=1000,'列表无效');return x.map(f);}
 function ids(x:unknown):string[]{const a=arr(x,id);check(new Set(a).size===a.length,'重复引用');return a;}
 function one<T extends string>(x:unknown,values:readonly T[]):T{check(typeof x==='string'&&values.includes(x as T),'操作或状态无效');return x as T;}
-export function goalValid(s:State,g:Goal):boolean{
- return !!g.acceptance&&g.conditions.every((_,i)=>conditionMet(s,g,i))&&g.dependsOn.every(d=>{const p=s.goals.find(x=>x.id===d);return !!p&&goalValid(s,p)&&p.acceptance?.id===g.acceptance?.prerequisites[d];});
+/** A replayed graph can contain shared prerequisite paths. Avoid exponential re-walks; no cache survives a call. */
+function validity(s:State){
+ const works=new Map(s.works.map(w=>[w.id,w])),goals=new Map(s.goals.map(g=>[g.id,g]));
+ const wm=new Map<Work,boolean>(),gm=new Map<Goal,boolean>();
+ function work(w:Work):boolean{
+  if(wm.has(w))return wm.get(w)!;
+  wm.set(w,false);
+  const ok=w.state==='accepted'&&!!w.acceptance&&w.dependsOn.every(d=>{const p=works.get(d);return !!p&&work(p)&&p.acceptance===w.prerequisites?.[d];});
+  wm.set(w,ok);return ok;
+ }
+ function condition(g:Goal,i:number):boolean{const e=g.evaluations.find(x=>x.condition===i),w=e?works.get(e.workId):undefined;return e?.result==='met'&&!!w&&work(w)&&w.acceptance===e.acceptance;}
+ function goal(g:Goal):boolean{
+  if(gm.has(g))return gm.get(g)!;
+  gm.set(g,false);
+  const ok=!!g.acceptance&&g.conditions.every((_,i)=>condition(g,i))&&g.dependsOn.every(d=>{const p=goals.get(d);return !!p&&goal(p)&&p.acceptance?.id===g.acceptance?.prerequisites[d];});
+  gm.set(g,ok);return ok;
+ }
+ return {work,goal,condition};
 }
-export function workValid(s:State,w:Work):boolean{return w.state==='accepted'&&!!w.acceptance&&w.dependsOn.every(d=>{const p=s.works.find(x=>x.id===d);return !!p&&workValid(s,p)&&p.acceptance===w.prerequisites?.[d];});}
+export function goalValid(s:State,g:Goal):boolean{return validity(s).goal(g);}
+export function workValid(s:State,w:Work):boolean{return validity(s).work(w);}
 /** Derived presentation only. A former acceptance is not a current valid acceptance. */
 export function workStatus(s:State|undefined,w:Work):string{
  if(w.state==='accepted'&&(!s||!workValid(s,w)))return '接受需复核';
@@ -55,10 +72,7 @@ export function acceptanceIssues(s:State,w:Work):{id:string;title:string;reason:
  }
  return result;
 }
-export function conditionMet(s:State,g:Goal,i:number):boolean{
- const e=g.evaluations.find(x=>x.condition===i),w=s.works.find(x=>x.id===e?.workId);
- return e?.result==='met'&&!!w&&workValid(s,w)&&w.acceptance===e.acceptance;
-}
+export function conditionMet(s:State,g:Goal,i:number):boolean{return validity(s).condition(g,i);}
 function acyclic<T extends {id:string;dependsOn:string[]}>(rows:T[]){const done=new Set<string>(),stack=new Set<string>();function visit(k:string){if(done.has(k))return;const r=rows.find(x=>x.id===k);check(r&&!stack.has(k),'依赖循环或不存在');stack.add(k);r.dependsOn.forEach(visit);stack.delete(k);done.add(k);}rows.forEach(r=>visit(r.id));}
 export function replay(j:Journal):State{
  const s:State={lifecycle:'draft',goals:[],focus:[],works:[],decisions:[]},seen=new Set<string>();
