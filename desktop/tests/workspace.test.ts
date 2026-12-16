@@ -265,3 +265,31 @@ test('local non-code research reuses an actual original through indexed excerpt,
  const third=store.sync(id);gates[2].reject(Error('读取失败'));await assert.rejects(third,/读取失败/);assert.equal((await store.cached(id))?.managementSha,'b'.repeat(40));
  const fourth=store.sync(id);await store.setRemoteSources(id,[{name:'工程',branch:'main',entry:''}],[]);gates[3].resolve(base);await assert.rejects(fourth,/登记已变化/);assert.equal((await store.cached(id))?.managementSha,'b'.repeat(40));
  });
+
+test('existing self registration is corrected without recreating the project or relabelling an old snapshot',async t=>{
+ const {dir,store:workspaces}=await fixture(t),root=new URL('../../',import.meta.url),read=(file:string)=>fs.readFile(new URL(file,root),'utf8');
+ const [journalText,viewText,structureText,index,status]=await Promise.all(['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','project/PROJECT_STRUCTURE.json','project/INDEX.md','project/STATUS.md'].map(read));
+ const journal=parseJournal(JSON.parse(journalText)),source=journal.source!;
+ const head=execFileSync('git',['rev-parse','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim(),at=new Date().toISOString();
+ const actual:RemoteSnapshot={at,managementSha:head,index,status,statusPath:'project/STATUS.md',issues:[],engines:[],receipts:[],errors:[],projectView:parseProjectView(JSON.parse(viewText),{name:journal.name,repo:source.repo,managementRef:source.ref}),structure:parseStructure(JSON.parse(structureText),source.repo,source.ref)};
+ const historical:RemoteSnapshot={...actual,index:'旧登记索引',status:'旧状态',statusPath:'docs/STATUS.md',structure:undefined,projectView:undefined};
+ let fail=false;
+ const projects=new Projects(dir,async p=>{if(fail)throw Error('network');return p.index==='project/INDEX.md'?actual:historical;});
+ await projects.load();const p=(await projects.add(journal.name,source.repo,source.ref,'docs/INDEX.md'))[0];
+ await workspaces.put(p.id,{...newItem('knowledge'),title:'原用户资料',body:'不覆盖'});
+ await workspaces.importSnapshot(p.id,p.repo,await projects.sync(p.id),p.index,p.managementRef);
+ const before=(await workspaces.load(p.id)).items.find(i=>i.sourceKey===p.repo+':index')!;
+ await projects.setIndex(p.id,'project/INDEX.md',p.index);
+ assert.equal(projects.project(p.id).id,p.id);assert.equal(await projects.cached(p.id),null);
+ assert.equal(JSON.parse(await fs.readFile(path.join(dir,p.id+'.snapshot.json'),'utf8')).indexPath,p.index);
+ fail=true;await assert.rejects(projects.sync(p.id),/network/);assert.equal(await projects.cached(p.id),null);
+ fail=false;const snapshot=await projects.sync(p.id);
+ const next=await workspaces.importSnapshot(p.id,p.repo,snapshot,projects.project(p.id).index,p.managementRef);
+ assert.equal(next.items.find(i=>i.title==='原用户资料')?.body,'不覆盖');
+ assert.equal(next.items.find(i=>i.sourceKey===p.repo+':index')?.id,before.id);
+ assert.equal((await workspaces.readRecordRevision(p.id,before.id,before.updated)).source,before.source);
+ const picture=projectPicture(projects.project(p.id),next,replay(journal),snapshot);
+ assert.equal(picture.view?.value.outputs?.length,actual.projectView!.outputs?.length);
+ assert.equal(picture.domains.length,actual.structure!.nodes.length);
+ assert.equal(await read('project/PROJECT_MANAGEMENT.json'),journalText);
+});

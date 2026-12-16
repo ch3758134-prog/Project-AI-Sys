@@ -21,6 +21,7 @@ export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
     private readonly pendingSync=new Map<string,Promise<RemoteSnapshot>>();
+    private readonly changingIndex=new Set<string>();
     private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>;
     constructor(directory: string,readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory;this.readSnapshot=readSnapshot; }
     async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
@@ -44,12 +45,17 @@ export class Projects {
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
     async setIndex(pid:string,index:string,expected:string):Promise<Project[]>{
-        const p=this.project(pid);if(!p.repo||p.index!==expected)throw Error('项目来源登记已经变化，请重新核对');validateRelative(index);
+        const p=this.project(pid);if(!p.repo||p.index!==expected||this.changingIndex.has(pid))throw Error('项目来源登记已经变化，请重新核对');validateRelative(index);
         if(this.records.some(x=>x.id!==pid&&x.repo.toLowerCase()===p.repo.toLowerCase()&&x.managementRef===p.managementRef&&path.posix.dirname(x.index)===path.posix.dirname(index)))throw Error('该入口已有其他项目登记，请勿重复关联');
-        // Retain the original snapshot and its source identity until a new sync succeeds.
-        const previous=await this.pendingSync.get(pid)?.catch(()=>undefined);void previous;
-        const old=await this.cached(pid);if(old&&!old.indexPath){const file=path.join(this.directory,pid+'.snapshot.json'),tmp=file+'.'+randomUUID();try{await fs.writeFile(tmp,JSON.stringify({...old,indexPath:p.index},null,2),{flag:'wx'});await fs.rename(tmp,file);}finally{await fs.rm(tmp,{force:true});}}
-        await this.save(this.records.map(x=>x.id===pid?{...x,index}:x));return this.list();
+        // Block new snapshot operations while preserving and relabelling the old observation.
+        this.changingIndex.add(pid);
+        try{
+            await this.pendingSync.get(pid)?.catch(()=>undefined);
+            const old=await this.cached(pid);
+            if(old&&old.indexPath===undefined){const file=path.join(this.directory,pid+'.snapshot.json'),tmp=file+'.'+randomUUID();try{await fs.writeFile(tmp,JSON.stringify({...old,indexPath:p.index},null,2),{flag:'wx'});await fs.rename(tmp,file);}finally{await fs.rm(tmp,{force:true});}}
+            if(this.project(pid).index!==expected)throw Error('项目来源登记已经变化');
+            await this.save(this.records.map(x=>x.id===pid?{...x,index}:x));return this.list();
+        }finally{this.changingIndex.delete(pid);}
     }
     async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
         const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
@@ -88,10 +94,11 @@ export class Projects {
         throw e;
     } }
     async sync(pid: string): Promise<RemoteSnapshot> {
+        if(this.changingIndex.has(pid))throw Error('正在修正项目入口，请稍后重新同步');
         // A newer request must not be overwritten by a slower earlier read.
         // Keep per-project order, without blocking unrelated local work or projects.
         const previous=this.pendingSync.get(pid),identity=(p:Project)=>JSON.stringify([p.repo,p.managementRef,p.index,p.remoteEngines,p.receipts,p.repositories]);
-        const next=(async()=>{if(previous)await previous.catch(()=>undefined);const p=structuredClone(this.project(pid)),expected=identity(p);const s=await this.readSnapshot(p);
+        const next=(async()=>{if(previous)await previous.catch(()=>undefined);const p=structuredClone(this.project(pid)),expected=identity(p);const s={...await this.readSnapshot(p),indexPath:p.index};
             if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');
             const file=path.join(this.directory,pid+'.snapshot.json'),temp=file+'.'+randomUUID();
             try{await fs.writeFile(temp,JSON.stringify(s,null,2),{flag:'wx'});if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}return s;
@@ -172,7 +179,11 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     ]);
     const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
     const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
-    const entryAlternatives=formalEntryChoices(files||[]).filter(file=>path.posix.dirname(file)!==path.posix.dirname(p.index));
+    const actual=new Set((files||[]).map(f=>f.path));
+    const sameDir=(file:string)=>path.posix.dirname(file)===path.posix.dirname(p.index);
+    const currentFormal=actual.has(path.posix.join(path.posix.dirname(p.index),'PROJECT_MANAGEMENT.json'));
+    const candidates=formalEntryChoices(files||[]).filter(file=>file!==p.index);
+    const entryAlternatives=currentFormal?(p.index&&!actual.has(p.index)?candidates.filter(sameDir):[]):candidates.filter(file=>!sameDir(file));
     if(entryAlternatives.length)errors.push('其他目录存在正式管理入口候选：'+entryAlternatives.join('、')+'；核对后修正登记，不自动切换权威。');
     for(const error of [viewResult.error,plan.kind==='failed'?'项目计划：'+plan.reason:undefined,structureResult.error,treeResult.error])if(error)errors.push(error);
     if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');

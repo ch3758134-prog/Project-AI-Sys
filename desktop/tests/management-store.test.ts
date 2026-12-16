@@ -87,3 +87,22 @@ test('a missing registered location cannot establish duplicate formal authority 
  const view=await store.read(p,true);assert.equal(view.state,'failed');assert.match(view.error||'',/project\/PROJECT_MANAGEMENT.json/);
  await assert.rejects(store.change(p,0,undefined,define,approve),/禁止重复建立/);assert.equal(writes,0);
 });
+
+test('entry correction checks actual candidate history at a fixed revision and never mutates remote',async t=>{
+ const {dir}=await fixture(t),current:Journal={schema:'project-ai-sys/management/1',projectId:'project-x',name:'项目',source:{repo:p.repo,ref:p.managementRef},entries:[{id:'definition',at:'2026-12-16T00:00:00Z',actor:{name:'owner',role:'owner'},command:define}]};
+ let oldExists=true,altered=false,writes=0;const revision='d'.repeat(40);
+ const response=(j:Journal)=>{const b=Buffer.from(JSON.stringify(j));return Response.json({type:'file',encoding:'base64',sha:createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),size:b.length,content:b.toString('base64')});};
+ const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,_,body)=>{
+  if(body!==undefined){writes++;throw Error('unexpected write');}
+  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
+  if(endpoint.includes('/docs/'))return oldExists?response(current):new Response('',{status:404});
+  if(endpoint.includes('/project/PROJECT_MANAGEMENT.json')){assert.ok(endpoint.endsWith('ref='+revision));return response(altered?{...current,projectId:'another-project'}:current);}
+  return new Response('',{status:404});
+ }};
+ const store=new ManagementStore(dir,transport);assert.equal((await store.read(p,true)).state,'available');
+ await assert.rejects(store.verifyEntryChange(p,'project/INDEX.md',revision),/原位置仍有/);
+ oldExists=false;altered=true;await assert.rejects(store.verifyEntryChange(p,'project/INDEX.md',revision),/历史不一致/);
+ altered=false;const v=await store.verifyEntryChange(p,'project/INDEX.md',revision);assert.equal(v.journal?.projectId,current.projectId);
+ assert.equal((await store.read(p,false)).journal?.projectId,current.projectId);assert.equal(writes,0);
+});
