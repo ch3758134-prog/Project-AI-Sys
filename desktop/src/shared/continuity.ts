@@ -36,3 +36,15 @@ export function currentPriorities(s:State):Work[]{
 export function missingDependencies(s:State,w:Work,valid:(s:State,w:Work)=>boolean):Work[]{
  return w.dependsOn.map(id=>s.works.find(x=>x.id===id)).filter((x):x is Work=>!!x&&!valid(s,x));
 }
+
+/** Read-only work discovery from actual focus/assignment. Not a priority decision or authorization. */
+export function observedWorkFocus(s:State,valid:(s:State,w:Work)=>boolean):{explicit:Work[];inProgress:Work[];toPrepare:Work[];review:Work[];waiting:Work[];closed:boolean}{
+ const closed=s.lifecycle==='ended'||s.lifecycle==='archived';
+ const empty={explicit:[],inProgress:[],toPrepare:[],review:[],waiting:[],closed};if(closed)return empty;
+ const actual=s.works.filter(w=>w.state!=='cancelled'&&!valid(s,w));
+ const explicit=currentPriorities(s),selected=new Set(explicit.map(w=>w.id));
+ const rest=actual.filter(w=>!selected.has(w.id));
+ const focused=(w:Work)=>s.focus.includes(w.goalId);
+ const order=(rows:Work[])=>[...rows.filter(focused),...rows.filter(w=>!focused(w))];
+ return {explicit,inProgress:order(rest.filter(w=>w.state==='active'||w.state==='assigned')),toPrepare:order(rest.filter(w=>w.state==='planned'||w.state==='ready')),review:order(rest.filter(w=>['submitted','review','accepted'].includes(w.state))),waiting:order(rest.filter(w=>w.state==='blocked')),closed};
+}

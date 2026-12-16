@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,acceptanceIssues} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
-import {currentPriorities,missingDependencies} from '../src/shared/continuity.ts';
+import {currentPriorities,missingDependencies,observedWorkFocus} from '../src/shared/continuity.ts';
 import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
@@ -123,3 +123,11 @@ test('unobserved remote project is not described as confirmed missing or authori
  assert.match(packet,/下游成果 \[接受需复核\]/);assert.match(packet,/前置接受版本已变化/);assert.match(packet,/不自动重开或扩大授权/);assert.doesNotMatch(packet,/下游成果 \[已接受\]/);
  assert.deepEqual(replay(j),s);
 });
+
+ test('actual work focus needs no optional priorities and does not hide assigned or waiting work',()=>{
+ let j=setup();j=act(j,{kind:'work',title:'准备工作',goalId:'g',requirements:'准备',expected:'资料',completion:'核对',dependsOn:[]},'manager','MGR','next');
+ let s=replay(j),before=JSON.stringify(s),a=observedWorkFocus(s,workValid);assert.deepEqual(a.explicit,[]);assert.deepEqual(a.inProgress.map(w=>w.id),['w']);assert.deepEqual(a.toPrepare.map(w=>w.id),['next']);assert.equal(JSON.stringify(s),before);
+ j=act(j,{kind:'transition',id:'w',action:'block',note:'等原件'},'worker','FW');s=replay(j);a=observedWorkFocus(s,workValid);assert.deepEqual(a.waiting.map(w=>w.id),['w']);
+ j=act(j,{kind:'lifecycle',target:'ended',outcome:'terminated',note:'结束'});s=replay(j);a=observedWorkFocus(s,workValid);assert.equal(a.closed,true);assert.deepEqual(a.waiting,[]);assert.deepEqual(a.toPrepare,[]);
+ assert.match(recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'MGR',manager:true}),/只用于历史回顾/);
+ });

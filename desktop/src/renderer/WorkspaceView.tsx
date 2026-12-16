@@ -125,14 +125,14 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     async function changeChat(rev:number,cmd:ChatCommand){const next=await api.chatsChange(pid,rev,cmd);setChats(next);}
     function openChatRole(role?:string){const v=routedChat(chats,role);if(!chatsLoaded||!v){go('organization','');return;}void run(()=>api.openChat(v.url));}
     function chatContext(role?:string,w?:Work){
-        const id=role||chats.manager,r=chats.roles.find(x=>x.id===id),wholeProject=!w&&(!role||id===chats.manager),manager=wholeProject||!!id&&id===chats.manager,compact=!!project.repo&&wholeProject;
+        const id=w?(role||w.responsible):(role||chats.manager),r=chats.roles.find(x=>x.id===id),wholeProject=!w&&(!role||id===chats.manager),manager=wholeProject||!!id&&id===chats.manager,compact=!!project.repo&&wholeProject;
         const recordPath=project.index.split('/').slice(0,-1).concat('PROJECT_MANAGEMENT.json').map(encodeURIComponent).join('/');
         const base=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/':'';
         return recoveryText(managed,{project:project.name,entry:base?base+recordPath:'本地项目（无共享仓库）',knowledgeEntry:base&&project.index?base+project.index.split('/').map(encodeURIComponent).join('/'):undefined,repositoryEntry:project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined,observedSha:snapshot?.managementSha,revision:management.journal?.entries.length,observation:project.repo&&management.state==='missing'&&!management.observedAt?'unobserved':management.state,observedAt:management.observedAt,role:id||'未绑定对话（项目接续）',manager,generation:r?.current?r.history.length+1:undefined,workId:w?.id,previous:r?.current?.handoff,compact})+'\n\n'+pictureContext(picture,id||'',manager,w?.id,compact)+'\n\n关联 Git 仓库（本机登记，不代表授权）：\n'+projectRepositories(project).join('\n');
     }
     function copyChatContext(role?:string,w?:Work){void run(()=>api.copyText(chatContext(role,w)));}
     function continueCommitReview(context:CommitReviewContext){void run(async()=>{const role=chats.manager,target=routedChat(chats,role);await api.copyText(chatContext(role)+'\n\n'+commitReviewText(context));if(!target||!chatsLoaded){onError('已复制本次提交及项目上下文，请粘贴到现有网页对话。');return;}await api.openChat(target.url);onError('本次提交及项目上下文已复制，对话已打开；请在网页发送。');});}
-    async function continueWork(w?:Work){const role=w?.responsible||chats.manager,target=routedChat(chats,role);await run(async()=>{await api.copyText(chatContext(role,w));if(!target||!chatsLoaded){onError('接续信息已复制，请粘贴到现有网页对话；需要固定入口时再绑定对话。');return;}await api.openChat(target.url);onError('接续信息已复制，原对话已打开；请在网页发送，不会自动发送。');});}
+    async function continueWork(w?:Work){const role=w?w.responsible:chats.manager,target=w&&!role?undefined:routedChat(chats,role);await run(async()=>{await api.copyText(chatContext(role,w));if(!target||!chatsLoaded){onError('接续信息已复制，请粘贴到现有网页对话；需要固定入口时再绑定对话。');return;}await api.openChat(target.url);onError('接续信息已复制，原对话已打开；请在网页发送，不会自动发送。');});}
 
     const picture=projectPicture(project,data,managed,snapshot,syncFailure),view=picture.view?.value;
     const structure=data.structure?.value.repo===project.repo&&data.structure.value.managementRef===project.managementRef?data.structure.value:undefined;

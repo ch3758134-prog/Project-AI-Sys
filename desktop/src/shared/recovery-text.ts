@@ -1,6 +1,6 @@
 import {goalValid,workValid,conditionMet,workStatus,acceptanceIssues} from './management.ts';
 import type {State,Work} from './management.ts';
-import {currentPriorities} from './continuity.ts';
+import {currentPriorities,observedWorkFocus} from './continuity.ts';
 
 type Context={project:string;entry:string;revision?:number;observation:'available'|'missing'|'failed'|'unobserved';observedAt?:string;role:string;manager:boolean;generation?:number;workId?:string;previous?:string;compact?:boolean;knowledgeEntry?:string;repositoryEntry?:string;observedSha?:string};
 const cut=(s:string,max=3000)=>s.length>max?s.slice(0,max)+'…（此处截断，请读原件）':s;
@@ -14,9 +14,12 @@ export function recoveryText(s:State|undefined,c:Context):string{
  if(s){
   if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'约束：'+cut(s.definition.constraints,6000));
   lines.push('目标路线：',...s.goals.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact?'':('\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((c,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(c,600)).join('；')))));
-  const p=currentPriorities(s);if(s.priorities)lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束）：'+(p.map(w=>w.id+' · '+w.title).join(' → ')||'无'));
+  const p=currentPriorities(s);if(s.priorities&&s.lifecycle!=='ended'&&s.lifecycle!=='archived')lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束）：'+(p.map(w=>w.id+' · '+w.title).join(' → ')||'无'));
   const relevant=s.works.filter(w=>c.manager||w.responsible===c.role);
-  const orderedBase=[...p,...s.works.filter(w=>!p.some(x=>x.id===w.id))];
+  const activity=observedWorkFocus(s,workValid);
+  const orderedBase=[...activity.explicit,...activity.inProgress,...activity.review,...activity.waiting,...activity.toPrepare];
+  if(activity.closed)lines.push('项目已经结束或归档：以下只用于历史回顾，不能据此开展新工作。');
+  else if(s.lifecycle==='paused'||s.lifecycle==='draft')lines.push('项目当前未处于正式开展状态：工作索引不授予开工权限。');
   const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
   const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?'已提交（非接受）：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
   const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
