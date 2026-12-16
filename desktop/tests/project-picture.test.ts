@@ -206,7 +206,7 @@ test('an unresolved empty observation is not omitted from AI context',()=>{
 
 test('historical understanding does not replace the registered project purpose or present old research as current',()=>{
  const {data,state,snapshot}=fixture();data.description='旧本地简介';state.definition={purpose:'现行正式项目目标',success:'可验证成果',owner:'负责人'} as State['definition'];
- const picture=projectPicture(p,data,state,snapshot);assert.equal(understandingTitle(picture),'历史项目认识');assert.equal(picture.localGoal,'现行正式项目目标');const context=pictureContext(picture,'MGR',true);assert.match(context,/已登记项目目标.*现行正式项目目标/);assert.match(context,/历史认识中的项目目标（仅供回顾）：产品/);assert.doesNotMatch(context,/旧本地简介/);
+ const picture=projectPicture(p,data,state,snapshot);assert.equal(understandingTitle(picture),'历史项目认识');assert.equal(picture.localGoal,'现行正式项目目标');const context=pictureContext(picture,'MGR',true);assert.match(context,/正式管理记录中的项目目标：现行正式项目目标/);assert.match(context,/历史认识中的项目目标（仅供回顾）：产品/);assert.doesNotMatch(context,/旧本地简介/);
  data.projectView!.origin='remote';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'共享项目认识（来源待核对）');data.projectView!.origin='local';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'本地项目认识');
 });
 

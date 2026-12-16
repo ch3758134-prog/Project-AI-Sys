@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T08:41:58Z",
+  "asOf": "2026-12-16T09:07:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；系统自我管理为主线，37轮实际迭代。17工作、原48事件保留并增至74、5领域3产出；入口安全修正扩展至普通项目，旧观测主动核对，正式目标与历史认识分离。第35轮364/364完整CI，现场待复验；自评22/32。",
+  "summary": "唯一main；系统自我管理主线。第38–39轮候选，17工作74事件、5领域3产出不变；历史/未核对管理及认识统一接续与桌面使用边界。第36轮366/366完整CI，第37轮365/367失败，新候选待验证；自评22/32，现场待复验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "8872cce923e855ca2902196520c56d39ce6aec8a"
+      "sha": "d34ca6a2adb75aacca8136072e68159cb9bb0ee8"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8bfa79c4420f514e14c6c23880edc3990182904/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -71,7 +71,7 @@
     {
       "id": "management",
       "title": "正式管理记录及方案 B 决定",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a6b5923fbb06675e630fa495bef17ec407fed4c3/project/PROJECT_MANAGEMENT.json"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8bfa79c4420f514e14c6c23880edc3990182904/project/PROJECT_MANAGEMENT.json"
     },
     {
       "id": "outputs-code",
@@ -85,8 +85,8 @@
     },
     {
       "id": "desktop-candidate",
-      "title": "已验证 Desktop V0.15 确切源码候选",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/21bf89d62aa204289c3ed2415696f9c90a4c901a/desktop"
+      "title": "第36轮已完整验证 Desktop 确切源码候选（非正式交付）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2/desktop"
     },
     {
       "id": "understanding-method",
