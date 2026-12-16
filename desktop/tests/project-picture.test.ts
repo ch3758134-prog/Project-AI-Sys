@@ -157,3 +157,9 @@ test('adopted and archived suggestions remain readable but are not repeated as n
  snapshot.viewObservation='available';snapshot.projectView=data.projectView!.value;snapshot.structureObservation='available';snapshot.errors=[];snapshot.issueCoverage='complete';
  assert.match(projectPicture(p,data,state,snapshot).label,/所观测版本一致/);
  });
+
+ test('returned or reopened work retains original but never calls it a current candidate',()=>{
+ const {data,state}=fixture(),w=state.works[0];w.submission={id:'old',version:'v1',reference:'https://github.com/a/b/blob/'+a+'/README.md',note:'原提交'};w.state='assigned';
+ let picture=projectPicture(p,data,state);assert.equal(picture.submissionStates?.w,'historical');assert.match(pictureContext(picture,'FW',false),/历史提交（非当前候选）：w · v1/);assert.doesNotMatch(pictureContext(picture,'FW',false),/当前提交（非自动验收）：w/);assert.ok(picture.domains[0].sources.some(s=>s.url===w.submission!.reference));
+ w.state='submitted';picture=projectPicture(p,data,state);assert.equal(picture.submissionStates?.w,'review');assert.match(pictureContext(picture,'FW',false),/当前提交（非自动验收）：w/);
+ });

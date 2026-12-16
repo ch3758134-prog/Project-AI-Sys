@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,acceptanceIssues} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
 import {currentPriorities,missingDependencies,observedWorkFocus} from '../src/shared/continuity.ts';
+import {resultHistory,submissionStatus} from '../src/shared/result-history.ts';
 import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
@@ -130,4 +131,10 @@ test('unobserved remote project is not described as confirmed missing or authori
  j=act(j,{kind:'transition',id:'w',action:'block',note:'等原件'},'worker','FW');s=replay(j);a=observedWorkFocus(s,workValid);assert.deepEqual(a.waiting.map(w=>w.id),['w']);
  j=act(j,{kind:'lifecycle',target:'ended',outcome:'terminated',note:'结束'});s=replay(j);a=observedWorkFocus(s,workValid);assert.equal(a.closed,true);assert.deepEqual(a.waiting,[]);assert.deepEqual(a.toPrepare,[]);
  assert.match(recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'MGR',manager:true}),/只用于历史回顾/);
+ });
+
+ test('same actual submission is historical after return and a new submit does not replace history',()=>{
+ let j=setup(true);j=act(j,{kind:'transition',id:'w',action:'submit',note:'原提交',reference:url,version:'v1'},'worker','FW');let s=replay(j);assert.equal(submissionStatus(s,s.works[0]),'review');
+ j=act(j,{kind:'transition',id:'w',action:'return',note:'返工'},'manager','MGR');s=replay(j);assert.equal(submissionStatus(s,s.works[0]),'historical');assert.equal(resultHistory(j,s)[0].status,'historical');assert.match(recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'FW',manager:false,workId:'w'}),/历史提交（非当前候选）/);
+ j=act(j,{kind:'transition',id:'w',action:'start',note:'继续'},'worker','FW');j=act(j,{kind:'transition',id:'w',action:'submit',note:'新提交',reference:url,version:'v2'},'worker','FW');s=replay(j);assert.deepEqual(resultHistory(j,s).map(r=>[r.version,r.status]),[['v2','review'],['v1','historical']]);
  });

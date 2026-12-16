@@ -1,13 +1,15 @@
 import type {Project,RemoteSnapshot} from './types.ts';
 import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
+import {submissionStatus,submissionLabels} from './result-history.ts';
+import type {SubmissionStatus} from './result-history.ts';
 import {compareBasis,basisKey} from './project-view.ts';
 import {parseFixedAssetRoute,fixedAssetUrl,projectRepositories} from './asset-format.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
 export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
 type LinkedObject={workId:string;responsible:string;title:string;url?:string;revision?:string;location?:string;local:boolean;missing?:boolean};
-export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean};localGoal?:string;rootRecords?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];closed?:boolean};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean};localGoal?:string;rootRecords?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
 const fullSha=/^[a-f0-9]{40}$/;
 function issueNumber(url:string|undefined,repo:string):number|undefined{
  const prefix='https://github.com/'+repo+'/issues/';
@@ -44,10 +46,11 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
    return d.sources.some(src=>issueNumber(src.url,p.repo)===w.issue)||d.records.some(i=>i.kind==='work'&&issueNumber(i.sharedIssue?.url||i.source,p.repo)===w.issue);
   });
   d.submissions=d.works.filter(w=>!!w.submission&&w.state!=='cancelled');
-  for(const w of d.submissions){const sub=w.submission!;if(sub.reference.startsWith('https://github.com/'))addSource(d.sources,{id:'submission:'+sub.id,title:w.title+' · 成果原件',url:sub.reference});}
+  for(const w of d.submissions){const sub=w.submission!;if(sub.reference.startsWith('https://github.com/'))addSource(d.sources,{id:'submission:'+sub.id,title:w.title+' · '+submissionLabels[submissionStatus(s,w)],url:sub.reference});}
   for(const w of d.works){const obs=w.progress;if(w.state!=='cancelled'&&obs?.reference?.startsWith('https://github.com/'))addSource(d.sources,{id:'observation:'+obs.id,title:w.title+' · 进展依据',url:obs.reference});}
   d.latest=d.works.filter(w=>w.progress&&w.state!=='cancelled'&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
  }
+ const submissionStates=Object.fromEntries((s?.works||[]).filter(w=>w.submission).map(w=>[w.id,submissionStatus(s,w)]));
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
  const rootRecords=data.items.filter(i=>i.kind!=='area'&&!domains.some(d=>d.records.some(r=>r.id===i.id)));
  const closed=data.archived||s?.lifecycle==='ended'||s?.lifecycle==='archived';
@@ -99,7 +102,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  for(const error of (snapshot?.errors||[]).slice(0,20))notices.push(error);
  if((snapshot?.errors.length||0)>20)notices.push('其余读取异常请查看来源同步详情');
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':syncFailed?'共享认识 · 最近同步失败，保留历史资料':viewIncomplete?'共享认识 · 本次认识未完整核对':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
- return {view,domains,unassigned,changed,unknown,label,observation:{at:snapshot?.at,failed:syncFailed,notices,viewIncomplete},localGoal:data.description||data.localPlan?.value.purpose,rootRecords,pendingActions,linkedObjects,closed};
+ return {view,domains,unassigned,changed,unknown,label,observation:{at:snapshot?.at,failed:syncFailed,notices,viewIncomplete},localGoal:data.description||data.localPlan?.value.purpose,rootRecords,pendingActions,linkedObjects,submissionStates,closed};
 }
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
@@ -116,7 +119,7 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  const domainText=(d:Domain)=>{
   const own=d.actions.filter(a=>pending.has(a.id));
   const related=view?.topics.filter(t=>d.topic?.related.includes(t.id)).map(t=>t.title)||[];
-  return [d.title,d.topic?'领域目标：'+cap(d.topic.goal,concise?250:800):'',d.topic?cap(d.topic.understanding,concise?500:1500):d.area?.body?'已有本地内容：'+cap(d.area.body,concise?250:800):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',related.length?'关联领域（按需读取）：'+related.join('、'):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...own.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(sourceText).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件，需实际取得')),...records(d.records.filter(i=>!i.sourceKey),concise?3:8),own.length>(concise?3:10)||d.sources.length>(concise?2:10)||d.records.filter(i=>!i.sourceKey).length>(concise?3:8)?'其余关联原件及建议从项目知识入口或本机阅读。':''].filter(Boolean).join('\n');
+  return [d.title,d.topic?'领域目标：'+cap(d.topic.goal,concise?250:800):'',d.topic?cap(d.topic.understanding,concise?500:1500):d.area?.body?'已有本地内容：'+cap(d.area.body,concise?250:800):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',related.length?'关联领域（按需读取）：'+related.join('、'):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>submissionLabels[picture.submissionStates?.[w.id]||'historical']+'：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...own.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(sourceText).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件，需实际取得')),...records(d.records.filter(i=>!i.sourceKey),concise?3:8),own.length>(concise?3:10)||d.sources.length>(concise?2:10)||d.records.filter(i=>!i.sourceKey).length>(concise?3:8)?'其余关联原件及建议从项目知识入口或本机阅读。':''].filter(Boolean).join('\n');
  };
  return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?'认识中的项目目标：'+cap(view.goal,800):picture.localGoal?'已登记项目目标：'+cap(picture.localGoal,800):'',view?cap(view.summary):'',picture.closed?'项目已结束或归档，原有工作与建议仅供回顾。':'',picture.observation?.failed?'最近共享资料同步失败；已保留的资料和观测仅作历史参考，不据此确认当前来源。':'',picture.observation?.at?'最近资料观测时间：'+picture.observation.at:'',picture.observation?.notices?.length?'本次资料核对存在未完成项：'+picture.observation.notices.slice(0,5).map(n=>cap(n,200)).join('；'):'',picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...(manager&&!workId?(view?.outputs||[]).slice(0,concise?8:20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:10).map(sourceText).join('；')):[]),...(links.length?['本次工作的实际关联对象（原件须回读）：',...links.slice(0,20).map(l=>[l.title,l.missing?'关联对象未能定位':l.url|| (l.local?'本机对象；网页不能假定可读':'项目内关联对象'),l.revision?'关联版本：'+l.revision:'',l.location?'位置：'+cap(l.location,500):''].filter(Boolean).join('；')),links.length>20?'其余工作关联请从实际工作读取。':'']:[]),...(manager&&!workId&&picture.rootRecords?.length?['项目根下实际记录（非自动验收）：',...records(picture.rootRecords,concise?6:12),picture.rootRecords.length>(concise?6:12)?'其余根记录从项目原件索引读取。':'']:[]),concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(domainText),chosen.length>20?'其余领域从项目知识入口读取。':''].filter(Boolean).join('\n\n');
 }
