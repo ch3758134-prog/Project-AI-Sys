@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
-import {formalEntryChoices} from '../shared/project-assets.ts';
+import {formalEntryChoices,projectIndexChoices} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
 import { GitHubRead } from './github-read.ts';
 import { credential } from './management-store.ts';
@@ -183,8 +183,10 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     const sameDir=(file:string)=>path.posix.dirname(file)===path.posix.dirname(p.index);
     const currentFormal=actual.has(path.posix.join(path.posix.dirname(p.index),'PROJECT_MANAGEMENT.json'));
     const candidates=formalEntryChoices(files||[]).filter(file=>file!==p.index);
-    const entryAlternatives=currentFormal?(p.index&&!actual.has(p.index)?candidates.filter(sameDir):[]):candidates.filter(file=>!sameDir(file));
-    if(entryAlternatives.length)errors.push('其他目录存在正式管理入口候选：'+entryAlternatives.join('、')+'；核对后修正登记，不自动切换权威。');
+    const formalAlternatives=currentFormal?(p.index&&!actual.has(p.index)?candidates.filter(sameDir):[]):candidates.filter(file=>!sameDir(file));
+    const entryAlternatives=formalAlternatives.length?formalAlternatives:!currentFormal&&p.index&&files&&!filesTruncated&&!actual.has(p.index)?projectIndexChoices(files).filter(file=>file!==p.index):[];
+    const entryAlternativesKind=entryAlternatives.length?(formalAlternatives.length?'formal' as const:'knowledge' as const):undefined;
+    if(entryAlternatives.length)errors.push((entryAlternativesKind==='formal'?'实际正式管理入口候选：':'实际知识入口候选：')+entryAlternatives.join('、')+'；核对后修正登记，不自动切换权威。');
     for(const error of [viewResult.error,plan.kind==='failed'?'项目计划：'+plan.reason:undefined,structureResult.error,treeResult.error])if(error)errors.push(error);
     if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
@@ -255,7 +257,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
+    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives,entryAlternativesKind, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */

@@ -106,3 +106,9 @@ test('entry correction checks actual candidate history at a fixed revision and n
  altered=false;const v=await store.verifyEntryChange(p,'project/INDEX.md',revision);assert.equal(v.journal?.projectId,current.projectId);
  assert.equal((await store.read(p,false)).journal?.projectId,current.projectId);assert.equal(writes,0);
 });
+
+test('ordinary project can repair its observed knowledge index without creating formal management',async t=>{
+ const {dir,remote}=await fixture(t),store=new ManagementStore(dir,remote.transport);
+ const v=await store.verifyEntryChange(p,'research/INDEX.md','f'.repeat(40));
+ assert.equal(v.state,'missing');assert.equal(v.journal,undefined);assert.equal(remote.puts.length,0);
+});

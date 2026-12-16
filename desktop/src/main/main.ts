@@ -318,7 +318,7 @@ async function init() {
         if(observed.truncated||!observed.files.some(f=>f.path===index))throw Error('尚未完整核对候选入口');
         await document(p.repo,observed.sha,index);
         const candidate=await management.verifyEntryChange(p,index,observed.sha);
-        const result=await dialog.showMessageBox(win!,{type:'question',message:'修正现有项目的知识入口？',detail:p.repo+' / '+p.managementRef+'\n原入口：'+(p.index||'仓库根目录')+'\n新入口：'+index+'\n已核对正式记录 '+candidate.journal!.entries.length+' 条。保留项目 ID、关联、历史资料，不修改远端。',buttons:['取消','修正并同步'],defaultId:0,cancelId:0});
+        const result=await dialog.showMessageBox(win!,{type:'question',message:'修正现有项目的知识入口？',detail:p.repo+' / '+p.managementRef+'\n原入口：'+(p.index||'仓库根目录')+'\n新入口：'+index+'\n'+(candidate.journal?'已核对正式记录 '+candidate.journal.entries.length+' 条。':'已核对无正式记录，仍作为普通项目。')+'保留项目 ID、关联、历史资料，不修改远端。',buttons:['取消','修正并同步'],defaultId:0,cancelId:0});
         if(result.response!==1)return null;
         if(await head(p.repo,p.managementRef)!==observed.sha)throw Error('确认期间远端版本变化，请重新核对');
         await management.verifyEntryChange(p,index,observed.sha);

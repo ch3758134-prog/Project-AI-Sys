@@ -39,7 +39,7 @@ export class ManagementStore{
  private async save(p:Project,v:ManagementView){await fs.mkdir(this.root,{recursive:true});const f=this.file(p),t=f+'.'+randomUUID()+'.tmp';try{await fs.writeFile(t,JSON.stringify(v,null,2),{flag:'wx'});await fs.rename(t,f);}finally{await fs.rm(t,{force:true});}return v;}
  private async remote(p:Project,token?:string,checkAlternatives=true,revision=p.managementRef):Promise<ManagementView>{
   const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await this.transport.request(endpoint+'?ref='+encodeURIComponent(revision),token);
-  if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');
+  if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(revision),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');
    if(checkAlternatives){const observed=await branch.json() as {commit?:{tree?:{sha?:string}}};const treeSha=observed.commit?.tree?.sha;if(!treeSha||!sha.test(treeSha))throw Error('无法核对仓库实际管理入口');const result=await this.transport.request('/repos/'+p.repo+'/git/trees/'+treeSha+'?recursive=1',token);if(!result.ok)throw Error('无法核对仓库实际管理入口：'+githubStatus(result.status));const tree=await result.json() as {tree?:{path:string;type:string;mode?:string}[];truncated?:boolean};if(!Array.isArray(tree.tree)||tree.truncated)throw Error('仓库目录未完整核对，不能确认无管理记录');const other=tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(f.path));if(other.length)throw Error('登记位置无管理记录，但仓库存在实际管理文件：'+other.map(f=>f.path).join('、')+'。请核对并修正项目知识入口，禁止重复建立管理记录。');}
    return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error(githubStatus(r.status));
@@ -54,8 +54,8 @@ export class ManagementStore{
   const old=await this.cache(p);if(old.pending||old.conflict)throw Error('存在待核对操作或冲突，先保留原登记并解决');
   const auth=await this.transport.credential(),next={...p,index};
   if(target(p)!==target(next)){const current=await this.remote(p,auth,false,revision);if(current.journal)throw Error('原位置仍有正式管理记录，不允许切换至另一权威');}
-  const candidate=await this.remote(next,auth,false,revision);if(!candidate.journal)throw Error('候选入口没有可核对的正式管理记录');
-  if(old.journal&&(!sameHistory(old.journal,candidate.journal)))throw Error('候选正式历史与本机既有历史不一致，保留原登记');
+  const candidate=await this.remote(next,auth,true,revision);
+  if(old.journal&&(!candidate.journal||!sameHistory(old.journal,candidate.journal)))throw Error('候选正式历史与本机既有历史不一致，保留原登记');
   return candidate;
  }
  /** Save the proposal before PUT; refresh never performs a network mutation. */

@@ -78,3 +78,14 @@ test('old project registration discovers actual formal entry in another director
  const s=await remoteSnapshot(p,read);
  assert.equal(s.indexPath,'docs/INDEX.md');assert.deepEqual(s.entryAlternatives,['project/INDEX.md']);assert.equal(s.viewObservation,'absent');assert.ok(s.errors.some(e=>e.includes('不自动切换权威')));
 });
+
+test('ordinary project with missing knowledge index proposes only files in the actual complete tree',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'实际研究',repo:'owner/repo',managementRef:'main',index:'old/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const read=new GitHubRead(p.repo,async input=>{const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];
+ if(route==='/commits/main')return json({sha:a});
+ if(route==='/git/commits/'+a)return json({tree:{sha:b}});
+ if(route==='/git/trees/'+b)return json({tree:[{type:'blob',path:'docs/RESEARCH.md',size:20}],truncated:false});
+ if(route==='/issues')return json([]);return new Response('',{status:404});
+ });
+ const s=await remoteSnapshot(p,read);assert.equal(s.entryAlternativesKind,'knowledge');assert.deepEqual(s.entryAlternatives,['docs/RESEARCH.md']);assert.equal(s.indexPath,p.index);
+});

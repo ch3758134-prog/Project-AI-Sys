@@ -78,6 +78,7 @@ export type RemoteSnapshot = {
     managementSha: string;
     indexPath?: string;
     entryAlternatives?: string[];
+    entryAlternativesKind?: 'formal'|'knowledge';
     status: string;
     statusPath?: string;
     structure?: ProjectStructure;

@@ -30,7 +30,8 @@ researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf');
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
 const ordinary={id:'ordinary',name:'普通研究项目验证',repo:'',managementRef:'',index:'',engines:[],remoteEngines:[],receipts:[]};
-await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research,ordinary]));
+const legacy={...project,id:'legacy-entry',name:'既有项目旧入口验证',index:'docs/INDEX.md',engines:[]};
+await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research,ordinary,legacy]));
 // The software project uses its actual checked-in management journal; the disposable research
 // project uses explicit test records referencing the real manuscript copied above.
 const shared=JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_MANAGEMENT.json'),'utf8'));
@@ -47,6 +48,12 @@ const {Workspaces}=await import(pathToFileURL(path.join(root,'desktop','src','ma
 const snapshot={at:new Date().toISOString(),managementSha:expected,index:await fs.readFile(path.join(root,'project','INDEX.md'),'utf8'),status:await fs.readFile(path.join(root,'project','STATUS.md'),'utf8'),statusPath:'project/STATUS.md',issues:[],engines:[],receipts:[],errors:[],projectView:ownView,structure:ownStructure,viewObservation:'available',structureObservation:'available',issueCoverage:'unknown'};
 await new Workspaces(path.join(profile,'workspace')).importSnapshot(project.id,repo,snapshot,project.index,project.managementRef);
 await fs.writeFile(path.join(profile,'workspace','runtime.snapshot.json'),JSON.stringify(snapshot));
+const tracked=git('ls-tree','-r','--name-only','HEAD').split(/\r?\n/);if(!tracked.includes('project/PROJECT_MANAGEMENT.json')||!tracked.includes(project.index))throw Error('Actual entry originals missing');
+const {formalEntryChoices}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-assets.ts')).href);
+const alternatives=formalEntryChoices(tracked.map(path=>({path}))).filter(path=>path!==legacy.index);
+if(!alternatives.includes(project.index))throw Error('Actual formal candidate missing');
+await fs.writeFile(path.join(profile,'workspace','legacy-entry.snapshot.json'),JSON.stringify({...snapshot,indexPath:legacy.index,index:'',status:'',statusPath:'docs/STATUS.md',projectView:undefined,structure:undefined,viewObservation:'absent',structureObservation:'absent',entryAlternatives:alternatives,entryAlternativesKind:'formal',errors:['隔离验证：旧登记不包含实际管理入口']}));
+await fs.writeFile(path.join(profile,'workspace','legacy-entry.management.json'),JSON.stringify({state:'failed',error:'隔离验证：登记位置无管理记录，实际仓库存在正式记录'}));
 
 await fs.writeFile(path.join(profile,'workspace','runtime.management.json'),JSON.stringify({state:'available',journal:shared,token:git('rev-parse','HEAD:project/PROJECT_MANAGEMENT.json'),observedAt:new Date().toISOString()}));
 const loadShared=name=>import(pathToFileURL(path.join(root,'desktop','src','shared',name+'.ts')).href);
@@ -365,6 +372,17 @@ try{
  if(ordinaryAfter.items.length!==2||ordinaryAfter.items.find(i=>i.id==='manuscript')?.body!==text)throw Error('Ordinary reading changed original');
  try{const v=JSON.parse(await fs.readFile(path.join(profile,'workspace','ordinary.management.json'),'utf8'));if(v.journal)throw Error('Ordinary reading created formal management');}catch(e){if(e.code!=='ENOENT')throw e;}
  checks.push('ordinary project reads actual work and output without creating formal management');console.log('PASS ordinary project reads actual work and output without creating formal management');
+ await selectProject('legacy-entry');
+ await act('项目管理',active+'.sidebar-modes button');
+ await navigation('项目总览');
+ await check('old registration reveals actual formal entry instead of encouraging project recreation','document.querySelector(".workspace-shell[data-active=true] .picture-overview")?.textContent.includes("实际项目入口需要核对")&&document.querySelector(".workspace-shell[data-active=true] .picture-overview")?.textContent.includes("project/INDEX.md")');
+ await act('核对并修正登记',active+'.picture-overview button');
+ await check('existing project entry correction retains project identity and proposes exact real entry','document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("当前知识入口：docs/INDEX.md")&&document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("核对并修正：project/INDEX.md")');
+ await capture('25-existing-entry-recovery');
+ await act('取消',active+'.modal button');
+ const legacyAfter=JSON.parse(await fs.readFile(path.join(profile,'workspace','projects.json'),'utf8')).find(p=>p.id===legacy.id);
+ if(legacyAfter.index!==legacy.index)throw Error('Cancel changed actual registered entry');
+ checks.push('existing project entry recovery is visible and cancelling preserves identity');console.log('PASS existing project entry recovery is visible and cancelling preserves identity');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
