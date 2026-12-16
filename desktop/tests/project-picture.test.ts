@@ -101,3 +101,12 @@ test('conflicting observations of one branch never prove project knowledge curre
  result=projectPicture(p,data,state,snapshot);
  assert.deepEqual(result.unknown,[]);assert.match(result.label,/所观测版本一致/);
 });
+
+test('project continuation includes research actions with provenance without declaring a work or authorization',()=>{
+ const {data,state}=fixture();
+ data.projectView!.value.actions=[{id:'next',title:'检查真实依据',topic:'firmware',reason:'需要核对当前证据',actor:'研发',kind:'研究',evidence:['i6']},{id:'other',title:'历史主题建议',topic:'old',reason:'历史',actor:'负责人',kind:'决定',evidence:['i7']}];
+ const result=projectPicture(p,data,state),brief=pictureContext(result,'MGR',true,undefined,true),focused=pictureContext(result,'FW',false,'w');
+ assert.match(brief,/研究\/行动建议（非授权或已登记工作）：检查真实依据/);assert.match(brief,/需要核对当前证据/);assert.ok(brief.includes('https://github.com/a/b/issues/6'));
+ assert.match(brief,/历史主题建议/);assert.doesNotMatch(focused,/历史主题建议/);
+ assert.equal(state.works.length,4);assert.equal(data.projectView!.value.actions.length,2);
+});
