@@ -293,3 +293,17 @@ test('existing self registration is corrected without recreating the project or 
  assert.equal(picture.domains.length,actual.structure!.nodes.length);
  assert.equal(await read('project/PROJECT_MANAGEMENT.json'),journalText);
 });
+
+test('legacy snapshot is never relabelled as a different new entry and first repair preserves its old source identity',async t=>{
+ const {dir,store:workspaces}=await fixture(t),old:RemoteSnapshot={at:'2026-12-16T00:00:00Z',managementSha:'a'.repeat(40),index:'历史入口原文',status:'',issues:[],engines:[],receipts:[],errors:[]};
+ const projects=new Projects(dir,async()=>{throw Error('offline');});
+ await projects.load();const p=(await projects.add('旧项目','owner/repo','main','docs/INDEX.md'))[0];
+ await fs.writeFile(path.join(dir,p.id+'.snapshot.json'),JSON.stringify(old));
+ const w=await workspaces.importSnapshot(p.id,p.repo,old,p.index,p.managementRef);
+ await projects.setIndex(p.id,'project/INDEX.md',p.index);
+ assert.equal(await projects.cached(p.id),null);
+ const cached=JSON.parse(await fs.readFile(path.join(dir,p.id+'.snapshot.json'),'utf8'));
+ assert.equal(cached.indexPath,p.index);assert.equal(cached.index,old.index);
+ await assert.rejects(workspaces.importSnapshot(p.id,p.repo,cached,'project/INDEX.md',p.managementRef),/旧项目入口/);
+ assert.deepEqual(await workspaces.load(p.id),w);
+});

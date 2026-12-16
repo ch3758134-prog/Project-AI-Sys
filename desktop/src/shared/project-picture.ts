@@ -93,6 +93,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  if(snapshot&&!syncFailed)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const notices:string[]=[];
+ if(snapshot&&p.repo&&snapshot.indexPath===undefined)notices.push('旧快照没有记录准确知识入口身份，保留原资料，需核对当前来源');
  if(managementProblem)notices.push('正式管理来源：'+managementProblem);
  const viewIncomplete=!!view&&view.origin==='remote'&&(snapshot?.viewObservation==='failed'||snapshot?.viewObservation==='absent'||snapshot?.viewObservation==='available'&&JSON.stringify(snapshot.projectView)!==JSON.stringify(view.value));
  if(snapshot?.viewObservation==='failed')notices.push('项目认识读取失败，保留已有认识');

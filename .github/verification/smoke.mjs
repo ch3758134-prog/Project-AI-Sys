@@ -45,7 +45,7 @@ console.log('PASS actual main project sources agree: '+ownView.topics.length+' t
 // Import the actual checked-out main knowledge through the production workspace store.
 // This is an isolated source observation, not a claim of live GitHub access.
 const {Workspaces}=await import(pathToFileURL(path.join(root,'desktop','src','main','workspace.ts')).href);
-const snapshot={at:new Date().toISOString(),managementSha:expected,index:await fs.readFile(path.join(root,'project','INDEX.md'),'utf8'),status:await fs.readFile(path.join(root,'project','STATUS.md'),'utf8'),statusPath:'project/STATUS.md',issues:[],engines:[],receipts:[],errors:[],projectView:ownView,structure:ownStructure,viewObservation:'available',structureObservation:'available',issueCoverage:'unknown'};
+const snapshot={at:new Date().toISOString(),managementSha:expected,indexPath:project.index,index:await fs.readFile(path.join(root,'project','INDEX.md'),'utf8'),status:await fs.readFile(path.join(root,'project','STATUS.md'),'utf8'),statusPath:'project/STATUS.md',issues:[],engines:[],receipts:[],errors:[],projectView:ownView,structure:ownStructure,viewObservation:'available',structureObservation:'available',issueCoverage:'unknown'};
 await new Workspaces(path.join(profile,'workspace')).importSnapshot(project.id,repo,snapshot,project.index,project.managementRef);
 await fs.writeFile(path.join(profile,'workspace','runtime.snapshot.json'),JSON.stringify(snapshot));
 const tracked=git('ls-tree','-r','--name-only','HEAD').split(/\r?\n/);if(!tracked.includes('project/PROJECT_MANAGEMENT.json')||!tracked.includes(project.index))throw Error('Actual entry originals missing');

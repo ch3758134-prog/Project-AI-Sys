@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText,projectIndexChoices,refreshProjectSources} from '../src/shared/project-assets.ts';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText,projectIndexChoices,refreshProjectSources,needsProjectSourceCheck} from '../src/shared/project-assets.ts';
 import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
 import type {Item,Workspace} from '../src/shared/workspace.ts';
 import type {RemoteSnapshot} from '../src/shared/types.ts';
@@ -93,4 +93,14 @@ test('global refresh obtains ordinary knowledge independently of management and 
  calls.length=0;
  const b=await refreshProjectSources({managementRead:async()=>({state:'missing'}),snapshot:async()=>{calls.push('snapshot');throw Error('network');},importWorkspace:async()=>{calls.push('import');return workspace;}},'p');
  assert.deepEqual(calls,['snapshot']);assert.equal(b.management?.state,'missing');assert.equal(b.sources.failed,true);assert.equal(b.workspace,undefined);assert.match(b.sources.notices[0],/network/);
+});
+
+test('existing project gets an actual source check for legacy or unresolved observations, not repeated prompts for a known candidate',()=>{
+ const s=snapshot('complete'),fresh={...s,indexPath:'docs/INDEX.md'};
+ const available={state:'available' as const,observedAt:at},missing={state:'missing' as const};
+ assert.equal(needsProjectSourceCheck('docs/INDEX.md',s,available),true);
+ assert.equal(needsProjectSourceCheck('docs/INDEX.md',fresh,available),false);
+ assert.equal(needsProjectSourceCheck('project/INDEX.md',fresh,available),true);
+ assert.equal(needsProjectSourceCheck('docs/INDEX.md',fresh,missing),true);
+ assert.equal(needsProjectSourceCheck('docs/INDEX.md',{...fresh,entryAlternatives:['project/INDEX.md']},{state:'failed'}),false);
 });

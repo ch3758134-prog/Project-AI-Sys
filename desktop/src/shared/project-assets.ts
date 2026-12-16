@@ -99,3 +99,11 @@ export function formalEntryChoices(files:readonly {path:string}[]):string[]{
  }
  return result.sort();
 }
+
+/** A legacy or unresolved observation should receive one real source check on entering the project.
+ * A known candidate remains visible for explicit correction; do not loop or replace authority. */
+export function needsProjectSourceCheck(index:string,snapshot:RemoteSnapshot|null,management:Pick<ManagementView,'state'|'observedAt'|'journal'>):boolean{
+ if(!snapshot||snapshot.indexPath===undefined||snapshot.indexPath!==index)return true;
+ if(snapshot.entryAlternatives?.length)return false;
+ return management.state==='failed'||management.state==='missing'&&!management.observedAt;
+}

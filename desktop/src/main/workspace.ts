@@ -222,6 +222,7 @@ export class Workspaces {
     }
     /** 只导入实际来源内容。开放 Issue 是原始事项，不推断完成状态。 */
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md', managementRef?:string): Promise<Workspace> {
+        if(s.indexPath!==undefined&&s.indexPath!==indexPath)throw Error('资料快照对应旧项目入口，保留原资料，不能作为当前入口导入');
         const w = await this.load(id);
         if(!Number.isFinite(Date.parse(s.at))||!(/^[a-f0-9]{40}$/.test(s.managementSha)))throw new Error('远端观测时间或版本无效');
         if(s.projectView&&managementRef){
