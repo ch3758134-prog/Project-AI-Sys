@@ -250,3 +250,12 @@ test('local non-code research reuses an actual original through indexed excerpt,
  const reopened=new Workspaces(dir),old=await reopened.readRecordRevision('a',first.id,first.updated);assert.equal(old.body,'旧原文');assert.equal(old.source,first.source);
  const sameTime=(await reopened.importSnapshot('a',repo,{...base,at:'2026-12-16T00:02:00.000Z',index:'另一观测'})).items[0];assert.notEqual(sameTime.updated,latest.updated);assert.equal((await reopened.readRecordRevision('a',latest.id,latest.updated)).body,'新原文');
  });
+
+ test('snapshot reads are ordered per project; a failed read or changed registration cannot replace the last valid cache',async t=>{
+ const {dir}=await fixture(t);const base:RemoteSnapshot={at:'2026-12-16T00:00:00.000Z',managementSha:'a'.repeat(40),index:'原件',status:'',issues:[],engines:[],receipts:[],errors:[]};
+ const gates:{resolve:(s:RemoteSnapshot)=>void;reject:(e:Error)=>void}[]=[];
+ const store=new Projects(dir,()=>new Promise<RemoteSnapshot>((resolve,reject)=>gates.push({resolve,reject})));await store.load();const id=(await store.add('实际项目','owner/repo','main','docs/INDEX.md'))[0].id;
+ const first=store.sync(id),second=store.sync(id);assert.equal(gates.length,1);gates[0].resolve(base);await first;await new Promise(resolve=>setImmediate(resolve));assert.equal(gates.length,2);gates[1].resolve({...base,managementSha:'b'.repeat(40)});await second;assert.equal((await store.cached(id))?.managementSha,'b'.repeat(40));
+ const third=store.sync(id);gates[2].reject(Error('读取失败'));await assert.rejects(third,/读取失败/);assert.equal((await store.cached(id))?.managementSha,'b'.repeat(40));
+ const fourth=store.sync(id);await store.setRemoteSources(id,[{name:'工程',branch:'main',entry:''}],[]);gates[3].resolve(base);await assert.rejects(fourth,/登记已变化/);assert.equal((await store.cached(id))?.managementSha,'b'.repeat(40));
+ });

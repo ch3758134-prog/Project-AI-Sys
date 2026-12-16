@@ -149,3 +149,11 @@ test('adopted and archived suggestions remain readable but are not repeated as n
  data.workLinks=[];data.archived=true;result=projectPicture(p,data,state);
  assert.equal(result.pendingActions?.length,0);assert.match(pictureContext(result,'MGR',true),/项目已结束或归档/);
 });
+
+ test('partial refresh does not turn retained knowledge or structure into current verified files',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';snapshot.managementSha=a;snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
+ snapshot.viewObservation='failed';snapshot.structureObservation='absent';snapshot.issueCoverage='partial';snapshot.errors=['项目认识：读取失败'];
+ const result=projectPicture(p,data,state,snapshot);assert.equal(result.view,data.projectView);assert.match(result.label,/本次认识未完整核对/);assert.ok(result.observation?.viewIncomplete);assert.ok(result.observation?.notices?.some(x=>x.includes('保留旧结构')));assert.match(pictureContext(result,'MGR',true),/本次资料核对存在未完成项/);
+ snapshot.viewObservation='available';snapshot.projectView=data.projectView!.value;snapshot.structureObservation='available';snapshot.errors=[];snapshot.issueCoverage='complete';
+ assert.match(projectPicture(p,data,state,snapshot).label,/所观测版本一致/);
+ });

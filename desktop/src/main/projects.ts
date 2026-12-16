@@ -19,7 +19,8 @@ import type { ProjectView } from '../shared/project-view.ts';
 export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
-    constructor(directory: string) { this.directory = directory; }
+    private readonly pendingSync=new Map<string,Promise<RemoteSnapshot>>();
+    constructor(directory: string,private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory; }
     async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
         const obj = parseRegistry(JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8')));
         if (!Array.isArray(obj) || obj.some(p => !p || typeof p.id !== 'string' || (p.repo !== '' && (!validRepo(p.repo) || !validBranch(p.managementRef))) || !Array.isArray(p.engines) || !Array.isArray(p.remoteEngines) || !Array.isArray(p.receipts)))
@@ -75,7 +76,18 @@ export class Projects {
             return null;
         throw e;
     } }
-    async sync(pid: string): Promise<RemoteSnapshot> { const p = this.project(pid); const s = await remoteSnapshot(p); const file = path.join(this.directory, pid + '.snapshot.json'), temp = file + '.' + randomUUID(); try { await fs.writeFile(temp, JSON.stringify(s, null, 2),{flag:'wx'}); await fs.rename(temp, file); } finally { await fs.rm(temp,{force:true}); } return s; }
+    async sync(pid: string): Promise<RemoteSnapshot> {
+        // A newer request must not be overwritten by a slower earlier read.
+        // Keep per-project order, without blocking unrelated local work or projects.
+        const previous=this.pendingSync.get(pid),identity=(p:Project)=>JSON.stringify([p.repo,p.managementRef,p.index,p.remoteEngines,p.receipts,p.repositories]);
+        const next=(async()=>{if(previous)await previous.catch(()=>undefined);const p=structuredClone(this.project(pid)),expected=identity(p);const s=await this.readSnapshot(p);
+            if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');
+            const file=path.join(this.directory,pid+'.snapshot.json'),temp=file+'.'+randomUUID();
+            try{await fs.writeFile(temp,JSON.stringify(s,null,2),{flag:'wx'});if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}return s;
+        })();
+        this.pendingSync.set(pid,next);
+        try{return await next;}finally{if(this.pendingSync.get(pid)===next)this.pendingSync.delete(pid);}
+    }
 }
 const reader=(repo:string)=>new GitHubRead(repo,githubFetch,credential);
 const shaPattern = /^[a-f0-9]{40}$/;
@@ -102,14 +114,14 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         if(!optional||!String(e).includes('GitHub HTTP 404'))errors.push(file + '：' + String(e));
         return '';
     } }
-    let projectView: ProjectView | undefined;
+    let projectView: ProjectView | undefined,viewObservation:NonNullable<RemoteSnapshot['viewObservation']>='failed';
     try {
         const file = path.posix.join(path.posix.dirname(p.index), 'PROJECT_VIEW.json');
         const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file,read)).text), p);
         if (candidate.sources.some(x => x.itemId)) throw new Error('远程认识不得引用本机资料 ID');
-        projectView = candidate;
+        projectView = candidate;viewObservation='available';
     } catch (e) {
-        if (!String(e).includes('GitHub HTTP 404')) errors.push('项目认识：' + String(e));
+        viewObservation=String(e).includes('GitHub HTTP 404')?'absent':'failed';if(viewObservation==='failed')errors.push('项目认识：' + String(e));
     }
     let plan:PlanObservation;
     try {
@@ -120,10 +132,10 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         plan=String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};
         if(plan.kind==='failed')errors.push('项目计划：'+plan.reason);
     }
-    let structure: ProjectStructure | undefined;
+    let structure: ProjectStructure | undefined,structureObservation:NonNullable<RemoteSnapshot['structureObservation']>='failed';
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
-    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef); }
-    catch(e){if(!String(e).includes('GitHub HTTP 404'))errors.push('项目结构：'+String(e));}
+    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef);structureObservation='available'; }
+    catch(e){structureObservation=String(e).includes('GitHub HTTP 404')?'absent':'failed';if(structureObservation==='failed')errors.push('项目结构：'+String(e));}
     let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
     async function issuePages(): Promise<any[] | null> {
         const rows: any[] = [];
@@ -208,7 +220,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, files, filesTruncated,repositories };
+    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */

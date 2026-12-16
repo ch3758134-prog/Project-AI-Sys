@@ -114,6 +114,8 @@ export type RemoteSnapshot = {
     filesTruncated?: boolean;
     errors: string[];
     projectView?: ProjectView;
+    viewObservation?: 'available'|'absent'|'failed';
+    structureObservation?: 'available'|'absent'|'failed';
 };
 export type IssueDiscussion = { observedAt:string; truncated:boolean; comments:{id:number;author:string;body:string;createdAt:string;updatedAt:string;url:string}[] };
 export interface Bridge {
