@@ -111,8 +111,11 @@ try{
  await check('desktop starts maximized in available screen','outerWidth>=screen.availWidth-18&&outerHeight>=screen.availHeight-18');
  await act('Git','.sidebar-modes button');
  await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
- const reviewHead=git('log','-1','--format=%H','--','desktop/src/renderer/RepositoryWorkspace.tsx');
- await until('select last actual source change',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".repo-history-main .repo-list>button")].find(e=>e.title.endsWith('+JSON.stringify(reviewHead)+'));if(!e)return false;e.click();return true;})()'));
+ const reviewHead=git('log','-2','--format=%H','--','desktop/src/renderer/RepositoryWorkspace.tsx').split(/\r?\n/).at(-1);
+ if(!/^[a-f0-9]{40}$/.test(reviewHead||''))throw Error('Actual source change not found');
+ await input('input.repo-history-search',reviewHead);
+ await until('locate actual source change by exact SHA',()=>evaluate('(()=>{const e=document.querySelector("input.repo-history-search");if(!e||e.value!=='+JSON.stringify(reviewHead)+')return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));return true;})()'));
+ await check('locating an old commit does not switch actual working HEAD','document.querySelector(".repo-status span[title]")?.title==='+JSON.stringify(git('rev-parse','HEAD')));
  await check('selected actual source change','document.querySelector(".repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
  await until('choose modified repository UI source',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".repo-diff-files button")).find(e=>e.title==="desktop/src/renderer/RepositoryWorkspace.tsx");if(!e)return false;e.click();return true;})()'));
  await check('unified patch rows are rendered vertically with real line numbers','(()=>{const r=[...document.querySelectorAll(".repo-patch .git-patch-row")];return r.length>5&&r[1].getBoundingClientRect().top>r[0].getBoundingClientRect().top&&r.some(e=>e.classList.contains("repo-hunk"))&&r.some(e=>e.querySelector(".git-patch-gutter")?.textContent.trim());})()');
