@@ -5,6 +5,7 @@
 - 第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573) 最终366/366，0失败/跳过，两类审计0，源码运行、打包及制品检查成功。第37轮 [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534) 365/367、2失败，运行及打包跳过，不能当通过。
 - 第38–39轮：接续合同在正式来源失效时标明历史而非现行授权；历史与待核对研究建议、正式与历史项目目的在AI接续和桌面一致；旧测试语义修订与新增反例回归。第38轮 [d34ca6a2](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d34ca6a2adb75aacca8136072e68159cb9bb0ee8) / [CI 49760586564](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49760586564) 核对时运行中；第39轮新源码待完整验证。详见[第46节](research/system-reassessment.md#46-第3839轮失效知识的使用约束与共同消费)。
 - 第40轮：固定祖先差异核对区分单独认识投影更新与其他来源改变，防止自我更新触发无意义复核；不改依据 SHA、不掩盖实际变化，新增反例测试，完整验证待核对。
+- 第38轮最终368/369，唯一失败为旧目标标签断言（第39轮已修订）；源码构建成功，真实运行和打包未执行。第39轮 [CI 49760821652](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49760821652) 和第40轮 [CI 49761345407](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49761345407) 均运行中，未继承第36轮验证。第40轮确切源码 [7b78115](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7b7811595443c98dfc560055a0ab82c7a36f7444)。
 - 现场原登记、真实用户原数据及DPI、实际多身份授权共享、独立冷启动仍未验证；不要求逐轮本机操作，不改其他项目固定引用。当前工作不能用旧验证代替新候选结果。
 
 ---
