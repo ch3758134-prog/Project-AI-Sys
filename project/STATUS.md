@@ -2,8 +2,8 @@
 
 ## 当前接续摘要（2026-12-16 UTC）
 唯一 main；自身开发用于检验公共框架、Desktop、人机协同、工程及知识生产的整体有效性。负责人要求优先提升维护 AI 快速自如使用能力，每轮依据真实结果重新认识并自评，评价标准可修订但不得虚构验证。普通改进连续实施；正式接受和发布不变。
-- 上一源码候选 `23db348bbf45dbe2aeba4ffa63cf07a73e7db4c1` 的 [main CI 49728790219](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49728790219) 已显示 completed/success；尚未核对该次具体测试数量和制品。原数据副本、真实共享、实际 DPI、负责人接受仍待实测。
-- 三轮自我迭代已实际提交：入口简化、按活动接管及自评方法、普通 Git 接续纠偏（`af0c80dbd7a36e61f611f1adf2d88be351ba931a`，[CI 49729897697](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49729897697) 核对时运行中）。首轮必要三段2461字符（旧全文37069，非总任务成本）；自评分17→18→18→18/32，v1.1/v1.2增加反例、正确性与维护净成本，非验收率。见[系统再研究第17–19节](research/system-reassessment.md#17-自身连续系统再认识初始基线与第一轮入口实验2026-12-16-utc)。下一轮以独立接续和不同类型实际项目的获准只读资料检验认知正确性、真实产出及失败恢复。
+- `af0c80dbd7a36e61f611f1adf2d88be351ba931a` 的 [main CI 49729897697](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49729897697) completed/success。第四、第五轮源码候选分别为 `91c8e1f8`、`3006f0d6`，[CI 49730789421](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730789421) 与 [CI 49730862229](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49730862229) 核对时运行中。原数据副本、真实共享、实际 DPI、独立接续及负责人接受仍待实测。
+- 五轮自我迭代已提交：入口简化、按活动接管及自评、普通Git接续、跨项目反例与建议依据、指定工作及依赖精简。自评17→18→18→18→18→18/32，评价 V1.4，非验收率。详见[系统再研究第17–21节](research/system-reassessment.md#17-自身连续系统再认识初始基线与第一轮入口实验2026-12-16-utc)。两个实际项目只读检查，未改其固定引用或披露私有资料。
 
 ---
 
