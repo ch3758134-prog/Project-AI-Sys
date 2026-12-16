@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T05:43:33Z",
+  "asOf": "2026-12-16T05:51:44Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "自身研发真实使用暴露来源分裂：原 main 打开时无管理资料。负责人要求唯一 main、无必要不分工，以自身开发和实际使用推动体系迭代。现集中已有研究、源码、5领域、3产出和正式历史。此前候选308/308、源码与打包版各66/66、双审计0；实际同步、原数据和授权共享仍待核实，未正式接受。 main 已实现项目级简明研发接续与固定知识入口，8e679707 的独立主线 CI 构建、全量测试、实际运行、审计及打包步骤通过；23db348 修复同一分支不同观测覆盖而误报一致，最新 CI 尚在执行。",
+  "summary": "唯一 main，5领域、3项主要产出，正式管理历史48事件。体系以自身真实研发检验 AI 快速接续、整体判断、专业生产、知识复用、人机协作与验证；首轮必要入口2461字符，相比旧三入口全文37069减少93.36%（非总成本）。自评 v1 17→18→18→18/32，非验收率；v1.1/v1.2 增加效率、反例与维护成本观察。23db348 的 CI 已通过，af0c80d 修复普通 Git 项目接续强加管理记录的问题，CI 尚在运行。原数据、真实共享、独立新会话与负责人接受尚待验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "23db348bbf45dbe2aeba4ffa63cf07a73e7db4c1"
+      "sha": "af0c80dbd7a36e61f611f1adf2d88be351ba931a"
     }
   ],
   "sources": [
@@ -142,6 +142,31 @@
       "id": "main-observation-fix",
       "title": "同一分支多次观测冲突的实际修复及回归",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/23db348bbf45dbe2aeba4ffa63cf07a73e7db4c1"
+    },
+    {
+      "id": "self-entry-v1",
+      "title": "快速接续入口实际修订",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/687bf9b32a6c2c52e15c6ff07f61ec57633915ff"
+    },
+    {
+      "id": "self-method-v11",
+      "title": "按实际活动读取与自我评价方法",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/3c4d5ddb06e79c12f4b61932d45af045b5e218ac"
+    },
+    {
+      "id": "self-ordinary-git",
+      "title": "普通 Git 项目接续源码及回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/af0c80dbd7a36e61f611f1adf2d88be351ba931a"
+    },
+    {
+      "id": "self-main-verified",
+      "title": "23db348 主线完整 CI 成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49728790219"
+    },
+    {
+      "id": "self-ordinary-ci",
+      "title": "af0c80d 主线 CI（核对时运行中）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49729897697"
     }
   ],
   "topics": [
@@ -153,7 +178,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。 项目级研发接续使用简明索引，具体工作仍保留完整授权与要求。",
+      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。 项目级研发接续使用简明索引，具体工作仍保留完整授权与要求。 自身以快速接续、实际行动、真实证据、整体再认识为生产循环，使用实际自评而非功能计数。",
       "state": "自身实际使用驱动迭代",
       "gap": "验证既有 main 项目直接同步、阅读真实成果和后续工作成本。",
       "evidence": [
@@ -164,7 +189,9 @@
         "understanding-method",
         "workflow-core",
         "final-windows-evidence",
-        "main-continuation-code"
+        "main-continuation-code",
+        "self-entry-v1",
+        "self-method-v11"
       ]
     },
     {
@@ -175,7 +202,7 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。 主线新增接续和版本观测可靠性修正；冲突观测归未核对，不由遍历顺序决定一致性。",
+      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。 主线新增接续和版本观测可靠性修正；冲突观测归未核对，不由遍历顺序决定一致性。 普通 Git 项目无正式管理记录时提供实际仓库入口、标明候选路径，不强加 epoch 或建任务；读取失败仍保持严格警告，新增回归待 CI。",
       "state": "独立完整构建和运行通过",
       "gap": "真实原数据副本、实际DPI、原生退出及失败恢复仍需集中实测。",
       "evidence": [
@@ -191,7 +218,8 @@
         "layout-core",
         "final-windows-evidence",
         "main-continuation-code",
-        "main-observation-fix"
+        "main-observation-fix",
+        "self-ordinary-git"
       ]
     },
     {
@@ -221,7 +249,7 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。 依据实际导航与阅读路径修订系统设计 Skill，强调跨活动对象身份和定位。 从实际验证路径提炼候选声明、现场观测、实际受测、结果与正式接受的区分，更新原设计 Skill。 从第四批真实交互改造补充实际工作面预算、编辑保护及部分成功恢复的设计方法。",
+      "understanding": "已修订四个既有 Skill，分别支持反证研究、有效留档、主动推进及实际活动设计；维护者自身已用于研究。 已验证实际投影解析，修订原件逻辑身份与证据版本的维护方法。 依据实际导航与阅读路径修订系统设计 Skill，强调跨活动对象身份和定位。 从实际验证路径提炼候选声明、现场观测、实际受测、结果与正式接受的区分，更新原设计 Skill。 从第四批真实交互改造补充实际工作面预算、编辑保护及部分成功恢复的设计方法。 按任务最小充分上下文，实际读取首轮入口2461字符，保留关键写入完整核查；自评随真实证据调整。",
       "state": "候选方法已修订",
       "gap": "缺独立会话和真实使用效率验证；须避免新的重复维护。",
       "evidence": [
@@ -230,7 +258,9 @@
         "knowledge-skill",
         "progress-skill",
         "design-skill",
-        "understanding-method"
+        "understanding-method",
+        "self-entry-v1",
+        "self-method-v11"
       ]
     },
     {
@@ -241,7 +271,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。 8e679707 主线 CI 完成成功，23db348 新增回归尚待该版本 CI 结果。",
+      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。 8e679707 主线 CI 完成成功，23db348 的独立 main CI 已成功；af0c80d CI 在核对时仍运行。",
       "state": "集中候选独立验证通过",
       "gap": "迁回 main 后的来源一致性、实际用户同步及原数据副本；历史验证不代替新接入实测。",
       "evidence": [
@@ -255,7 +285,9 @@
         "layout-core",
         "final-windows-evidence",
         "main-continuation-ci",
-        "main-observation-fix"
+        "main-observation-fix",
+        "self-main-verified",
+        "self-ordinary-ci"
       ]
     }
   ],
@@ -379,6 +411,17 @@
         "main-continuation-ci",
         "main-observation-fix"
       ]
+    },
+    {
+      "title": "自身连续自评与真实接续纠偏",
+      "detail": "三轮分别简化入口、修订接管和质量方法、实际修复普通Git接续；首轮读取实测支持效率提高一档，其他能力尚无新独立证据不加分。评分非验收。",
+      "evidence": [
+        "self-entry-v1",
+        "self-method-v11",
+        "self-ordinary-git",
+        "self-main-verified",
+        "self-ordinary-ci"
+      ]
     }
   ],
   "outputs": [
@@ -401,7 +444,9 @@
         "knowledge-skill",
         "progress-skill",
         "design-skill",
-        "understanding-method"
+        "understanding-method",
+        "self-entry-v1",
+        "self-method-v11"
       ]
     },
     {
@@ -420,7 +465,9 @@
         "final-windows-evidence",
         "final-windows-package",
         "main-continuation-ci",
-        "main-observation-fix"
+        "main-observation-fix",
+        "self-main-verified",
+        "self-ordinary-git"
       ]
     }
   ]

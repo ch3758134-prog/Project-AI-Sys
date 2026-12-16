@@ -11,7 +11,7 @@
 以下为专题与历史导航，不是每次必须加载的清单。
 
 ## 产品再研究与方案 B 实施
-- **当前研发入口**：[系统再研究：知识生产、人的能力与 AI 自我迭代](research/system-reassessment.md) 第11–13节。负责人明确选择保留基础能力、整体重组实际工作方式，已进入源码实施，正式决定及接受记录见 PROJECT_MANAGEMENT.json。现有正式合同和验收状态保留。
+- **方案 B 历史设计依据**：[系统再研究：知识生产、人的能力与 AI 自我迭代](research/system-reassessment.md) 第11–13节。负责人明确选择保留基础能力、整体重组实际工作方式，已进入源码实施，正式决定及接受记录见 PROJECT_MANAGEMENT.json。现有正式合同和验收状态保留。
 - [Git-first 初轮综合决策与分批实施合同](design/GIT_FIRST_PRODUCT_DECISIONS.md)：记录已研究的方案、实际源码改造及未完成范围；不替代正式验收。
 - [Git 基础上的通用项目工作台：产品再研究与设计决策计划](design/GIT_FIRST_PRODUCT_RESEARCH_PLAN.md)：负责人明确所有个人项目均使用 Git；研究实际生产、版本管理、主要产出和项目演进。保留既有候选及正式验收状态，重大设计集中确认后实施。
 
@@ -23,7 +23,7 @@
 ## M2 整体重构候选
 - [统一管理记录](PROJECT_MANAGEMENT.json) · [M2 整体设计](design/MANAGEMENT_SYSTEM_M2.md)。项目已开展 V1.0 收敛，S0–S4 正式工作已组织；未获得正式阶段验收。M1 原计划保留历史，不再作为新管理界面的有效状态。
 
-## 当前研发入口
+## 历史管理设计
 - [候选项目计划](PROJECT_PLAN.json)：原 M1 历史目标、接受条件与工作引用，不是当前管理权威。
 - [M1 管理合同与实施顺序](design/MANAGEMENT_CONTRACT_M1.md) · [管理方法研究](research/controlled-autonomy-lifecycle.md)。
 
