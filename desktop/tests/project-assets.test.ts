@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation} from '../src/shared/project-assets.ts';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity} from '../src/shared/project-assets.ts';
 import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
 import type {Item,Workspace} from '../src/shared/workspace.ts';
 import type {RemoteSnapshot} from '../src/shared/types.ts';
@@ -53,4 +53,15 @@ test('stable scope IDs survive renames and reject unsafe removal',()=>{
     assert.equal(mergeStructure(previous,changed).value.nodes[0].id,'research');
     assert.equal(mergeStructure(changed,previous),changed);
     assert.throws(()=>mergeStructure(previous,{...changed,value:parseStructure({...raw,nodes:[raw.nodes[0]]},repo,ref)}),/迁移/);
+});
+
+test('ordinary work activity keeps existing local and remote work without inventing formal acceptance',()=>{
+ const open=record('实际远端工作','尚需检查'),closed={...record('已关闭原件','', 'closed'),id:'closed'};
+ const local={...record('本地正在研究',''),id:'local',sourceKey:undefined,status:'进行中',next:'查阅实际材料'};
+ const control={...record('[CONTROL] 控制入口',''),id:'control'};
+ const done={...local,id:'done',status:'已完成'};
+ const w={...workspace,items:[open,closed,local,control,done]};
+ assert.deepEqual(ordinaryWorkActivity(w).map(x=>x.id),['local','w']);
+ assert.deepEqual(ordinaryWorkActivity({...w,archived:true}),[]);
+ assert.equal(workLabel(open),'远端开放');assert.equal(w.items.length,5);
 });

@@ -177,3 +177,15 @@ test('deliberately bounded document pre-reading is visible in context without mi
  const result=projectPicture(p,data,state,snapshot);
  assert.match(pictureContext(result,'MGR',true),/仅预读部分索引文档/);assert.equal(result.observation?.failed,false);
 });
+
+test('ordinary project shows actual work across domains even without formal management or an understanding file',()=>{
+ const {data}=fixture();data.projectView=undefined;data.structure=undefined;data.description='实际研究';
+ const area:Item={id:'a1',kind:'area',title:'专题',body:'研究范围',status:'进行中',areaId:'',milestoneId:'',links:[],version:'',next:'',updated:'2026-12-07'};
+ const work:Item={...area,id:'local-work',kind:'work',title:'实际研究工作',areaId:'a1',next:'查证原件',assignee:'本人'};
+ data.items=[area,work,{...work,id:'completed',title:'已完成的历史工作',status:'已完成'}];
+ const picture=projectPicture({...p,repo:'',managementRef:''},data);
+ assert.deepEqual(picture.ordinaryWorks?.map(i=>i.id),['local-work']);
+ const text=pictureContext(picture,'',true,undefined,true);
+ assert.match(text,/实际普通项目工作/);assert.match(text,/实际研究工作/);assert.match(text,/查证原件/);assert.match(text,/不等于正式分配或接受/);
+ data.archived=true;assert.deepEqual(projectPicture({...p,repo:'',managementRef:''},data).ordinaryWorks,[]);
+});

@@ -37,3 +37,12 @@ export function emptyWorkMessage(w:Workspace,s:RemoteSnapshot|null,repo:string,s
 export function newerObservation(existingAt:string|undefined,incomingAt:string):boolean {
     return !existingAt || Date.parse(incomingAt)>=Date.parse(existingAt);
 }
+
+/** Read actual ordinary work without inventing formal assignment, progress or acceptance. */
+export function ordinaryWorkActivity(w:Workspace):Item[]{
+ if(w.archived)return [];
+ return w.items.filter(i=>isActualWork(i)&&!workFinished(i)).sort((a,b)=>{
+  const rank=(i:Item)=>i.sourceKey?2:['进行中','待审查','待验证'].includes(i.status)?0:i.status==='等待'?1:2;
+  return Number(b.priority==='重点')-Number(a.priority==='重点')||rank(a)-rank(b)||Date.parse(b.updated)-Date.parse(a.updated);
+ });
+}
