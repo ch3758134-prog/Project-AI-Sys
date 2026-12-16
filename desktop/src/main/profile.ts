@@ -20,7 +20,7 @@ function readFile(file:string):Buffer {
     return fs.readFileSync(file);
 }
 export function parseRegistry(raw:unknown):Registry {
-    if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.id!=='string'||!projectId.test(p.id)||typeof p.name!=='string'||typeof p.repo!=='string'||typeof p.managementRef!=='string'||typeof p.index!=='string'||!Array.isArray(p.engines)||!Array.isArray(p.remoteEngines)||!Array.isArray(p.receipts))||new Set(raw.map(p=>p.id)).size!==raw.length)
+    if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.id!=='string'||!projectId.test(p.id)||typeof p.name!=='string'||typeof p.repo!=='string'||typeof p.managementRef!=='string'||typeof p.index!=='string'||!Array.isArray(p.engines)||!Array.isArray(p.remoteEngines)||!Array.isArray(p.receipts))||new Set(raw.map(p=>p.id.toLowerCase())).size!==raw.length)
         throw Error('项目登记文件无效，保留原数据');
     return raw.map(p=>p.repositories===undefined?p:{...p,repositories:parseAssociatedRepositories(p.repositories,p.repo)}) as Registry;
 }

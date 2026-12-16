@@ -86,3 +86,8 @@ test('additional repository associations are optional, validated and preserve ex
  assert.throws(()=>parseRegistry([{...record,repositories:[{repo:'../repo',name:'unsafe',branch:'main'}]}]));
  assert.throws(()=>parseRegistry([{...record,repositories:[{repo:'a/b',name:'duplicate management',branch:''}]}]));
 });
+
+test('registry rejects case-only identity collisions before accessing Windows project files',()=>{
+    assert.throws(()=>parseRegistry([record,{...record,id:record.id.toUpperCase()}]),/登记文件无效/);
+    assert.doesNotThrow(()=>parseRegistry([{...record,id:'Mixed-Case'}]));
+});

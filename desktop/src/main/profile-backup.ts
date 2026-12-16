@@ -49,21 +49,28 @@ async function collect(root: string): Promise<string[]> {
     await walk(root,'');
     return out;
 }
-function validateEntries(raw:unknown):Entry[] {
-    if(!Array.isArray(raw)||raw.length>200000)throw Error('无效备份清单');
+/** Backup paths must remain distinct on the Windows target, even if created elsewhere. */
+function validatePaths(paths:readonly string[]):void {
     const seen=new Set<string>();
-    for(const e of raw){
-        if(!e||typeof e.path!=='string'||!valid(e.path)||!Number.isSafeInteger(e.bytes)||e.bytes<0||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||seen.has(e.path.toLowerCase()))throw Error('无效或重复的备份文件');
-        seen.add(e.path.toLowerCase());
+    for(const relative of paths){
+        if(!valid(relative)||seen.has(relative.toLowerCase()))throw Error('无效或重复的备份文件');
+        seen.add(relative.toLowerCase());
     }
     if(!seen.has('workspace/projects.json')&&!seen.has('projects.json'))throw Error('备份缺少项目登记');
+}
+function validateEntries(raw:unknown):Entry[] {
+    if(!Array.isArray(raw)||raw.length>200000)throw Error('无效备份清单');
+    for(const e of raw){
+        if(!e||typeof e.path!=='string'||!Number.isSafeInteger(e.bytes)||e.bytes<0||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256))throw Error('无效或重复的备份文件');
+    }
+    validatePaths(raw.map(e=>e.path));
     return raw;
 }
 async function copy(root:string,parent:string,prefix:string,entries?:Entry[]):Promise<ProfileCopy> {
     root=await fs.realpath(root);parent=await fs.realpath(parent);
     if(contains(root,parent))throw Error('目标目录不能位于源数据目录内');
     const paths=entries?entries.map(e=>e.path):await collect(root);
-    if(!paths.includes('workspace/projects.json')&&!paths.includes('projects.json'))throw Error('源数据缺少项目登记');
+    validatePaths(paths);
     const target=await fs.mkdtemp(path.join(parent,prefix));
     const copied:Entry[]=[];
     try{
@@ -89,5 +96,8 @@ export async function restoreProfile(backup:string,parent:string):Promise<Profil
     const raw=JSON.parse(await fs.readFile(p,'utf8'));
     if(raw.schema!==1)throw Error('不支持的备份格式');
     const entries=validateEntries(raw.files);
+    const actual=await collect(root), expected=new Set(entries.map(e=>e.path));
+    // A syntactically valid but incomplete manifest must not silently omit owned data.
+    if(actual.length!==expected.size||actual.some(relative=>!expected.has(relative)))throw Error('备份清单与实际资料范围不一致，未恢复');
     return copy(root,parent,'PAIS-restored-',entries);
 }

@@ -5,6 +5,9 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { backupProfile,restoreProfile } from '../src/main/profile-backup.ts';
+import { Workspaces } from '../src/main/workspace.ts';
+import { Projects } from '../src/main/projects.ts';
+import { newItem } from '../src/shared/workspace.ts';
 async function fixture(t:TestContext) {
     const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-copy-'));
     t.after(()=>fs.rm(dir,{recursive:true,force:true}));
@@ -50,4 +53,40 @@ test('manifest traversal and duplicates are rejected before creating recovery fo
     await fs.writeFile(p,JSON.stringify({...m,files:[...m.files,m.files[0]]}));
     await assert.rejects(restoreProfile(b.path,target),/无效或重复/);
     assert.equal((await fs.readdir(target)).length,1);
+});
+
+test('an incomplete but valid-looking manifest cannot silently omit existing application data',async t=>{
+    const {root,target}=await fixture(t),b=await backupProfile(root,target),manifest=path.join(b.path,'backup-manifest.json');
+    const m=JSON.parse(await fs.readFile(manifest,'utf8'));
+    m.files=m.files.filter((e:{path:string})=>e.path!=='workspace/record-revisions/a.json');
+    await fs.writeFile(manifest,JSON.stringify(m));
+    await assert.rejects(restoreProfile(b.path,target),/资料范围不一致/);
+    assert.equal((await fs.readdir(target)).length,1);
+});
+test('real project stores and exact historical citations recover independently without changing originals',async t=>{
+    const {root,target}=await fixture(t),workspace=path.join(root,'workspace');
+    const projects=new Projects(workspace);await projects.load();
+    const first=(await projects.add('研发项目','','','')).at(-1)!;
+    const second=(await projects.add('研究项目','','','')).at(-1)!;
+    const store=new Workspaces(workspace);
+    const text=await fs.readFile(new URL('../../project/design/GIT_FIRST_PRODUCT_DECISIONS.md',import.meta.url),'utf8');
+    const original=(await store.put(first.id,{...newItem('knowledge'),title:'实际设计原件',body:text})).items[0];
+    const ref={route:'item:'+original.id,revision:original.updated,location:'正文 : 1',title:original.title,quote:text.split('\n')[0]};
+    const note=(await store.put(first.id,{...newItem('knowledge'),title:'已选原件研究',body:'隔离验证记录',references:[ref]})).items.find(i=>i.id!==original.id)!;
+    await store.put(first.id,{...original,body:text+'\n新修订'});
+    await store.put(second.id,{...newItem('knowledge'),title:'独立项目资料',body:'仅第二项目'});
+    const backup=await backupProfile(root,target);
+    const restored=await restoreProfile(backup.path,target);
+    const recoveredWorkspace=path.join(restored.path,'workspace');
+    const recoveredProjects=new Projects(recoveredWorkspace);await recoveredProjects.load();
+    assert.deepEqual(recoveredProjects.list(),projects.list());
+    const recovered=new Workspaces(recoveredWorkspace),a=await recovered.load(first.id),b=await recovered.load(second.id);
+    assert.deepEqual(a.items.find(i=>i.id===note.id)?.references,[ref]);
+    assert.equal((await recovered.readRecordRevision(first.id,original.id,original.updated)).body,text);
+    assert.equal(b.items.length,1);assert.equal(b.items[0].title,'独立项目资料');
+    await assert.rejects(recovered.readRecordRevision(second.id,original.id,original.updated));
+    await recovered.put(first.id,{...note,body:'只修改恢复副本'});
+    assert.equal((await store.load(first.id)).items.find(i=>i.id===note.id)?.body,'隔离验证记录');
+    assert.equal((await store.load(second.id)).items[0].body,'仅第二项目');
+    assert.notEqual(restored.path,root);assert.notEqual(restored.path,backup.path);
 });
