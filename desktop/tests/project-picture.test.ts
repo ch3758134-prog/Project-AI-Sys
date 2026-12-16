@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -202,4 +202,10 @@ test('an unresolved empty observation is not omitted from AI context',()=>{
  const result=projectPicture(p,data,undefined,{...snapshot,projectView:undefined,structure:undefined,entryAlternatives:['project/INDEX.md'],errors:['实际登记位置错误']},false,'登记位置找不到正式记录');
  const text=pictureContext(result,'',true,undefined,true);
  assert.match(text,/不能将登记位置缺失当作空项目/);assert.match(text,/登记位置找不到正式记录/);
+});
+
+test('historical understanding does not replace the registered project purpose or present old research as current',()=>{
+ const {data,state,snapshot}=fixture();data.description='旧本地简介';state.definition={purpose:'现行正式项目目标',success:'可验证成果',owner:'负责人'} as State['definition'];
+ const picture=projectPicture(p,data,state,snapshot);assert.equal(understandingTitle(picture),'历史项目认识');assert.equal(picture.localGoal,'现行正式项目目标');const context=pictureContext(picture,'MGR',true);assert.match(context,/已登记项目目标.*现行正式项目目标/);assert.match(context,/历史认识中的项目目标（仅供回顾）：产品/);assert.doesNotMatch(context,/旧本地简介/);
+ data.projectView!.origin='remote';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'共享项目认识（来源待核对）');data.projectView!.origin='local';assert.equal(understandingTitle(projectPicture(p,data,state,snapshot)),'本地项目认识');
 });
