@@ -18,7 +18,16 @@ export function recoveryText(s:State|undefined,c:Context):string{
   const relevant=s.works.filter(w=>c.manager||w.responsible===c.role);
   const orderedBase=[...p,...s.works.filter(w=>!p.some(x=>x.id===w.id))];
   const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
-  lines.push('当前责任工作（'+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?[w.id+' · '+w.title+' ['+w.state+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?'已提交（非接受）：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；'):workText(w)));
+  const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+w.state+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?'已提交（非接受）：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
+  const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
+  if(c.workId){
+   if(focused){
+    lines.push('本次指定工作（完整要求；不代表新增授权）：',workText(focused));
+    if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?id+' · '+w.title+' ['+w.state+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'):id+' · 未找到';}));
+   }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
+   const other=ordered.filter(w=>w.id!==c.workId);
+   if(other.length)lines.push('其他相关工作索引（'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
+  }else lines.push('当前责任工作（'+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?briefWork(w):workText(w)));
   if(compact)lines.push('这是项目接续索引。开始具体工作前从管理入口核对其完整要求、授权、依赖和完成条件；不要求先登记即时研究，不由摘要推定授权。');
   if(ordered.length>20)lines.push('其余工作请读实际管理记录。');
   const done=relevant.filter(w=>w.submission&&workValid(s,w)).slice(-10);

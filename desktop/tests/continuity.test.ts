@@ -91,3 +91,12 @@ test('ordinary Git project continuation distinguishes missing management from fa
  const local=recoveryText(undefined,{project:'本地',entry:'本地项目',role:'项目接续',manager:true,observation:'missing'});
  assert.match(local,/本地项目，没有已取得/);assert.doesNotMatch(local,/候选路径/);
 });
+
+test('focused continuation gives one full contract, dependency state and only an index of other work',()=>{
+ let j=setup(true);j=act(j,{kind:'work',title:'其他研发',goalId:'g',requirements:'不相关完整合同'.repeat(150),expected:'其他成果',completion:'其他检查',dependsOn:[]},'manager','MGR','other');
+ j=act(j,{kind:'assign',id:'other',responsible:'MGR',boundary:'其他详细授权',start:true},'manager','MGR');
+ j=act(j,{kind:'work',title:'依赖调查',goalId:'g',requirements:'本次明确要求',expected:'本次成果',completion:'检查',dependsOn:['w']},'manager','MGR','focus');
+ const s=replay(j),c={project:'项目',entry:'真实入口',observation:'available' as const,role:'MGR',manager:true,workId:'focus'};
+ const text=recoveryText(s,c);assert.match(text,/本次明确要求/);assert.match(text,/直接前置工作/);assert.match(text,/尚未有效接受/);assert.match(text,/其他研发/);assert.doesNotMatch(text,/不相关完整合同|其他详细授权/);
+ const restricted=recoveryText(s,{...c,role:'FW',manager:false});assert.match(restricted,/指定工作未在当前责任范围/);assert.doesNotMatch(restricted,/本次明确要求/);
+});

@@ -110,3 +110,9 @@ test('project continuation includes research actions with provenance without dec
  assert.match(brief,/历史主题建议/);assert.doesNotMatch(focused,/历史主题建议/);
  assert.equal(state.works.length,4);assert.equal(data.projectView!.value.actions.length,2);
 });
+
+test('focused manager context includes linked domains rather than every unrelated topic',()=>{
+ const {data,state}=fixture(),result=projectPicture(p,data,state);
+ const all=pictureContext(result,'MGR',true),focused=pictureContext(result,'MGR',true,'w');
+ assert.match(all,/历史研究/);assert.match(focused,/实际已有工程/);assert.doesNotMatch(focused,/历史研究/);
+});
