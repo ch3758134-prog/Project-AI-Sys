@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T06:53:20Z",
+  "asOf": "2026-12-16T07:47:10Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，5领域、3主要产出、48正式事件。24轮实际自主迭代贯通项目接续、合同与依赖、研究原件、产出、普通与正式管理模式、软件验证及规模反例。评价V1.23 19/32（非验收率）。第17–23轮336、338、340、342、343、343、345项完整CI成功；第24轮待核对。真实共享、原数据、实际DPI、独立接续和正式接受仍待验证。",
+  "summary": "唯一main，30轮实际迭代，5领域、3产出、48正式事件。V1.29自诊断25/32，保守敏感性24；非验收率。第28轮354项完整CI成功，当前确切体验候选4ad9f2b4，356项；第29、30轮证据见STATUS。真实用户环境、授权共享、正式接受仍待验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "feebdcc5d6701c076b3bc9d704ba7c71b5c8ac4f"
+      "sha": "558458d065fdfb0fd0119b433f7ab56899731663"
     }
   ],
   "sources": [
@@ -397,6 +397,61 @@
       "id": "self-r24-ci",
       "title": "第24轮CI",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49738787970"
+    },
+    {
+      "id": "self-r26",
+      "title": "第25–26轮 实际依赖与普通项目",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/b9b733b52d995b261785ddde56d1a340e7d16d1e"
+    },
+    {
+      "id": "self-r26-ci",
+      "title": "第26轮完整CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49739751458"
+    },
+    {
+      "id": "self-r27",
+      "title": "第27轮 固定框架入口与冲突",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5184cd379d3865dec1885cdd8a1834ca23126ea7"
+    },
+    {
+      "id": "self-r27-ci",
+      "title": "第27轮完整CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49745557901"
+    },
+    {
+      "id": "self-r28",
+      "title": "第28轮 实际工作及研究接续",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/00ce947a87f410ae3ce5ca57f7f5c790a386c915"
+    },
+    {
+      "id": "self-r28-ci",
+      "title": "第28轮完整CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49746048822"
+    },
+    {
+      "id": "self-r29",
+      "title": "第29轮 全局资料刷新与产出",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4ad9f2b42ee1d1d9f4d76d59c62ed5cf091b9f5a"
+    },
+    {
+      "id": "self-r29-ci",
+      "title": "第29轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49746357641"
+    },
+    {
+      "id": "self-r30",
+      "title": "第30轮实际操作回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/558458d065fdfb0fd0119b433f7ab56899731663"
+    },
+    {
+      "id": "self-r30-ci",
+      "title": "第30轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49746926923"
+    },
+    {
+      "id": "control-history",
+      "title": "历史控制入口纠错",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/issues/1"
     }
   ],
   "topics": [
@@ -431,7 +486,12 @@
         "self-r16",
         "self-r21",
         "self-r23",
-        "self-r24"
+        "self-r24",
+        "self-r26",
+        "self-r27",
+        "self-r28",
+        "self-r29",
+        "control-history"
       ]
     },
     {
@@ -478,7 +538,12 @@
         "self-r20",
         "self-r21",
         "self-r23",
-        "self-r24"
+        "self-r24",
+        "self-r26",
+        "self-r27",
+        "self-r28",
+        "self-r29",
+        "control-history"
       ]
     },
     {
@@ -505,7 +570,12 @@
         "self-r14",
         "self-r18",
         "self-r22",
-        "self-r23"
+        "self-r23",
+        "self-r26",
+        "self-r27",
+        "self-r28",
+        "self-r29",
+        "control-history"
       ]
     },
     {
@@ -516,9 +586,9 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "确切原件、历史修订、多个证据位置与部分覆盖明确，实际仓库入口和产出可查；紧凑认识优先当前活动及不同原件。实际自身17项工作、5领域的接续测试：第21轮23723→6185字符，指定v1-w01为5183字符；第22及23轮23750→6212字符，指定工作5210字符。第23轮紧凑材料较全量减少73.84%，指定工作减少78.06%；断言保留实际要求与完成条件。只量测构造材料字符数，不代表模型耗时、实际token成本、独立接续质量或长期使用效果。",
-      "state": "确定场景知识复用已验证",
-      "gap": "独立专业复用、真实产出与实际成本待验证。",
+      "understanding": "实际独立研究原件经共同仓库进入后续规范、验证与软件交付，69个标识集合一致，47项按报告复用，三份专项原件blob与主线一致；真实非代码研究/文稿引用交集31，非独立冷启动实证。接续材料24892→7460字符，指定5483。",
+      "state": "观察范围内独立知识复用闭环",
+      "gap": "真实总成本、广泛独立新会话和专业质量仍需继续对照。",
       "evidence": [
         "entry",
         "research-skill",
@@ -541,7 +611,10 @@
         "self-r19",
         "self-r20",
         "self-r21",
-        "self-r24"
+        "self-r24",
+        "self-r27",
+        "self-r28",
+        "self-r28-ci"
       ]
     },
     {
@@ -552,9 +625,9 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第17–23轮完整Windows CI成功336/338/340/342/343/343/345项，0失败、0跳过、两类审计0；历史失败保留。第24轮尚无最终核对。测试不等于正式接受。",
-      "state": "第23轮成功，最新候选待完整验证",
-      "gap": "新运行/制品、真实授权共享、原数据、实际DPI及负责人接受。",
+      "understanding": "第24、26、27、28轮348/351/352/354项完整成功，当前确切候选4ad9f2b4，356项完整CI；实际独立源码和包内程序验证。",
+      "state": "已达集中体验自评门槛，非正式接受",
+      "gap": "真实原数据、DPI、授权共享与用户接受。",
       "evidence": [
         "verify",
         "management",
@@ -592,7 +665,12 @@
         "self-r21-ci",
         "self-r22-ci",
         "self-r23-ci",
-        "self-r24-ci"
+        "self-r24-ci",
+        "self-r26-ci",
+        "self-r27-ci",
+        "self-r28-ci",
+        "self-r29-ci",
+        "self-r30-ci"
       ]
     }
   ],
@@ -814,6 +892,23 @@
         "self-r22-ci",
         "self-r23-ci"
       ]
+    },
+    {
+      "title": "第25–30轮实际迭代与独立复用核对",
+      "detail": "就绪判断、普通项目闭环、固定引用、资料刷新及确切成果；历史控制纠错。原八维25/32，保守敏感性24，允许集中体验不等于正式验收。",
+      "evidence": [
+        "self-r26",
+        "self-r26-ci",
+        "self-r27",
+        "self-r27-ci",
+        "self-r28",
+        "self-r28-ci",
+        "self-r29",
+        "self-r29-ci",
+        "self-r30",
+        "self-r30-ci",
+        "control-history"
+      ]
     }
   ],
   "outputs": [
@@ -828,7 +923,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "实际公共框架、既有Skill、接续与治理模式收敛；24轮反例驱动，评价V1.23，非正式发行。",
+      "description": "30轮反例驱动，原八维自诊断25/32；固定框架治理与独立复用证据，非正式发行。",
       "sources": [
         "entry",
         "governance",
@@ -847,13 +942,16 @@
         "self-r16-terminology",
         "self-r18",
         "self-r22",
-        "self-r24"
+        "self-r24",
+        "self-r27",
+        "self-r28",
+        "control-history"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第23轮345项完整Windows CI成功，0失败、0跳过、两类审计0；第24轮候选待核对，未正式接受。",
+      "description": "当前完整验证候选 4ad9f2b4，356/356，供集中体验；不继承最新未验证提交，不正式接受。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -890,7 +988,12 @@
         "self-r21",
         "self-r23",
         "self-r24",
-        "self-r24-ci"
+        "self-r24-ci",
+        "self-r26-ci",
+        "self-r28-ci",
+        "self-r29",
+        "self-r29-ci",
+        "self-r30-ci"
       ]
     }
   ]
