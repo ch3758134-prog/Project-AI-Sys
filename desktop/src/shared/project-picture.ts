@@ -5,7 +5,7 @@ import {compareBasis,basisKey} from './project-view.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
 export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
-export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string;observation?:{at?:string;failed:boolean}};
 const fullSha=/^[a-f0-9]{40}$/;
 function issueNumber(url:string|undefined,repo:string):number|undefined{
  const prefix='https://github.com/'+repo+'/issues/';
@@ -13,7 +13,7 @@ function issueNumber(url:string|undefined,repo:string):number|undefined{
  const n=Number(url.slice(prefix.length));return Number.isSafeInteger(n)&&n>0&&url===prefix+n?n:undefined;
 }
 function addSource(list:ViewSource[],source:ViewSource){if(!list.some(s=>s.id===source.id||!!source.url&&s.url===source.url||!!source.itemId&&s.itemId===source.itemId))list.push(source);}
-export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:RemoteSnapshot|null):Picture{
+export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:RemoteSnapshot|null,syncFailed=false):Picture{
  const stored=data.projectView,v=stored?.value;
  const view=v&&v.repo===p.repo&&v.managementRef===p.managementRef&&(p.repo||v.project===p.name)?stored:undefined;
  const structure=data.structure?.value,shared=structure?.repo===p.repo&&structure.managementRef===p.managementRef?structure.nodes:[];
@@ -56,15 +56,15 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   if(Object.hasOwn(observed,key)&&observed[key]!==sha){delete observed[key];conflicts.add(key);return;}
   observed[key]=sha;
  }
- if(snapshot){
+ if(snapshot&&!syncFailed){
   observe(p.managementRef,snapshot.managementSha);
   for(const e of snapshot.engines)if(!e.error)observe(e.branch,e.sha);
   for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error)observe(matches[0].branch,r.head);}
  }
- if(snapshot)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
+ if(snapshot&&!syncFailed)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
- const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
- return {view,domains,unassigned,changed,unknown,label};
+ const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':syncFailed?'共享认识 · 最近同步失败，保留历史资料':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
+ return {view,domains,unassigned,changed,unknown,label,observation:{at:snapshot?.at,failed:syncFailed}};
 }
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
@@ -73,7 +73,7 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  const chosen=picture.domains.filter(d=>workId?d.works.some(w=>w.id===workId&&(manager||w.responsible===role)):manager||d.works.some(w=>w.responsible===role));
  const concise=compact&&!workId;
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
- return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:100).map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding,concise?500:1500):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.actions.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(id=>{const src=view?.sources.find(x=>x.id===id);return src?src.title+' '+(src.url||'本地原件'):id;}).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+ return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',picture.observation?.failed?'最近共享资料同步失败；已保留的资料和观测仅作历史参考，不据此确认当前来源。':'',picture.observation?.at?'最近资料观测时间：'+picture.observation.at:'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:100).map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding,concise?500:1500):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.actions.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(id=>{const src=view?.sources.find(x=>x.id===id);return src?src.title+' '+(src.url||'本地原件'):id;}).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 }
 
 /** 已经进入现有工作路径的建议不再作为独立待办；原件仍保留。 */

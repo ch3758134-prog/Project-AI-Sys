@@ -100,3 +100,10 @@ test('focused continuation gives one full contract, dependency state and only an
  const text=recoveryText(s,c);assert.match(text,/本次明确要求/);assert.match(text,/直接前置工作/);assert.match(text,/尚未有效接受/);assert.match(text,/其他研发/);assert.doesNotMatch(text,/不相关完整合同|其他详细授权/);
  const restricted=recoveryText(s,{...c,role:'FW',manager:false});assert.match(restricted,/指定工作未在当前责任范围/);assert.doesNotMatch(restricted,/本次明确要求/);
 });
+
+test('unobserved remote project is not described as confirmed missing or authorized',()=>{
+ const c={project:'项目',entry:'https://github.com/a/b/blob/main/PROJECT_MANAGEMENT.json',repositoryEntry:'https://github.com/a/b/tree/main',role:'项目接续',manager:true};
+ const unknown=recoveryText(undefined,{...c,observation:'unobserved'});
+ assert.match(unknown,/尚未核对共享管理记录/);assert.match(unknown,/候选入口（尚未核对）/);assert.doesNotMatch(unknown,/未发现正式管理记录|无需为了研究先建立/);
+ const missing=recoveryText(undefined,{...c,observation:'missing',observedAt:at});assert.match(missing,/记录观测时间：/);assert.match(missing,/未发现正式管理记录/);
+});

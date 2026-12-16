@@ -116,3 +116,12 @@ test('focused manager context includes linked domains rather than every unrelate
  const all=pictureContext(result,'MGR',true),focused=pictureContext(result,'MGR',true,'w');
  assert.match(all,/历史研究/);assert.match(focused,/实际已有工程/);assert.doesNotMatch(focused,/历史研究/);
 });
+
+test('failed refresh retains readable knowledge but cannot prove any current source basis',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';snapshot.managementSha=a;
+ snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
+ const good=projectPicture(p,data,state,snapshot);assert.match(good.label,/所观测版本一致/);
+ const failed=projectPicture(p,data,state,snapshot,true);assert.equal(failed.view,good.view);assert.deepEqual(failed.unknown,['management','firmware','evidence']);assert.deepEqual(failed.changed,[]);assert.match(failed.label,/最近同步失败/);
+ assert.match(pictureContext(failed,'MGR',true,undefined,true),/历史参考/);assert.match(pictureContext(failed,'MGR',true,undefined,true),/最近资料观测时间/);
+ assert.match(projectPicture(p,data,state,snapshot,false).label,/所观测版本一致/);
+});
