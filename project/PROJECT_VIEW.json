@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T05:17:14Z",
+  "asOf": "2026-12-16T05:43:33Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "自身研发真实使用暴露来源分裂：原 main 打开时无管理资料。负责人要求唯一 main、无必要不分工，以自身开发和实际使用推动体系迭代。现集中已有研究、源码、5领域、3产出和正式历史。此前候选308/308、源码与打包版各66/66、双审计0；实际同步、原数据和授权共享仍待核实，未正式接受。",
+  "summary": "自身研发真实使用暴露来源分裂：原 main 打开时无管理资料。负责人要求唯一 main、无必要不分工，以自身开发和实际使用推动体系迭代。现集中已有研究、源码、5领域、3产出和正式历史。此前候选308/308、源码与打包版各66/66、双审计0；实际同步、原数据和授权共享仍待核实，未正式接受。 main 已实现项目级简明研发接续与固定知识入口，8e679707 的独立主线 CI 构建、全量测试、实际运行、审计及打包步骤通过；23db348 修复同一分支不同观测覆盖而误报一致，最新 CI 尚在执行。",
   "basis": [
     {
       "ref": "main",
-      "sha": "a6b5923fbb06675e630fa495bef17ec407fed4c3"
+      "sha": "23db348bbf45dbe2aeba4ffa63cf07a73e7db4c1"
     }
   ],
   "sources": [
@@ -127,6 +127,21 @@
       "id": "final-windows-package",
       "title": "实际 Windows x64 ZIP 验收制品（临时产物）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16959321379"
+    },
+    {
+      "id": "main-continuation-code",
+      "title": "项目级简明接续源码（实际 main）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/8e679707aeb5a783be9a19ec955b1ea9e58a1c3b/desktop/src/shared/recovery-text.ts"
+    },
+    {
+      "id": "main-continuation-ci",
+      "title": "8e679707 主线完整验证运行",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49727382326"
+    },
+    {
+      "id": "main-observation-fix",
+      "title": "同一分支多次观测冲突的实际修复及回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/23db348bbf45dbe2aeba4ffa63cf07a73e7db4c1"
     }
   ],
   "topics": [
@@ -138,7 +153,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
+      "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。 项目级研发接续使用简明索引，具体工作仍保留完整授权与要求。",
       "state": "自身实际使用驱动迭代",
       "gap": "验证既有 main 项目直接同步、阅读真实成果和后续工作成本。",
       "evidence": [
@@ -148,7 +163,8 @@
         "outputs-code",
         "understanding-method",
         "workflow-core",
-        "final-windows-evidence"
+        "final-windows-evidence",
+        "main-continuation-code"
       ]
     },
     {
@@ -159,7 +175,7 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。",
+      "understanding": "四批工作方式重组集成，固定依赖与真实源码/打包版验证通过，宽窄切换草稿保留和取消无记录已实测。 主线新增接续和版本观测可靠性修正；冲突观测归未核对，不由遍历顺序决定一致性。",
       "state": "独立完整构建和运行通过",
       "gap": "真实原数据副本、实际DPI、原生退出及失败恢复仍需集中实测。",
       "evidence": [
@@ -173,7 +189,9 @@
         "navigation-core",
         "verification-core",
         "layout-core",
-        "final-windows-evidence"
+        "final-windows-evidence",
+        "main-continuation-code",
+        "main-observation-fix"
       ]
     },
     {
@@ -223,7 +241,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。",
+      "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。 8e679707 主线 CI 完成成功，23db348 新增回归尚待该版本 CI 结果。",
       "state": "集中候选独立验证通过",
       "gap": "迁回 main 后的来源一致性、实际用户同步及原数据副本；历史验证不代替新接入实测。",
       "evidence": [
@@ -235,7 +253,9 @@
         "navigation-core",
         "verification-core",
         "layout-core",
-        "final-windows-evidence"
+        "final-windows-evidence",
+        "main-continuation-ci",
+        "main-observation-fix"
       ]
     }
   ],
@@ -350,6 +370,15 @@
         "management",
         "verify"
       ]
+    },
+    {
+      "title": "自身单主线接续与观测一致性",
+      "detail": "实际代码与 CI 分别固定版本；修正同一 ref 多次观测冲突，不能以缓存顺序选择证据。新候选尚未完成验证，不自动更新正式接受。",
+      "evidence": [
+        "main-continuation-code",
+        "main-continuation-ci",
+        "main-observation-fix"
+      ]
     }
   ],
   "outputs": [
@@ -389,7 +418,9 @@
         "verification-core",
         "layout-core",
         "final-windows-evidence",
-        "final-windows-package"
+        "final-windows-package",
+        "main-continuation-ci",
+        "main-observation-fix"
       ]
     }
   ]
