@@ -215,7 +215,13 @@ test('checked-out self project recovers real management, understanding, sources 
  assert.ok(picture.domains.some(d=>d.works.length>0));
  assert.match(general,/认识中的项目目标/);assert.match(general,/主要产出/);assert.match(general,/隔离研究记录/);
  const work=picture.domains.flatMap(d=>d.works).find(w=>w.requirements.trim())!;
- const context=recoveryText(state,{project:project.name,entry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/project/PROJECT_MANAGEMENT.json',knowledgeEntry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/'+project.index,observedSha:head,observation:'available',role:'项目接续',manager:true,compact:true,workId:work.id});
+ const recoveryOptions={project:project.name,entry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/project/PROJECT_MANAGEMENT.json',knowledgeEntry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/'+project.index,observedSha:head,role:'项目接续',manager:true,observation:'available' as const,compact:true};
+ const context=recoveryText(state,{...recoveryOptions,workId:work.id});
+ const allFull=recoveryText(state,{...recoveryOptions,compact:false})+'\n'+pictureContext(picture,'',true);
+ const allBrief=recoveryText(state,recoveryOptions)+'\n'+general;
+ const specific=context+'\n'+pictureContext(picture,'',true,work.id,true);
+ assert.ok(allBrief.length<allFull.length);assert.ok(context.includes(work.requirements));assert.ok(context.includes(work.completion));
+ console.log('PAIS_SELF_RECOVERY_METRICS '+JSON.stringify({head,works:state.works.length,domains:picture.domains.length,fullCharacters:allFull.length,briefCharacters:allBrief.length,focusedCharacters:specific.length,focusedWork:work.id}));
  assert.ok(context.includes(work.id));assert.match(context,/本次指定工作/);assert.match(context,/不是新的授权或验收/);
  assert.equal(JSON.stringify(state),before);assert.equal((await store.load('self')).items.find(i=>i.title==='隔离研究记录')?.body,'本机独立资料');
  const failed=projectPicture(project,imported,state,snapshot,true);assert.ok(failed.unknown.length>0);assert.equal(failed.view?.value.goal,view.goal);

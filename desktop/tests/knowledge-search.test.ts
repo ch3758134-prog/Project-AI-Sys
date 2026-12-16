@@ -57,3 +57,13 @@ test('selected research excerpts retain actionable pinned original links and reg
  const rows=mergeSearchHits([[meta,h],[{...h,route:'item:duplicate'},other]]);
  assert.equal(rows.length,3);assert.equal(rows[0].reference?.revision,sha);assert.ok(rows[1].reference);assert.equal(rows[2],meta);
 });
+
+test('actual outputs and research suggestions are discoverable by original names without treating metadata as original text',()=>{
+ const w=emptyWorkspace('p'),sha='a'.repeat(40);
+ w.projectView={origin:'local',value:{schema:'project-ai-sys/project-view/1',project:'项目',repo:'owner/repo',managementRef:'main',asOf:'2026-12-16T00:00:00Z',goal:'项目目标',summary:'已有认识',basis:[{ref:'main',sha}],sources:[{id:'source',title:'试验原始依据',url:'https://github.com/owner/repo/blob/'+sha+'/report.md'}],topics:[],actions:[{id:'next',title:'专业研究',topic:'topic',actor:'研发',kind:'研究',reason:'需要反证',evidence:['source']}],changes:[],outputs:[{id:'actual',title:'完整交付',description:'主要文稿',sources:['source']}]}};
+ const rows=recordEntries(w,undefined,'owner/repo');
+ assert.equal(findEntries(rows,'完整交付').hits[0].route,'output:actual');
+ const hits=findEntries(rows,'试验原始依据').hits;assert.deepEqual(new Set(hits.map(x=>x.route)),new Set(['output:actual','suggestion:next']));
+ assert.equal(researchReferences(hits).length,0);
+ assert.match(researchContext('项目','问题',hits),/主要产出/);
+});

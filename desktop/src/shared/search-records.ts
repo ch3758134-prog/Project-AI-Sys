@@ -12,8 +12,10 @@ export function recordEntries(data?:Workspace,managed?:State,repo=''):SearchEntr
  for(const i of data?.items||[]){const pin=i.source&&i.sourceKey?pinnedAsset(i.source,repo):null;const route=(i.kind==='area'?'area:':'item:')+i.id;
  const evidence=i.kind==='knowledge'&&!i.attachment?(pin&&i.version===pin.sha?{route:fixedAssetRoute({...pin,repo},repo),revision:pin.sha,location:'',title:i.title.slice(0,200)}:/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(i.updated)&&Number.isFinite(Date.parse(i.updated))&&new Date(i.updated).toISOString()===i.updated?{route,revision:i.updated,location:'',title:i.title.slice(0,200)}:undefined):undefined;
  rows.push({route:(i.kind==='area'?'area:':'item:')+i.id,title:i.title,kind:i.references?.length?'研究笔记':labels[i.kind],revision:pin&&i.version===pin.sha?pin.sha:i.updated,origin:i.source||undefined,fields:[{...field('正文',i.body),evidence},field('下一步',i.next),field('验收',i.criteria),field('审查',i.review),field('原件名称',i.attachment?.split(/[\\/]/).at(-1)),...(i.references||[]).flatMap(r=>{const evidence={route:r.route,revision:r.revision,location:r.location,title:r.title};return [{...field('引用名称',r.title),evidence},{...field('引用位置',r.location),evidence},{...field('引用原文',r.quote),evidence}];})]});}
- const topics=data?.projectView?.value.topics||[];
+ const view=data?.projectView?.value,topics=view?.topics||[];
  for(const t of topics)rows.push({route:'topic:'+t.id,title:t.title,kind:'领域',revision:data?.projectView?.value.asOf,fields:[field('目标',t.goal),field('认识',t.understanding),field('状态',t.state),field('差距',t.gap)]});
+ for(const a of view?.actions||[])rows.push({route:'suggestion:'+a.id,title:a.title,kind:'研究建议',revision:view?.asOf,fields:[field('理由',a.reason),field('责任',a.actor),field('类型',a.kind),...a.evidence.flatMap(id=>{const src=view?.sources.find(x=>x.id===id);return src?[field('依据名称',src.title),field('依据链接',src.url)]:[];})]});
+ for(const o of view?.outputs||[])rows.push({route:'output:'+o.id,title:o.title,kind:'主要产出',revision:view?.asOf,fields:[field('产出说明',o.description),...o.sources.flatMap(id=>{const src=view?.sources.find(x=>x.id===id);return src?[field('原件名称',src.title),field('原件链接',src.url)]:[];})]});
  for(const n of data?.structure?.value.nodes||[])if(!topics.some(t=>t.id===n.id))rows.push({route:'topic:'+n.id,title:n.title,kind:'领域',fields:[]});
  return rows;
 }
