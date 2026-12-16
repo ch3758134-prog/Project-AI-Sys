@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T06:33:18Z",
+  "asOf": "2026-12-16T06:37:39Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main，5领域、3主要产出、48正式事件。十六轮整体自主迭代覆盖真实生产链、版本引用、工作发现、部分同步、成果有效状态、真实桌面研究及能力方法收敛；评价 V1.15 19/32（非验收率）。第9–12轮完整CI通过324、325、327、328项；第13–15轮测试失败，已修正strip-only语法问题，新CI尚在测试。独立AI接续、原用户数据、真实共享、实际DPI与正式接受待验证。",
+  "summary": "唯一main，5领域、3主要产出、48正式事件。十七轮整体自主迭代覆盖实际生产、版本引用、工作发现、部分同步、成果状态、桌面研究、公共方法及数据恢复。评价V1.16 19/32（非验收率）。第12轮328项完整CI成功；修复后333项全量测试成功，桌面检查因测试选择器中断已纠正，最新候选CI未完成。真实共享、原数据、实际DPI、独立接续与正式接受仍待验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "2a802881001d9c10ef3922bb36965b2baba03770"
+      "sha": "83e9a6ea4b4aad6cc40eb22aa155a24706b96c12"
     }
   ],
   "sources": [
@@ -302,6 +302,31 @@
       "id": "self-r16",
       "title": "第16轮六项公共能力方法整体收敛",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/2a802881001d9c10ef3922bb36965b2baba03770"
+    },
+    {
+      "id": "self-r15-smoke-fix",
+      "title": "研究实际运行选择器修正",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/a0e88a9b06b915cff30bb68e538ff1b25c19d868"
+    },
+    {
+      "id": "self-r15-smoke-ci",
+      "title": "选择器修正候选CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49736247034"
+    },
+    {
+      "id": "self-r16-terminology",
+      "title": "保留研究产出检索术语",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/d57cc987be0a45b247774f4bce65a6b80a27adff"
+    },
+    {
+      "id": "self-r17",
+      "title": "第17轮 数据身份与完整恢复",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/83e9a6ea4b4aad6cc40eb22aa155a24706b96c12"
+    },
+    {
+      "id": "self-r17-ci",
+      "title": "第17轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49736512213"
     }
   ],
   "topics": [
@@ -313,7 +338,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "以完整实际生产链而非管理功能数量定义价值。十六轮由真实接管、专业原件及实际工作发现驱动，不强制 M2、角色或规划。评价V1.15 19/32。",
+      "understanding": "以完整实际生产链而非管理功能数量定义价值。十七轮由真实接管、专业原件及实际工作发现驱动，不强制 M2、角色或规划。评价V1.16 19/32。",
       "state": "持续整体自主迭代",
       "gap": "独立接续、专业结果及整体实际成本待反证。",
       "evidence": [
@@ -344,7 +369,7 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "原件观测与修订分离、历史引用定位、实际工作发现、同步部分成功/失败及并发隔离、成果状态一致派生。已扩展自身实际项目与研究操作 smoke，工具链语法失败已修复待复验。",
+      "understanding": "原件观测与修订分离、历史引用定位、实际工作发现、同步部分成功/失败及并发隔离、成果状态一致派生。已扩展自身实际项目与研究操作 smoke，工具链语法失败已修复待复验。 实际总览、分配工作及历史定位已通过新运行；研究验证选择器已纠正；补齐项目ID与恢复范围安全。",
       "state": "第十二轮完整CI成功，最新候选验证中",
       "gap": "原数据副本、真实DPI、新候选运行和失败恢复待实测。",
       "evidence": [
@@ -373,7 +398,9 @@
         "self-r13",
         "self-r14",
         "self-r15",
-        "self-r15-toolchain"
+        "self-r15-toolchain",
+        "self-r15-smoke-fix",
+        "self-r17"
       ]
     },
     {
@@ -408,7 +435,7 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "固定原件版本/位置、重复观测与历史正文分离，已有研究与确切引用复用。六个既有Skill按实际职责重组，字符8981→5469，不等于效率实测。",
+      "understanding": "固定原件版本/位置、重复观测与历史正文分离，已有研究与确切引用复用。六个既有Skill按实际职责重组，字符8981→5474，不等于效率实测。",
       "state": "已取得确定场景知识复用证据",
       "gap": "独立专业复用、真实产出与实际总成本待验证。",
       "evidence": [
@@ -427,7 +454,9 @@
         "self-r9-ci",
         "self-r11",
         "self-r11-ci",
-        "self-r16"
+        "self-r16",
+        "self-r16-terminology",
+        "self-r17"
       ]
     },
     {
@@ -438,7 +467,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第九至十二轮完整CI成功（324、325、327、328项）；第十三至十五轮失败保留，实际strip-only参数属性修复并前置类型检查。新CI构建通过，测试运行中。旧版双66运行证据只归属旧候选。",
+      "understanding": "第9–12轮完整CI通过324、325、327、328项。13–15轮测试失败；strip-only修复后333/333全量测试通过、实际运行因测试选择器无效失败；选择器修正与第17轮恢复候选未完成CI。",
       "state": "最新修正候选待完整验证，未正式接受",
       "gap": "新运行/制品、真实授权共享、原数据、实际DPI及负责人接受。",
       "evidence": [
@@ -467,7 +496,11 @@
         "self-r13-ci",
         "self-r14-ci",
         "self-r15-ci",
-        "self-r15-toolchain-ci"
+        "self-r15-toolchain-ci",
+        "self-r15-smoke-fix",
+        "self-r15-smoke-ci",
+        "self-r17",
+        "self-r17-ci"
       ]
     }
   ],
@@ -648,6 +681,18 @@
         "self-r15-toolchain-ci",
         "self-r16"
       ]
+    },
+    {
+      "title": "实际运行纠错及数据恢复",
+      "detail": "333项全量测试通过；实际运行通过部分新路径后因测试选择器错误中断，修正而不降低断言。项目身份及备份完整性修复、实际原件隔离恢复回归待核对。评价V1.16不加分。",
+      "evidence": [
+        "self-r15-toolchain-ci",
+        "self-r15-smoke-fix",
+        "self-r15-smoke-ci",
+        "self-r16-terminology",
+        "self-r17",
+        "self-r17-ci"
+      ]
     }
   ],
   "outputs": [
@@ -662,7 +707,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "实际使用的公共框架和既有 Skill；十六轮实际反例驱动，六项方法已收敛，V1.15；非正式发行。",
+      "description": "实际公共框架及六项既有Skill收敛；十七轮反例驱动，V1.16，非正式发行。",
       "sources": [
         "entry",
         "governance",
@@ -677,13 +722,14 @@
         "self-r7",
         "self-r8",
         "self-r9",
-        "self-r16"
+        "self-r16",
+        "self-r16-terminology"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第十二轮328/328完整CI成功；第13–15轮测试失败、修复后新CI进行中；未正式发行。",
+      "description": "第十二轮328项完整CI成功；修复后333项全量测试通过，实际运行选择器已修正待复验，第十七轮数据恢复候选未完成验证。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -710,7 +756,11 @@
         "self-r14",
         "self-r15",
         "self-r15-toolchain",
-        "self-r15-toolchain-ci"
+        "self-r15-toolchain-ci",
+        "self-r15-smoke-fix",
+        "self-r15-smoke-ci",
+        "self-r17",
+        "self-r17-ci"
       ]
     }
   ]
