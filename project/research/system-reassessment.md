@@ -309,3 +309,7 @@ AI 的默认工作路线：有效入口与授权 → 必要事实和专业方法
 真实执行：Node 22.16.0 四套仓库测试合计28/28（project-picture 11、desk-location 7、commit-review 4、workspace-layout 6），四套测试和对应实际依赖的隔离文件 git hash-object 与远端一致。新增布局源码 blob 313b41823ff11cd28a1c49f79d8a9f0dc5c0349f、测试 1915c0fa8ebb91c0ec47b9175619413894300fe6；TS 5.8.3 --noEmit --strict 独立布局模块检查通过。真实 git ls-remote 仍不能解析 github.com。未运行 Electron 完整 typecheck/build、全量测试、实际窗口关闭对话、编辑器窄宽切换、关联失败恢复、Windows DPI/视觉或真实共享往返。不能把核心测试当作这些场景已通过。
 
 维护认识：布局应以内容所在的实际工作面而非外窗尺寸预算；普通关闭/导航不应悄悄丢失实际编辑；多步操作部分成功要保留已完成成果并给出可恢复入口，不重试已成功的写入。修订既有 system-design，补充原 C4 场景。保留共享 schema、正式状态、main、其他项目和基础工具，继续 W12 综合集成、验证和交付门槛核查，不提前宣称负责人验收。
+
+
+### 2026-12-16：四批集成真实验证与交付门槛
+固定源码 `7bfd2a45a5f11305721c355aadd7fcf2f08c2a49` 已完成独立 Windows 全量构建及308项测试，两次运行分别55项与59项真实操作检查；固定 lock 后重复安装、打包并对实际EXE执行同样59项检查，全部通过。证据见 [C4 验收记录](../verification/C4_CONVERGENCE_ACCEPTANCE.md) 与 [独立 Windows 复验](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49695273924)。原有产品主路径集成取得实际运行证据。把经校验的真实锁纳入版本，不让本机承担依赖研究。生产依赖审计0项、开发工具链31项需单独收敛；实际用户数据副本与真实授权共享闭环尚未验证，故未宣称交付完成或正式接受。
