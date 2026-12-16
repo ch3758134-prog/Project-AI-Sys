@@ -14,7 +14,7 @@ import { parsePlan } from '../shared/project-plan.ts';
 import type { PlanObservation } from '../shared/plan-observation.ts';
 import { parseStructure } from '../shared/project-structure.ts';
 import type { ProjectStructure } from '../shared/project-structure.ts';
-import { parseProjectView } from '../shared/project-view.ts';
+import { basisKey, parseProjectView } from '../shared/project-view.ts';
 import type { ProjectView } from '../shared/project-view.ts';
 // 每个项目独立登记工程。新安装为空白项目中心；已有项目配置不覆盖。
 export class Projects {
@@ -178,6 +178,17 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         p.index?doc(managementSha,p.index):Promise.resolve(''),doc(managementSha,statusPath,true),issuePages()
     ]);
     const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
+    let viewProjectionOnly:RemoteSnapshot['viewProjectionOnly'];
+    const basis=projectView?.basis.find(b=>basisKey(b,p.repo)===p.managementRef);
+    if(basis&&basis.sha!==managementSha){
+        // Fixed ancestor comparison; only the exact recognition projection may differ.
+        // Missing, divergent or ambiguous evidence leaves ordinary version-change handling intact.
+        try{
+            const file=path.posix.join(path.posix.dirname(p.index),'PROJECT_VIEW.json');
+            const diff=await read.json('/compare/'+basis.sha+'...'+managementSha+'?per_page=1&page=1') as {status?:string;base_commit?:{sha?:string};merge_base_commit?:{sha?:string};files?:{filename?:string;status?:string;previous_filename?:string}[]};
+            if(diff.status==='ahead'&&diff.base_commit?.sha===basis.sha&&diff.merge_base_commit?.sha===basis.sha&&Array.isArray(diff.files)&&diff.files.length===1&&diff.files[0].filename===file&&['added','modified'].includes(diff.files[0].status||'')&&!diff.files[0].previous_filename)viewProjectionOnly={base:basis.sha,head:managementSha,path:file};
+        }catch{/* Optional comparison cannot establish equivalence on failure. */}
+    }
     const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
     const actual=new Set((files||[]).map(f=>f.path));
     const sameDir=(file:string)=>path.posix.dirname(file)===path.posix.dirname(p.index);
@@ -257,7 +268,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives,entryAlternativesKind, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
+    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives,entryAlternativesKind, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,viewProjectionOnly,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */

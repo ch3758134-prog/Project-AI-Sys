@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle,recognitionNeedsReview} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -216,4 +216,13 @@ test('formal purpose and cached management status remain distinct from historica
  const stale=projectPicture(p,data,state,snapshot,false,'登记来源未核对');const packet=pictureContext(stale,'MGR',true);
  assert.match(packet,/历史正式管理记录中的项目目标（现行来源未核对）：正式目的/);assert.match(packet,/只能作为历史记录，不代表当前授权或接受/);assert.match(packet,/历史或待核对的研究\/行动建议/);assert.doesNotMatch(packet,/旧本地简介/);
  snapshot.managementSha=a;snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];const fresh=pictureContext(projectPicture(p,data,state,snapshot),'MGR',true);assert.match(fresh,/正式管理记录中的项目目标：正式目的/);assert.match(fresh,/研究\/行动建议（非授权或已登记工作）：待查建议/);assert.doesNotMatch(fresh,/历史或待核对的研究/);
+});
+
+
+test('projection-only change does not force self-invalidating review, but original SHA and other unknown sources remain visible',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';snapshot.indexPath=p.index;snapshot.viewObservation='available';snapshot.projectView=data.projectView!.value;snapshot.viewProjectionOnly={base:a,head:b,path:'docs/PROJECT_VIEW.json'};
+ let r=projectPicture(p,data,state,snapshot);assert.equal(r.projectionOnly,'management');assert.deepEqual(r.changed,['management']);assert.equal(recognitionNeedsReview(r),true);
+ snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];r=projectPicture(p,data,state,snapshot);assert.match(r.label,/仅认识投影文件变化/);assert.equal(recognitionNeedsReview(r),false);assert.match(pictureContext(r,'MGR',true),/保留原依据 SHA/);assert.equal(data.projectView!.value.basis[0].sha,a);
+ snapshot.viewProjectionOnly.head=c;r=projectPicture(p,data,state,snapshot);assert.equal(recognitionNeedsReview(r),true);assert.equal(r.projectionOnly,undefined);
+ snapshot.viewProjectionOnly.head=b;snapshot.indexPath='other/INDEX.md';r=projectPicture(p,data,state,snapshot);assert.equal(recognitionNeedsReview(r),true);assert.equal(r.projectionOnly,undefined);
 });

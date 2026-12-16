@@ -89,3 +89,15 @@ test('ordinary project with missing knowledge index proposes only files in the a
  });
  const s=await remoteSnapshot(p,read);assert.equal(s.entryAlternativesKind,'knowledge');assert.deepEqual(s.entryAlternatives,['docs/RESEARCH.md']);assert.equal(s.indexPath,p.index);
 });
+
+
+test('snapshot compares fixed recognition basis and only accepts exact projection-only ancestor differences',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json({type:'file',encoding:'base64',size:Buffer.byteLength(text),content:Buffer.from(text).toString('base64')});
+ const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'总结',basis:[{ref:'main',sha:b}],sources:[],topics:[],actions:[],changes:[]};
+ const exact={status:'ahead',base_commit:{sha:b},merge_base_commit:{sha:b},files:[{filename:'docs/PROJECT_VIEW.json',status:'modified'}]};
+ let diff:unknown=exact;
+ const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return json({sha:a});if(route==='/git/commits/'+a)return json({tree:{sha:c}});if(route==='/git/trees/'+c)return json({tree:[],truncated:false});if(route==='/issues')return json([]);if(route==='/contents/docs/INDEX.md')return file('# 索引');if(route.endsWith('PROJECT_VIEW.json'))return file(JSON.stringify(view));if(route==='/compare/'+b+'...'+a)return diff===null?new Response('',{status:404}):json(diff);return new Response('',{status:404});});
+ assert.deepEqual((await remoteSnapshot(p,read)).viewProjectionOnly,{base:b,head:a,path:'docs/PROJECT_VIEW.json'});
+ for(const bad of [{...exact,files:[...exact.files,{filename:'src/main.ts',status:'modified'}]},{...exact,merge_base_commit:{sha:c}},{...exact,files:[{filename:'other/PROJECT_VIEW.json',status:'modified'}]},null]){diff=bad;assert.equal((await remoteSnapshot(p,read)).viewProjectionOnly,undefined);}
+});

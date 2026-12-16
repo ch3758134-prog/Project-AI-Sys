@@ -76,6 +76,7 @@ export type RemoteSnapshot = {
     repositories?:{repo:string;name:string;branch:string;sha:string;error?:string}[];
     at: string;
     managementSha: string;
+    viewProjectionOnly?:{base:string;head:string;path:string};
     indexPath?: string;
     entryAlternatives?: string[];
     entryAlternativesKind?: 'formal'|'knowledge';
