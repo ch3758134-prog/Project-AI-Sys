@@ -237,3 +237,13 @@ test('cached formal result is explicitly historical in domain sources and AI con
  const {data,state,snapshot}=fixture();const w=state.works[0];w.state='submitted';w.submission={id:'sub',version:'v1',reference:'https://github.com/a/b/commit/'+a,note:'证据'} as NonNullable<typeof w.submission>;
  const result=projectPicture(p,data,state,snapshot,false,'正式来源读取失败');assert.match(pictureContext(result,'MGR',true),/上次记录的成果状态（现行来源待核对）：当前提交/);assert.ok(result.domains.some(d=>d.sources.some(s=>s.title.includes('上次记录的成果状态'))));assert.equal(result.submissionStates?.[w.id],'review');
 });
+
+
+test('bounded domain continuation preserves prioritized fixed judgment evidence instead of replacing it with browse association',()=>{
+ const {data,state}=fixture();const view=data.projectView!.value;
+ const old='https://github.com/a/b/blob/'+a+'/README.md',current='https://github.com/a/b/blob/'+b+'/README.md',proof='https://github.com/a/b/commit/'+c;
+ view.sources.push({id:'fixed',title:'本判断的固定原件',url:old},{id:'proof',title:'本判断的实际证据',url:proof});view.topics[0].evidence=['fixed','proof','i6'];
+ const result=projectPicture(p,data,state),brief=pictureContext(result,'MGR',true,undefined,true),focused=pictureContext(result,'FW',false,'w');
+ assert.ok(result.domains[0].sources.some(s=>s.url===current));assert.ok(brief.includes(old));assert.ok(brief.includes(proof));assert.ok(!brief.includes(current));assert.ok(focused.includes(old));assert.ok(focused.includes(current));
+ assert.deepEqual(view.topics[0].evidence,['fixed','proof','i6']);
+});
