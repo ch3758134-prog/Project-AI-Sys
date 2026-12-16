@@ -212,7 +212,7 @@ test('focused manager packet excludes unrelated work but retains transitive depe
  const ctx={project:'项目',entry:'真实入口',observation:'available' as const,role:'FW',manager:true,workId:'selected'};
  const focused=recoveryText(s,ctx);
  for(const title of ['传递前置','直接前置唯一标题','指定研究','跨目标下游','同目标工作','他人下游保密标题'])assert.ok(focused.includes(title),title);
- assert.equal(focused.split('直接前置唯一标题').length-1,1);assert.doesNotMatch(focused,/无关领域工作唯一标题/);assert.match(focused,/未展开其他目标/);
+ assert.equal(focused.split('direct · 直接前置唯一标题').length-1,1);assert.doesNotMatch(focused,/无关领域工作唯一标题/);assert.match(focused,/未展开其他目标/);
  assert.doesNotMatch(recoveryText(s,{...ctx,manager:false}),/他人下游保密标题/);
  assert.match(recoveryText(s,{...ctx,workId:undefined}),/无关领域工作唯一标题/);
 });
