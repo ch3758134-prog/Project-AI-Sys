@@ -41,10 +41,11 @@ export function recoveryText(s:State|undefined,c:Context):string{
 }
 
 /** A focused discussion starts from the actual object, not a generated task or full project dump. */
-export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;references?:readonly {title:string;url:string}[]}):string{
+export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;context?:string;references?:readonly {title:string;url:string}[]}):string{
  const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
  if(c.entry)lines.push('项目知识入口：'+c.entry);
  if(c.scope)lines.push('关联内容：'+cut(c.scope,300));
+ if(c.context)lines.push('当前对象的整理内容（须回查原件，不是新授权）：\n'+cut(c.context,4000));
  if(c.source)lines.push((c.local?'关联来源（不代表当前本地正文）：':'原件或来源引用：')+c.source);
  if(c.revision)lines.push('已定位版本：'+c.revision+'（用于定位，不表示已完成原件验证）');
  if(c.location)lines.push('已定位位置：'+cut(c.location,1000));

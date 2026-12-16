@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {findEntries,researchContext} from '../src/shared/knowledge-search.ts';
+import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
  const r=findEntries(entries,' gpio ',1);assert.equal(r.total,2);assert.equal(r.hits[0].route,'item:b');
@@ -16,4 +16,19 @@ test('matching a quotation keeps original identity separate from the note versio
  const evidence={route:'source:file:'+ 'a'.repeat(40)+':spec.md',revision:'a'.repeat(40),title:'原始资料',location:'#gpio'};
  const note={route:'item:note',title:'个人认识',kind:'研究笔记',revision:'2026-01-01T00:00:00.000Z',fields:[{label:'引用原文',text:'GPIO 外设',evidence}]};
  const h=findEntries([note],'GPIO').hits[0];assert.deepEqual(h.evidence,evidence);assert.equal(h.revision,note.revision);assert.match(researchContext('测试','问题',[h]),/摘录原件：原始资料/);assert.match(researchContext('测试','问题',[h]),/#gpio/);
+});
+
+test('research context locates real project entry and existing role without fabricating collaboration',()=>{
+ const text=researchContext('项目','原问题',[],{repository:'https://github.com/a/b/tree/main',knowledge:'https://github.com/a/b/blob/main/docs/INDEX.md'});
+ assert.match(text,/登记仓库与分支/);assert.match(text,/项目知识入口/);
+ const chats={manager:'MGR',roles:[{id:'MGR',current:{}},{id:'FW',current:{}}]};
+ assert.equal(researchRole(chats),'MGR');assert.equal(researchRole(chats,{responsible:'FW'}),'FW');assert.equal(researchRole(chats,{responsible:'OTHER'}),'');assert.equal(researchRole({manager:'',roles:[]}), '');
+});
+test('actual research output is reusable with fixed citations and blank result stays unverified',()=>{
+ const draft=researchDraft('真实问题','选择的依据','实际返回结论');
+ assert.equal(draft.status,'草稿');assert.match(draft.body,/实际返回结论/);assert.match(researchDraft('问题','依据','').body,/尚未取得实际返回成果/);
+ const a='a'.repeat(40),r={route:'source:file:'+a+':report.md',revision:a,location:'#result',title:'固定资料',quote:'原始引文'};
+ const local={route:'item:private',revision:'2026-01-01T00:00:00.000Z',location:'第2页',title:'本地资料',quote:'不重复传输的私有摘录'};
+ const feedback=researchFeedbackText('实际项目',{...draft,updated:'2026-12-16T00:00:00.000Z',version:'',references:[r,local]},['w'],{knowledge:'真实索引'},x=>x===r?undefined:x.route===r.route?'https://github.com/a/b/blob/'+a+'/report.md':undefined);
+ assert.match(feedback,/实际返回结论/);assert.match(feedback,/关联正式工作：w/);assert.ok(feedback.includes(a));assert.match(feedback,/本机原件或未定位/);assert.doesNotMatch(feedback,/不重复传输的私有摘录/);assert.match(feedback,/不等于原件、正式决定或验收/);
 });
