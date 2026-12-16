@@ -6,6 +6,17 @@ import path from 'node:path';
 import { Workspaces } from '../src/main/workspace.ts';
 import { Projects } from '../src/main/projects.ts';
 import { newItem } from '../src/shared/workspace.ts';
+import {parseJournal,replay} from '../src/shared/management.ts';
+import {parseProjectView} from '../src/shared/project-view.ts';
+import {parseStructure} from '../src/shared/project-structure.ts';
+import {projectPicture,pictureContext} from '../src/shared/project-picture.ts';
+import {recoveryText} from '../src/shared/recovery-text.ts';
+import {observeText,emptyObserved,searchObserved} from '../src/shared/observed-text.ts';
+import {researchContext,researchReferences,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import type {Project} from '../src/shared/types.ts';
 import type { RemoteSnapshot } from '../src/shared/types.ts';
 async function fixture(t: { after(f: () => Promise<void>): void }) {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pais-workspace-'));
@@ -179,4 +190,51 @@ test('a real structured remote snapshot imports view, original index and structu
  const old=JSON.stringify(reopened);await assert.rejects(store.importSnapshot('a',repo,{...snapshot,projectView:{...view,repo:'other/repo'}},'project/INDEX.md',ref));assert.equal(JSON.stringify(await store.load('a')),old);
  await store.installView('a',{name:'自身项目',repo,managementRef:ref},{...view,summary:'保留本地认识'},'local');
  assert.equal((await store.importSnapshot('a',repo,snapshot,'project/INDEX.md',ref)).projectView?.value.summary,'保留本地认识');
+});
+
+
+// The system's actual tracked knowledge is a regression input, not a fabricated example.
+test('checked-out self project recovers real management, understanding, sources and focused work without rewriting them',async t=>{
+ const {store}=await fixture(t);
+ const root=new URL('../../',import.meta.url),read=(name:string)=>fs.readFile(new URL(name,root),'utf8');
+ const [journalText,viewText,structureText,index,status]=await Promise.all(['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','project/PROJECT_STRUCTURE.json','project/INDEX.md','project/STATUS.md'].map(read));
+ const journal=parseJournal(JSON.parse(journalText)),source=journal.source!;
+ assert.ok(source&&source.ref==='main');
+ const project:Project={id:'self',name:journal.name,repo:source.repo,managementRef:source.ref,index:'project/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const scope={name:project.name,repo:project.repo,managementRef:project.managementRef};
+ const view=parseProjectView(JSON.parse(viewText),scope),structure=parseStructure(JSON.parse(structureText),source.repo,source.ref);
+ const head=execFileSync('git',['rev-parse','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim();
+ assert.match(head,/^[a-f0-9]{40}$/);
+ const at=new Date().toISOString(),snapshot:RemoteSnapshot={at,managementSha:head,index,status,issues:[],engines:[],receipts:[],errors:[],projectView:view,structure};
+ const state=replay(journal),before=JSON.stringify(state);
+ await store.put('self',{...newItem('knowledge'),title:'隔离研究记录',body:'本机独立资料'});
+ const imported=await store.importSnapshot('self',source.repo,snapshot,project.index,source.ref);
+ const picture=projectPicture(project,imported,state,snapshot),general=pictureContext(picture,'',true,undefined,true);
+ assert.equal(picture.view?.value.goal,view.goal);
+ assert.ok(view.topics.length>0&&state.works.length>0&&(view.outputs||[]).length>0);
+ assert.ok(picture.domains.some(d=>d.works.length>0));
+ assert.match(general,/认识中的项目目标/);assert.match(general,/主要产出/);assert.match(general,/隔离研究记录/);
+ const work=picture.domains.flatMap(d=>d.works).find(w=>w.requirements.trim())!;
+ const context=recoveryText(state,{project:project.name,entry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/project/PROJECT_MANAGEMENT.json',knowledgeEntry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/'+project.index,observedSha:head,observation:'available',role:'项目接续',manager:true,compact:true,workId:work.id});
+ assert.ok(context.includes(work.id));assert.match(context,/本次指定工作/);assert.match(context,/不是新的授权或验收/);
+ assert.equal(JSON.stringify(state),before);assert.equal((await store.load('self')).items.find(i=>i.title==='隔离研究记录')?.body,'本机独立资料');
+ const failed=projectPicture(project,imported,state,snapshot,true);assert.ok(failed.unknown.length>0);assert.equal(failed.view?.value.goal,view.goal);
+ assert.equal(await read('project/PROJECT_MANAGEMENT.json'),journalText);assert.equal(await read('project/PROJECT_VIEW.json'),viewText);
+});
+test('local non-code research reuses an actual original through indexed excerpt, saved draft, reload and explicit feedback',async t=>{
+ const {store,dir}=await fixture(t),file=fileURLToPath(new URL('../../skills/system-research/SKILL.md',import.meta.url)),text=await fs.readFile(file,'utf8');
+ const original=(await store.importAttachment('study','研究方法原件','原件已登记',file)).items[0];
+ const version=createHash('sha256').update(text).digest('hex');
+ const observed=observeText(emptyObserved,{route:'item:'+original.id,revision:version,title:original.title,path:'SKILL.md',text,kind:'markdown'});
+ const hits=searchObserved(observed,'研究产出').hits;assert.ok(hits.length>0);
+ const refs=researchReferences(hits),context=researchContext('隔离的开放研究','如何核对研究成果',hits);
+ assert.equal(refs[0].revision,version);assert.ok(text.includes(refs[0].quote));
+ const draft=researchDraft('如何核对研究成果',context,'试验中实际选取原件的认识：研究依据和判断应分开。');
+ const saved=await store.put('study',{...newItem('knowledge'),...draft,references:refs});
+ const note=saved.items.find(i=>i.id!==original.id)!;
+ const reopened=await new Workspaces(dir).load('study'),persisted=reopened.items.find(i=>i.id===note.id)!;
+ assert.equal(persisted.status,'草稿');assert.deepEqual(persisted.references,refs);assert.equal(reopened.items.filter(i=>i.kind==='work').length,0);
+ const feedback=researchFeedbackText('隔离的开放研究',persisted,[]);
+ assert.match(feedback,/研究依据和判断应分开/);assert.ok(feedback.includes(version));assert.match(feedback,/独立研究/);assert.ok(!feedback.includes(file));
+ assert.equal(await fs.readFile(file,'utf8'),text);
 });
