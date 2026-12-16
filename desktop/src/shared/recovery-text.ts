@@ -54,9 +54,11 @@ export function recoveryText(s:State|undefined,c:Context):string{
 }
 
 /** A focused discussion starts from the actual object, not a generated task or full project dump. */
-export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;context?:string;references?:readonly {title:string;url:string}[]}):string{
+export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;context?:string;repository?:string;framework?:string;references?:readonly {title:string;url:string}[]}):string{
  const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
+ if(c.repository)lines.push('实际仓库入口：'+c.repository);
  if(c.entry)lines.push('项目知识入口：'+c.entry);
+ if(c.framework)lines.push(c.framework);
  if(c.scope)lines.push('关联内容：'+cut(c.scope,300));
  if(c.context)lines.push('当前对象的整理内容（须回查原件，不是新授权）：\n'+cut(c.context,4000));
  if(c.source)lines.push((c.local?'关联来源（不代表当前本地正文）：':'原件或来源引用：')+c.source);
@@ -66,4 +68,9 @@ export function objectDiscussionText(c:{project:string;entry?:string;title:strin
  if(c.references?.length)lines.push('相关原件入口（按需读取）：',...c.references.slice(0,8).map(r=>cut(r.title,300)+'：'+r.url));
  lines.push('请先核对实际对象和项目的有效约束，再围绕我接下来提出的问题开展讨论或研究。上述对象信息不是新的实施授权，不要求先创建工作条目；重要认识与决定按既有项目方法保存。');
  return lines.join('\n');
+}
+
+/** Ordinary work is a real object. Explicit discussion shares its record, not a new assignment. */
+export function ordinaryWorkDiscussionText(c:{project:string;repository?:string;entry?:string;framework?:string;title:string;id:string;body:string;status:string;responsible?:string;source?:string;updated:string;observedAt?:string;version?:string;next?:string;criteria?:string;review?:string;local:boolean;observationFailed?:boolean}):string{
+ return ['接续项目工作：'+c.project,c.repository?'实际仓库入口：'+c.repository:'',c.entry?'项目知识入口：'+c.entry:'',c.framework||'','当前选定工作：'+c.title+'（'+c.id+'）','记录状态：'+c.status+(c.responsible?'；记录责任：'+c.responsible:''),'记录修订：'+c.updated,c.observedAt?'远端记录观测时间：'+c.observedAt:'',c.observationFailed?'最近共享资料同步失败，此远端记录只能作历史参考。':'',c.source?'原始工作入口（须回读当前）：'+c.source:'',c.version?'记录版本（须核对其适用性）：'+c.version:'',c.local?'这是用户主动选择的本地工作正文，不自动传输其他资料、附件或本机路径。':'远端工作状态是已有记录，不等于正式接受。','工作正文：\n'+cut(c.body,20000),c.criteria?'完成条件：'+cut(c.criteria,20000):'',c.next?'下一步或等待条件：'+cut(c.next,20000):'',c.review?'既有检查结论（须核对）：'+cut(c.review,20000):'','请以该工作及其真实依据接续。不是新的授权、正式分配或验收；不需要先创建角色、正式管理记录或重复工作。'].filter(Boolean).join('\n\n');
 }

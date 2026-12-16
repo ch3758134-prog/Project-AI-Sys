@@ -67,3 +67,10 @@ test('actual outputs and research suggestions are discoverable by original names
  assert.equal(researchReferences(hits).length,0);
  assert.match(researchContext('项目','问题',hits),/主要产出/);
 });
+
+test('research handoff and actual saved feedback preserve the same observed framework boundary',()=>{
+ const framework='项目入口原文中的框架固定引用：真实固定版本，不得自动升级';
+ const entry={repository:'https://github.com/a/b/tree/main',framework};
+ assert.ok(researchContext('项目','问题',[],entry).includes(framework));
+ assert.ok(researchFeedbackText('项目',{title:'研究',updated:'2026-12-16',version:'',status:'草稿',body:'实际研究'},[],entry).includes(framework));
+});

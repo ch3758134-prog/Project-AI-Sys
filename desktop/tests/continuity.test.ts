@@ -4,7 +4,7 @@ import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,ac
 import type {Command,Journal,Role} from '../src/shared/management.ts';
 import {currentPriorities,missingDependencies,observedWorkFocus,workReadiness,dependencyFrontier} from '../src/shared/continuity.ts';
 import {resultHistory,submissionStatus} from '../src/shared/result-history.ts';
-import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
+import {recoveryText,objectDiscussionText,ordinaryWorkDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
 
@@ -180,4 +180,12 @@ test('dependency frontier counts diamond descendants once and preserves cancelle
  assert.equal(workReadiness(s,s.works[0],workValid).kind,'history');
  assert.equal(workReadiness(s,s.works[3],workValid).kind,'dependency');
  s.lifecycle='paused';assert.equal(workReadiness(s,{...base,dependsOn:[]},workValid).kind,'paused');
+});
+
+test('ordinary selected work can be handed off with actual body and constraints without formal management or role',()=>{
+ const text=ordinaryWorkDiscussionText({project:'普通研究',repository:'https://github.com/a/b/tree/main',framework:'实际固定框架引用',title:'调查真实原件',id:'record1',body:'原有工作正文',status:'远端开放',responsible:'记录责任',source:'https://github.com/a/b/issues/3',updated:at,observedAt:at,criteria:'原件核对',next:'读证据',review:'初步检查',local:false,observationFailed:true});
+ for(const part of ['调查真实原件','原有工作正文','原件核对','读证据','初步检查','实际固定框架引用','远端记录观测时间','只能作历史参考','不是新的授权','不需要先创建角色'])assert.ok(text.includes(part),part);
+ assert.ok(text.includes('https://github.com/a/b/issues/3'));
+ const local=ordinaryWorkDiscussionText({project:'本机',title:'实际工作',id:'w',body:'研究问题',status:'进行中',updated:at,local:true});
+ assert.match(local,/不自动传输其他资料、附件或本机路径/);assert.doesNotMatch(local,/远端工作状态/);
 });
