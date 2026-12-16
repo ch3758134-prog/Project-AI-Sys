@@ -110,6 +110,8 @@ export type RemoteSnapshot = {
         error?: string;
     }[];
     documents?: { path: string; title: string; text: string }[];
+    entryFiles?: string[];
+    documentsLimited?: boolean;
     files?: {path:string;size:number}[];
     filesTruncated?: boolean;
     errors: string[];

@@ -171,3 +171,9 @@ test('unassigned selected work does not collect every unassigned domain or unrel
  assert.match(text,/chosen.md/);assert.doesNotMatch(text,/unrelated.md|历史研究/);
  assert.doesNotMatch(pictureContext(picture,'',false),/实际已有工程|历史研究|chosen.md/);
 });
+
+test('deliberately bounded document pre-reading is visible in context without misrepresenting a network failure',()=>{
+ const {data,state,snapshot}=fixture();snapshot.documentsLimited=true;
+ const result=projectPicture(p,data,state,snapshot);
+ assert.match(pictureContext(result,'MGR',true),/仅预读部分索引文档/);assert.equal(result.observation?.failed,false);
+});

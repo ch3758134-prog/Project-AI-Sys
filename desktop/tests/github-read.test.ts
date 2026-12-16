@@ -46,3 +46,21 @@ test('rate limiting may use the configured account, not an unrelated host',async
  const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return json({sha:a});if(route==='/git/commits/'+a)return json({tree:{sha:b}});if(route==='/git/trees/'+b)return json({tree:[],truncated:false});if(route==='/issues')return json([]);if(route==='/contents/docs/INDEX.md')return file('# 实际索引');if(route.endsWith('PROJECT_VIEW.json'))return file('{invalid');return new Response('missing',{status:404});});
  const s=await remoteSnapshot(p,read);assert.equal(s.viewObservation,'failed');assert.equal(s.structureObservation,'absent');assert.equal(s.index,'# 实际索引');assert.equal(s.issueCoverage,'complete');assert.ok(s.errors.some(e=>e.startsWith('项目认识')));
  });
+
+test('ordinary repository discovers real entry originals and uses a single pinned commit for independent reads',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'开放研究',repo:'owner/repo',managementRef:'main',index:'',engines:[],remoteEngines:[],receipts:[]};
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json({type:'file',encoding:'base64',size:Buffer.byteLength(text),content:Buffer.from(text).toString('base64')});
+ const seen:string[]=[];let pending=0,maxPending=0;
+ const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];seen.push(route);
+  if(route==='/commits/main')return json({sha:a});
+  if(route==='/git/commits/'+a)return json({tree:{sha:b}});
+  if(route==='/git/trees/'+b)return json({tree:[{type:'blob',path:'AGENTS.md',size:10},{type:'blob',path:'README.md',size:10}],truncated:false});
+  if(route==='/issues')return json([]);
+  if(route.startsWith('/contents/')){assert.equal(u.searchParams.get('ref'),a);pending++;maxPending=Math.max(maxPending,pending);await new Promise(resolve=>setTimeout(resolve,5));pending--;}
+  if(route==='/contents/AGENTS.md')return file('真实项目工作规则');
+  if(route==='/contents/README.md')return file('真实项目成果入口');
+  return new Response('missing',{status:404});
+ });
+ const s=await remoteSnapshot(p,read);assert.deepEqual(s.entryFiles,['AGENTS.md','README.md']);assert.deepEqual(s.documents?.map(d=>d.text),['真实项目工作规则','真实项目成果入口']);
+ assert.equal(s.managementSha,a);assert.equal(s.viewObservation,'absent');assert.equal(s.structureObservation,'absent');assert.equal(s.documentsLimited,false);assert.ok(maxPending>=2);assert.equal(seen.filter(x=>x==='/commits/main').length,1);
+});

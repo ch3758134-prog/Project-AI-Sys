@@ -100,6 +100,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  if(data.structureIssue)notices.push('项目结构未更新：'+data.structureIssue);
  if(snapshot?.issueCoverage==='partial')notices.push('共享工作索引未完整取得');
  if(snapshot?.filesTruncated)notices.push('仓库文件索引不完整');
+ if(snapshot?.documentsLimited)notices.push('仅预读部分索引文档，其余从固定版本的原件入口读取');
  for(const error of (snapshot?.errors||[]).slice(0,20))notices.push(error);
  if((snapshot?.errors.length||0)>20)notices.push('其余读取异常请查看来源同步详情');
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':syncFailed?'共享认识 · 最近同步失败，保留历史资料':viewIncomplete?'共享认识 · 本次认识未完整核对':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';

@@ -115,28 +115,32 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         if(!optional||!String(e).includes('GitHub HTTP 404'))errors.push(file + '：' + String(e));
         return '';
     } }
-    let projectView: ProjectView | undefined,viewObservation:NonNullable<RemoteSnapshot['viewObservation']>='failed';
-    try {
-        const file = path.posix.join(path.posix.dirname(p.index), 'PROJECT_VIEW.json');
-        const candidate = parseProjectView(JSON.parse((await document(p.repo, managementSha, file,read)).text), p);
-        if (candidate.sources.some(x => x.itemId)) throw new Error('远程认识不得引用本机资料 ID');
-        projectView = candidate;viewObservation='available';
-    } catch (e) {
-        viewObservation=String(e).includes('GitHub HTTP 404')?'absent':'failed';if(viewObservation==='failed')errors.push('项目认识：' + String(e));
-    }
-    let plan:PlanObservation;
-    try {
-        const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read)).text));
-        if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
-        plan={kind:'available',value};
-    }catch(e){
-        plan=String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};
-        if(plan.kind==='failed')errors.push('项目计划：'+plan.reason);
-    }
-    let structure: ProjectStructure | undefined,structureObservation:NonNullable<RemoteSnapshot['structureObservation']>='failed';
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
-    try { structure=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef);structureObservation='available'; }
-    catch(e){structureObservation=String(e).includes('GitHub HTTP 404')?'absent':'failed';if(structureObservation==='failed')errors.push('项目结构：'+String(e));}
+    async function observeView():Promise<{value?:ProjectView;observation:NonNullable<RemoteSnapshot['viewObservation']>;error?:string}>{
+        try{
+            const file=path.posix.join(path.posix.dirname(p.index),'PROJECT_VIEW.json');
+            const value=parseProjectView(JSON.parse((await document(p.repo,managementSha,file,read)).text),p);
+            if(value.sources.some(x=>x.itemId))throw Error('远程认识不得引用本机资料 ID');
+            return {value,observation:'available'};
+        }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目认识：'+String(e)};}
+    }
+    async function observePlan():Promise<PlanObservation>{
+        try{
+            const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read)).text));
+            if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
+            return {kind:'available',value};
+        }catch(e){return String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};}
+    }
+    async function observeStructure():Promise<{value?:ProjectStructure;observation:NonNullable<RemoteSnapshot['structureObservation']>;error?:string}>{
+        try{
+            const value=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef);
+            return {value,observation:'available'};
+        }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目结构：'+String(e)};}
+    }
+    async function observeTree(){
+        try{return {value:await assetTree(p.repo,managementSha,read)};}
+        catch(e){return {error:'仓库文件索引：'+String(e)};}
+    }
     let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
     async function issuePages(): Promise<any[] | null> {
         const rows: any[] = [];
@@ -152,7 +156,14 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             return rows;
         } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
     }
-    const [index, status, issuesRaw] = await Promise.all([p.index?doc(managementSha, p.index):Promise.resolve(''), doc(managementSha, statusPath,true), issuePages()]);
+    const [viewResult,plan,structureResult,treeResult,index,status,issuesRaw]=await Promise.all([
+        observeView(),observePlan(),observeStructure(),observeTree(),
+        p.index?doc(managementSha,p.index):Promise.resolve(''),doc(managementSha,statusPath,true),issuePages()
+    ]);
+    const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
+    const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
+    for(const error of [viewResult.error,plan.kind==='failed'?'项目计划：'+plan.reason:undefined,structureResult.error,treeResult.error])if(error)errors.push(error);
+    if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
     // 只读取知识索引明确引用的仓库内 Markdown；保留固定管理 SHA。
     const links = new Map<string, string>();
@@ -168,7 +179,12 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     // Structured projects already carry stable original-file references. Do not duplicate
     // every indexed document body on each sync; legacy projects retain eager import.
     const structured=!!(structure&&projectView&&structure.nodes.length&&projectView.topics.length);
-    const targets = structured?[]:[...links.entries()].slice(0, 16);
+    // Ordinary projects still have real working instructions even without M2 or a conventional index.
+    // Only read conventional root entry files that were actually observed; do not guess when the tree is incomplete.
+    const entryFiles=['AGENTS.md','README.md'].filter(file=>files?.some(f=>f.path===file));
+    const preferred=entryFiles.filter(file=>file!==p.index&&file!==statusPath);
+    const targets: [string,string][]=structured?[]:[...preferred.map(file=>[file,file] as [string,string]),...[...links.entries()].filter(([file])=>!preferred.includes(file)).slice(0,16)];
+    const documentsLimited=!structured&&[...links.keys()].filter(file=>!preferred.includes(file)).length>16;
     for (let i = 0; i < targets.length; i += 4) {
         const batch = await Promise.all(targets.slice(i, i + 4).map(async ([file, title]) => ({ path: file, title, text: await doc(managementSha, file) })));
         documents.push(...batch.filter(x => x.text));
@@ -206,11 +222,6 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
         }
     }
-    let files: RemoteSnapshot['files'], filesTruncated: boolean|undefined;
-    try {
-        const observed=await assetTree(p.repo,managementSha,read);files=observed.files;filesTruncated=observed.truncated;
-        if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
-    }catch(e){errors.push('仓库文件索引：'+String(e));}
     if (plan.kind!=='available' && !structure && !projectView && !index && !status && !Array.isArray(issuesRaw)&&!files)
         throw new Error('项目资料均未读取，保留旧缓存：' + errors.join('；'));
     const repositories:NonNullable<RemoteSnapshot['repositories']>=[];
@@ -221,7 +232,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories };
+    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */
