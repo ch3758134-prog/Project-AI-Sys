@@ -342,6 +342,10 @@ try{
  await check('ordinary project shows real existing work and registered output without management initialization','document.querySelector(".workspace-shell[data-active=true] .picture-focus")?.textContent.includes("查证真实设计文稿")&&document.querySelector(".workspace-shell[data-active=true] .picture-output-grid")?.textContent.includes("实际设计文稿成果")');
  await navigation('工作');
  await check('ordinary project work page directly opens actual work list','document.querySelector(".workspace-shell[data-active=true] .v6-table")?.textContent.includes("查证真实设计文稿")&&!document.querySelector(".workspace-shell[data-active=true] .m2-page")');
+ await act('查证真实设计文稿',active+'.v6-name');
+ await check('ordinary work directly exposes its continuation action','document.querySelector(".workspace-shell[data-active=true] .v6-object-head h1")?.textContent==="查证真实设计文稿"&&[...document.querySelectorAll(".workspace-shell[data-active=true] .v6-object-head button")].some(e=>e.textContent==="接续工作 ↗")');
+ await act('接续工作 ↗',active+'.v6-object-head button');
+ await check('ordinary selected work continuation copies without opening mandatory organization','document.querySelector(".notice")?.textContent.includes("选定工作的实际正文与来源已复制")&&document.querySelector(".workspace-shell[data-active=true] .v6-object-head h1")?.textContent==="查证真实设计文稿"');
  await navigation('成果与决定');
  await check('ordinary project results open without mandatory formal management','!document.querySelector(".workspace-shell[data-active=true] .m2-page")&&document.querySelector(".workspace-shell[data-active=true] .v6-heading h1")?.textContent==="成果与决定"');
  await navigation('项目总览');
@@ -350,6 +354,13 @@ try{
  await until('open actual output from project search',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="实际设计文稿成果");if(!e)return false;e.querySelector("button").click();return true;})()'));
  await check('project search goes directly to the exact registered output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="实际设计文稿成果"&&!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")');
  await capture('23-ordinary-output');
+ await navigation('工作');
+ await act('工作台','.app-header button');
+ await act('全局搜索','.app-header button');
+ await input('.search-dialog input','实际设计文稿成果');
+ await until('global search selects exact ordinary output',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".search-dialog .search-results button")].find(x=>x.textContent.startsWith("实际设计文稿成果"));if(!e)return false;e.click();return true;})()'));
+ await check('global result enters the correct project and exact output','document.querySelector("select[aria-label=切换项目]")?.value==="ordinary"&&document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="实际设计文稿成果"&&!document.querySelector(".search-dialog")');
+ await capture('24-global-output');
  const ordinaryAfter=JSON.parse(await fs.readFile(path.join(profile,'workspace','ordinary.workspace.json'),'utf8'));
  if(ordinaryAfter.items.length!==2||ordinaryAfter.items.find(i=>i.id==='manuscript')?.body!==text)throw Error('Ordinary reading changed original');
  try{const v=JSON.parse(await fs.readFile(path.join(profile,'workspace','ordinary.management.json'),'utf8'));if(v.journal)throw Error('Ordinary reading created formal management');}catch(e){if(e.code!=='ENOENT')throw e;}
