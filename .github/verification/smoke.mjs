@@ -40,6 +40,12 @@ const ownView=parseProjectView(JSON.parse(await fs.readFile(path.join(root,'proj
 const ownStructure=parseStructure(JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_STRUCTURE.json'),'utf8')),repo,project.managementRef);
 if(!ownView.topics.length||!ownView.outputs?.length||!ownStructure.nodes.length)throw Error('Actual self-project content missing');
 console.log('PASS actual main project sources agree: '+ownView.topics.length+' topics, '+ownView.outputs.length+' outputs, '+shared.entries.length+' events');
+// Import the actual checked-out main knowledge through the production workspace store.
+// This is an isolated source observation, not a claim of live GitHub access.
+const {Workspaces}=await import(pathToFileURL(path.join(root,'desktop','src','main','workspace.ts')).href);
+const snapshot={at:new Date().toISOString(),managementSha:expected,index:await fs.readFile(path.join(root,'project','INDEX.md'),'utf8'),status:await fs.readFile(path.join(root,'project','STATUS.md'),'utf8'),statusPath:'project/STATUS.md',issues:[],engines:[],receipts:[],errors:[],projectView:ownView,structure:ownStructure,viewObservation:'available',structureObservation:'available',issueCoverage:'unknown'};
+await new Workspaces(path.join(profile,'workspace')).importSnapshot(project.id,repo,snapshot,project.index,project.managementRef);
+await fs.writeFile(path.join(profile,'workspace','runtime.snapshot.json'),JSON.stringify(snapshot));
 
 await fs.writeFile(path.join(profile,'workspace','runtime.management.json'),JSON.stringify({state:'available',journal:shared,token:git('rev-parse','HEAD:project/PROJECT_MANAGEMENT.json'),observedAt:new Date().toISOString()}));
 const loadShared=name=>import(pathToFileURL(path.join(root,'desktop','src','shared',name+'.ts')).href);
@@ -198,6 +204,10 @@ try{
  async function navigation(label){if(['目标与计划','工作','研发组织','成果与决定'].includes(label))await evaluate('(()=>{const d=[...document.querySelectorAll(".workspace-shell[data-active=true] .v6-sidebar details")].find(x=>x.querySelector("summary")?.textContent==="研发推进与管理");if(d)d.open=true;return true;})()');await act(label,active+'.v6-sidebar button');}
  async function adjust(label,key='ArrowRight'){await until('resize '+label,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!e)return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}));return true;})()'));}
  async function paneWidth(label){return evaluate('Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+')?.getAttribute("aria-valuenow"))');}
+ await navigation('项目总览');
+ await check('actual checked-out main knowledge appears in human overview','document.querySelector(".workspace-shell[data-active=true] .picture-summary")?.textContent.includes('+JSON.stringify(ownView.summary.slice(0,30))+')&&document.querySelectorAll(".workspace-shell[data-active=true] .picture-output-grid article").length==='+ownView.outputs.length+'&&document.querySelectorAll(".workspace-shell[data-active=true] .picture-table tbody tr").length>='+ownView.topics.length);
+ await check('actual assigned or active work is visible without creating planning events','!!document.querySelector(".workspace-shell[data-active=true] .picture-focus")&&document.querySelector(".workspace-shell[data-active=true] .picture-focus")?.textContent.includes("已分配与进行中的工作")');
+ await capture('20-actual-self-overview');
  await navigation('目标与计划');
  await check('actual project management goals and conditions render','document.querySelector(".workspace-shell[data-active=true] .plan-target-list")?.children.length>=2&&!!document.querySelector(".workspace-shell[data-active=true] .plan-target-detail .m2-condition")');
  const goalWidth=await paneWidth('调整目标列表宽度');
@@ -291,6 +301,37 @@ try{
  const afterDraft=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.workspace.json'),'utf8'));
  if(afterDraft.items.some(i=>i.title==='隔离窗口草稿验证'))throw Error('Cancelled draft was persisted');
  checks.push('cancelled reading draft did not mutate records');console.log('PASS cancelled reading draft did not mutate records');
+ // Actual registered manuscript -> exact search hit -> reader -> selected evidence -> saved research record.
+ // No network conversation, role creation, or production write is involved.
+ await call('Emulation.clearDeviceMetricsOverride');
+ await act('项目管理',active+'.sidebar-modes button');
+ await navigation('项目总览');
+ async function searchManuscript(){
+  await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
+  await input(active+'.knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','Git');
+  await until('actual registered manuscript hit',()=>evaluate('Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")).some(e=>e.querySelector("strong")?.textContent==="实际研究文稿"&&e.textContent.includes("正文"))'));
+ }
+ await searchManuscript();
+ await until('open exact stored manuscript search hit',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="实际研究文稿"&&x.textContent.includes("正文"));if(!e)return false;e.querySelector("button").click();return true;})()'));
+ await check('search opens the exact observed record rather than a different current version','!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")&&!!document.querySelector(".workspace-shell[data-active=true] .asset-version button")&&document.querySelector(".workspace-shell[data-active=true] .asset-version")?.textContent.includes("实际研究文稿")');
+ await searchManuscript();
+ await until('select actual original text for research',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="实际研究文稿"&&x.textContent.includes("正文"));if(!e)return false;e.querySelector("input").click();return true;})()'));
+ await act('组织 AI 研究上下文',active+'.knowledge-search button');
+ await check('research context has original exact record identity and no required role binding','(()=>{const d=document.querySelector(".workspace-shell[data-active=true] .knowledge-context"),t=d?.querySelector("textarea[aria-label=待复制上下文]")?.value||"";return t.includes("item:manuscript")&&t.includes('+JSON.stringify(source.updated)+')&&t.includes("正文 :")&&d.querySelector("select[aria-label=已绑定 AI 对话]")?.value==="";})()');
+ await input(active+'.knowledge-context label input','隔离研究引用验证');
+ const actualResearch='隔离验证：从实际原文选取的研究判断，不是独立专业结论。';
+ await until('enter actual isolated research record',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] textarea[aria-label=实际返回内容]");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(e,'+JSON.stringify(actualResearch)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));
+ await capture('21-research-evidence-context');
+ await act('整理研究成果',active+'.knowledge-search button');
+ await check('research editor preserves returned text and selected original','!!document.querySelector(".workspace-shell[data-active=true] .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value.includes('+JSON.stringify(actualResearch)+')');
+ await act('保存',active+'.record-editor .editor-footer button');
+ await until('real research record and citation persisted',async()=>{const d=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.workspace.json'),'utf8'));const note=d.items.find(i=>i.title==='研究：隔离研究引用验证');return !!note&&note.status==='草稿'&&note.body.includes(actualResearch)&&note.references?.some(r=>r.route==='item:manuscript'&&r.revision===source.updated&&text.includes(r.quote))&&d.items.find(i=>i.id==='manuscript')?.body===text;});
+ checks.push('actual research draft and exact source persisted without rewriting original');console.log('PASS actual research draft and exact source persisted without rewriting original');
+ await check('saved research record can explicitly continue research without mandatory binding','Array.from(document.querySelectorAll(".workspace-shell[data-active=true] button")).some(e=>e.getClientRects().length&&e.textContent.includes("接续研究"))');
+ const finalResearchJournal=JSON.parse(await fs.readFile(path.join(profile,'workspace','research.management.json'),'utf8')).journal;
+ if(JSON.stringify(finalResearchJournal)!==JSON.stringify(journal))throw Error('Independent research changed formal management');
+ checks.push('independent research preserved formal management history');console.log('PASS independent research preserved formal management history');
+ await capture('22-saved-research');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
