@@ -221,6 +221,22 @@ test('checked-out self project recovers real management, understanding, sources 
  const allBrief=recoveryText(state,recoveryOptions)+'\n'+general;
  const specific=context+'\n'+pictureContext(picture,'',true,work.id,true);
  assert.ok(allBrief.length<allFull.length);assert.ok(context.includes(work.requirements));assert.ok(context.includes(work.completion));
+ // Verify the actual current first-read evidence, not only a sample source label.
+ const selected=new Set([...view.topics.flatMap(d=>d.evidence.slice(0,2)),...(view.outputs||[]).flatMap(o=>o.sources.slice(0,2))]);
+ const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const shallow=git('rev-parse','--is-shallow-repository')==='true';
+ let fixedChecked=0,historyUnavailable=0,externalObservation=0;
+ for(const id of selected){
+  const original=view.sources.find(s=>s.id===id);assert.ok(original?.url,'Missing selected original: '+id);assert.ok(general.includes(original.url),'Selected original lost in actual context: '+id);
+  const u=new URL(original.url),parts=u.pathname.slice(1).split('/');
+  if(u.origin==='https://github.com'&&parts.slice(0,2).join('/')===source.repo&&['blob','tree','commit'].includes(parts[2])){
+   const sha=parts[3];assert.match(sha,/^[a-f0-9]{40}$/,'First-read own Git evidence must be fixed');
+   try{git('cat-file','-e',sha+'^{commit}');}catch(e){if(!shallow)throw e;historyUnavailable++;continue;}
+   if(parts[2]!=='commit')git('cat-file','-e',sha+':'+parts.slice(4).map(decodeURIComponent).join('/'));
+   fixedChecked++;
+  }else externalObservation++;
+ }
+ console.log('PAIS_SELF_ORIGINAL_EVIDENCE '+JSON.stringify({head,selected:selected.size,fixedChecked,historyUnavailable,externalObservation,shallow}));
  console.log('PAIS_SELF_RECOVERY_METRICS '+JSON.stringify({head,works:state.works.length,domains:picture.domains.length,fullCharacters:allFull.length,briefCharacters:allBrief.length,focusedCharacters:specific.length,focusedWork:work.id}));
  assert.ok(context.includes(work.id));assert.match(context,/本次指定工作/);assert.match(context,/不是新的授权或验收/);
  assert.equal(JSON.stringify(state),before);assert.equal((await store.load('self')).items.find(i=>i.title==='隔离研究记录')?.body,'本机独立资料');

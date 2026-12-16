@@ -68,7 +68,7 @@ test('ordinary work activity keeps existing local and remote work without invent
 
 test('project framework pin is observed only from actual entry and conflicts remain unresolved',()=>{
  const x='a'.repeat(40),y='b'.repeat(40),root='https://github.com/ch3758134-prog/Project-AI-Sys/';
- const s={...snapshot('complete'),documents:[{path:'AGENTS.md',title:'入口',text:'框架：'+root+'tree/'+x+'；[规范]('+root+'blob/'+x+'/AGENTS.md)'},{path:'docs/OLD.md',title:'历史',text:root+'tree/'+y}]};
+ const s={...snapshot('complete'),indexPath:'docs/INDEX.md',documents:[{path:'AGENTS.md',title:'入口',text:'框架：'+root+'tree/'+x+'；[规范]('+root+'blob/'+x+'/AGENTS.md)'},{path:'docs/OLD.md',title:'历史',text:root+'tree/'+y}]};
  assert.deepEqual(frameworkEntry(s,'docs/INDEX.md'),{kind:'pinned',refs:[x]});
  assert.match(frameworkEntryText(s,'docs/INDEX.md'),/不得用最新 main 替代/);
  assert.equal(frameworkEntry(s,'docs/INDEX.md',true).kind,'historical');
@@ -78,7 +78,7 @@ test('project framework pin is observed only from actual entry and conflicts rem
  s.documents[0].text=root+'tree/main';
  assert.equal(frameworkEntry(s,'docs/INDEX.md').kind,'unknown');
  assert.equal(frameworkEntry(undefined,'').kind,'unobserved');
- assert.deepEqual(frameworkEntry({...s,index:root+'blob/'+x+'/AGENTS.md'},'AGENTS.md'),{kind:'pinned',refs:[x]});
+ assert.deepEqual(frameworkEntry({...s,indexPath:'AGENTS.md',index:root+'blob/'+x+'/AGENTS.md'},'AGENTS.md'),{kind:'pinned',refs:[x]});
 });
 
 test('actual nested project entry choices precede conventional names without inventing missing files',()=>{
@@ -103,4 +103,15 @@ test('existing project gets an actual source check for legacy or unresolved obse
  assert.equal(needsProjectSourceCheck('project/INDEX.md',fresh,available),true);
  assert.equal(needsProjectSourceCheck('docs/INDEX.md',fresh,missing),true);
  assert.equal(needsProjectSourceCheck('docs/INDEX.md',{...fresh,entryAlternatives:['project/INDEX.md']},{state:'failed'}),false);
+});
+
+
+test('a literal declared framework ref must agree with entry links; old entry observations are historical',()=>{
+ const x='a'.repeat(40),y='b'.repeat(40),entry='- 框架：ch3758134-prog/Project-AI-Sys\n- 框架 ref：'+x;
+ const s={...snapshot('complete'),indexPath:'deep/README.md',documents:[{path:'AGENTS.md',title:'入口',text:entry}]};
+ assert.deepEqual(frameworkEntry(s,'deep/README.md'),{kind:'pinned',refs:[x]});
+ s.documents[0].text+='\n框架入口：https://github.com/ch3758134-prog/Project-AI-Sys/blob/'+y+'/AGENTS.md';
+ assert.equal(frameworkEntry(s,'deep/README.md').kind,'conflict');
+ assert.equal(frameworkEntry(s,'other/README.md').kind,'historical');
+ assert.equal(frameworkEntry({...s,indexPath:undefined},'deep/README.md').kind,'historical');
 });
