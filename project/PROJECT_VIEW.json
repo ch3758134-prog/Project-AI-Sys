@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T09:15:39Z",
+  "asOf": "2026-12-16T09:17:20Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；系统自我管理主线，第38–42轮候选。17工作74正式事件、5领域3产出保留。历史知识、登记身份、正式成果与接续/桌面统一来源边界；第39轮实际构建、测试、运行和打包检查通过，最终CI待核对；第40/41轮待完整验证。自评22/32（严格21），现场待复验。",
+  "summary": "唯一main；系统自我管理主线，第38–43轮候选。17工作74正式事件、5领域3产出保留。历史知识、登记身份、成果状态与先读确切依据统一接续及桌面；第39轮369/369完整CI成功，第40/41/43轮待完整核对。自评22/32（严格21），现场待复验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "f5c323aa605278ed9c730043cc652f57128c327e"
+      "sha": "91c1ab82ae8e78d3ae9da40f491ba467198f8ffa"
     }
   ],
   "sources": [
@@ -547,6 +547,21 @@
       "id": "self-current-status",
       "title": "当前实际研发及证据",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f5c323aa605278ed9c730043cc652f57128c327e/project/STATUS.md"
+    },
+    {
+      "id": "self-r43",
+      "title": "第43轮实际接续及证据选择源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/91c1ab82ae8e78d3ae9da40f491ba467198f8ffa"
+    },
+    {
+      "id": "self-r43-research",
+      "title": "第43轮实际知识消费研究及证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/91c1ab82ae8e78d3ae9da40f491ba467198f8ffa/project/research/system-reassessment.md#49-第43轮从知识积累转向实际消费效率"
+    },
+    {
+      "id": "self-r43-status",
+      "title": "第43轮当前实际研发状态",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/91c1ab82ae8e78d3ae9da40f491ba467198f8ffa/project/STATUS.md"
     }
   ],
   "topics": [
@@ -558,10 +573,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "从自身真实项目接续反推认知、登记、共享权威、成果消费及正式授权的共同约束。第31–37轮修正旧入口和13项活跃工作边界；第38–41轮明确历史/未核对资料、登记身份与正式成果状态；第42轮将各领域判断及实际证据更新为当前综合认识。",
+      "understanding": "从自身真实项目接续反推认知、登记、共享权威、成果消费及正式授权的共同约束。第31–37轮修正旧入口和13项活跃工作边界；第38–41轮明确历史/未核对资料、登记身份与正式成果状态；第42轮将各领域判断及实际证据更新为当前综合认识。 第43轮以实际接续消费检验知识选择。",
       "state": "实际体系共因改进中",
       "gap": "原登记、真实工作体验、独立会话与现场验收仍待核对，不以候选自评代替。",
       "evidence": [
+        "self-r43-research",
+        "self-r43-status",
+        "self-r42",
         "research",
         "baseline",
         "overview-code",
@@ -593,7 +611,6 @@
         "self-r35",
         "self-r37",
         "self-r41",
-        "self-r42",
         "self-current-status"
       ]
     },
@@ -609,6 +626,9 @@
       "state": "源码已实施，现场待复验",
       "gap": "新候选待完整CI，真实用户旧登记、读取问题、实际显示与工作体验未复验。",
       "evidence": [
+        "self-r43",
+        "self-r41",
+        "self-r43-status",
         "desktop-candidate",
         "readme",
         "outputs-code",
@@ -652,7 +672,6 @@
         "self-r35-ci",
         "self-r36",
         "self-r37",
-        "self-r41",
         "self-r42",
         "self-current-status"
       ]
@@ -669,6 +688,9 @@
       "state": "自身实际使用；独立协同未验证",
       "gap": "独立新会话、真实多主体授权共享与未知结果恢复待实测。",
       "evidence": [
+        "self-r41",
+        "self-r43-status",
+        "self-r34-management",
         "collaboration",
         "governance",
         "research",
@@ -688,9 +710,7 @@
         "self-r29",
         "control-history",
         "self-r33",
-        "self-r34-management",
         "self-r37",
-        "self-r41",
         "self-r42",
         "self-current-status"
       ]
@@ -703,10 +723,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "保留原独立专业研究的69标识、47项复用与3份专项原件一致证据；本轮实际回读74事件及综合投影，发现旧领域判断未同步，逐项纠正并固定依据。认识自身版本变化和其他文件实际变化须区分。",
+      "understanding": "保留原独立专业研究的69标识、47项复用与3份专项原件一致证据；本轮实际回读74事件及综合投影，发现旧领域判断未同步，逐项纠正并固定依据。认识自身版本变化和其他文件实际变化须区分。 第43轮将显式先读的确切证据与浏览归组分离，原历史引用保留。",
       "state": "已有独立复用证据；自身继续收敛",
       "gap": "更广泛独立接续、实际总成本和专业成果质量对照未完成。",
       "evidence": [
+        "self-r43-research",
+        "self-r43",
+        "self-r42",
         "entry",
         "research-skill",
         "knowledge-skill",
@@ -735,7 +758,6 @@
         "self-r36",
         "self-r37",
         "self-r41",
-        "self-r42",
         "self-current-status"
       ]
     },
@@ -747,10 +769,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第36轮366/366完整CI通过，第37轮365/367失败；第39轮真实构建、全量测试、源码运行、审计、打包及制品检查通过，核对时仍上传制品，尚未回读最终计数。第40/41轮尚待完整验证，不能继承旧候选结果。",
+      "understanding": "第36轮366/366完整CI通过，第37轮365/367失败；第39轮369/369、0失败/跳过，构建、真实源码运行、审计、打包及制品检查成功。第40/41/43轮新候选须独立核对。",
       "state": "隔离真实资产回归通过；现场未复验",
       "gap": "真实用户原登记、数据与显示、真实共享、完整工作链、负责人接受仍未核对。",
       "evidence": [
+        "self-r39-ci",
+        "self-r43-status",
+        "self-r40-ci",
         "verify",
         "management",
         "research",
@@ -802,8 +827,6 @@
         "self-r41",
         "self-r42",
         "self-current-status",
-        "self-r39-ci",
-        "self-r40-ci",
         "self-r41-ci"
       ]
     }
@@ -817,6 +840,8 @@
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-r43-research",
+        "self-r43-status",
         "research",
         "management",
         "verify",
@@ -1083,22 +1108,36 @@
         "self-r42",
         "self-current-status"
       ]
+    },
+    {
+      "title": "第43轮 实际知识消费与确切证据选择",
+      "detail": "短接续优先显式先读证据，不以浏览关联版本替换；更新主要产出、领域与历史引用。第39轮真实完整CI成功，其他新候选不继承；评分不变。",
+      "evidence": [
+        "self-r43",
+        "self-r43-research",
+        "self-r39-ci"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "综合产品定义、负责人已选方案 B、真实源码实施和验证依据；未正式接受软件。",
+      "description": "综合产品定义、已选方案 B、实际自我演进至第43轮的研究与证据；未正式接受软件。",
       "sources": [
+        "self-r43-research",
+        "self-r43-status",
         "research"
       ]
     },
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "37轮实际迭代，当前自评22/32；真实入口、有效授权、历史认识和实际消费一致，非正式发行。",
+      "description": "43轮实际候选迭代，自评22/32（严格21）；来源身份、正式成果、实际接续证据选择与知识复用收敛，非正式发行。",
       "sources": [
+        "self-r43",
+        "self-r43-research",
+        "self-r43-status",
         "entry",
         "governance",
         "research-skill",
@@ -1129,8 +1168,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第35轮364/364完整CI；实际入口修正、原数据保留及历史状态区分，后续候选见STATUS，用户现场待复验。",
+      "description": "第39轮369/369完整CI成功；最新第43轮候选待完整核对，真实用户原登记和现场操作仍待复验。",
       "sources": [
+        "self-r39-ci",
+        "self-r43-status",
+        "self-r43",
         "desktop-candidate",
         "readme",
         "verify",
