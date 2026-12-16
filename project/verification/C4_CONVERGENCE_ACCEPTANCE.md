@@ -1,5 +1,11 @@
 # C4 集中候选验收
 
+## 第31–34轮共因修复证据（当前，不触发验收）
+- 第31轮 共享入口发现与原登记修正：[3bf10d18](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3bf10d18a11485c1b3f4cd93ec0fd39d56bae030) / [CI 49753562654](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753562654)，核对状态 success，358/358，失败0。
+- 第32轮 确切历史核对与旧数据保护：[9062fec9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/9062fec91cc4677a98cbd02010c2f103a4b79172) / [CI 49753918363](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753918363)，核对状态 Build isolated Windows release archive。
+- 第33轮 整体成功条件、接续授权及实际来源一致：[2e8da2eb](https://github.com/ch3758134-prog/Project-AI-Sys/commit/2e8da2ebd859b50ef59cd139f4bd08d0450ec481) / [CI 49754252021](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49754252021)，核对状态 Full tests。
+第30轮完整Windows CI 356/356、0失败/跳过、两类审计0；真实旧登记现场尚未复验。第34轮原48事件不改、17工作身份不变、修正旧分支边界至74事件，不增加任何正式接受。自评22/32，保留用户实际反馈，原项目不重建。
+
 ## 实际桌面体验反证（当前优先）
 负责人进一步澄清：主线仍是体系自身管理与迭代能力，桌面随系统能力及实际工作需要改进，不另立核心或独立验收阶段。现场反例作为系统闭环不足的证据保留。
 第29轮确切候选已在负责人本机隔离实例启动；自身项目未呈现真实完整管理/认识，桌面整体工作方式尚不成熟。撤回25分查看判断，自评22/32；保留356/356 CI技术证据。详见[第42节](../research/system-reassessment.md#42-实际桌面体验反证撤回25分查看门槛2026-12-16-utc)。未获得正式接受；下方此前集中查看结论为历史记录，不执行新的逐轮验收。既有项目修正必须保留ID、资料及有效历史，不要求重建；具体本机配置尚未核实。本次只更新评价和验收要求，不宣称源码已修复。

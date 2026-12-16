@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T07:47:10Z",
+  "asOf": "2026-12-16T08:32:07Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；系统自我管理与演进能力为主线，Desktop随实际能力改进同步落实并检验效果。第29轮现场反证后自评22/32，严格21；自身旧登记未正确呈现完整管理资产，尚未修复。356项完整CI技术证据保留。48事件、5领域、3产出保持。",
+  "summary": "唯一main；系统自我管理为主线，34轮实际迭代。旧入口发现与修正、历史保留、有效授权接续及13项工作旧分支边界纠正；17工作、原48事件保留并增至74、5领域3产出。自评22/32，现场待复验。第30轮356项CI成功，后续候选证据见状态。",
   "basis": [
     {
       "ref": "main",
-      "sha": "558458d065fdfb0fd0119b433f7ab56899731663"
+      "sha": "2e8da2ebd859b50ef59cd139f4bd08d0450ec481"
     }
   ],
   "sources": [
@@ -452,6 +452,36 @@
       "id": "control-history",
       "title": "历史控制入口纠错",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/issues/1"
+    },
+    {
+      "id": "self-r31",
+      "title": "第31轮 共享入口发现与原登记修正",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/3bf10d18a11485c1b3f4cd93ec0fd39d56bae030"
+    },
+    {
+      "id": "self-r31-ci",
+      "title": "第31轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753562654"
+    },
+    {
+      "id": "self-r32",
+      "title": "第32轮 确切历史核对与旧数据保护",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/9062fec91cc4677a98cbd02010c2f103a4b79172"
+    },
+    {
+      "id": "self-r32-ci",
+      "title": "第32轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49753918363"
+    },
+    {
+      "id": "self-r33",
+      "title": "第33轮 整体成功条件、接续授权及实际来源一致",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/2e8da2ebd859b50ef59cd139f4bd08d0450ec481"
+    },
+    {
+      "id": "self-r33-ci",
+      "title": "第33轮CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49754252021"
     }
   ],
   "topics": [
@@ -463,9 +493,9 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "以完整实际生产链定义价值。24轮依据真实自用与反例迭代，普通项目直接进行实际工作，正式管理按需，主要产出与原件可查，规模约束不遮蔽当前合同。评价V1.23 19/32。",
-      "state": "实际体验暴露系统性缺口",
-      "gap": "自主认识、生产、影响面落实与真实验证尚未闭合；桌面反例为系统自我管理效果证据，不独立设为核心。",
+      "understanding": "从真实自身项目源断链反推认知、登记、共享权威、消费路径与正式授权一致性；第31–34轮实际实施，并纠正13项活跃工作的旧分支边界。",
+      "state": "实际体系共因改进中",
+      "gap": "用户原登记和真实工作体验待复验；未正式接受。",
       "evidence": [
         "research",
         "baseline",
@@ -491,7 +521,10 @@
         "self-r27",
         "self-r28",
         "self-r29",
-        "control-history"
+        "control-history",
+        "self-r31",
+        "self-r32",
+        "self-r33"
       ]
     },
     {
@@ -502,9 +535,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "原件版本与来源、部分同步、工作/成果状态、研究操作与恢复已收敛；新增固定原件多位置检索、真实入口并行读取、主要产出发现、普通工作/结果直达及规模回归。",
-      "state": "实际体验暴露系统性缺口",
-      "gap": "随体系有效能力同步落实到实际人的工作路径；旧登记安全恢复、全貌及成果、操作体验仍有缺口；具体本机配置未读取。",
+      "understanding": "入口缺失及其他实际管理资产可辨；现有项目原身份下核对修正、保留本地资料和旧快照来源。整体工作台和接续从同一观察提示冲突。",
+      "state": "源码已实施，现场待复验",
+      "gap": "用户实际旧登记、读取问题与现场体验尚未核实。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -543,7 +576,9 @@
         "self-r27",
         "self-r28",
         "self-r29",
-        "control-history"
+        "control-history",
+        "self-r31",
+        "self-r32"
       ]
     },
     {
@@ -554,7 +589,7 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "唯一主线，按真实需要组织与绑定；指定工作原合同、前置原件和角色范围明确，普通项目无需控制Issue或epoch。接续与公共恢复规范一致；真实共享与独立会话未验证。",
+      "understanding": "AI接续明确真实项目成功条件、记录负责人、管理blob和候选入口；历史授权与实际可开展性区分，正式活跃工作边界已按批准唯一main一致修订。",
       "state": "自身实际使用；独立协同未验证",
       "gap": "独立新会话、真实授权共享及未知结果恢复待实测。",
       "evidence": [
@@ -575,7 +610,8 @@
         "self-r27",
         "self-r28",
         "self-r29",
-        "control-history"
+        "control-history",
+        "self-r33"
       ]
     },
     {
@@ -625,7 +661,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第24、26、27、28轮348/351/352/354项完整成功，当前确切候选4ad9f2b4，356项完整CI；实际独立源码和包内程序验证。",
+      "understanding": "第30轮完整CI 356/356通过，原现场反例保留；第31–33轮新源码独立验证，74事件变更后另核对。",
       "state": "第29轮技术验证通过，现场体验未通过",
       "gap": "既有登记、实际数据/显示、真实共享、整体工作链和负责人接受。",
       "evidence": [
@@ -670,7 +706,10 @@
         "self-r27-ci",
         "self-r28-ci",
         "self-r29-ci",
-        "self-r30-ci"
+        "self-r30-ci",
+        "self-r31-ci",
+        "self-r32-ci",
+        "self-r33-ci"
       ]
     }
   ],
@@ -927,6 +966,16 @@
         "research",
         "verify"
       ]
+    },
+    {
+      "title": "第31–34轮 自主认知、登记与授权一致性",
+      "detail": "实际来源识别、现有项目安全修正、历史证据与有效接续，纠正13活跃工作边界。保留原48事件、17工作和全部未接受状态；22/32不加分。",
+      "evidence": [
+        "self-r31",
+        "self-r32",
+        "self-r33",
+        "management"
+      ]
     }
   ],
   "outputs": [
@@ -941,7 +990,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "30轮反例驱动；实际桌面反馈后自评22/32，非正式发行。",
+      "description": "34轮实际迭代，当前自评22/32；项目入口、有效授权及自身正式历史纠正，仍非正式发行。",
       "sources": [
         "entry",
         "governance",
@@ -963,13 +1012,14 @@
         "self-r24",
         "self-r27",
         "self-r28",
-        "control-history"
+        "control-history",
+        "self-r33"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第29轮356/356完整CI成功；用户实际现场反馈未达整体体验验收。旧登记修正及桌面工作方式需整体收敛。",
+      "description": "第30轮356/356完整CI；新入口修正、原数据保留及源状态同步已实施，后续验证见STATUS，用户现场待复验。",
       "sources": [
         "desktop-candidate",
         "readme",
@@ -1011,7 +1061,10 @@
         "self-r28-ci",
         "self-r29",
         "self-r29-ci",
-        "self-r30-ci"
+        "self-r30-ci",
+        "self-r31",
+        "self-r32",
+        "self-r33"
       ]
     }
   ]
