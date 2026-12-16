@@ -37,7 +37,7 @@ import {WorkComposer} from './WorkComposer';
 import type {WorkDraft} from './WorkComposer';
 import {objectRoute,linksAt,linksFor} from '../shared/work-context.ts';
 import type {WorkLink} from '../shared/work-context.ts';
-import { projectPicture,pictureContext,unadoptedActions } from '../shared/project-picture.ts';
+import { projectPicture,pictureContext } from '../shared/project-picture.ts';
 import { DomainTable,DomainPicture,ProjectPicture,PictureOrigin } from './ProjectPicture';
 import type { ReviewCursor } from '../shared/change-review.ts';
 import {RemoteSources} from './RemoteSources';
@@ -81,7 +81,7 @@ function RemoteReader({project,source,onError,follow,excerpt,fallback,before,ini
  return <AssetView onObserved={onObserved} identity={project.id+':'+url} name={pin.path} source={url} loadImage={href=>{const relative=relativeResource(pin.path,href);let image=relative?{repo:pin.repo,sha:pin.sha,path:relative.path,format:assetFormat(relative.path)}:projectPinnedAsset(href,project);return image&&image.repo===pin.repo&&image.sha===pin.sha&&image.format==='image'?api.readAsset(project.id,image.sha,image.path,image.repo):Promise.resolve(undefined);}} onRelative={href=>{const target=relativeResource(pin.path,href);if(!target||assetFormat(target.path)==='external')return false;const link=fixedAssetUrl({...pin,path:target.path})+(target.hash?'#'+encodeURIComponent(target.hash):'');return follow(link);}} load={()=>api.readAsset(project.id,pin.sha,pin.path,pin.repo)} onError={onError} follow={follow} excerpt={excerpt} fallback={fallback} initialLine={line} initialPage={initialPage} initialHeading={initialHeading} openOriginal={()=>void api.openLink(url).catch(e=>onError(String(e)))} before={old?{identity:old.repo+':'+old.sha+':'+old.path,load:()=>api.readAsset(project.id,old.sha,old.path,old.repo)}:undefined}/>;
 }
 export function WorkspaceView({project,data,management,managementChanged,changed,updateProjects,onError,visible,requested}:Props){
-    const pid=project.id, key='desk6.'+pid+'.',view=data.projectView?.value,items=data.items;
+    const pid=project.id, key='desk6.'+pid+'.',items=data.items;
     const [route,setRoute]=useState(()=>pref(key+'route','home')),[pinned,setPinned]=useState(()=>list(key+'pinned')),[collapsed,setCollapsed]=useState(()=>list(key+'collapsed'));
     const [back,setBack]=useState<DeskLocation[]>([]),[forward,setForward]=useState<DeskLocation[]>([]),[scope,setScope]=useState(()=>pref(key+'scope',''));
     const [observedIndex,setObservedIndex]=useState(emptyObserved),[observedError,setObservedError]=useState('');
@@ -133,8 +133,8 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     function continueCommitReview(context:CommitReviewContext){void run(async()=>{const role=chats.manager,target=routedChat(chats,role);await api.copyText(chatContext(role)+'\n\n'+commitReviewText(context));if(!target||!chatsLoaded){go('organization','');onError('已复制本次提交及项目上下文。请绑定或打开总管理对话后粘贴。');return;}await api.openChat(target.url);onError('本次提交及项目上下文已复制，对话已打开；请在网页发送。');});}
     async function continueWork(w?:Work){const role=w?.responsible||chats.manager,target=routedChat(chats,role);await run(async()=>{await api.copyText(chatContext(role,w));if(!target||!chatsLoaded){go('organization','');onError('接续信息已复制，请绑定或打开责任对话后粘贴。');return;}await api.openChat(target.url);onError('接续信息已复制，原对话已打开；请在网页发送，不会自动发送。');});}
 
-    const picture=projectPicture(project,data,managed,snapshot,syncFailure);
-    const structure=data.structure?.value;
+    const picture=projectPicture(project,data,managed,snapshot,syncFailure),view=picture.view?.value;
+    const structure=data.structure?.value.repo===project.repo&&data.structure.value.managementRef===project.managementRef?data.structure.value:undefined;
     const sharedNodes=structure?.nodes||[];
     const historicalNodes=(picture.view?.value.topics||[]).filter(t=>!sharedNodes.some(n=>n.id===t.id));
     const nodes:Node[]=picture.domains.map(d=>({id:d.route,parent:d.parent,title:d.title,topicId:d.topic?.id||(d.route.startsWith('topic:')?d.route.slice(6):undefined),item:d.area}));
@@ -155,10 +155,10 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const suggestion=(id:string)=>view?.actions.find(a=>a.id===id.replace(/^suggestion:/,''));
     const adopted=(a:ViewAction)=>items.find(i=>i.suggestionId===a.id);
     const adoptedFormal=(a:ViewAction)=>managed?.works.find(w=>linksAt(data,'suggestion:'+a.id).some(l=>l.workId===w.id));
-    const suggestions=unadoptedActions(picture.view?.value.actions||[],data,managed);
+    const suggestions=picture.pendingActions||[];
     const controls=items.filter(isControl);
     const statusDoc=items.find(i=>i.sourceKey===project.repo+':status');
-    const viewLabel=data.projectView?.origin==='archive'?'历史整理':data.projectView?.origin==='remote'?'共享整理':'本地整理';
+    const viewLabel=picture.view?.origin==='archive'?'历史整理':picture.view?.origin==='remote'?'共享整理':'本地整理';
     const viewDate=view?new Date(view.asOf).toLocaleDateString('zh-CN'):'';
     const viewCurrent=!!picture.view&&picture.view.origin==='remote'&&!picture.changed.length&&!picture.unknown.length;
     function inferredScopes(i:Item){const url=i.sharedIssue?.url||i.source;if(!url||i.kind!=='work')return [];const explicit=structureIssueScopes(structure,project.repo,url);return explicit.length?explicit.map(id=>'topic:'+id):historicalNodes.filter(t=>t.evidence.some(id=>view?.sources.find(s=>s.id===id)?.url===url)).map(t=>'topic:'+t.id);}

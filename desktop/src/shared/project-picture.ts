@@ -2,10 +2,12 @@ import type {Project,RemoteSnapshot} from './types.ts';
 import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
 import {compareBasis,basisKey} from './project-view.ts';
+import {parseFixedAssetRoute,fixedAssetUrl,projectRepositories} from './asset-format.ts';
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
 export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
-export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string;observation?:{at?:string;failed:boolean}};
+type LinkedObject={workId:string;responsible:string;title:string;url?:string;revision?:string;location?:string;local:boolean;missing?:boolean};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];label:string;observation?:{at?:string;failed:boolean};localGoal?:string;rootRecords?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];closed?:boolean};
 const fullSha=/^[a-f0-9]{40}$/;
 function issueNumber(url:string|undefined,repo:string):number|undefined{
  const prefix='https://github.com/'+repo+'/issues/';
@@ -47,6 +49,27 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   d.latest=d.works.filter(w=>w.progress&&w.state!=='cancelled'&&(!view||Date.parse(w.progress.at)>Date.parse(view.value.asOf))).sort((a,b)=>Date.parse(b.progress!.at)-Date.parse(a.progress!.at))[0];
  }
  const unassigned=(s?.works||[]).filter(w=>!domains.some(d=>d.works.some(x=>x.id===w.id)));
+ const rootRecords=data.items.filter(i=>i.kind!=='area'&&!domains.some(d=>d.records.some(r=>r.id===i.id)));
+ const closed=data.archived||s?.lifecycle==='ended'||s?.lifecycle==='archived';
+ const pendingActions=closed?[]:unadoptedActions(view?.value.actions||[],data,s);
+ const linkedObjects:LinkedObject[]=[];
+ for(const link of data.workLinks||[]){
+  const work=s?.works.find(w=>w.id===link.workId);if(!work)continue;
+  const base={workId:work.id,responsible:work.responsible,revision:link.revision,location:link.location};
+  const item=link.route.startsWith('item:')?data.items.find(i=>'item:'+i.id===link.route):undefined;
+  const domain=domains.find(d=>d.route===link.route);
+  const source=[...sources,...domains.flatMap(d=>d.sources)].find(x=>'source:'+x.id===link.route);
+  const fixed=parseFixedAssetRoute(link.route,p.repo);
+  const action=view?.value.actions.find(a=>'suggestion:'+a.id===link.route);
+  const engine=/^engine-file:([^:]+):(.+)$/.exec(link.route),registered=engine&&p.engines.find(e=>e.id===engine[1]);
+  if(item)linkedObjects.push({...base,title:item.title,url:item.attachment?undefined:item.source,local:!!item.attachment||!item.source});
+  else if(domain)linkedObjects.push({...base,title:domain.title,local:!!domain.area&&!domain.topic});
+  else if(source)linkedObjects.push({...base,title:source.title,url:source.url,local:!!source.itemId});
+  else if(fixed&&projectRepositories(p).includes(fixed.repo))linkedObjects.push({...base,title:fixed.path,url:fixedAssetUrl(fixed),revision:link.revision||fixed.sha,local:false});
+  else if(action)linkedObjects.push({...base,title:action.title,local:false});
+  else if(engine&&registered)linkedObjects.push({...base,title:registered.name+' / '+decodeURIComponent(engine[2]),local:true});
+  else linkedObjects.push({...base,title:link.route,local:true,missing:true});
+ }
  const observed:Record<string,string>=Object.create(null);
  const conflicts=new Set<string>();
  // A branch can be sampled more than once during a sync. Conflicting reads
@@ -64,16 +87,26 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  if(snapshot&&!syncFailed)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':syncFailed?'共享认识 · 最近同步失败，保留历史资料':changed.length?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':'共享认识 · 所观测版本一致';
- return {view,domains,unassigned,changed,unknown,label,observation:{at:snapshot?.at,failed:syncFailed}};
+ return {view,domains,unassigned,changed,unknown,label,observation:{at:snapshot?.at,failed:syncFailed},localGoal:data.description||data.localPlan?.value.purpose,rootRecords,pendingActions,linkedObjects,closed};
 }
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
  const view=picture.view?.value;
- if(!view&&!picture.domains.length)return '';
+ if(!view&&!picture.domains.length&&!picture.localGoal&&!picture.rootRecords?.length&&!picture.linkedObjects?.length)return '';
  const chosen=picture.domains.filter(d=>workId?d.works.some(w=>w.id===workId&&(manager||w.responsible===role)):manager||d.works.some(w=>w.responsible===role));
  const concise=compact&&!workId;
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
- return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?cap(view.summary):'',picture.observation?.failed?'最近共享资料同步失败；已保留的资料和观测仅作历史参考，不据此确认当前来源。':'',picture.observation?.at?'最近资料观测时间：'+picture.observation.at:'',...(manager?(view?.outputs||[]).slice(0,20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:100).map(id=>{const s=view!.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件'):'';}).join('；')):[]),picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(d=>[d.title,d.topic?cap(d.topic.understanding,concise?500:1500):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...d.actions.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(id=>{const src=view?.sources.find(x=>x.id===id);return src?src.title+' '+(src.url||'本地原件'):id;}).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件'))].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
+ const pending=new Set((picture.pendingActions||picture.domains.flatMap(d=>d.actions)).map(a=>a.id));
+ const sourceText=(id:string)=>{const s=view?.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件，需实际取得'):id+'（未找到依据）';};
+ const recordText=(i:Item)=>[i.title+' ['+i.status+']',i.version?'记录版本：'+cap(i.version,100):'',i.next?'记录的下一步：'+cap(i.next,150):'',i.source&&!i.attachment?i.source:'本地记录；未自动传输正文或附件'].filter(Boolean).join('；');
+ const records=(rows:Item[],limit:number)=>[...rows].sort((a,b)=>Number(!!a.sourceKey)-Number(!!b.sourceKey)||Date.parse(b.updated)-Date.parse(a.updated)).slice(0,limit).map(recordText);
+ const links=(picture.linkedObjects||[]).filter(x=>workId===x.workId&&(manager||x.responsible===role));
+ const domainText=(d:Domain)=>{
+  const own=d.actions.filter(a=>pending.has(a.id));
+  const related=view?.topics.filter(t=>d.topic?.related.includes(t.id)).map(t=>t.title)||[];
+  return [d.title,d.topic?'领域目标：'+cap(d.topic.goal,concise?250:800):'',d.topic?cap(d.topic.understanding,concise?500:1500):d.area?.body?'已有本地内容：'+cap(d.area.body,concise?250:800):'',d.topic?.gap?'记录差距：'+cap(d.topic.gap,concise?300:1500):'',related.length?'关联领域（按需读取）：'+related.join('、'):'',d.latest?.progress?'较新阶段记录：'+cap(d.latest.progress.finding)+'；差距：'+cap(d.latest.progress.gap)+'；下一步：'+cap(d.latest.progress.next):'',...d.submissions.slice(0,5).map(w=>'当前提交（非自动验收）：'+w.title+' · '+w.submission!.version+' · '+w.submission!.reference),...own.slice(0,concise?3:10).map(a=>'研究/行动建议（非授权或已登记工作）：'+a.title+'；'+a.actor+' / '+a.kind+'；'+cap(a.reason,concise?200:600)+'；依据：'+a.evidence.slice(0,concise?1:3).map(sourceText).join('；')),...d.sources.slice(0,concise?2:10).map(s=>s.title+'：'+(s.url||'本地原件，需实际取得')),...records(d.records.filter(i=>!i.sourceKey),concise?3:8),own.length>(concise?3:10)||d.sources.length>(concise?2:10)||d.records.filter(i=>!i.sourceKey).length>(concise?3:8)?'其余关联原件及建议从项目知识入口或本机阅读。':''].filter(Boolean).join('\n');
+ };
+ return [view?'项目内容认识（'+picture.label+'；整理于 '+view.asOf+'，仅供回读，不是当前验收或授权）':'项目内容与原件索引（尚无综合认识，不构成验收或授权）',view?'认识中的项目目标：'+cap(view.goal,800):picture.localGoal?'已登记项目目标：'+cap(picture.localGoal,800):'',view?cap(view.summary):'',picture.closed?'项目已结束或归档，原有工作与建议仅供回顾。':'',picture.observation?.failed?'最近共享资料同步失败；已保留的资料和观测仅作历史参考，不据此确认当前来源。':'',picture.observation?.at?'最近资料观测时间：'+picture.observation.at:'',picture.changed.length?'已观察到来源变化：'+picture.changed.join('、'):'',picture.unknown.length?'未核对来源：'+picture.unknown.join('、'):'',...(manager&&!workId?(view?.outputs||[]).slice(0,concise?8:20).map(o=>'主要产出：'+o.title+'；'+cap(o.description,500)+'；'+o.sources.slice(0,concise?2:10).map(sourceText).join('；')):[]),...(links.length?['本次工作的实际关联对象（原件须回读）：',...links.slice(0,20).map(l=>[l.title,l.missing?'关联对象未能定位':l.url|| (l.local?'本机对象；网页不能假定可读':'项目内关联对象'),l.revision?'关联版本：'+l.revision:'',l.location?'位置：'+cap(l.location,500):''].filter(Boolean).join('；')),links.length>20?'其余工作关联请从实际工作读取。':'']:[]),...(manager&&!workId&&picture.rootRecords?.length?['项目根下实际记录（非自动验收）：',...records(picture.rootRecords,concise?6:12),picture.rootRecords.length>(concise?6:12)?'其余根记录从项目原件索引读取。':'']:[]),concise?'其余原件、完整认识和历史证据从项目知识入口按实际问题读取；这里不复制所有资料。':'',...chosen.slice(0,20).map(domainText),chosen.length>20?'其余领域从项目知识入口读取。':''].filter(Boolean).join('\n\n');
 }
 
 /** 已经进入现有工作路径的建议不再作为独立待办；原件仍保留。 */

@@ -125,3 +125,27 @@ test('failed refresh retains readable knowledge but cannot prove any current sou
  assert.match(pictureContext(failed,'MGR',true,undefined,true),/历史参考/);assert.match(pictureContext(failed,'MGR',true,undefined,true),/最近资料观测时间/);
  assert.match(projectPicture(p,data,state,snapshot,false).label,/所观测版本一致/);
 });
+
+test('non-M2 local project has usable goal and existing record context without inventing an overall assessment',()=>{
+ const {data}=fixture();data.projectView=undefined;data.structure=undefined;data.description='研究实际问题';
+ const area:Item={id:'local-area',kind:'area',title:'专题',body:'研究方向',status:'进行中',areaId:'',milestoneId:'',links:[],version:'',next:'',updated:'2026-12-07'};
+ const rec:Item={...area,id:'note',kind:'knowledge',title:'实际原件',body:'不得自动复制的原文',status:'已记录',areaId:area.id,attachment:'C:\\private\\original.pdf'};
+ data.items=[area,rec,{...rec,id:'root-note',title:'根资料',areaId:''}];
+ const picture=projectPicture({...p,repo:'',managementRef:''},data);
+ const text=pictureContext(picture,'',true,undefined,true);
+ assert.match(text,/已登记项目目标：研究实际问题/);assert.match(text,/尚无综合认识/);assert.match(text,/研究方向/);assert.match(text,/实际原件/);assert.match(text,/根资料/);assert.match(text,/未自动传输正文或附件/);assert.doesNotMatch(text,/private|不得自动复制/);
+});
+test('focused work retains direct original and exact revision even when not assigned a topic',()=>{
+ const {data,state}=fixture();
+ data.workLinks=[{workId:'other',route:'source:file:'+a+':'+encodeURIComponent('docs/report.md'),revision:a,location:'第2节'}];
+ const result=projectPicture(p,data,state),text=pictureContext(result,'MGR',true,'other');
+ assert.match(text,/本次工作的实际关联对象/);assert.ok(text.includes('https://github.com/a/b/blob/'+a+'/docs/report.md'));assert.match(text,/位置：第2节/);assert.doesNotMatch(text,/历史研究/);
+ assert.doesNotMatch(pictureContext(result,'FW',false,'other'),/report.md/);
+});
+test('adopted and archived suggestions remain readable but are not repeated as next actions',()=>{
+ const {data,state}=fixture();data.projectView!.value.actions=[{id:'a',title:'已关联建议',topic:'firmware',reason:'原因',actor:'研发',kind:'研究',evidence:['i6']}];
+ data.workLinks=[{workId:'w',route:'suggestion:a'}];let result=projectPicture(p,data,state);
+ assert.equal(result.domains[0].actions.length,1);assert.equal(result.pendingActions?.length,0);assert.doesNotMatch(pictureContext(result,'MGR',true),/已关联建议/);
+ data.workLinks=[];data.archived=true;result=projectPicture(p,data,state);
+ assert.equal(result.pendingActions?.length,0);assert.match(pictureContext(result,'MGR',true),/项目已结束或归档/);
+});
