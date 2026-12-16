@@ -65,7 +65,7 @@ import type { ViewSource, ViewAction } from '../shared/project-view.ts';
 import { structureIssueScopes } from '../shared/project-structure.ts';
 import { isActualWork, isControl, workFinished, workLabel, issueCoverage, emptyWorkMessage, frameworkEntryText } from '../shared/project-assets.ts';
 
-type Props={project:Project;data:Workspace;management:ManagementView;managementChanged:(v:ManagementView)=>void;changed:(w:Workspace)=>void;updateProjects:(p:Project[])=>void;onError:(s:string)=>void;visible:boolean;requested?:{route:string;sequence:number}};
+type Props={externalRefresh?:import('../shared/project-assets.ts').SourceRefresh;project:Project;data:Workspace;management:ManagementView;managementChanged:(v:ManagementView)=>void;changed:(w:Workspace)=>void;updateProjects:(p:Project[])=>void;onError:(s:string)=>void;visible:boolean;requested?:{route:string;sequence:number}};
 type Node={id:string;parent:string;title:string;item?:Item;topicId?:string};
 const api=window.pais;
 function pref(k:string,d=''){try{return localStorage.getItem(k)??d;}catch{return d;}}
@@ -81,7 +81,7 @@ function RemoteReader({project,source,onError,follow,excerpt,fallback,before,ini
  const line=initialLine;
  return <AssetView onObserved={onObserved} identity={project.id+':'+url} name={pin.path} source={url} loadImage={href=>{const relative=relativeResource(pin.path,href);let image=relative?{repo:pin.repo,sha:pin.sha,path:relative.path,format:assetFormat(relative.path)}:projectPinnedAsset(href,project);return image&&image.repo===pin.repo&&image.sha===pin.sha&&image.format==='image'?api.readAsset(project.id,image.sha,image.path,image.repo):Promise.resolve(undefined);}} onRelative={href=>{const target=relativeResource(pin.path,href);if(!target||assetFormat(target.path)==='external')return false;const link=fixedAssetUrl({...pin,path:target.path})+(target.hash?'#'+encodeURIComponent(target.hash):'');return follow(link);}} load={()=>api.readAsset(project.id,pin.sha,pin.path,pin.repo)} onError={onError} follow={follow} excerpt={excerpt} fallback={fallback} initialLine={line} initialPage={initialPage} initialHeading={initialHeading} openOriginal={()=>void api.openLink(url).catch(e=>onError(String(e)))} before={old?{identity:old.repo+':'+old.sha+':'+old.path,load:()=>api.readAsset(project.id,old.sha,old.path,old.repo)}:undefined}/>;
 }
-export function WorkspaceView({project,data,management,managementChanged,changed,updateProjects,onError,visible,requested}:Props){
+export function WorkspaceView({project,data,management,managementChanged,changed,updateProjects,onError,visible,requested,externalRefresh}:Props){
     const pid=project.id, key='desk6.'+pid+'.',items=data.items;
     const [route,setRoute]=useState(()=>pref(key+'route','home')),[pinned,setPinned]=useState(()=>list(key+'pinned')),[collapsed,setCollapsed]=useState(()=>list(key+'collapsed'));
     const [back,setBack]=useState<DeskLocation[]>([]),[forward,setForward]=useState<DeskLocation[]>([]),[scope,setScope]=useState(()=>pref(key+'scope',''));
@@ -278,8 +278,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         });
     }
     useEffect(()=>{keep(key+'route',route);keep(key+'pinned',JSON.stringify(pinned));keep(key+'collapsed',JSON.stringify(collapsed));keep(key+'scope',scope);keep(key+'resourceMode',resourceMode);keep(key+'split',split);keep(key+'nav',nav?'1':'0');keep(key+'inspector.v2',inspector?'1':'0');},[key,route,pinned,collapsed,scope,resourceMode,split,nav,inspector]);
-    useEffect(()=>{if(requested)go(requested.route,'');},[requested?.sequence]);
+    useEffect(()=>{if(requested){if(requested.route.startsWith('output:'))openOutput(requested.route.slice(7));else go(requested.route,'');}},[requested?.sequence]);
     useEffect(()=>{keep(key+'position',JSON.stringify(currentLocation()));keep(key+'tabLocations',JSON.stringify(tabLocations));},[key,route,scope,readHint,tabLocations,resourceMode,directory,treeChoice,snapshot]);
+    useEffect(()=>{if(!externalRefresh||snapshot&&Date.parse(snapshot.at)>Date.parse(externalRefresh.at))return;if(externalRefresh.snapshot)setSnapshot(externalRefresh.snapshot);setSyncFailure(externalRefresh.failed);},[externalRefresh]);
     useEffect(()=>{let live=true;if(project.repo)void api.snapshot(pid,false).then(s=>{if(live){setSnapshot(s);if(!s)void sync();}}).catch(e=>{if(live){setSyncFailure(true);onError(String(e));}});return()=>{live=false;};},[pid,project.repo]);
     useEffect(()=>{if(!visible)return;function h(e:KeyboardEvent){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearch(true);}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'){e.preventDefault();setNav(v=>!v);}if(e.key==='Escape'){setSearch(false);setFocus(false);}}window.addEventListener('keydown',h);return()=>window.removeEventListener('keydown',h);},[visible]);
     function refs(ids:string[]){return <div className="v6-links">{ids.map(id=>{const s=src(id);return s&&<button key={id} onClick={()=>openSource(s)}>{s.title}</button>;})}</div>;}

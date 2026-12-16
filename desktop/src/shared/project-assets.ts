@@ -1,5 +1,6 @@
 import type { Item, Workspace } from './workspace.ts';
-import type { RemoteSnapshot } from './types.ts';
+import type { RemoteSnapshot,Bridge } from './types.ts';
+import type { ManagementView } from '../main/management-store.ts';
 export type RemoteIssue = RemoteSnapshot['issues'][number];
 export type WorkObservation = {kind:'control'|'work'; responsibility:string; reportedState:string; platformState:'open'|'closed'};
 /** Existing framework assignment headers are explicit evidence, not a title-based domain guess. */
@@ -62,4 +63,26 @@ export function frameworkEntryText(snapshot:RemoteSnapshot|null|undefined,index:
  if(entry.kind==='conflict')return '项目入口出现多个框架版本引用，须核对哪个为现行、哪个为历史，不自动选择：'+links.join('；');
  if(entry.kind==='historical')return '最近资料同步失败，框架引用仅为历史观察，须回读当前项目入口。'+links.join('；');
  return '尚未从实际入口取得唯一框架固定引用；按项目声明核对，不自动加载或升级。';
+}
+
+/** Suggest only observed files; an existing record beside an index is stronger than a name convention. */
+export function projectIndexChoices(files:readonly {path:string}[]):string[]{
+ const paths=new Set(files.map(f=>f.path)),dirs=new Set<string>();
+ for(const file of paths){if(/(?:^|\/)(?:PROJECT_MANAGEMENT|PROJECT_VIEW|PROJECT_STRUCTURE)\.json$/.test(file))dirs.add(file.split('/').slice(0,-1).join('/'));}
+ const result:string[]=[];
+ for(const dir of dirs){for(const name of ['INDEX.md','README.md','RESEARCH.md']){const file=dir?dir+'/'+name:name;if(paths.has(file))result.push(file);}}
+ for(const file of ['project/INDEX.md','docs/INDEX.md','INDEX.md','README.md','docs/RESEARCH.md','AGENTS.md'])if(paths.has(file))result.push(file);
+ return [...new Set(result)].slice(0,20);
+}
+export type SourceRefresh={at:string;failed:boolean;snapshot?:RemoteSnapshot;notices:string[]};
+export type ProjectRefresh={management?:ManagementView;workspace?:Workspace;sources:SourceRefresh;managementError?:string};
+/** Two observations have independent failures. Never import an old snapshot after the new read failed. */
+export async function refreshProjectSources(api:Pick<Bridge,'managementRead'|'snapshot'|'importWorkspace'>,pid:string):Promise<ProjectRefresh>{
+ let management:ManagementView|undefined,managementError:string|undefined,workspace:Workspace|undefined;
+ try{management=await api.managementRead(pid,true);if(management.state==='failed')managementError=management.error||'管理记录刷新失败';}
+ catch(e){managementError=String(e);}
+ let snapshot:RemoteSnapshot|undefined,failed=false,notices:string[]=[];
+ try{const next=await api.snapshot(pid,true);if(!next)throw Error('未取得共享资料');workspace=await api.importWorkspace(pid);snapshot=next;notices=[...next.errors];if(workspace.structureIssue)notices.push(workspace.structureIssue);}
+ catch(e){failed=true;notices=[String(e)];}
+ return {management,managementError,workspace,sources:{at:new Date().toISOString(),failed,snapshot,notices}};
 }

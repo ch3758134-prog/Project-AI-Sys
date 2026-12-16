@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText} from '../src/shared/project-assets.ts';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText,projectIndexChoices,refreshProjectSources} from '../src/shared/project-assets.ts';
 import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
 import type {Item,Workspace} from '../src/shared/workspace.ts';
 import type {RemoteSnapshot} from '../src/shared/types.ts';
@@ -79,4 +79,18 @@ test('project framework pin is observed only from actual entry and conflicts rem
  assert.equal(frameworkEntry(s,'docs/INDEX.md').kind,'unknown');
  assert.equal(frameworkEntry(undefined,'').kind,'unobserved');
  assert.deepEqual(frameworkEntry({...s,index:root+'blob/'+x+'/AGENTS.md'},'AGENTS.md'),{kind:'pinned',refs:[x]});
+});
+
+test('actual nested project entry choices precede conventional names without inventing missing files',()=>{
+ const files=['docs/project-management/current/PROJECT_MANAGEMENT.json','docs/project-management/current/README.md','docs/INDEX.md','README.md','other/PROJECT_VIEW.json'].map(path=>({path}));
+ assert.deepEqual(projectIndexChoices(files),['docs/project-management/current/README.md','docs/INDEX.md','README.md']);
+ assert.deepEqual(projectIndexChoices([{path:'src/main.c'}]),[]);
+});
+test('global refresh obtains ordinary knowledge independently of management and preserves cache when actual source fails',async()=>{
+ const s=snapshot('complete'),calls:string[]=[];
+ const a=await refreshProjectSources({managementRead:async()=>{calls.push('management');throw Error('auth failed');},snapshot:async()=>{calls.push('snapshot');return s;},importWorkspace:async()=>{calls.push('import');return workspace;}},'p');
+ assert.deepEqual(calls,['management','snapshot','import']);assert.equal(a.workspace,workspace);assert.equal(a.sources.snapshot,s);assert.equal(a.sources.failed,false);assert.match(a.managementError||'',/auth failed/);
+ calls.length=0;
+ const b=await refreshProjectSources({managementRead:async()=>({state:'missing'}),snapshot:async()=>{calls.push('snapshot');throw Error('network');},importWorkspace:async()=>{calls.push('import');return workspace;}},'p');
+ assert.deepEqual(calls,['snapshot']);assert.equal(b.management?.state,'missing');assert.equal(b.sources.failed,true);assert.equal(b.workspace,undefined);assert.match(b.sources.notices[0],/network/);
 });
