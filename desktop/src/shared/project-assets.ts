@@ -46,3 +46,20 @@ export function ordinaryWorkActivity(w:Workspace):Item[]{
   return Number(b.priority==='重点')-Number(a.priority==='重点')||rank(a)-rank(b)||Date.parse(b.updated)-Date.parse(a.updated);
  });
 }
+
+/** Framework references are observations of actual entry text, not authorization.
+ * Never choose a moving branch, pick one of conflicting pins, or silently upgrade. */
+export function frameworkEntry(snapshot:RemoteSnapshot|null|undefined,index:string,failed=false):{kind:'unobserved'|'historical'|'unknown'|'conflict'|'pinned';refs:string[]}{
+ if(!snapshot)return {kind:'unobserved',refs:[]};
+ const text=index==='AGENTS.md'?snapshot.index:snapshot.documents?.find(d=>d.path==='AGENTS.md')?.text;
+ const refs=[...new Set(Array.from((text||'').matchAll(/https:\/\/github\.com\/ch3758134-prog\/Project-AI-Sys\/(?:tree|blob|commit)\/([a-f0-9]{40})(?=[/\s)\]`"'<>#]|$)/gi),m=>m[1].toLowerCase()))];
+ if(failed)return {kind:'historical',refs};
+ return {kind:refs.length>1?'conflict':refs.length===1?'pinned':'unknown',refs};
+}
+export function frameworkEntryText(snapshot:RemoteSnapshot|null|undefined,index:string,failed=false):string{
+ const entry=frameworkEntry(snapshot,index,failed),links=entry.refs.map(ref=>'https://github.com/ch3758134-prog/Project-AI-Sys/tree/'+ref);
+ if(entry.kind==='pinned')return '项目入口原文中的框架固定引用（仍须回读该入口及授权）：'+links[0]+'。不得用最新 main 替代。';
+ if(entry.kind==='conflict')return '项目入口出现多个框架版本引用，须核对哪个为现行、哪个为历史，不自动选择：'+links.join('；');
+ if(entry.kind==='historical')return '最近资料同步失败，框架引用仅为历史观察，须回读当前项目入口。'+links.join('；');
+ return '尚未从实际入口取得唯一框架固定引用；按项目声明核对，不自动加载或升级。';
+}

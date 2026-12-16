@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity} from '../src/shared/project-assets.ts';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText} from '../src/shared/project-assets.ts';
 import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
 import type {Item,Workspace} from '../src/shared/workspace.ts';
 import type {RemoteSnapshot} from '../src/shared/types.ts';
@@ -64,4 +64,19 @@ test('ordinary work activity keeps existing local and remote work without invent
  assert.deepEqual(ordinaryWorkActivity(w).map(x=>x.id),['local','w']);
  assert.deepEqual(ordinaryWorkActivity({...w,archived:true}),[]);
  assert.equal(workLabel(open),'远端开放');assert.equal(w.items.length,5);
+});
+
+test('project framework pin is observed only from actual entry and conflicts remain unresolved',()=>{
+ const x='a'.repeat(40),y='b'.repeat(40),root='https://github.com/ch3758134-prog/Project-AI-Sys/';
+ const s={...snapshot('complete'),documents:[{path:'AGENTS.md',title:'入口',text:'框架：'+root+'tree/'+x+'；[规范]('+root+'blob/'+x+'/AGENTS.md)'},{path:'docs/OLD.md',title:'历史',text:root+'tree/'+y}]};
+ assert.deepEqual(frameworkEntry(s,'docs/INDEX.md'),{kind:'pinned',refs:[x]});
+ assert.match(frameworkEntryText(s,'docs/INDEX.md'),/不得用最新 main 替代/);
+ assert.equal(frameworkEntry(s,'docs/INDEX.md',true).kind,'historical');
+ s.documents[0].text+='\n历史：'+root+'tree/'+y;
+ assert.equal(frameworkEntry(s,'docs/INDEX.md').kind,'conflict');
+ assert.match(frameworkEntryText(s,'docs/INDEX.md'),/不自动选择/);
+ s.documents[0].text=root+'tree/main';
+ assert.equal(frameworkEntry(s,'docs/INDEX.md').kind,'unknown');
+ assert.equal(frameworkEntry(undefined,'').kind,'unobserved');
+ assert.deepEqual(frameworkEntry({...s,index:root+'blob/'+x+'/AGENTS.md'},'AGENTS.md'),{kind:'pinned',refs:[x]});
 });

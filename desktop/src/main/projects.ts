@@ -183,7 +183,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     // Only read conventional root entry files that were actually observed; do not guess when the tree is incomplete.
     const entryFiles=['AGENTS.md','README.md'].filter(file=>files?.some(f=>f.path===file));
     const preferred=entryFiles.filter(file=>file!==p.index&&file!==statusPath);
-    const targets: [string,string][]=structured?[]:[...preferred.map(file=>[file,file] as [string,string]),...[...links.entries()].filter(([file])=>!preferred.includes(file)).slice(0,16)];
+    const targets: [string,string][]=structured?preferred.filter(file=>file==='AGENTS.md').map(file=>[file,file]):[...preferred.map(file=>[file,file] as [string,string]),...[...links.entries()].filter(([file])=>!preferred.includes(file)).slice(0,16)];
     const documentsLimited=!structured&&[...links.keys()].filter(file=>!preferred.includes(file)).length>16;
     for (let i = 0; i < targets.length; i += 4) {
         const batch = await Promise.all(targets.slice(i, i + 4).map(async ([file, title]) => ({ path: file, title, text: await doc(managementSha, file) })));
