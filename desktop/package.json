@@ -50,6 +50,9 @@
   },
   "type": "module",
   "overrides": {
-    "katex": "$katex"
+    "katex": "$katex",
+    "node-gyp": {
+      "tar": "8.0.2"
+    }
   }
 }

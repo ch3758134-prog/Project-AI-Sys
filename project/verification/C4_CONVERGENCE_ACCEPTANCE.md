@@ -94,3 +94,7 @@ C0/C1/C2/C3 的未执行实机或共享验证与 C4 一次集中执行，不将�
 
 ### 当前集中交接规则（覆盖此前历史候选的操作说明）
 当前阶段不以旧候选 292/292 等数字作为验收依据。只使用维护 AI 最终明确给出的完整候选 SHA 及受控 package-lock.json；本地 Codex 仅执行现有目录安全快进、原 profile 完整备份和隔离副本校验、一次 npm ci/build/test、运行实际候选。原 profile、其他项目及其 Git 工作树不改变。若锁冲突、备份不完整或构建失败，保留原状和完整日志，不自行修复或反复试错。正式共享测试仅在获准隔离仓及明确身份中执行，负责人 C4 接受/C5 发布需另行确认。当前 c39f77b 源码修正阅读标签导航绕过编辑保护及关闭标签的失效审查请求；需在最终候选上重新验证，不沿用前一版本结果冒充通过。
+
+
+### 构建安全收敛第二轮：实际双审计清零
+2026-12-16 UTC：针对 node-gyp 的 tar 依赖采用精确 override 8.0.2，保留已验证的 Forge 8.1.1/Vite 6.4.6 与其余直接依赖。独立 Windows 试验基于 2ce32f3d4042d3a6cddb03081aac56a3514e942d：npm ci、完整构建、308/308、源码及打包EXE各59/59、零渲染异常；实际 npm audit --omit=dev 与全部依赖审计均为0（两份 JSON 已回读）。真实 package.json blob 31fe3c8917ea9362bfe381a8e9d9b4901dcf8454、lock blob af48e985b1b02fc5742dbcf66ea115dc59dcaa51、lock SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49707751692，artifact 16958446784；试验 ZIP artifact 16957274225，内部 ZIP SHA-256 5607b03d21d91d5b50b6c06ec1d45601e59a5b2feabf136cb7873dd5d0cd0c9d。纳入原始验证文件。另有 c39f77b 标签导航保护修正，未包含在上述试验源码中，最终候选需整仓复验。真实共享往返、原数据副本和正式接受仍独立验证。

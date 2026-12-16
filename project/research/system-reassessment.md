@@ -317,3 +317,7 @@ AI 的默认工作路线：有效入口与授权 → 必要事实和专业方法
 
 ### 安全升级验证
 2026-12-16 UTC：独立试验升级 Forge CLI/maker-zip 7.10.2→8.1.1、Vite 6.3.6→6.4.6，其他直接依赖不变，实际 npm ci、完整构建、308/308、源码及打包EXE各59/59均通过，零渲染异常。生产审计0、全部依赖1 high（tar 7.5.24，node-gyp 的间接依赖），由31降至1；须继续验证 tar 修复，不以生产审计0代替构建安全。实际 package.json blob db517059ced990bc87a0e115d8647669d06f0100，lock blob 75ac12fd3f37210542a3ab088b24e42044517351，lock SHA256 91f076012882a65861848c13a98cf541b561fab331c34f5e0e11350c2980903b。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49697353260（artifact 16953922827，试验ZIP 16953367308）。此次纳入经过验证的原始两份文件，不修改业务源码。
+
+
+### 受控构建链双审计清零
+2026-12-16 UTC：针对 node-gyp 的 tar 依赖采用精确 override 8.0.2，保留已验证的 Forge 8.1.1/Vite 6.4.6 与其余直接依赖。独立 Windows 试验基于 2ce32f3d4042d3a6cddb03081aac56a3514e942d：npm ci、完整构建、308/308、源码及打包EXE各59/59、零渲染异常；实际 npm audit --omit=dev 与全部依赖审计均为0（两份 JSON 已回读）。真实 package.json blob 31fe3c8917ea9362bfe381a8e9d9b4901dcf8454、lock blob af48e985b1b02fc5742dbcf66ea115dc59dcaa51、lock SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49707751692，artifact 16958446784；试验 ZIP artifact 16957274225，内部 ZIP SHA-256 5607b03d21d91d5b50b6c06ec1d45601e59a5b2feabf136cb7873dd5d0cd0c9d。纳入原始验证文件。另有 c39f77b 标签导航保护修正，未包含在上述试验源码中，最终候选需整仓复验。真实共享往返、原数据副本和正式接受仍独立验证。

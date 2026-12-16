@@ -3,20 +3,20 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-16T02:02:14Z",
+  "asOf": "2026-12-16T03:14:35Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "方案 B 四批集成，独立 Windows 全量308/308、源码及打包EXE各59/59；构建依赖升级已验证，生产审计0，开发审计31降至1，继续处理 tar 高危；实际共享及原数据副本尚未验收。",
+  "summary": "方案 B 已完成四批集成；安全试验生产与全部依赖审计均0，308/308、源码/打包EXE各59/59；受控锁已入库。最后标签导航保护改动需最终整仓复验；原 profile 副本、实际共享及正式接受未发生。",
   "basis": [
     {
       "ref": "work/1-controlled-orchestration",
-      "sha": "1d9b299345b3983cb9993826fcd38bdd57f55d39"
+      "sha": "96eeb330b61e82084f48f8f8495d02822a1f82e0"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/1d9b299345b3983cb9993826fcd38bdd57f55d39/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/96eeb330b61e82084f48f8f8495d02822a1f82e0/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -66,7 +66,7 @@
     {
       "id": "verify",
       "title": "C4 实际活动、空间及恢复验收要求",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/1d9b299345b3983cb9993826fcd38bdd57f55d39/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/96eeb330b61e82084f48f8f8495d02822a1f82e0/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     },
     {
       "id": "management",
@@ -86,7 +86,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 方案 B 第四批实际源码候选",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/1d9b299345b3983cb9993826fcd38bdd57f55d39/desktop"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/96eeb330b61e82084f48f8f8495d02822a1f82e0/desktop"
     },
     {
       "id": "understanding-method",
@@ -130,7 +130,7 @@
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
       "state": "已选择方案 B，正在实际实施",
-      "gap": "剩余 tar 高危及交付前实机、共享条件核对。",
+      "gap": "最后确切候选整仓复验与原数据副本、实际共享验收。",
       "evidence": [
         "research",
         "baseline",
@@ -150,7 +150,7 @@
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "保留原基础能力，重组人的工作路径；有效空间预算、原生关闭及表单导航保护、保存关联失败后恢复入口已实施。",
       "state": "方案 B 四批源码已实施",
-      "gap": "全量构建、源码运行和打包EXE检查已通过；原数据隔离副本、原生关闭和保存失败恢复路径仍待验收。",
+      "gap": "最新标签导航保护与草稿宽窄切换补充实机验证；原数据副本及正式接受。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -211,9 +211,9 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "固定依赖及安全升级试验均已执行，308/308及源码/打包EXE各59/59通过。",
-      "state": "全量与打包验证通过，安全收尾",
-      "gap": "剩余 tar 高危、未覆盖实机与真实共享、原 profile 验收。",
+      "understanding": "依赖安全试验全量308/308、源码与打包EXE各59/59、双审计0；具体试验源码与最终候选严格区分。",
+      "state": "安全试验通过，最终候选整仓复验",
+      "gap": "最后源码、受控锁复验；原 profile/共享及未覆盖实机。",
       "evidence": [
         "verify",
         "management",
@@ -229,9 +229,9 @@
   "actions": [
     {
       "id": "verify-current-workflow",
-      "title": "处理剩余 tar 构建风险并核对交付条件",
+      "title": "固定最后候选，整仓复验及交付前核对",
       "topic": "desktop",
-      "reason": "已通过的 Forge/Vite 升级将31项降至1项；继续隔离验证，不动用户数据。",
+      "reason": "依赖31项全部关闭，最后导航保护源码待同一候选完整验证。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
@@ -306,6 +306,14 @@
     {
       "title": "构建工具链安全升级",
       "detail": "308/308与两套59项运行检查通过；开发审计31→1。",
+      "evidence": [
+        "verify",
+        "desktop-candidate"
+      ]
+    },
+    {
+      "title": "最后依赖安全试验通过",
+      "detail": "生产及全部依赖审计0，308项和两套59项通过；最后源码另需整仓复验。",
       "evidence": [
         "verify",
         "desktop-candidate"
