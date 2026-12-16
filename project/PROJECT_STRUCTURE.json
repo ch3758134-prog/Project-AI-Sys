@@ -1,7 +1,7 @@
 {
   "schema": "project-ai-sys/structure/1",
   "repo": "ch3758134-prog/Project-AI-Sys",
-  "managementRef": "work/1-controlled-orchestration",
+  "managementRef": "main",
   "nodes": [
     {
       "id": "product",
@@ -83,7 +83,8 @@
       "documents": [
         "desktop/README.md",
         "project/verification/operating-environment.md",
-        "project/STATUS.md"
+        "project/STATUS.md",
+        "project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
       ],
       "workIds": [
         "integration-m2",

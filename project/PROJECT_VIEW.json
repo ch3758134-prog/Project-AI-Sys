@@ -2,21 +2,21 @@
   "schema": "project-ai-sys/project-view/1",
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
-  "managementRef": "work/1-controlled-orchestration",
-  "asOf": "2026-12-16T03:22:09Z",
+  "managementRef": "main",
+  "asOf": "2026-12-16T05:17:14Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "方案 B 集中验收候选已交付：受控锁、完整Windows构建、308/308自动化、源码与打包EXE各66/66、双审计0。原profile隔离副本、实际授权共享、真实DPI与未覆盖可靠性需集中验收；未正式接受或发布。",
+  "summary": "自身研发真实使用暴露来源分裂：原 main 打开时无管理资料。负责人要求唯一 main、无必要不分工，以自身开发和实际使用推动体系迭代。现集中已有研究、源码、5领域、3产出和正式历史。此前候选308/308、源码与打包版各66/66、双审计0；实际同步、原数据和授权共享仍待核实，未正式接受。",
   "basis": [
     {
-      "ref": "work/1-controlled-orchestration",
-      "sha": "21bf89d62aa204289c3ed2415696f9c90a4c901a"
+      "ref": "main",
+      "sha": "6c7d0b2dd8e46825eb8010d09dd869115335f5be"
     }
   ],
   "sources": [
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/work/1-controlled-orchestration/project/research/system-reassessment.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6c7d0b2dd8e46825eb8010d09dd869115335f5be/project/research/system-reassessment.md"
     },
     {
       "id": "baseline",
@@ -66,7 +66,7 @@
     {
       "id": "verify",
       "title": "C4 实际活动、空间及恢复验收要求",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/work/1-controlled-orchestration/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6c7d0b2dd8e46825eb8010d09dd869115335f5be/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     },
     {
       "id": "management",
@@ -85,7 +85,7 @@
     },
     {
       "id": "desktop-candidate",
-      "title": "Desktop V0.15 方案 B 第四批实际源码候选",
+      "title": "已验证 Desktop V0.15 确切源码候选",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/21bf89d62aa204289c3ed2415696f9c90a4c901a/desktop"
     },
     {
@@ -139,8 +139,8 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "整体重组实际工作方式；首批实现了项目理解、主要产出、主题与明确待人事项的真实连接。",
-      "state": "进入C4集中验收",
-      "gap": "依据实际项目使用评估认识、生产与协作，不再扩展范围；正式接受未发生。",
+      "state": "自身实际使用驱动迭代",
+      "gap": "验证既有 main 项目直接同步、阅读真实成果和后续工作成本。",
       "evidence": [
         "research",
         "baseline",
@@ -184,9 +184,9 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "沿用 ChatGPT 与 GitHub；其他项目 AI 使用并反馈，公共框架维护 AI 统一研究及迭代。普通工作不要求人逐项审批。 已实现从当前原件或主题复制必要对象信息并打开既有对话；需人粘贴发送，不自动创建工作或扩展授权。 已实施正式工作、成果及本地验证记录接续和反馈，用户选择复制并检查发送，未自动上传或接受。",
-      "state": "机制研究与改进",
-      "gap": "独立会话接续、跨项目新反馈与真实往返仍未充分验证。",
+      "understanding": "当前不存在实际独立写入者或并行分工必要；统一 main，确切 commit 区分版本；其他项目 AI 仅使用及反馈。",
+      "state": "单主线、单维护 AI",
+      "gap": "真实授权共享仍待验证，不凭空建立专项角色。",
       "evidence": [
         "collaboration",
         "governance",
@@ -225,7 +225,7 @@
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "确切候选308/308，源码和打包版各66/66、0渲染异常、双审计0；截图中远端HTTP403降级保留记录，非在线共享通过。",
       "state": "集中候选独立验证通过",
-      "gap": "实际用户数据、授权共享和未覆盖实机；负责人接受后才可正式发布。",
+      "gap": "迁回 main 后的来源一致性、实际用户同步及原数据副本；历史验证不代替新接入实测。",
       "evidence": [
         "verify",
         "management",
@@ -241,16 +241,17 @@
   ],
   "actions": [
     {
-      "id": "verify-current-workflow",
-      "title": "一次集中使用验收",
-      "topic": "validation",
-      "reason": "独立构建、全量回归、安全与打包已通过；需要真实原数据隔离运行、实际项目使用及授权共享验证，并由负责人决定是否接受。",
-      "actor": "负责人",
-      "kind": "验证",
+      "id": "self-use-main",
+      "title": "以自身真实研发开展自我迭代",
+      "topic": "product",
+      "reason": "已发现原登记 main 无真实研发资料；统一来源后检验项目接入、认知、成果、实际研发及知识复用。",
+      "actor": "研发",
+      "kind": "实施",
       "evidence": [
+        "research",
+        "management",
         "verify",
-        "desktop-candidate",
-        "final-windows-evidence"
+        "desktop-candidate"
       ]
     }
   ],
@@ -339,6 +340,15 @@
         "verify",
         "final-windows-evidence",
         "final-windows-package"
+      ]
+    },
+    {
+      "title": "自身研发来源统一 main",
+      "detail": "负责人明确要求单主线；保留原46条管理事件并追加真实决定，不自动接受软件。",
+      "evidence": [
+        "research",
+        "management",
+        "verify"
       ]
     }
   ],

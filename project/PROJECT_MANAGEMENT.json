@@ -4,7 +4,7 @@
   "name": "Project-AI-Sys",
   "source": {
     "repo": "ch3758134-prog/Project-AI-Sys",
-    "ref": "work/1-controlled-orchestration"
+    "ref": "main"
   },
   "entries": [
     {
@@ -777,6 +777,33 @@
         "id": "product-workflow-direction-20261211",
         "approved": true,
         "note": "负责人明确选择：“保留基础能力，整体重组实际工作方式”。据此实施方案 B；不等同于软件验收、共享协议变更或正式发布授权。"
+      }
+    },
+    {
+      "id": "self-main-only-20261216",
+      "at": "2026-12-16T05:17:14Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "自身研发仅用 main，不制造无必要的分工和分支",
+        "note": "负责人实际打开自身 main 项目显示空内容；实际研究、代码及管理记录被 AI 擅自放到另一分支。统一 main，确切提交固定版本，以自身真实开发和使用推动框架迭代。保留原身份、历史事件、其他项目引用及正式验收权。"
+      }
+    },
+    {
+      "id": "self-main-only-20261216-accepted",
+      "at": "2026-12-16T05:17:14Z",
+      "actor": {
+        "name": "项目负责人明确授权（网页 AI 据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "self-main-only-20261216",
+        "approved": true,
+        "note": "负责人明确要求只需要一个 main 分支，当前没有分工或开分支的必要，直接以项目管理系统自身开发自我迭代。不等于正式软件接受、发行或其他项目升级。"
       }
     }
   ]

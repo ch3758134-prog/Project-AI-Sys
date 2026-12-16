@@ -13,7 +13,7 @@
   "baseline": "candidate",
   "source": {
     "repo": "ch3758134-prog/Project-AI-Sys",
-    "ref": "work/1-controlled-orchestration"
+    "ref": "main"
   },
   "focus": [
     "management-core"

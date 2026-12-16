@@ -1,5 +1,12 @@
 # 当前研发状态
 
+## 当前：自身实际研发统一 main（2026-12-16 UTC）
+实际反馈：负责人在隔离候选 6c7d0b2 打开已登记 main 的自身项目，界面显示未接入统一管理、无领域内容。回读 main（3bfc58ad）缺三个项目管理数据文件；实际研发分支（6c7d0b2）具5领域、3产出、46条正式事件，main落后566次提交且无独立变更。根因是无真实分工时 AI 擅自制造分支，并把来源绑定于该分支，导致人打开主线看不到研发积累。负责人明确要求唯一 main。
+
+处理：保留全部已有研发和验证提交历史；统一管理日志来源、认识、结构与历史计划绑定 main，原46条事件内容不变，增加两条决定事件。Desktop 文件树未改变，原独立验证仍对应确切旧候选；实际用户同步、原数据、共享在线须继续验证。后续无需新建本地项目，优先同步原 main 登记（知识入口 project/INDEX.md），如索引或网络不符，定位根因而不是空白重建。
+
+以真实自用验证接入、项目认识、成果、专业阅读和研发接续；分支和角色是可选能力，不是项目管理目的。以下旧阶段/旧分支说明用于历史追溯。
+
 ## 当前：方案 B 集中验收候选已交付（2026-12-16 UTC）
 受测候选 `21bf89d62aa204289c3ed2415696f9c90a4c901a`，desktop tree `ddbe2c1e37f36a882939c6549babcbbc3e1b8e66`。独立 Windows run [49708713182](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182) / job 153123637433：受控 lock 与 manifest 校验、npm ci、完整构建、308/308 自动化测试（0 fail、0 skipped）、源码启动 66/66、Windows x64 ZIP 打包、打包 EXE 同一套66/66，合计132次实际操作检查，两个 summary.json 均 passed=true、exceptions=[]。已下载并读取[实际证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16958612808)的两个 summary.json、两个审计 JSON、manifest 与 lock，并检查部分运行截图（共40张文件）；生产及全部依赖 audit 均0。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`；manifest SHA-256 `ac4ee71c7818a8ca368c6225884b52d11ff1bf92aa31df765cef8c2e78c38508`。实际[Windows ZIP 制品](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49708713182/artifacts/16959321379)（Actions 临时产物，不是正式发布）内层ZIP SHA-256 `42258b31b45b6a9df703fa575df77708cc1843d13c7c66682c03201aed4a97f7`。新增7项检查覆盖宽屏笔记并排、正文输入、窄屏浮窗保留草稿、恢复宽屏标题正文、拒绝放弃保留、确认放弃回原件、不产生记录。运行截图10-goals显示真实GitHub请求HTTP403，软件保留上次记录、暂不可写；不据此声称共享在线成功。运行使用独立数据、仓库、虚拟窗口尺寸；不等同真实用户DPI、原profile升级、正式身份/授权或全量人工验收。
 

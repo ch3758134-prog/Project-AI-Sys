@@ -1,6 +1,8 @@
 # Project-AI-Sys 自身项目知识入口
 
-**当前实际研发阶段：** [C4 集中验收候选与本机交接](verification/C4_CONVERGENCE_ACCEPTANCE.md)（2026-12-16 UTC）；独立构建、全量回归、运行、安全和打包已通过；原数据与实际协作待负责人集中验收。下方研究与实施记录用于追溯，不表示需要重复实施。
+**当前唯一研发和管理来源：** `main`。以自身项目的真实开发与使用驱动体系迭代，按[当前状态](STATUS.md)接续，不重建项目。
+
+**此前实际交付证据：** [C4 集中验收候选与本机交接](verification/C4_CONVERGENCE_ACCEPTANCE.md)（2026-12-16 UTC）；独立构建、全量回归、运行、安全和打包已通过；原数据与实际协作待负责人集中验收。下方研究与实施记录用于追溯，不表示需要重复实施。
 
 ## 产品再研究与方案 B 实施
 - **当前研发入口**：[系统再研究：知识生产、人的能力与 AI 自我迭代](research/system-reassessment.md) 第11–13节。负责人明确选择保留基础能力、整体重组实际工作方式，已进入源码实施，正式决定及接受记录见 PROJECT_MANAGEMENT.json。现有正式合同和验收状态保留。
@@ -28,7 +30,7 @@
 - [验证方案](verification/scenarios.md)
 - [研发组织职责模型](../organization/ROLES.md)：已确认的十类职责
 
-自身正式基线 main 保留；当前 V1.0 实施在 work/1-controlled-orchestration。未获正式接受或发布，不自动改变其他项目固定引用。
+自身 V1.0 实际成果及历史集中到 main；旧研发分支仅属历史。未正式接受或发行，不改变其他项目固定引用。
 - [组织责任](../organization/CONTROL.md) · [工作包与调度](../orchestration/WORK.md) · [GitHub 治理](../github/GOVERNANCE.md) · [平台启用](../github/ACTIVATION.md)
 - [治理参考研究](research/github-governance.md) · [协作验收](verification/governance.md)
 - [用户需求基线](requirements/BASELINE.md) · [网页环境研究](research/operating-environment.md) · [全系统验收](verification/operating-environment.md)
