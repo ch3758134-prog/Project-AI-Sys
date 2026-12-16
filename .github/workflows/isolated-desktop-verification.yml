@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1d9b299345b3983cb9993826fcd38bdd57f55d39
+          ref: 2ce32f3d4042d3a6cddb03081aac56a3514e942d
           path: candidate
           fetch-depth: 0
           persist-credentials: false
@@ -27,14 +27,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22.16.0"
-      - name: Test narrowly scoped security upgrades in isolated checkout
+      - name: Trial narrow tar override in isolated checkout
         shell: pwsh
         run: |
           $hash = (Get-FileHash package-lock.json -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne 'dc32ef7df4d79057b968a2a6146cb0add7872c2df378dab4c22d4c429bf72b5c') { throw 'Base lock mismatch' }
-          npm install --save-dev --save-exact --package-lock-only --ignore-scripts --no-audit --no-fund @electron-forge/cli@8.1.1 @electron-forge/maker-zip@8.1.1 vite@6.4.6
+          if ($hash -ne '91f076012882a65861848c13a98cf541b561fab331c34f5e0e11350c2980903b') { throw 'Base lock mismatch' }
+          npm view tar@8.0.2 engines --json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node -e "const fs=require('node:fs'),c=require('node:crypto');for(const [name,file] of [['PACKAGE','package.json'],['LOCK','package-lock.json']]){const b=fs.readFileSync(file),s=b.toString('base64');console.log(name+'_SHA256 '+c.createHash('sha256').update(b).digest('hex'));console.log(name+'_BLOB '+c.createHash('sha1').update('blob '+b.length+'\\0').update(b).digest('hex'));for(let i=0;i<s.length;i+=3000)console.log(name+'_CHUNK '+i+' '+s.slice(i,i+3000));}"
+          npm pkg set "overrides.node-gyp.tar=8.0.2"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node -e "const fs=require('node:fs'),c=require('node:crypto');for(const [name,file] of [['PACKAGE','package.json'],['LOCK','package-lock.json']]){const b=fs.readFileSync(file),s=b.toString('base64');console.log(name+'_SHA256 '+c.createHash('sha256').update(b).digest('hex'));console.log(name+'_BLOB '+c.createHash('sha1').update('blob '+b.length).update(Buffer.from([0])).update(b).digest('hex'));for(let i=0;i<s.length;i+=3000)console.log(name+'_CHUNK '+i+' '+s.slice(i,i+3000));}"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Clean install from trial lock
         run: npm ci --no-audit --no-fund
@@ -53,7 +57,7 @@ jobs:
         if: success() || failure()
         run: npm test
       - name: Launch real desktop and exercise actual Git workflow
-        run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 1d9b299345b3983cb9993826fcd38bdd57f55d39
+        run: node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../smoke-evidence 2ce32f3d4042d3a6cddb03081aac56a3514e942d
       - name: Audit actual resolved dependencies
         if: always()
         shell: pwsh
@@ -85,7 +89,7 @@ jobs:
           $zip | ForEach-Object { Get-FileHash $_.FullName -Algorithm SHA256 | Format-List; Write-Output $_.FullName }
           $exe=Get-ChildItem out -Recurse -File -Filter 'Project-AI-Sys.exe' | Select-Object -First 1
           if (!$exe) { throw 'Packaged executable not found' }
-          node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../packaged-smoke-evidence 1d9b299345b3983cb9993826fcd38bdd57f55d39 "$($exe.FullName)"
+          node --experimental-strip-types ../../harness/.github/verification/smoke.mjs .. ../../packaged-smoke-evidence 2ce32f3d4042d3a6cddb03081aac56a3514e942d "$($exe.FullName)"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
