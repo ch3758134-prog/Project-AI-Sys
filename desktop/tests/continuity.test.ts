@@ -138,3 +138,14 @@ test('unobserved remote project is not described as confirmed missing or authori
  j=act(j,{kind:'transition',id:'w',action:'return',note:'返工'},'manager','MGR');s=replay(j);assert.equal(submissionStatus(s,s.works[0]),'historical');assert.equal(resultHistory(j,s)[0].status,'historical');assert.match(recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'FW',manager:false,workId:'w'}),/历史提交（非当前候选）/);
  j=act(j,{kind:'transition',id:'w',action:'start',note:'继续'},'worker','FW');j=act(j,{kind:'transition',id:'w',action:'submit',note:'新提交',reference:url,version:'v2'},'worker','FW');s=replay(j);assert.deepEqual(resultHistory(j,s).map(r=>[r.version,r.status]),[['v2','review'],['v1','historical']]);
  });
+
+test('focused recovery retains the entire selected contract and accepted dependency originals, without unrelated goal detail',()=>{
+ let j=acceptWork(setup(true));j=act(j,{kind:'goal',title:'无关目标',expected:'无关目标长正文',conditions:['无关验收条件'],dependsOn:[]},'manager','MGR','other-goal');
+ const long='明确完整要求'.repeat(1100)+'合同末端';
+ j=act(j,{kind:'work',title:'选定工作',goalId:'g',requirements:long,expected:'本次成果',completion:'本次完成条件',dependsOn:['w']},'manager','MGR','chosen');
+ j=act(j,{kind:'work',title:'无关未分配工作',goalId:'other-goal',requirements:'不应导入的工作正文',expected:'报告',completion:'检查',dependsOn:[]},'manager','MGR','unassigned');
+ const s=replay(j),ctx={project:'项目',entry:'管理入口',role:'',manager:false,observation:'available' as const,workId:'chosen'};
+ const text=recoveryText(s,ctx);
+ assert.ok(text.includes(long));assert.match(text,/未分配，不据此开展实施/);assert.match(text,/直接前置工作/);assert.ok(text.includes(url+' · v1'));assert.doesNotMatch(text,/无关目标长正文|无关验收条件|无关未分配工作|不应导入的工作正文/);
+ assert.doesNotMatch(recoveryText(s,{...ctx,workId:undefined}),/选定工作|无关未分配工作/);
+});

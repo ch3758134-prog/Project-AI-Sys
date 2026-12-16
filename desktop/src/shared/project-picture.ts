@@ -1,6 +1,7 @@
 import type {Project,RemoteSnapshot} from './types.ts';
 import type {Workspace,Item} from './workspace.ts';
 import type {State,Work} from './management.ts';
+import {workInContext} from './continuity.ts';
 import {submissionStatus,submissionLabels} from './result-history.ts';
 import type {SubmissionStatus} from './result-history.ts';
 import {compareBasis,basisKey} from './project-view.ts';
@@ -108,14 +109,14 @@ export function domainsForWork(picture:Picture,id:string){return picture.domains
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
  const view=picture.view?.value;
  if(!view&&!picture.domains.length&&!picture.localGoal&&!picture.rootRecords?.length&&!picture.linkedObjects?.length)return '';
- const chosen=picture.domains.filter(d=>workId?d.works.some(w=>w.id===workId&&(manager||w.responsible===role)):manager||d.works.some(w=>w.responsible===role));
+ const chosen=picture.domains.filter(d=>workId?d.works.some(w=>w.id===workId&&workInContext(w,role,manager,workId)):manager||d.works.some(w=>workInContext(w,role,false)));
  const concise=compact&&!workId;
  const cap=(v:string,n=1500)=>v.length>n?v.slice(0,n)+'…（见原件）':v;
  const pending=new Set((picture.pendingActions||picture.domains.flatMap(d=>d.actions)).map(a=>a.id));
  const sourceText=(id:string)=>{const s=view?.sources.find(x=>x.id===id);return s?s.title+' '+(s.url||'本地原件，需实际取得'):id+'（未找到依据）';};
  const recordText=(i:Item)=>[i.title+' ['+i.status+']',i.version?'记录版本：'+cap(i.version,100):'',i.next?'记录的下一步：'+cap(i.next,150):'',i.source&&!i.attachment?i.source:'本地记录；未自动传输正文或附件'].filter(Boolean).join('；');
  const records=(rows:Item[],limit:number)=>[...rows].sort((a,b)=>Number(!!a.sourceKey)-Number(!!b.sourceKey)||Date.parse(b.updated)-Date.parse(a.updated)).slice(0,limit).map(recordText);
- const links=(picture.linkedObjects||[]).filter(x=>workId===x.workId&&(manager||x.responsible===role));
+ const links=(picture.linkedObjects||[]).filter(x=>workId===x.workId&&workInContext({id:x.workId,responsible:x.responsible},role,manager,workId));
  const domainText=(d:Domain)=>{
   const own=d.actions.filter(a=>pending.has(a.id));
   const related=view?.topics.filter(t=>d.topic?.related.includes(t.id)).map(t=>t.title)||[];

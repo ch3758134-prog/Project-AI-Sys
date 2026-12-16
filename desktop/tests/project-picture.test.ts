@@ -163,3 +163,11 @@ test('adopted and archived suggestions remain readable but are not repeated as n
  let picture=projectPicture(p,data,state);assert.equal(picture.submissionStates?.w,'historical');assert.match(pictureContext(picture,'FW',false),/历史提交（非当前候选）：w · v1/);assert.doesNotMatch(pictureContext(picture,'FW',false),/当前提交（非自动验收）：w/);assert.ok(picture.domains[0].sources.some(s=>s.url===w.submission!.reference));
  w.state='submitted';picture=projectPicture(p,data,state);assert.equal(picture.submissionStates?.w,'review');assert.match(pictureContext(picture,'FW',false),/当前提交（非自动验收）：w/);
  });
+
+test('unassigned selected work does not collect every unassigned domain or unrelated linked object',()=>{
+ const {data,state}=fixture();state.works[0].responsible='';state.works[2].responsible='';
+ data.workLinks=[{workId:'w',route:'source:file:'+a+':chosen.md'},{workId:'old',route:'source:file:'+a+':unrelated.md'}];
+ const picture=projectPicture(p,data,state),text=pictureContext(picture,'',false,'w');
+ assert.match(text,/chosen.md/);assert.doesNotMatch(text,/unrelated.md|历史研究/);
+ assert.doesNotMatch(pictureContext(picture,'',false),/实际已有工程|历史研究|chosen.md/);
+});

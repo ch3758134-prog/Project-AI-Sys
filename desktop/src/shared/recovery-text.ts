@@ -1,12 +1,13 @@
 import {goalValid,workValid,conditionMet,workStatus,acceptanceIssues} from './management.ts';
 import type {State,Work} from './management.ts';
 import {submissionStatus,submissionLabels} from './result-history.ts';
-import {currentPriorities,observedWorkFocus} from './continuity.ts';
+import {currentPriorities,observedWorkFocus,workInContext} from './continuity.ts';
 
 type Context={project:string;entry:string;revision?:number;observation:'available'|'missing'|'failed'|'unobserved';observedAt?:string;role:string;manager:boolean;generation?:number;workId?:string;previous?:string;compact?:boolean;knowledgeEntry?:string;repositoryEntry?:string;observedSha?:string};
 const cut=(s:string,max=3000)=>s.length>max?s.slice(0,max)+'…（此处截断，请读原件）':s;
-function workText(s:State,w:Work){
- return [w.id+' · '+w.title+' ['+workStatus(s,w)+']','责任：'+(w.responsible||'尚未分配'),'要求：'+cut(w.requirements),'预期成果：'+cut(w.expected),'完成条件：'+cut(w.completion),'当前授权：'+(w.boundary?cut(w.boundary):'未分配，不据此开展实施'),w.dependsOn.length?'前置工作：'+w.dependsOn.join('、'):'',...acceptanceIssues(s,w).map(x=>'接受需复核依据：'+x.title+' · '+x.reason),w.note?'最近操作记录：'+cut(w.note):'',w.progress?['阶段记录（不等于验收）：'+cut(w.progress.finding),'差距：'+cut(w.progress.gap),'下一步：'+cut(w.progress.next),'依据：'+(w.progress.reference?w.progress.reference+' · '+w.progress.version:'记录者陈述，未附版本原件')].join('\n'):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version+'；'+cut(w.submission.note):''].filter(Boolean).join('\n');
+function workText(s:State,w:Work,focused=false){
+ const contract=(value:string)=>focused?value:cut(value);
+ return [w.id+' · '+w.title+' ['+workStatus(s,w)+']','责任：'+(w.responsible||'尚未分配'),'要求：'+contract(w.requirements),'预期成果：'+contract(w.expected),'完成条件：'+contract(w.completion),'当前授权：'+(w.boundary?contract(w.boundary):'未分配，不据此开展实施'),w.dependsOn.length?'前置工作：'+w.dependsOn.join('、'):'',...acceptanceIssues(s,w).map(x=>'接受需复核依据：'+x.title+' · '+x.reason),w.note?'最近操作记录：'+cut(w.note):'',w.progress?['阶段记录（不等于验收）：'+cut(w.progress.finding),'差距：'+cut(w.progress.gap),'下一步：'+cut(w.progress.next),'依据：'+(w.progress.reference?w.progress.reference+' · '+w.progress.version:'记录者陈述，未附版本原件')].join('\n'):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version+'；'+cut(w.submission.note):''].filter(Boolean).join('\n');
 }
 export function recoveryText(s:State|undefined,c:Context):string{
  const compact=!!c.compact&&!c.workId;
@@ -14,20 +15,21 @@ export function recoveryText(s:State|undefined,c:Context):string{
  const lines=['接续 '+c.project+' / '+c.role+(c.generation?'（本地第 '+c.generation+' 代对话）':''),...(c.repositoryEntry?['实际仓库入口：'+c.repositoryEntry]:[]),...(ordinary?(c.repositoryEntry?['未发现正式管理记录；候选路径（未确认存在）：'+c.entry]:['本地项目，没有已取得的正式管理记录']):[(c.observation==='unobserved'?'管理记录候选入口（尚未核对）：':'项目管理入口：')+c.entry]),...(c.knowledgeEntry?['项目知识入口：'+c.knowledgeEntry]:[]),...(c.observedSha&&/^[a-f0-9]{40}$/.test(c.observedSha)?['最近观测资料提交：'+c.observedSha+'（须重新核对当前分支）']:[]),'本机观察修订：'+(c.revision??'未知')+'；读取状态：'+({available:'已取得记录',missing:'没有管理记录',failed:'刷新失败，可能为旧缓存',unobserved:'尚未核对共享管理记录'}[c.observation])+(c.observedAt?'；记录观测时间：'+c.observedAt:''),ordinary?'这是接续材料，不是新的授权或验收。先从实际仓库入口（如有）、AGENTS.md、README 或现有项目规范定位目标、原件和约束；无需为了研究先建立正式管理记录或专项分工。仅在现有授权内行动，不据未发现记录推定权限。':'这是接续材料，不是新的授权或验收。先核对最新共享管理记录、项目规范、实际工程版本、授权 epoch 和成果通道；对话代次不能代替远端授权。'];
  if(s){
   if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'约束：'+cut(s.definition.constraints,6000));
-  lines.push('目标路线：',...s.goals.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact?'':('\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((c,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(c,600)).join('；')))));
+  const relevant=s.works.filter(w=>workInContext(w,c.role,c.manager,c.workId));
+  const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
+  const goalOrder=[...s.goals.filter(g=>g.id===focused?.goalId),...s.goals.filter(g=>g.id!==focused?.goalId)];
+  lines.push('目标路线：',...goalOrder.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact||!!c.workId&&g.id!==focused?.goalId?'':('\n预期成果：'+(focused?.goalId===g.id?g.expected:cut(g.expected,1500))+'\n接受条件：'+(focused?.goalId===g.id?g.conditions:g.conditions.slice(0,20)).map((c,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+ (focused?.goalId===g.id?c:cut(c,600))).join('；')))));
   const p=currentPriorities(s);if(s.priorities&&s.lifecycle!=='ended'&&s.lifecycle!=='archived')lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束）：'+(p.map(w=>w.id+' · '+w.title).join(' → ')||'无'));
-  const relevant=s.works.filter(w=>c.manager||w.responsible===c.role);
   const activity=observedWorkFocus(s,workValid);
   const orderedBase=[...activity.explicit,...activity.inProgress,...activity.review,...activity.waiting,...activity.toPrepare];
   if(activity.closed)lines.push('项目已经结束或归档：以下只用于历史回顾，不能据此开展新工作。');
   else if(s.lifecycle==='paused'||s.lifecycle==='draft')lines.push('项目当前未处于正式开展状态：工作索引不授予开工权限。');
   const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
   const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
-  const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
   if(c.workId){
    if(focused){
-    lines.push('本次指定工作（完整要求；不代表新增授权）：',workText(s,focused));
-    if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?id+' · '+w.title+' ['+workStatus(s,w)+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'):id+' · 未找到';}));
+    lines.push('本次指定工作（完整要求；不代表新增授权）：',workText(s,focused,true));
+    if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?[id+' · '+w.title+' ['+workStatus(s,w)+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'),w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:'',w.progress?.reference?'阶段依据：'+w.progress.reference+' · '+w.progress.version:''].filter(Boolean).join('；'):id+' · 未找到';}));
    }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
    const other=ordered.filter(w=>w.id!==c.workId);
    if(other.length)lines.push('其他相关工作索引（'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
@@ -36,7 +38,7 @@ export function recoveryText(s:State|undefined,c:Context):string{
   if(ordered.length>20)lines.push('其余工作请读实际管理记录。');
   const invalidated=relevant.filter(w=>w.state==='accepted'&&!workValid(s,w));
   if(invalidated.length)lines.push('原接受已失效、需要复核（不自动重开或扩大授权）：',...invalidated.slice(0,20).map(w=>w.id+' · '+w.title+'；'+acceptanceIssues(s,w).map(x=>x.title+'：'+x.reason).join('；')));
-  const done=relevant.filter(w=>w.submission&&workValid(s,w)).slice(-10);
+  const done=relevant.filter(w=>w.submission&&workValid(s,w)&&(!focused||w.id===focused.id||focused.dependsOn.includes(w.id))).slice(-10);
   if(done.length)lines.push('在所观察记录中有效接受的工作：',...done.map(w=>w.id+' · '+w.title+' · '+w.submission!.version+' · '+w.submission!.reference));
   const resolved=s.decisions.filter(d=>d.state!=='pending').slice(-10);if(resolved.length)lines.push('近期已处理决定（仍需回读最新约束）：',...resolved.map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)));
   const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push('未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)));

@@ -48,3 +48,8 @@ export function observedWorkFocus(s:State,valid:(s:State,w:Work)=>boolean):{expl
  const order=(rows:Work[])=>[...rows.filter(focused),...rows.filter(w=>!focused(w))];
  return {explicit,inProgress:order(rest.filter(w=>w.state==='active'||w.state==='assigned')),toPrepare:order(rest.filter(w=>w.state==='planned'||w.state==='ready')),review:order(rest.filter(w=>['submitted','review','accepted'].includes(w.state))),waiting:order(rest.filter(w=>w.state==='blocked')),closed};
 }
+
+/** Context selection is a reading aid, not authority. Unassigned work never implies an empty role owns all unassigned work. */
+export function workInContext(w:Pick<Work,'id'|'responsible'>,role:string,manager:boolean,selected?:string):boolean{
+ return manager||!!role&&w.responsible===role||!role&&!w.responsible&&w.id===selected;
+}
