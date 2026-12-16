@@ -29,7 +29,8 @@ await fs.writeFile(path.join(researchRoot,'阅读验证.pdf'),pdf);
 researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf');researchGit('commit','-m','Import actual design text and isolated format fixtures');
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
-await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research]));
+const ordinary={id:'ordinary',name:'普通研究项目验证',repo:'',managementRef:'',index:'',engines:[],remoteEngines:[],receipts:[]};
+await fs.writeFile(path.join(profile,'workspace','projects.json'),JSON.stringify([project,research,ordinary]));
 // The software project uses its actual checked-in management journal; the disposable research
 // project uses explicit test records referencing the real manuscript copied above.
 const shared=JSON.parse(await fs.readFile(path.join(root,'project','PROJECT_MANAGEMENT.json'),'utf8'));
@@ -61,6 +62,9 @@ const text=await fs.readFile(path.join(researchRoot,'研究文稿.md'),'utf8');
 const source={id:'manuscript',kind:'knowledge',title:'实际研究文稿',body:text,status:'已记录',areaId:'',milestoneId:'',links:[],version:researchHead,next:'',updated:at};
 const value={schema:'project-ai-sys/project-view/1',project:research.name,repo:'',managementRef:'',asOf:at,goal:'验证研究稿件的阅读与版本管理',summary:'仅供隔离验证，来源为实际仓库文稿。',basis:[],sources:[{id:'manuscript',title:source.title,itemId:source.id}],topics:[],actions:[],changes:[],outputs:[{id:'draft',title:'研究文稿',description:'实际文稿原件',sources:['manuscript']},{id:'reference',title:'设计依据',description:'同一实际原件的第二个登记用途',sources:['manuscript']}]};
 await fs.writeFile(path.join(profile,'workspace','research.workspace.json'),JSON.stringify({schema:1,projectId:research.id,description:'隔离研究验证',archived:false,items:[source],projectView:{value,origin:'local'}}));
+const ordinaryView={...value,project:ordinary.name,outputs:[{id:'ordinary-output',title:'实际设计文稿成果',description:'原有设计研究文稿',sources:['manuscript']}]};
+const ordinaryWork={...source,id:'ordinary-work',kind:'work',title:'查证真实设计文稿',body:'从既有实际设计文稿查证方案',status:'进行中',next:'核对原件',assignee:'本人'};
+await fs.writeFile(path.join(profile,'workspace','ordinary.workspace.json'),JSON.stringify({schema:1,projectId:ordinary.id,description:'不采用正式管理的实际文稿项目',archived:false,items:[source,ordinaryWork],projectView:{value:ordinaryView,origin:'local'}}));
 const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(resolve=>listener.close(resolve));
 const desktop=path.join(root,'desktop');
 const packagedExe=process.argv[5]?path.resolve(process.argv[5]):undefined;
@@ -332,6 +336,24 @@ try{
  if(JSON.stringify(finalResearchJournal)!==JSON.stringify(journal))throw Error('Independent research changed formal management');
  checks.push('independent research preserved formal management history');console.log('PASS independent research preserved formal management history');
  await capture('22-saved-research');
+ await selectProject('ordinary');
+ await act('项目管理',active+'.sidebar-modes button');
+ await navigation('项目总览');
+ await check('ordinary project shows real existing work and registered output without management initialization','document.querySelector(".workspace-shell[data-active=true] .picture-focus")?.textContent.includes("查证真实设计文稿")&&document.querySelector(".workspace-shell[data-active=true] .picture-output-grid")?.textContent.includes("实际设计文稿成果")');
+ await navigation('工作');
+ await check('ordinary project work page directly opens actual work list','document.querySelector(".workspace-shell[data-active=true] .v6-table")?.textContent.includes("查证真实设计文稿")&&!document.querySelector(".workspace-shell[data-active=true] .m2-page")');
+ await navigation('成果与决定');
+ await check('ordinary project results open without mandatory formal management','!document.querySelector(".workspace-shell[data-active=true] .m2-page")&&document.querySelector(".workspace-shell[data-active=true] .v6-heading h1")?.textContent==="成果与决定"');
+ await navigation('项目总览');
+ await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
+ await input(active+'.knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','实际设计文稿成果');
+ await until('open actual output from project search',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="实际设计文稿成果");if(!e)return false;e.querySelector("button").click();return true;})()'));
+ await check('project search goes directly to the exact registered output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==="实际设计文稿成果"&&!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")');
+ await capture('23-ordinary-output');
+ const ordinaryAfter=JSON.parse(await fs.readFile(path.join(profile,'workspace','ordinary.workspace.json'),'utf8'));
+ if(ordinaryAfter.items.length!==2||ordinaryAfter.items.find(i=>i.id==='manuscript')?.body!==text)throw Error('Ordinary reading changed original');
+ try{const v=JSON.parse(await fs.readFile(path.join(profile,'workspace','ordinary.management.json'),'utf8'));if(v.journal)throw Error('Ordinary reading created formal management');}catch(e){if(e.code!=='ENOENT')throw e;}
+ checks.push('ordinary project reads actual work and output without creating formal management');console.log('PASS ordinary project reads actual work and output without creating formal management');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{

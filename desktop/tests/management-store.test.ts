@@ -54,3 +54,22 @@ test('a root Git project does not require an artificial knowledge index to addre
  assert.equal(requests.some(x=>x.includes('/docs/')),false);
  const a=await store.change(root,0,undefined,define,approve);assert.equal(a.state,'available');assert.equal(a.journal?.entries.length,1);
 });
+
+test('two independently persisted clients recover shared work across stale reads, competing writes and lost responses',async t=>{
+ const {dir,remote}=await fixture(t);
+ const a=new ManagementStore(path.join(dir,'a'),remote.transport),b=new ManagementStore(path.join(dir,'b'),remote.transport);
+ let av=await a.change(p,0,undefined,define,approve);
+ let bv=await b.read(p,true);
+ assert.equal(bv.token,av.token);assert.equal(bv.journal?.entries.length,1);
+ av=await a.change(p,1,av.token,{kind:'goal',title:'实际目标',expected:'可核对研究',conditions:['原件'],dependsOn:[]},approve);
+ await assert.rejects(b.change(p,1,bv.token,{kind:'decision',title:'过时决定',note:'不能覆盖'},approve),/已变化/);
+ bv=await b.read(p,true);assert.equal(bv.token,av.token);
+ // A second client submits while A still has an old cache. Simulate loss after remote commit.
+ remote.mode='lost-after';
+ bv=await b.change(p,2,bv.token,{kind:'work',title:'真实工作',goalId:av.journal!.entries[1].id,requirements:'查证原件',expected:'报告',completion:'核对',dependsOn:[]},approve);
+ assert.ok(bv.pending);const submitted=bv.pending!.proposal.entries.at(-1)!.id;
+ remote.offline=false;remote.mode='ok';av=await a.read(p,true);assert.equal(av.journal?.entries.at(-1)?.id,submitted);
+ const restarted=new ManagementStore(path.join(dir,'b'),remote.transport);bv=await restarted.read(p,true);
+ assert.equal(bv.token,av.token);assert.equal(bv.pending,undefined);assert.equal(remote.puts.filter(id=>id===submitted).length,1);
+ const before=JSON.stringify(remote.journal);await assert.rejects(a.change(p,2,undefined,{kind:'decision',title:'旧状态',note:'禁止重放'},approve),/已变化/);assert.equal(JSON.stringify(remote.journal),before);
+});
