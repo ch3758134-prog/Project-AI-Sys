@@ -23,6 +23,17 @@ export function recoveryText(s:State|undefined,c:Context):string{
   if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),'记录的项目负责人：'+cut(s.definition.owner,500),'约束：'+cut(s.definition.constraints,6000));
   const relevant=s.works.filter(w=>workInContext(w,c.role,c.manager,c.workId));
   const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
+  // Same-goal context and actual ancestor/descendant relations, not all manager-visible work.
+  const related=new Set<string>();
+  if(focused){
+   const byId=new Map(s.works.map(w=>[w.id,w]));
+   const downstream=new Map<string,string[]>();
+   for(const w of s.works)for(const id of w.dependsOn){const list=downstream.get(id)||[];list.push(w.id);downstream.set(id,list);}
+   const traverse=(next:(id:string)=>string[])=>{const seen=new Set<string>(),pending=[focused.id];while(pending.length){const id=pending.pop()!;if(seen.has(id))continue;seen.add(id);related.add(id);for(const n of next(id))if(!seen.has(n))pending.push(n);}};
+   traverse(id=>byId.get(id)?.dependsOn||[]);traverse(id=>downstream.get(id)||[]);
+   for(const w of s.works)if(w.goalId===focused.goalId)related.add(w.id);
+  }
+  const scoped=c.workId?relevant.filter(w=>related.has(w.id)):relevant;
   const p=currentPriorities(s);
   const activity=observedWorkFocus(s,workValid);
   const orderedBase=[...activity.explicit,...activity.inProgress,...activity.review,...activity.waiting,...activity.toPrepare,...activity.dependency,...activity.paused];
@@ -42,14 +53,16 @@ export function recoveryText(s:State|undefined,c:Context):string{
   const ordered=[...relevant.filter(w=>w.id===c.workId),...orderedBase.filter(w=>relevant.includes(w)&&w.id!==c.workId&&w.state!=='cancelled'&&!workValid(s,w))];
   const briefWork=(w:Work)=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.responsible?'责任：'+w.responsible:'尚未分配',readinessLabel(s,w,workValid),w.progress?'阶段记录：'+cut(w.progress.finding,250):'',w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；');
   if(c.workId){
-   const other=ordered.filter(w=>w.id!==c.workId);
-   if(other.length)lines.push('其他相关工作索引（'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
+   const other=ordered.filter(w=>w.id!==c.workId&&related.has(w.id)&&!focused?.dependsOn.includes(w.id));
+   if(other.length)lines.push('其他相关工作索引（同目标或实际依赖，'+other.length+' 项，按需读完整合同）：',...other.slice(0,20).map(briefWork));
+   if(focused&&ordered.some(w=>w.id!==c.workId&&!related.has(w.id)))lines.push('未展开其他目标下无直接或传递依赖关系的工作；全项目原件仍可查阅。');
+   if(other.length>20)lines.push('其余相关工作请读实际管理记录。');
   }else lines.push((historical?'历史责任工作（':'当前责任工作（')+ordered.length+' 项）：',...ordered.slice(0,20).map(w=>compact?briefWork(w):workText(s,w)));
   if(compact)lines.push('这是项目接续索引。开始具体工作前从管理入口核对其完整要求、授权、依赖和完成条件；不要求先登记即时研究，不由摘要推定授权。');
-  if(ordered.length>20)lines.push('其余工作请读实际管理记录。');
-  const invalidated=relevant.filter(w=>w.state==='accepted'&&!workValid(s,w));
+  if(!c.workId&&ordered.length>20)lines.push('其余工作请读实际管理记录。');
+  const invalidated=scoped.filter(w=>w.state==='accepted'&&!workValid(s,w));
   if(invalidated.length)lines.push('原接受已失效、需要复核（不自动重开或扩大授权）：',...invalidated.slice(0,20).map(w=>w.id+' · '+w.title+'；'+acceptanceIssues(s,w).map(x=>x.title+'：'+x.reason).join('；')));
-  const done=relevant.filter(w=>w.submission&&workValid(s,w)&&(!focused||w.id===focused.id||focused.dependsOn.includes(w.id))).slice(-10);
+  const done=scoped.filter(w=>w.submission&&workValid(s,w)&&(!focused||w.id===focused.id||focused.dependsOn.includes(w.id))).slice(-10);
   if(done.length)lines.push('在所观察记录中有效接受的工作：',...done.map(w=>w.id+' · '+w.title+' · '+w.submission!.version+' · '+w.submission!.reference));
   const resolved=s.decisions.filter(d=>d.state!=='pending').slice(-10);if(resolved.length)lines.push('近期已处理决定（仍需回读最新约束）：',...resolved.map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)));
   const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push('未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)));

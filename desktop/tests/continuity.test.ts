@@ -204,3 +204,15 @@ test('retained formal snapshot never presents its work selection or dependency a
  for(const observation of ['failed','unobserved','missing'] as const){const packet=recoveryText(s,{...ctx,observation});assert.match(packet,/管理记录历史快照/);assert.match(packet,/历史指定工作/);assert.match(packet,/不据此继续实施、提交、写入或接受/);assert.doesNotMatch(packet,/本次指定工作（完整要求/);assert.match(recoveryText(s,{...ctx,workId:undefined,observation}),/历史责任工作/);}
  const available=recoveryText(s,{...ctx,observation:'available'});assert.match(available,/本次指定工作/);assert.doesNotMatch(available,/管理记录历史快照/);
 });
+
+
+test('focused manager packet excludes unrelated work but retains transitive dependencies and same-goal work without broadening role access',()=>{
+ const s=replay(setup(true)),base=s.works[0];
+ s.works=[{...base,id:'root',title:'传递前置',goalId:'up',dependsOn:[]},{...base,id:'direct',title:'直接前置唯一标题',goalId:'up',dependsOn:['root']},{...base,id:'selected',title:'指定研究',dependsOn:['direct']},{...base,id:'down',title:'跨目标下游',goalId:'down-goal',dependsOn:['selected']},{...base,id:'peer',title:'同目标工作',dependsOn:[]},{...base,id:'unrelated',title:'无关领域工作唯一标题',goalId:'other',dependsOn:[]},{...base,id:'restricted',title:'他人下游保密标题',responsible:'APP',dependsOn:['selected']}];
+ const ctx={project:'项目',entry:'真实入口',observation:'available' as const,role:'FW',manager:true,workId:'selected'};
+ const focused=recoveryText(s,ctx);
+ for(const title of ['传递前置','直接前置唯一标题','指定研究','跨目标下游','同目标工作','他人下游保密标题'])assert.ok(focused.includes(title),title);
+ assert.equal(focused.split('直接前置唯一标题').length-1,1);assert.doesNotMatch(focused,/无关领域工作唯一标题/);assert.match(focused,/未展开其他目标/);
+ assert.doesNotMatch(recoveryText(s,{...ctx,manager:false}),/他人下游保密标题/);
+ assert.match(recoveryText(s,{...ctx,workId:undefined}),/无关领域工作唯一标题/);
+});
