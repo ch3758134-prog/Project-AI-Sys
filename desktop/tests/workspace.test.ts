@@ -167,3 +167,16 @@ test('research note accumulates distinct excerpts without creating a work, and p
  await assert.rejects(store.put('a',{...note,references:[{...a,route:'item:'+note.id}]}));
  await assert.rejects(store.put('b',{...newItem('knowledge'),title:'跨项目引用',references:[a]}));
 });
+
+test('a real structured remote snapshot imports view, original index and structure together; local notes survive',async t=>{
+ const {store}=await fixture(t),repo='owner/repo',ref='main',sha='a'.repeat(40),at='2026-12-16T05:00:00Z';
+ const view={schema:'project-ai-sys/project-view/1' as const,project:'自身项目',repo,managementRef:ref,asOf:at,goal:'真实研发',summary:'实际认识',basis:[{ref,sha}],sources:[{id:'doc',title:'实际原件',url:'https://github.com/'+repo+'/blob/'+sha+'/project/INDEX.md'}],topics:[{id:'research',title:'研究',related:[],goal:'研究',understanding:'已获得认识',state:'进行中',gap:'尚需验证',evidence:['doc']}],actions:[],changes:[],outputs:[{id:'draft',title:'真实成果',description:'原件',sources:['doc']}]};
+ const snapshot:RemoteSnapshot={at,managementSha:sha,index:'# 原索引',status:'当前状态',issues:[],engines:[],receipts:[],errors:[],projectView:view,structure:{schema:'project-ai-sys/structure/1',repo,managementRef:ref,nodes:[{id:'research',title:'研究',issues:[],documents:['project/INDEX.md']}]}};
+ await store.put('a',{...newItem('knowledge'),title:'本机笔记'});
+ const imported=await store.importSnapshot('a',repo,snapshot,'project/INDEX.md',ref);
+ assert.equal(imported.projectView?.value.summary,'实际认识');assert.equal(imported.structure?.value.nodes[0].id,'research');assert.ok(imported.items.some(i=>i.title==='本机笔记'));assert.ok(imported.items.some(i=>i.sourceKey===repo+':index'));
+ const reopened=await store.load('a');assert.equal(reopened.projectView?.value.outputs?.[0].title,'真实成果');
+ const old=JSON.stringify(reopened);await assert.rejects(store.importSnapshot('a',repo,{...snapshot,projectView:{...view,repo:'other/repo'}},'project/INDEX.md',ref));assert.equal(JSON.stringify(await store.load('a')),old);
+ await store.installView('a',{name:'自身项目',repo,managementRef:ref},{...view,summary:'保留本地认识'},'local');
+ assert.equal((await store.importSnapshot('a',repo,snapshot,'project/INDEX.md',ref)).projectView?.value.summary,'保留本地认识');
+});

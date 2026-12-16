@@ -164,7 +164,7 @@ async function init() {
             const cached = project.repo ? await store.cached(pid) : null;
             if(cached){
                 existing=await workspaces.importSnapshot(pid,project.repo,cached,project.index,project.managementRef);
-                if(cached.projectView)existing=await workspaces.installView(pid,project,cached.projectView,'remote');
+
             }
         } catch(e) { existing={...existing,restoreIssue:'缓存恢复失败，保留本地记录：'+String(e)}; }
         if (existing.projectView) return existing;
@@ -260,8 +260,7 @@ async function init() {
         return await localCommittedTree(p,actual,sha)??await assetTree(actual,sha);
     },false);
     register('copyText', async text => { if (typeof text !== 'string' || text.length > 1000000) throw new Error('复制内容超出限制'); clipboard.writeText(text); });
-    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); const result = await workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
-        return snapshot.projectView ? workspaces.installView(pid, p, snapshot.projectView, 'remote') : result;
+    register('importWorkspace', async pid => { const p = store.project(pid); const snapshot = await store.cached(pid); if (!p.repo || !snapshot) throw new Error('没有可导入的远端快照'); return workspaces.importSnapshot(pid, p.repo, snapshot, p.index, p.managementRef);
     });
     register('editOutputs',async(pid,expected,command)=>{
         const p=store.project(pid),w=await workspaces.load(pid),stored=w.projectView;

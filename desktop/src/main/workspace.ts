@@ -224,6 +224,12 @@ export class Workspaces {
     async importSnapshot(id: string, repo: string, s: RemoteSnapshot, indexPath = 'docs/INDEX.md', managementRef?:string): Promise<Workspace> {
         const w = await this.load(id);
         if(!Number.isFinite(Date.parse(s.at))||!(/^[a-f0-9]{40}$/.test(s.managementSha)))throw new Error('远端观测时间或版本无效');
+        if(s.projectView&&managementRef){
+            const value=parseProjectView(s.projectView,{name:'',repo,managementRef});
+            if(value.sources.some(x=>x.itemId))throw Error('远程认识不得引用本机资料 ID');
+            const old=w.projectView;
+            if(!old||old.origin!=='local'&&Date.parse(old.value.asOf)<=Date.parse(value.asOf))w.projectView={value,origin:'remote'};
+        }
         if(s.plan&&managementRef)w.plan=observePlan(w.plan,s.plan,repo,managementRef,s.managementSha,s.at);
         if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,managementRef||s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
         const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {

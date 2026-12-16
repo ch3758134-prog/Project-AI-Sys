@@ -152,12 +152,15 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         } catch { /* 不接受越界的文档路径。 */ }
     }
     const documents: NonNullable<RemoteSnapshot['documents']> = [];
-    const targets = [...links.entries()].slice(0, 16);
+    // Structured projects already carry stable original-file references. Do not duplicate
+    // every indexed document body on each sync; legacy projects retain eager import.
+    const structured=!!(structure&&projectView&&structure.nodes.length&&projectView.topics.length);
+    const targets = structured?[]:[...links.entries()].slice(0, 16);
     for (let i = 0; i < targets.length; i += 4) {
         const batch = await Promise.all(targets.slice(i, i + 4).map(async ([file, title]) => ({ path: file, title, text: await doc(managementSha, file) })));
         documents.push(...batch.filter(x => x.text));
     }
-    if (links.size > targets.length) errors.push('本次最多导入 16 份索引文档，其余保留原始索引入口');
+    // A deliberate import limit is not a network or project failure.
     const engines: RemoteSnapshot['engines'] = [];
     for (const m of p.remoteEngines) {
         try {
