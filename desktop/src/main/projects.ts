@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
+import {formalEntryChoices} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
 import { GitHubRead } from './github-read.ts';
 import { credential } from './management-store.ts';
@@ -42,6 +43,14 @@ export class Projects {
     private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
+    async setIndex(pid:string,index:string,expected:string):Promise<Project[]>{
+        const p=this.project(pid);if(!p.repo||p.index!==expected)throw Error('项目来源登记已经变化，请重新核对');validateRelative(index);
+        if(this.records.some(x=>x.id!==pid&&x.repo.toLowerCase()===p.repo.toLowerCase()&&x.managementRef===p.managementRef&&path.posix.dirname(x.index)===path.posix.dirname(index)))throw Error('该入口已有其他项目登记，请勿重复关联');
+        // Retain the original snapshot and its source identity until a new sync succeeds.
+        const previous=await this.pendingSync.get(pid)?.catch(()=>undefined);void previous;
+        const old=await this.cached(pid);if(old&&!old.indexPath){const file=path.join(this.directory,pid+'.snapshot.json'),tmp=file+'.'+randomUUID();try{await fs.writeFile(tmp,JSON.stringify({...old,indexPath:p.index},null,2),{flag:'wx'});await fs.rename(tmp,file);}finally{await fs.rm(tmp,{force:true});}}
+        await this.save(this.records.map(x=>x.id===pid?{...x,index}:x));return this.list();
+    }
     async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
         const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
         await this.save(this.records.map(x=>x.id===pid?{...x,repositories:checked}:x));return this.list();
@@ -70,7 +79,8 @@ export class Projects {
     }
     async remove(pid: string, eid: string): Promise<Project[]> { const p=this.project(pid),old=this.engineering(pid,eid); await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,old.repo,old.name),engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
     async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
-        return JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
+        const snapshot=JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
+        return snapshot.indexPath!==undefined&&snapshot.indexPath!==this.project(pid).index?null:snapshot;
     }
     catch (e) {
         if ((e as NodeJS.ErrnoException).code === 'ENOENT')
@@ -162,6 +172,8 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     ]);
     const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
     const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
+    const entryAlternatives=formalEntryChoices(files||[]).filter(file=>path.posix.dirname(file)!==path.posix.dirname(p.index));
+    if(entryAlternatives.length)errors.push('其他目录存在正式管理入口候选：'+entryAlternatives.join('、')+'；核对后修正登记，不自动切换权威。');
     for(const error of [viewResult.error,plan.kind==='failed'?'项目计划：'+plan.reason:undefined,structureResult.error,treeResult.error])if(error)errors.push(error);
     if(filesTruncated)errors.push('GitHub 返回的文件树被截断，索引不完整');
     const issues = (Array.isArray(issuesRaw) ? issuesRaw : []).filter(i => i && !i.pull_request).map(i => ({ number: i.number, title: String(i.title), body: String(i.body ?? ''), state: String(i.state), assignees: Array.isArray(i.assignees)?i.assignees.flatMap((a:any)=>typeof a?.login==='string'?[a.login]:[]):[] }));
@@ -232,7 +244,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
+    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */

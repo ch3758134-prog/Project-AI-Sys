@@ -22,7 +22,8 @@ class Remote{
  transport:ManagementTransport={credential:async()=>this.login?'test-token':undefined,request:async(endpoint,_,body)=>{
   if(this.offline)throw Error('offline');
   if(endpoint==='/user')return Response.json({login:this.login});
-  if(endpoint.includes('/commits/'))return Response.json({});
+  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:[],truncated:false});
   if(body!==undefined){
    const b=body as {sha?:string;content:string};const proposal=JSON.parse(Buffer.from(b.content,'base64').toString()) as Journal;this.puts.push(proposal.entries.at(-1)!.id);
    if(this.mode==='denied')return new Response('',{status:403});
@@ -72,4 +73,17 @@ test('two independently persisted clients recover shared work across stale reads
  const restarted=new ManagementStore(path.join(dir,'b'),remote.transport);bv=await restarted.read(p,true);
  assert.equal(bv.token,av.token);assert.equal(bv.pending,undefined);assert.equal(remote.puts.filter(id=>id===submitted).length,1);
  const before=JSON.stringify(remote.journal);await assert.rejects(a.change(p,2,undefined,{kind:'decision',title:'旧状态',note:'禁止重放'},approve),/已变化/);assert.equal(JSON.stringify(remote.journal),before);
+});
+
+test('a missing registered location cannot establish duplicate formal authority elsewhere',async t=>{
+ const {dir}=await fixture(t);let writes=0;
+ const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,_,body)=>{
+  if(body!==undefined){writes++;throw Error('unexpected write');}
+  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
+  return new Response('',{status:404});
+ }};
+ const store=new ManagementStore(dir,transport);
+ const view=await store.read(p,true);assert.equal(view.state,'failed');assert.match(view.error||'',/project\/PROJECT_MANAGEMENT.json/);
+ await assert.rejects(store.change(p,0,undefined,define,approve),/禁止重复建立/);assert.equal(writes,0);
 });

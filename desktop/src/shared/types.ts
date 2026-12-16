@@ -76,6 +76,8 @@ export type RemoteSnapshot = {
     repositories?:{repo:string;name:string;branch:string;sha:string;error?:string}[];
     at: string;
     managementSha: string;
+    indexPath?: string;
+    entryAlternatives?: string[];
     status: string;
     statusPath?: string;
     structure?: ProjectStructure;
@@ -166,6 +168,7 @@ export interface Bridge {
     remoteBranches(repo:string):Promise<{branches:string[];preferredBranch:string;truncated:boolean}>;
     remoteFiles(repo:string,branch:string):Promise<{sha:string;files:{path:string;size:number}[];truncated:boolean}>;
     addProject(name: string, repo: string, managementRef: string, index: string): Promise<Project[]>;
+    repairProjectIndex(pid:string,index:string):Promise<{projects:Project[];workspace:Workspace;management:ManagementView;snapshot:RemoteSnapshot}|null>;
     chooseEngineering(pid:string,eid?:string):Promise<EngineeringSelection|null>;
     chooseEngineeringEntry(pid:string,token:string):Promise<string|null>;
     saveEngineering(pid:string,token:string,name:string,branch:string,entry:string):Promise<{projects:Project[];engineeringId:string}>;

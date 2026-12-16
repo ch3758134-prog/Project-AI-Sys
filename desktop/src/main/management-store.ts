@@ -37,15 +37,26 @@ export class ManagementStore{
  private async cache(p:Project):Promise<ManagementView>{try{const v=JSON.parse(await fs.readFile(this.file(p),'utf8')) as ManagementView;if(!v||!['available','missing','failed'].includes(v.state)||v.state==='available'&&!v.journal||v.state==='missing'&&v.journal)throw Error('管理缓存格式无效，保留原文件');if(v.journal){v.journal=parseJournal(v.journal);this.identity(p,v.journal);if(typeof v.token!=='string'||!v.token)throw Error('管理缓存版本缺失');}if(v.pending){const n=v.pending;n.proposal=parseJournal(n.proposal);this.identity(p,n.proposal);if(!p.repo||n.baseToken!==v.token||n.proposal.entries.length!==(v.journal?.entries.length||0)+1||v.journal&&!sameHistory(v.journal,n.proposal))throw Error('待核对的共享操作无效，保留原文件');}return v;}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return {state:'missing'};throw e;}}
  private identity(p:Project,j:Journal){if(p.repo?j.source?.repo!==p.repo||j.source?.ref!==p.managementRef:!!j.source||j.projectId!==p.id)throw Error('管理记录与登记项目不符');}
  private async save(p:Project,v:ManagementView){await fs.mkdir(this.root,{recursive:true});const f=this.file(p),t=f+'.'+randomUUID()+'.tmp';try{await fs.writeFile(t,JSON.stringify(v,null,2),{flag:'wx'});await fs.rename(t,f);}finally{await fs.rm(t,{force:true});}return v;}
- private async remote(p:Project,token?:string):Promise<ManagementView>{
+ private async remote(p:Project,token?:string,checkAlternatives=true):Promise<ManagementView>{
   const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await this.transport.request(endpoint+'?ref='+encodeURIComponent(p.managementRef),token);
-  if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');return {state:'missing',observedAt:new Date().toISOString()};}
+  if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(p.managementRef),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限');
+   if(checkAlternatives){const observed=await branch.json() as {commit?:{tree?:{sha?:string}}};const treeSha=observed.commit?.tree?.sha;if(!treeSha||!sha.test(treeSha))throw Error('无法核对仓库实际管理入口');const result=await this.transport.request('/repos/'+p.repo+'/git/trees/'+treeSha+'?recursive=1',token);if(!result.ok)throw Error('无法核对仓库实际管理入口：'+githubStatus(result.status));const tree=await result.json() as {tree?:{path:string;type:string;mode?:string}[];truncated?:boolean};if(!Array.isArray(tree.tree)||tree.truncated)throw Error('仓库目录未完整核对，不能确认无管理记录');const other=tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(f.path));if(other.length)throw Error('登记位置无管理记录，但仓库存在实际管理文件：'+other.map(f=>f.path).join('、')+'。请核对并修正项目知识入口，禁止重复建立管理记录。');}
+   return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error(githubStatus(r.status));
   const v=await r.json() as {type?:string;sha:string;content:string;encoding:string;size:number};
   if(v.type!=='file'||v.encoding!=='base64'||!sha.test(v.sha)||typeof v.content!=='string'||v.size>limit)throw Error('管理记录格式或大小无效');
   const bytes=Buffer.from(v.content,'base64');if(bytes.length>limit)throw Error('管理记录超过安全上限');
   const journal=parseJournal(JSON.parse(bytes.toString('utf8')));this.identity(p,journal);
   return {state:'available',journal,token:v.sha,observedAt:new Date().toISOString()};
+ }
+ /** Verify a local registration correction without creating or moving any remote record. */
+ async verifyEntryChange(p:Project,index:string):Promise<ManagementView>{
+  const old=await this.cache(p);if(old.pending||old.conflict)throw Error('存在待核对操作或冲突，先保留原登记并解决');
+  const auth=await this.transport.credential(),next={...p,index};
+  if(target(p)!==target(next)){const current=await this.remote(p,auth,false);if(current.journal)throw Error('原位置仍有正式管理记录，不允许切换至另一权威');}
+  const candidate=await this.remote(next,auth,false);if(!candidate.journal)throw Error('候选入口没有可核对的正式管理记录');
+  if(old.journal&&(!sameHistory(old.journal,candidate.journal)))throw Error('候选正式历史与本机既有历史不一致，保留原登记');
+  return candidate;
  }
  /** Save the proposal before PUT; refresh never performs a network mutation. */
  private async reconcile(p:Project,old:ManagementView,next:ManagementView):Promise<ManagementView>{

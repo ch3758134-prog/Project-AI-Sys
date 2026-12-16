@@ -86,3 +86,16 @@ export async function refreshProjectSources(api:Pick<Bridge,'managementRead'|'sn
  catch(e){failed=true;notices=[String(e)];}
  return {management,managementError,workspace,sources:{at:new Date().toISOString(),failed,snapshot,notices}};
 }
+
+/** Only observed same-directory formal management candidates, never a guessed authority. */
+export function formalEntryChoices(files:readonly {path:string}[]):string[]{
+ const paths=new Set(files.map(f=>f.path));
+ const result:string[]=[];
+ for(const file of paths){
+  if(!/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(file))continue;
+  const dir=file.slice(0,-'PROJECT_MANAGEMENT.json'.length);
+  const entry=['INDEX.md','README.md','RESEARCH.md','AGENTS.md'].map(name=>dir+name).find(name=>paths.has(name));
+  if(entry)result.push(entry);
+ }
+ return result.sort();
+}

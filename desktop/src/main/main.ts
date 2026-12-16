@@ -312,6 +312,21 @@ async function init() {
         const p=store.project(pid);if(typeof repo!=='string'||!projectRepositories(p).includes(repo.toLowerCase()))throw Error('仓库未关联到当前项目');
         return head(repo.toLowerCase(),branch);
     },false);
+    register('repairProjectIndex',async(pid,index)=>{
+        const p=store.project(pid);if(!p.repo)throw Error('本地项目无共享入口');validateRelative(index);
+        const observed=await remoteFiles(p.repo,p.managementRef);
+        if(observed.truncated||!observed.files.some(f=>f.path===index))throw Error('尚未完整核对候选入口');
+        await document(p.repo,observed.sha,index);
+        const candidate=await management.verifyEntryChange(p,index);
+        const result=await dialog.showMessageBox(win!,{type:'question',message:'修正现有项目的知识入口？',detail:p.repo+' / '+p.managementRef+'\n原入口：'+(p.index||'仓库根目录')+'\n新入口：'+index+'\n已核对正式记录 '+candidate.journal!.entries.length+' 条。保留项目 ID、关联、历史资料，不修改远端。',buttons:['取消','修正并同步'],defaultId:0,cancelId:0});
+        if(result.response!==1)return null;
+        if(await head(p.repo,p.managementRef)!==observed.sha)throw Error('确认期间远端版本变化，请重新核对');
+        await management.verifyEntryChange(p,index);
+        const projects=await store.setIndex(pid,index,p.index),next=store.project(pid);
+        const snapshot=await store.sync(pid);
+        const workspace=await workspaces.importSnapshot(pid,next.repo,snapshot,next.index,next.managementRef);
+        return {projects,workspace,snapshot,management:await withRelations(next,await management.read(next,true))};
+    });
     register('setRemoteSources',async(pid,engines,receipts)=>store.setRemoteSources(pid,engines,receipts));
     register('addProject', async (name, repo, ref, index) => store.add(name, repo, ref, index));
     const engineeringDrafts=new Map<string,{token:string;root:string;eid?:string}>();
