@@ -238,3 +238,15 @@ test('local non-code research reuses an actual original through indexed excerpt,
  assert.match(feedback,/研究依据和判断应分开/);assert.ok(feedback.includes(version));assert.match(feedback,/独立研究/);assert.ok(!feedback.includes(file));
  assert.equal(await fs.readFile(file,'utf8'),text);
 });
+
+ test('remote text revisions survive new observations and an older snapshot cannot replace a newer original',async t=>{
+ const {store,dir}=await fixture(t),repo='owner/repo',base:RemoteSnapshot={at:'2026-12-16T00:00:00.000Z',managementSha:'a'.repeat(40),index:'旧原文',status:'',issues:[],engines:[],receipts:[],errors:[]};
+ const first=(await store.importSnapshot('a',repo,base)).items[0];
+ const repeated=(await store.importSnapshot('a',repo,{...base,at:'2026-12-16T00:01:00.000Z'})).items[0];
+ assert.equal(repeated.updated,first.updated);assert.equal(repeated.observedAt,'2026-12-16T00:01:00.000Z');
+ const stale=(await store.importSnapshot('a',repo,{...base,at:'2026-12-16T00:00:30.000Z',index:'过时内容'})).items[0];assert.equal(stale.body,'旧原文');
+ const latest=(await store.importSnapshot('a',repo,{...base,at:'2026-12-16T00:02:00.000Z',managementSha:'b'.repeat(40),index:'新原文'})).items[0];
+ assert.equal(latest.id,first.id);assert.notEqual(latest.updated,first.updated);assert.equal(latest.body,'新原文');
+ const reopened=new Workspaces(dir),old=await reopened.readRecordRevision('a',first.id,first.updated);assert.equal(old.body,'旧原文');assert.equal(old.source,first.source);
+ const sameTime=(await reopened.importSnapshot('a',repo,{...base,at:'2026-12-16T00:02:00.000Z',index:'另一观测'})).items[0];assert.notEqual(sameTime.updated,latest.updated);assert.equal((await reopened.readRecordRevision('a',latest.id,latest.updated)).body,'新原文');
+ });

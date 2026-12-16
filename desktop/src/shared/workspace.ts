@@ -22,14 +22,14 @@ export type ItemEvent = { at: string; status: string; note: string };
 export type Item = {
     id: string; kind: Kind; title: string; body: string; status: string;
     areaId: string; milestoneId: string; links: string[];
-    version: string; next: string; updated: string; source?: string; sourceKey?: string; attachment?: string;
+    version: string; next: string; updated: string; observedAt?:string; source?: string; sourceKey?: string; attachment?: string;
     topicId?: string; suggestionId?: string; assignee?: string; priority?: '普通'|'重点'; due?: string;
     criteria?: string; review?: string; remoteState?: 'open'|'closed'; history?: ItemEvent[];
     references?: ResearchReference[];
     publicationRequested?: boolean; sharedIssue?: {number:number;url:string;title:string;body:string;state:'open'|'closed';observedAt:string};
 };
 export type Workspace = { schema: 1; projectId: string; description: string; archived: boolean; items: Item[]; workLinks?: WorkLink[]; pendingWorkLinks?: WorkLink[]; projectView?: StoredProjectView; structure?: StoredStructure; structureIssue?: string; plan?: PlanCache; localPlan?: LocalPlan; restoreIssue?: string };
-export type ItemInput = Omit<Item, 'id' | 'updated' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history' | 'sharedIssue'> & { id?: string };
+export type ItemInput = Omit<Item, 'id' | 'updated' | 'observedAt' | 'source' | 'sourceKey' | 'attachment' | 'remoteState' | 'history' | 'sharedIssue'> & { id?: string };
 export function emptyWorkspace(projectId: string): Workspace {
     return { schema: 1, projectId, description: '', archived: false, items: [] };
 }

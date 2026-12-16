@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {recordEntries} from '../src/shared/search-records.ts';
+import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
+import {researchReferences} from '../src/shared/knowledge-search.ts';
 import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
@@ -32,3 +35,10 @@ test('actual research output is reusable with fixed citations and blank result s
  const feedback=researchFeedbackText('实际项目',{...draft,updated:'2026-12-16T00:00:00.000Z',version:'',references:[r,local]},['w'],{knowledge:'真实索引'},x=>x===r?undefined:x.route===r.route?'https://github.com/a/b/blob/'+a+'/report.md':undefined);
  assert.match(feedback,/实际返回结论/);assert.match(feedback,/关联正式工作：w/);assert.ok(feedback.includes(a));assert.match(feedback,/本机原件或未定位/);assert.doesNotMatch(feedback,/不重复传输的私有摘录/);assert.match(feedback,/不等于原件、正式决定或验收/);
 });
+
+ test('searching actual stored knowledge produces exact references, not just search metadata',()=>{
+ const w=emptyWorkspace('p'),a='a'.repeat(40),updated='2026-12-16T00:00:00.000Z';
+ w.items=[{...newItem('knowledge'),id:'local',title:'本地笔记',body:'首行\n实际判断',updated},{...newItem('knowledge'),id:'remote',title:'远端原文',body:'实际依据',updated,sourceKey:'owner/repo:index',source:'https://github.com/owner/repo/blob/'+a+'/docs/INDEX.md',version:a},{...newItem('knowledge'),id:'attachment',title:'附件索引',body:'实际描述',updated,attachment:'C:/private/file.pdf'}];
+ const hits=findEntries(recordEntries(w,undefined,'owner/repo'),'实际').hits,refs=researchReferences(hits);
+ assert.equal(refs.length,2);assert.ok(refs.some(r=>r.route==='item:local'&&r.revision===updated&&r.location==='正文 : 2'));assert.ok(refs.some(r=>r.route==='source:file:'+a+':docs%2FINDEX.md'&&r.revision===a));assert.ok(!refs.some(r=>r.route==='item:attachment'));
+ });

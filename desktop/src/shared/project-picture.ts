@@ -62,7 +62,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   const fixed=parseFixedAssetRoute(link.route,p.repo);
   const action=view?.value.actions.find(a=>'suggestion:'+a.id===link.route);
   const engine=/^engine-file:([^:]+):(.+)$/.exec(link.route),registered=engine&&p.engines.find(e=>e.id===engine[1]);
-  if(item)linkedObjects.push({...base,title:item.title,url:item.attachment?undefined:item.source,local:!!item.attachment||!item.source});
+  if(item){const historical=!!link.revision&&link.revision!==item.updated&&link.revision!==item.version;linkedObjects.push({...base,title:item.title,url:item.attachment||historical?undefined:item.source,local:!!item.attachment||!item.source||historical});}
   else if(domain)linkedObjects.push({...base,title:domain.title,local:!!domain.area&&!domain.topic});
   else if(source)linkedObjects.push({...base,title:source.title,url:source.url,local:!!source.itemId});
   else if(fixed&&projectRepositories(p).includes(fixed.repo))linkedObjects.push({...base,title:fixed.path,url:fixedAssetUrl(fixed),revision:link.revision||fixed.sha,local:false});

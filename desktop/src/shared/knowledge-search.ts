@@ -13,7 +13,8 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
   const field=candidates.find(f=>f.text?.toLocaleLowerCase().includes(q));
   if(!field?.text)continue;
   const at=field.text.toLocaleLowerCase().indexOf(q),start=Math.max(0,at-85),end=Math.min(field.text.length,at+q.length+140);
-  hits.push({...rest,match:field.label,evidence:field.evidence,reference:field.label==='引用原文'&&field.evidence?{...field.evidence,quote:field.text.slice(start,end)}:undefined,snippet:(start?'…':'')+field.text.slice(start,end)+(end<field.text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
+  const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(field.text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
+  hits.push({...rest,match:field.label,evidence,reference:(field.label==='引用原文'||field.label==='正文')&&evidence?{...evidence,quote:field.text.slice(start,end).slice(0,4000)}:undefined,snippet:(start?'…':'')+field.text.slice(start,end)+(end<field.text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
  }
  hits.sort((a,b)=>a.score-b.score||a.title.localeCompare(b.title,'zh-CN')||a.route.localeCompare(b.route));
  return {hits:hits.slice(0,limit),total:hits.length};

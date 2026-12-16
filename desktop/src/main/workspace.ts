@@ -232,10 +232,16 @@ export class Workspaces {
         }
         if(s.plan&&managementRef)w.plan=observePlan(w.plan,s.plan,repo,managementRef,s.managementSha,s.at);
         if(s.structure){try{w.structure=mergeStructure(w.structure,{value:parseStructure(s.structure,repo,managementRef||s.structure.managementRef),sha:s.managementSha,observedAt:s.at});w.structureIssue=undefined;}catch(e){w.structureIssue=String(e);}}
-        const upsert = (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
+        const upsert = async (key: string, input: ItemInput, url: string, remoteState?: 'open'|'closed') => {
             const old = w.items.find(x => x.sourceKey === key);
-            if(old&&!newerObservation(old.updated,s.at))return;
-            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated: s.at, source: url, sourceKey: key, remoteState, areaId:old?.areaId||input.areaId, milestoneId:old?.milestoneId||input.milestoneId, links:old?.links||input.links, topicId: old?.topicId, history: old?.history };
+            if(old&&!newerObservation(old.observedAt||old.updated,s.at))return;
+            const observedAt=new Date(s.at).toISOString();
+            // A repeated observation is not a new text revision. Preserve exact evidence when the source changes.
+            const unchanged=old&&old.title===input.title&&old.body===input.body&&old.version===input.version&&old.source===url&&old.status===input.status&&old.assignee===input.assignee&&old.remoteState===remoteState;
+            if(unchanged){old.observedAt=observedAt;return;}
+            const updated=new Date(Math.max(Date.parse(observedAt),old&&Number.isFinite(Date.parse(old.updated))?Date.parse(old.updated)+1:0)).toISOString();
+            if(old&&!old.attachment&&isRecordRevision(old.updated))await this.records.capture(id,old);
+            const row: Item = { ...input, id: old?.id ?? randomUUID(), updated, observedAt, source: url, sourceKey: key, remoteState, areaId:old?.areaId||input.areaId, milestoneId:old?.milestoneId||input.milestoneId, links:old?.links||input.links, topicId: old?.topicId, history: old?.history };
             if (old) w.items = w.items.map(x => x.id === old.id ? row : x); else w.items.push(row);
         };
         const matchIndex=new Map<string,number[]>();
@@ -252,18 +258,18 @@ export class Workspaces {
                 continue;
             }
             const observation=observeIssue(issue);
-            upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录', assignee:observation.responsibility }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
+            await upsert(repo + ':issue:' + issue.number, { ...newItem('work'), title: issue.title, body: issue.body, status: '远端记录', assignee:observation.responsibility }, 'https://github.com/' + repo + '/issues/' + issue.number, issue.state === 'closed' ? 'closed' : 'open');
         }
-        if (s.status) upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + (s.statusPath || 'docs/STATUS.md'));
-        if (s.index) upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
+        if (s.status) await upsert(repo + ':status', { ...newItem('knowledge'), status: '已记录', title: '项目状态原文', body: s.status, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + (s.statusPath || 'docs/STATUS.md'));
+        if (s.index) await upsert(repo + ':index', { ...newItem('knowledge'), status: '已记录', title: '项目知识索引', body: s.index, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + indexPath);
         for (const engine of s.engines) if (engine.sha && engine.readme)
-            upsert(repo + ':readme:' + engine.branch, { ...newItem('knowledge'), status: '已记录', title: engine.name + ' · 工程说明', body: engine.readme, version: engine.sha }, 'https://github.com/' + repo + '/blob/' + engine.sha + '/README.md');
+            await upsert(repo + ':readme:' + engine.branch, { ...newItem('knowledge'), status: '已记录', title: engine.name + ' · 工程说明', body: engine.readme, version: engine.sha }, 'https://github.com/' + repo + '/blob/' + engine.sha + '/README.md');
         for (const d of s.documents ?? []) {
-            upsert(repo + ':document:' + d.path, { ...newItem('knowledge'), status: '已记录', title: d.title, body: d.text, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + d.path);
+            await upsert(repo + ':document:' + d.path, { ...newItem('knowledge'), status: '已记录', title: d.title, body: d.text, version: s.managementSha }, 'https://github.com/' + repo + '/blob/' + s.managementSha + '/' + d.path);
         }
         // 不从专业文档的标题或版本表猜测通用项目目标和阶段。
         for (const e of s.engines) if (e.sha) {
-            upsert(repo + ':area:' + e.branch, { ...newItem('area'), title: e.name, body: e.readme || e.entry, status: '已登记', version: e.sha }, 'https://github.com/' + repo + '/tree/' + e.sha);
+            await upsert(repo + ':area:' + e.branch, { ...newItem('area'), title: e.name, body: e.readme || e.entry, status: '已登记', version: e.sha }, 'https://github.com/' + repo + '/tree/' + e.sha);
         }
         return this.save(w);
     }
