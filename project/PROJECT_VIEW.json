@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T09:07:00Z",
+  "asOf": "2026-12-16T09:15:39Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；系统自我管理主线。第38–39轮候选，17工作74事件、5领域3产出不变；历史/未核对管理及认识统一接续与桌面使用边界。第36轮366/366完整CI，第37轮365/367失败，新候选待验证；自评22/32，现场待复验。",
+  "summary": "唯一main；系统自我管理主线，第38–42轮候选。17工作74正式事件、5领域3产出保留。历史知识、登记身份、正式成果与接续/桌面统一来源边界；第39轮实际构建、测试、运行和打包检查通过，最终CI待核对；第40/41轮待完整验证。自评22/32（严格21），现场待复验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "d34ca6a2adb75aacca8136072e68159cb9bb0ee8"
+      "sha": "f5c323aa605278ed9c730043cc652f57128c327e"
     }
   ],
   "sources": [
@@ -517,6 +517,36 @@
       "id": "self-r37-ci",
       "title": "第37轮CI",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534"
+    },
+    {
+      "id": "self-r41",
+      "title": "第41轮来源身份与成果消费实际源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/a35f468b430f22efa6466b0bfdf46e1bf0740b7e"
+    },
+    {
+      "id": "self-r42",
+      "title": "第42轮实际接续与综合知识复核",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f5c323aa605278ed9c730043cc652f57128c327e/project/research/system-reassessment.md#48-第42轮实际自身知识消费与更新闭环"
+    },
+    {
+      "id": "self-r39-ci",
+      "title": "第39轮实际 CI（状态按原件核对）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49760821652"
+    },
+    {
+      "id": "self-r40-ci",
+      "title": "第40轮实际 CI（待完整验证）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49761345407"
+    },
+    {
+      "id": "self-r41-ci",
+      "title": "第41轮实际 CI（待完整验证）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49761726971"
+    },
+    {
+      "id": "self-current-status",
+      "title": "当前实际研发及证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f5c323aa605278ed9c730043cc652f57128c327e/project/STATUS.md"
     }
   ],
   "topics": [
@@ -528,9 +558,9 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "从真实自身项目源断链反推认知、登记、共享权威、消费路径与正式授权一致性；第31–34轮实际实施，并纠正13项活跃工作的旧分支边界。 普通知识入口、历史观测与正式目标继续统一消费。",
+      "understanding": "从自身真实项目接续反推认知、登记、共享权威、成果消费及正式授权的共同约束。第31–37轮修正旧入口和13项活跃工作边界；第38–41轮明确历史/未核对资料、登记身份与正式成果状态；第42轮将各领域判断及实际证据更新为当前综合认识。",
       "state": "实际体系共因改进中",
-      "gap": "用户原登记和真实工作体验待复验；未正式接受。",
+      "gap": "原登记、真实工作体验、独立会话与现场验收仍待核对，不以候选自评代替。",
       "evidence": [
         "research",
         "baseline",
@@ -561,7 +591,10 @@
         "self-r32",
         "self-r33",
         "self-r35",
-        "self-r37"
+        "self-r37",
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     },
     {
@@ -572,9 +605,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "入口缺失及其他实际管理资产可辨；现有项目原身份下核对修正、保留本地资料和旧快照来源。整体工作台和接续从同一观察提示冲突。 隔离旧登记在真实源码/包内程序中显示正确入口，取消时保留身份；历史认识与正式目标分离。",
+      "understanding": "保留项目身份、资料与历史快照；同一来源模型用于整体工作台及AI接续。第41轮新增不同入口即使 SHA 一致也不能确认为同一认识，以及正式来源未核对时领域成果逐项标识上次状态；不另立桌面研发主线。",
       "state": "源码已实施，现场待复验",
-      "gap": "用户实际旧登记、读取问题与现场体验尚未核实。",
+      "gap": "新候选待完整CI，真实用户旧登记、读取问题、实际显示与工作体验未复验。",
       "evidence": [
         "desktop-candidate",
         "readme",
@@ -618,7 +651,10 @@
         "self-r32",
         "self-r35-ci",
         "self-r36",
-        "self-r37"
+        "self-r37",
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     },
     {
@@ -629,9 +665,9 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "AI接续明确真实项目成功条件、记录负责人、管理blob和候选入口；历史授权与实际可开展性区分，正式活跃工作边界已按批准唯一main一致修订。",
+      "understanding": "正式工作成功条件、责任、原件和候选入口可按需恢复；13项活跃工作边界已按唯一main纠正。历史成果和未核对管理记录在接续与桌面统一呈现，不冒充现行授权。",
       "state": "自身实际使用；独立协同未验证",
-      "gap": "独立新会话、真实授权共享及未知结果恢复待实测。",
+      "gap": "独立新会话、真实多主体授权共享与未知结果恢复待实测。",
       "evidence": [
         "collaboration",
         "governance",
@@ -653,7 +689,10 @@
         "control-history",
         "self-r33",
         "self-r34-management",
-        "self-r37"
+        "self-r37",
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     },
     {
@@ -664,9 +703,9 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "实际独立研究原件经共同仓库进入后续规范、验证与软件交付，69个标识集合一致，47项按报告复用，三份专项原件blob与主线一致；真实非代码研究/文稿引用交集31，非独立冷启动实证。接续材料24892→7460字符，指定5483。",
-      "state": "观察范围内独立知识复用闭环",
-      "gap": "真实总成本、广泛独立新会话和专业质量仍需继续对照。",
+      "understanding": "保留原独立专业研究的69标识、47项复用与3份专项原件一致证据；本轮实际回读74事件及综合投影，发现旧领域判断未同步，逐项纠正并固定依据。认识自身版本变化和其他文件实际变化须区分。",
+      "state": "已有独立复用证据；自身继续收敛",
+      "gap": "更广泛独立接续、实际总成本和专业成果质量对照未完成。",
       "evidence": [
         "entry",
         "research-skill",
@@ -694,7 +733,10 @@
         "self-r28",
         "self-r28-ci",
         "self-r36",
-        "self-r37"
+        "self-r37",
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     },
     {
@@ -705,9 +747,9 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第31–33轮完整CI 358/360/362；第35轮364/364、两类审计0，源码及包内程序证实自身5领域3产出74事件和隔离旧登记发现入口/取消保留身份。第36/37轮完整验证尚未核对。",
-      "state": "隔离真实资产回归通过，用户现场未复验",
-      "gap": "既有登记、实际数据/显示、真实共享、整体工作链和负责人接受。",
+      "understanding": "第36轮366/366完整CI通过，第37轮365/367失败；第39轮真实构建、全量测试、源码运行、审计、打包及制品检查通过，核对时仍上传制品，尚未回读最终计数。第40/41轮尚待完整验证，不能继承旧候选结果。",
+      "state": "隔离真实资产回归通过；现场未复验",
+      "gap": "真实用户原登记、数据与显示、真实共享、完整工作链、负责人接受仍未核对。",
       "evidence": [
         "verify",
         "management",
@@ -756,7 +798,13 @@
         "self-r33-ci",
         "self-r35-ci",
         "self-r36-ci",
-        "self-r37-ci"
+        "self-r37-ci",
+        "self-r41",
+        "self-r42",
+        "self-current-status",
+        "self-r39-ci",
+        "self-r40-ci",
+        "self-r41-ci"
       ]
     }
   ],
@@ -765,14 +813,17 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "已发现原登记 main 无真实研发资料；统一来源后检验项目接入、认知、成果、实际研发及知识复用。",
+      "reason": "以实际项目接续、认知、原件复用、成果和正式状态检验系统，优先扩大使用反例、完整核对新候选CI及现场原登记。保持正式工作和授权不变。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
         "research",
         "management",
         "verify",
-        "desktop-candidate"
+        "desktop-candidate",
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     }
   ],
@@ -1022,6 +1073,15 @@
         "self-r32",
         "self-r33",
         "management"
+      ]
+    },
+    {
+      "title": "第38–42轮 来源身份、成果消费与自身知识闭环",
+      "detail": "历史及未核对资料与有效来源分离，核对登记入口、固定成果及各领域认识；保留74正式事件、原证据和未接受状态；22/32不加分。",
+      "evidence": [
+        "self-r41",
+        "self-r42",
+        "self-current-status"
       ]
     }
   ],
