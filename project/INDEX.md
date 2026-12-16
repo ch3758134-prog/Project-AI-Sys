@@ -1,8 +1,14 @@
 # Project-AI-Sys 自身项目知识入口
 
-**当前唯一研发和管理来源：** `main`。以自身项目的真实开发与使用驱动体系迭代，按[当前状态](STATUS.md)接续，不重建项目。
+## 当前有效入口（先读本节）
+- [AGENTS.md](../AGENTS.md)：自身接续、治理与条件加载；唯一 main。
+- [STATUS.md](STATUS.md) 首节：最新实际研发、验证与阻断；以下历史按需查。
+- [PROJECT_VIEW.json](PROJECT_VIEW.json)：当前综合认识、专业领域与主要产出；不是授权或接受。
+- [系统再研究](research/system-reassessment.md) 最新节：自身迭代的系统认识、证据、评分及下一轮实验；旧节为历史推理。
+- [管理记录](PROJECT_MANAGEMENT.json)：正式目标、决定、责任、接受；[C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md)：确切受测版本及未覆盖实测。
+- [Desktop](../desktop/README.md)、[能力目录](../skills/INDEX.md)、[运行协议](../core/OPERATING.md)：实施与方法按实际任务获取。
 
-**此前实际交付证据：** [C4 集中验收候选与本机交接](verification/C4_CONVERGENCE_ACCEPTANCE.md)（2026-12-16 UTC）；独立构建、全量回归、运行、安全和打包已通过；原数据与实际协作待负责人集中验收。下方研究与实施记录用于追溯，不表示需要重复实施。
+以下为专题与历史导航，不是每次必须加载的清单。
 
 ## 产品再研究与方案 B 实施
 - **当前研发入口**：[系统再研究：知识生产、人的能力与 AI 自我迭代](research/system-reassessment.md) 第11–13节。负责人明确选择保留基础能力、整体重组实际工作方式，已进入源码实施，正式决定及接受记录见 PROJECT_MANAGEMENT.json。现有正式合同和验收状态保留。
