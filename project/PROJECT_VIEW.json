@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-16T09:25:28Z",
+  "asOf": "2026-12-16",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；自主认识、管理、生产与自我演进主线，第44–46轮候选。17工作74正式事件、5领域3产出保留。当前自评22/32（严格21），负责人要求28分以上再集中查看。实际专业接续、长认识与固定证据消费、知识专项验证输入闭包继续改进。第41轮373/373完整CI成功；第43轮373/374失败，后续候选须独立核对；真实现场与独立接续未验证。",
+  "summary": "唯一main；自主认识、管理、生产与自我演进主线，第44–48轮候选。17工作74正式事件、5领域3产出保留。当前22/32（严格21），28分以上集中查看门槛未达。第41轮373/373完整CI成功；第44–46轮全量测试通过但真实桌面历史定位失败，第47轮修订后已通过该运行步骤，完整结论仍须回读。第46轮投影109/109知识专项成功，不代替完整运行；第48轮指定接续按真实关联缩小范围，待验证。真实现场、独立会话和实际专业净成本仍未验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "534c2b59349b38389bf23c5015df3c75c49d12c9"
+      "sha": "6903946d9e663e065147ac7a26e5978ca7c60bb8"
     }
   ],
   "sources": [
@@ -597,6 +597,36 @@
       "id": "self-r45-ci",
       "title": "第45轮独立CI（核对实际范围）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49763330332"
+    },
+    {
+      "id": "self-r47",
+      "title": "第47轮历史确切版本实际定位",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/323f7116f1e286f50124974a56b235e5d1d247c0"
+    },
+    {
+      "id": "self-r48",
+      "title": "第48轮实际关联接续范围",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/6903946d9e663e065147ac7a26e5978ca7c60bb8"
+    },
+    {
+      "id": "self-r48-research",
+      "title": "最新系统再研究及证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6903946d9e663e065147ac7a26e5978ca7c60bb8/project/research/system-reassessment.md#54-第48轮指定工作接续的实际关联范围"
+    },
+    {
+      "id": "self-r48-status",
+      "title": "当前实际研发与限制",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6903946d9e663e065147ac7a26e5978ca7c60bb8/project/STATUS.md"
+    },
+    {
+      "id": "self-r46-knowledge-ci",
+      "title": "第46轮投影实际知识专项109项通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49763787471"
+    },
+    {
+      "id": "self-r47-ci",
+      "title": "第47轮实际完整验证（须查最终结论）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49764072158"
     }
   ],
   "topics": [
@@ -608,10 +638,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "以真实项目接续、专业成果与消费路径反推系统演进；第44–46轮用跨项目只读反例修正有界认识、领域证据选择、固定框架声明和验证输入闭包，保持原权威。",
+      "understanding": "实际跨项目专业接续与自身真实迭代继续；知识与验证以原件为准，评分不因门槛变更调整。",
       "state": "实际体系共因改进中",
       "gap": "独立专业生产效率、真实用户工作链及高分证据仍待取得。",
       "evidence": [
+        "self-r48-research",
+        "self-r48-status",
         "self-r46-research",
         "self-r46-status",
         "self-r43-research",
@@ -659,10 +691,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "保持既有项目身份与历史原件；长领域认识/差距的预览保留首尾并标明省略，完整原文可进入；旧或不同登记快照不确认为当前框架引用。",
+      "understanding": "第47轮实现完整SHA直接定位历史提交，保留工作树、分页和实际差异审查；第44–46轮真实历史定位失败，第47轮已越过真实运行步骤，最终结论待核。",
       "state": "源码候选；现场待复验",
       "gap": "最新候选待完整验证，真实用户原登记、数据、显示和工作体验未复验。",
       "evidence": [
+        "self-r47",
+        "self-r47-ci",
         "self-r44",
         "self-r45",
         "self-r43",
@@ -723,10 +757,12 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "实际核对两类既有工程的独立固定版本、非默认分支及正式/普通管理；同时检查框架文本声明和链接，拒绝冲突或历史快照误用。",
+      "understanding": "第48轮指定完整合同与直接前置保留，其他工作仅按同目标及真实传递依赖且不越权；实际独立接续和多身份共享尚未验证。",
       "state": "已有真实跨项目使用；独立复验未完成",
       "gap": "真实授权共享、独立冷启动与新框架实际使用成本仍待验证。",
       "evidence": [
+        "self-r48",
+        "self-r48-status",
         "self-r45",
         "self-r46-status",
         "self-r41",
@@ -764,10 +800,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "保留历史原件，领域先读证据限于真实关联，短接续不以浏览路径代替判断引用；实际知识原件测试核对固定Git对象、区分浅克隆和外部证据。",
+      "understanding": "第45轮固定声明与原件核对，第46轮真实投影专项109/109，6项先读证据中5项固定Git原件存在，1项外部运行链接单列；第48轮实际关联消费待验证。",
       "state": "实际原件复用证据继续收敛",
       "gap": "独立会话、多项目专业成果质量及实际净成本待进一步对照。",
       "evidence": [
+        "self-r46-knowledge-ci",
+        "self-r48",
         "self-r45",
         "self-r46-research",
         "self-r43-research",
@@ -812,10 +850,12 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第41轮373/373、0失败/跳过、两类审计0，完整源码运行与打包成功。第43轮373/374失败；第44–46轮候选须分别核对。第46轮区分知识专项和完整Windows流程，不因专项成功认定运行通过。",
+      "understanding": "第41轮373/373完整成功；44轮375/375、45–46轮376/376但真实桌面历史定位超时。第46轮投影109/109专项成功。第47轮新定位运行步骤通过，最终完整结论待核；第48轮未验证。",
       "state": "第41轮完整CI通过；新候选待验证",
       "gap": "实际原数据、真实现场、真实授权共享及独立冷启动未验证。",
       "evidence": [
+        "self-r46-knowledge-ci",
+        "self-r48-status",
         "self-r41-ci",
         "self-r46-status",
         "self-r39-ci",
@@ -880,10 +920,12 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "以实际专业项目生产及自身全局接续核对关键原件、实际判断与验证，优先检查新知识专项触发、真实现场与独立使用缺口；按负责人28分以上要求连续推进，不改变正式接受或其他项目固定版本。",
+      "reason": "按28分以上要求持续实际生产，优先核对第47–48轮完整CI及真实独立接续、现场与专业成本缺口；不改变正式接受和外部固定框架。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-r48-research",
+        "self-r48-status",
         "self-r46-research",
         "self-r46-status",
         "self-r43-research",
@@ -1173,14 +1215,25 @@
         "self-r46",
         "self-r41-ci"
       ]
+    },
+    {
+      "title": "第47–48轮 历史确切定位及真实关联接续",
+      "detail": "历史规模反例驱动直接定位，实际运行已越过该失败步骤；指定工作保持完整合同并按实际关联缩小其余索引。第46轮知识专项109/109成功；新候选完整验证仍独立核对，评分不变。",
+      "evidence": [
+        "self-r47",
+        "self-r48",
+        "self-r46-knowledge-ci"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "综合产品定义、已选方案B、实际系统自我演进至第46轮；仍未正式接受。",
+      "description": "综合产品定义、方案B及真实迭代至第48轮；未正式接受。",
       "sources": [
+        "self-r48-research",
+        "self-r48-status",
         "self-r46-research",
         "self-r46-status",
         "self-r43-research",
@@ -1191,8 +1244,10 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "第46轮实际候选，原八维22/32（严格21）；28分以上集中查看门槛未达到。真实框架引用、专业接续与知识验证持续改进。",
+      "description": "第48轮实际候选，22/32（严格21），28分以上门槛未达到；验证分流与关联接续。",
       "sources": [
+        "self-r48",
+        "self-r46-knowledge-ci",
         "self-r45",
         "self-r46",
         "self-r43",
@@ -1228,8 +1283,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第41轮373/373完整CI通过；第43轮失败，后续候选须独立核对，真实原登记与现场仍待复验。",
+      "description": "最新完整成功第41轮373/373；第44–46轮真实运行失败，第47轮已越过修订后真实运行步骤，完整结论待核；第48轮新候选待核。",
       "sources": [
+        "self-r47",
+        "self-r48-status",
         "self-r41-ci",
         "self-r46-status",
         "self-r39-ci",
