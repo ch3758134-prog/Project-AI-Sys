@@ -15,17 +15,22 @@ export function observeText(old:ObservedIndex,input:ObservedText,budget=2000000,
  while(rows.length>capacity||total>budget){const removed=rows.shift();if(!removed)break;total-=removed.text.length;limited=true;}
  return {rows,limited};
 }
-export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits:SearchHit[];total:number}{
+export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits:SearchHit[];total:number;limited?:boolean}{
  const q=query.trim().toLocaleLowerCase();if(!q)return {hits:[],total:0};
- const hits:SearchHit[]=[];let total=0;
+ const hits:SearchHit[]=[];let total=0,limited=false;
  for(const row of index.rows){
-  const at=row.text.toLocaleLowerCase().indexOf(q);if(at<0)continue;total++;
-  if(hits.length>=limit)continue;
-  const line=row.text.slice(0,at).split(/\r\n|\r|\n/).length,start=Math.max(0,at-85),end=Math.min(row.text.length,at+q.length+140);
-  const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?undefined:row.path+' : '+line;
-  hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',reference:{route:row.route,revision:row.revision,location:(location||'').slice(0,1000),title:row.title.slice(0,200),quote:row.text.slice(start,end).slice(0,4000)},snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
+  const lower=row.text.toLocaleLowerCase();let at=lower.indexOf(q),count=0;
+  if(at<0)continue;total++;
+  // Keep distinct locations, with a bounded per-original excerpt budget.
+  while(at>=0&&count<3&&hits.length<limit){
+   const line=row.text.slice(0,at).split(/\r\n|\r|\n/).length,start=Math.max(0,at-85),end=Math.min(row.text.length,at+q.length+140);
+   const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?undefined:row.path+' : '+line;
+   hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',reference:{route:row.route,revision:row.revision,location:(location||'').slice(0,1000),title:row.title.slice(0,200),quote:row.text.slice(start,end).slice(0,4000)},snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
+   count++;at=lower.indexOf(q,Math.max(end,at+q.length));
+  }
+  if(at>=0)limited=true;
  }
- return {hits,total};
+ return {hits,total,...(limited?{limited:true}:{})};
 }
 
 export function parseObservedText(value:unknown):ObservedText{

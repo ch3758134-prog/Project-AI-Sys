@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
 import {researchReferences} from '../src/shared/knowledge-search.ts';
-import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
+import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
  const r=findEntries(entries,' gpio ',1);assert.equal(r.total,2);assert.equal(r.hits[0].route,'item:b');
@@ -42,3 +42,18 @@ test('actual research output is reusable with fixed citations and blank result s
  const hits=findEntries(recordEntries(w,undefined,'owner/repo'),'实际').hits,refs=researchReferences(hits);
  assert.equal(refs.length,2);assert.ok(refs.some(r=>r.route==='item:local'&&r.revision===updated&&r.location==='正文 : 2'));assert.ok(refs.some(r=>r.route==='source:file:'+a+':docs%2FINDEX.md'&&r.revision===a));assert.ok(!refs.some(r=>r.route==='item:attachment'));
  });
+
+test('selected research excerpts retain actionable pinned original links and registered repo boundaries',()=>{
+ const sha='a'.repeat(40),scope={repo:'owner/main',engines:[],repositories:[{repo:'owner/research'}]},route='source:repo:'+encodeURIComponent('owner/research')+':'+sha+':docs%2Fspec.md';
+ const reference={route,revision:sha,location:'spec.md : 25',quote:'实际证据',title:'规范'};
+ const h={route:'item:note',title:'笔记',kind:'研究笔记',match:'引用原文',snippet:'实际证据',score:3,reference,evidence:reference};
+ const text=researchContext('项目','问题',[h],{scope});
+ assert.ok(text.includes('https://github.com/owner/research/blob/'+sha+'/docs/spec.md'));
+ assert.equal(fixedResearchSource(route,'b'.repeat(40),scope),undefined);
+ assert.equal(fixedResearchSource(route,sha,{...scope,repositories:[]}),undefined);
+ assert.match(researchContext('项目','问题',[h],{scope:{...scope,repositories:[]}}),/不能假定网页可读/);
+ const other={...h,route:'item:other',reference:{...reference,revision:'b'.repeat(40)}};
+ const meta={route:'source:meta',title:'名称',kind:'资料',match:'名称',snippet:'名称',score:3};
+ const rows=mergeSearchHits([[meta,h],[{...h,route:'item:duplicate'},other]]);
+ assert.equal(rows.length,3);assert.equal(rows[0].reference?.revision,sha);assert.ok(rows[1].reference);assert.equal(rows[2],meta);
+});

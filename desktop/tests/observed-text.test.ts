@@ -23,3 +23,12 @@ test('PDF page identity, HTML original text and result limits',()=>{
  const h=observeText(emptyObserved,{...a,kind:'html',text:'<p>GPIO</p>'});
  assert.equal(searchObserved(h,'GPIO').hits[0].location,undefined);
 });
+
+test('long original exposes separated matches without merging versions or claiming exhaustive coverage',()=>{
+ const text=Array.from({length:5},(_,i)=>'第'+i+'节 GPIO 依据\n'+'x'.repeat(300)).join('\n');
+ const index=observeText(emptyObserved,{...a,text});
+ const r=searchObserved(index,'GPIO');assert.equal(r.total,1);assert.equal(r.hits.length,3);assert.equal(r.limited,true);
+ assert.deepEqual(r.hits.map(h=>h.location),['main.c : 1','main.c : 3','main.c : 5']);
+ assert.ok(r.hits.every(h=>h.reference?.revision===a.revision));
+ assert.equal(searchObserved(index,'GPIO',1).limited,true);
+});

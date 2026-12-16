@@ -1,6 +1,6 @@
 import type {RemoteReviewRequest} from '../shared/project-activity.ts';
 import {commitReviewText,verificationDraft,verificationFeedbackText} from '../shared/commit-review.ts';
-import {researchDraft,researchFeedbackText} from '../shared/knowledge-search.ts';
+import {researchDraft,researchFeedbackText,fixedResearchSource} from '../shared/knowledge-search.ts';
 import type {CommitReviewContext,VerificationTarget} from '../shared/commit-review.ts';
 import {tabLabels} from '../shared/reading-presentation.ts';
 import {ProjectActivity,useProjectActivity} from './ProjectActivity';
@@ -403,7 +403,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         const role=roles.length===1&&chats.roles.some(r=>r.id===roles[0]&&r.current)?roles[0]:chats.manager,target=routedChat(chats,role);
         const repository=project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined;
         const knowledge=project.repo&&project.index?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;
-        const text=researchFeedbackText(project.name,i,workIds,{repository,knowledge},r=>{const pin=parseFixedAssetRoute(r.route,project.repo);return pin&&projectRepositories(project).includes(pin.repo)?fixedAssetUrl(pin):undefined;});
+        const text=researchFeedbackText(project.name,i,workIds,{repository,knowledge},r=>fixedResearchSource(r.route,r.revision,project));
         void run(async()=>{await api.copyText(text);if(!target||!chatsLoaded){onError('研究正文及原始引用已复制，请粘贴到现有网页对话。');return;}await api.openChat(target.url);onError('研究正文及原始引用已复制，请在网页检查并发送。');});
     }
     function feedbackValidation(i:Item){const role=chats.manager,target=routedChat(chats,role),workIds=(data.workLinks||[]).filter(l=>l.route==='item:'+i.id).map(l=>l.workId);void run(async()=>{const entry=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;await api.copyText(verificationFeedbackText(project.name,i,workIds,entry));if(!target||!chatsLoaded){onError('验证正文及版本已复制，请粘贴到现有网页对话。');return;}await api.openChat(target.url);onError('验证记录已复制，请在网页检查并发送。');});}
