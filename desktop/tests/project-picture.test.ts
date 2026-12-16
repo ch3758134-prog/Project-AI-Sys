@@ -226,3 +226,14 @@ test('projection-only change does not force self-invalidating review, but origin
  snapshot.viewProjectionOnly.head=c;r=projectPicture(p,data,state,snapshot);assert.equal(recognitionNeedsReview(r),true);assert.equal(r.projectionOnly,undefined);
  snapshot.viewProjectionOnly.head=b;snapshot.indexPath='other/INDEX.md';r=projectPicture(p,data,state,snapshot);assert.equal(recognitionNeedsReview(r),true);assert.equal(r.projectionOnly,undefined);
 });
+
+
+test('wrong knowledge entry cannot establish shared recognition even when branch SHA agrees',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';snapshot.managementSha=a;snapshot.indexPath='other/INDEX.md';snapshot.viewObservation='available';snapshot.projectView=data.projectView!.value;snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
+ const result=projectPicture(p,data,state,snapshot);assert.equal(recognitionNeedsReview(result),true);assert.match(result.label,/本次认识未完整核对/);assert.match(pictureContext(result,'MGR',true),/快照与登记知识入口不一致/);
+});
+
+test('cached formal result is explicitly historical in domain sources and AI context',()=>{
+ const {data,state,snapshot}=fixture();const w=state.works[0];w.state='submitted';w.submission={id:'sub',version:'v1',reference:'https://github.com/a/b/commit/'+a,note:'证据'} as NonNullable<typeof w.submission>;
+ const result=projectPicture(p,data,state,snapshot,false,'正式来源读取失败');assert.match(pictureContext(result,'MGR',true),/上次记录的成果状态（现行来源待核对）：当前提交/);assert.ok(result.domains.some(d=>d.sources.some(s=>s.title.includes('上次记录的成果状态'))));assert.equal(result.submissionStates?.[w.id],'review');
+});
