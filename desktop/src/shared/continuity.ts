@@ -37,16 +37,56 @@ export function missingDependencies(s:State,w:Work,valid:(s:State,w:Work)=>boole
  return w.dependsOn.map(id=>s.works.find(x=>x.id===id)).filter((x):x is Work=>!!x&&!valid(s,x));
 }
 
-/** Read-only work discovery from actual focus/assignment. Not a priority decision or authorization. */
-export function observedWorkFocus(s:State,valid:(s:State,w:Work)=>boolean):{explicit:Work[];inProgress:Work[];toPrepare:Work[];review:Work[];waiting:Work[];closed:boolean}{
+/** Read-only dependency and activity assessment: distinguish recorded state from actual readiness.
+ *  The result never grants authorization, changes priorities or rewrites history. */
+export function workReadiness(s:State,w:Work,valid:(s:State,w:Work)=>boolean):{kind:'history'|'complete'|'review'|'dependency'|'paused'|'waiting'|'prepare'|'ready'|'active';blockers:Work[]}{
+ const blockers=missingDependencies(s,w,valid);
+ if(s.lifecycle==='ended'||s.lifecycle==='archived'||w.state==='cancelled')return {kind:'history',blockers};
+ if(valid(s,w))return {kind:'complete',blockers};
+ if(['submitted','review','accepted'].includes(w.state))return {kind:'review',blockers};
+ if(blockers.length)return {kind:'dependency',blockers};
+ if(s.lifecycle!=='active')return {kind:'paused',blockers};
+ if(w.state==='blocked')return {kind:'waiting',blockers};
+ if(w.state==='planned'||w.state==='ready'||!w.responsible||!w.boundary)return {kind:'prepare',blockers};
+ return {kind:w.state==='active'?'active':'ready',blockers};
+}
+export function readinessLabel(s:State,w:Work,valid:(s:State,w:Work)=>boolean):string{
+ const r=workReadiness(s,w,valid);
+ return r.kind==='dependency'?'依赖待满足：'+r.blockers.map(x=>x.title).join('、'):r.kind==='paused'?'项目未开展或已暂停':r.kind==='review'&&r.blockers.length?'成果复核 · 前置失效：'+r.blockers.map(x=>x.title).join('、'):'';
+}
+/** Show dependency roots, not a made-up priority. A diamond is counted once per downstream work. */
+export function dependencyFrontier(s:State,valid:(s:State,w:Work)=>boolean):{work:Work;downstream:Work[]}[]{
+ if(s.lifecycle==='ended'||s.lifecycle==='archived')return [];
+ const byId=new Map(s.works.map(w=>[w.id,w])),roots=new Map<string,{work:Work;downstream:Work[]}>();
+ const validity=new Map(s.works.map(w=>[w.id,valid(s,w)]));
+ for(const target of s.works){
+  if(target.state==='cancelled'||validity.get(target.id))continue;
+  const seen=new Set<string>();
+  function visit(id:string){
+   if(seen.has(id)||validity.get(id))return;seen.add(id);
+   const w=byId.get(id);if(!w)return;
+   const parents=w.dependsOn.filter(d=>!validity.get(d));
+   // Cancelled work is itself an unresolved decision, not an executable task.
+   if(w.state==='cancelled'||!parents.length){
+    const row=roots.get(id)||{work:w,downstream:[]};row.downstream.push(target);roots.set(id,row);return;
+   }
+   parents.forEach(visit);
+  }
+  target.dependsOn.forEach(visit);
+ }
+ return [...roots.values()].sort((a,b)=>b.downstream.length-a.downstream.length);
+}
+export function observedWorkFocus(s:State,valid:(s:State,w:Work)=>boolean):{explicit:Work[];inProgress:Work[];toPrepare:Work[];review:Work[];waiting:Work[];dependency:Work[];paused:Work[];closed:boolean}{
  const closed=s.lifecycle==='ended'||s.lifecycle==='archived';
- const empty={explicit:[],inProgress:[],toPrepare:[],review:[],waiting:[],closed};if(closed)return empty;
+ const empty={explicit:[],inProgress:[],toPrepare:[],review:[],waiting:[],dependency:[],paused:[],closed};if(closed)return empty;
  const actual=s.works.filter(w=>w.state!=='cancelled'&&!valid(s,w));
  const explicit=currentPriorities(s),selected=new Set(explicit.map(w=>w.id));
  const rest=actual.filter(w=>!selected.has(w.id));
  const focused=(w:Work)=>s.focus.includes(w.goalId);
  const order=(rows:Work[])=>[...rows.filter(focused),...rows.filter(w=>!focused(w))];
- return {explicit,inProgress:order(rest.filter(w=>w.state==='active'||w.state==='assigned')),toPrepare:order(rest.filter(w=>w.state==='planned'||w.state==='ready')),review:order(rest.filter(w=>['submitted','review','accepted'].includes(w.state))),waiting:order(rest.filter(w=>w.state==='blocked')),closed};
+ const kinds=new Map(rest.map(w=>[w.id,workReadiness(s,w,valid).kind]));
+ const of=(...ks:ReturnType<typeof workReadiness>['kind'][])=>order(rest.filter(w=>ks.includes(kinds.get(w.id)!)));
+ return {explicit,inProgress:of('active','ready'),toPrepare:of('prepare'),review:of('review'),waiting:of('waiting'),dependency:of('dependency'),paused:of('paused'),closed};
 }
 
 /** Context selection is a reading aid, not authority. Unassigned work never implies an empty role owns all unassigned work. */

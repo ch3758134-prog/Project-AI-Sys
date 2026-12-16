@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,acceptanceIssues} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
-import {currentPriorities,missingDependencies,observedWorkFocus} from '../src/shared/continuity.ts';
+import {currentPriorities,missingDependencies,observedWorkFocus,workReadiness,dependencyFrontier} from '../src/shared/continuity.ts';
 import {resultHistory,submissionStatus} from '../src/shared/result-history.ts';
 import {recoveryText,objectDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
@@ -159,3 +159,25 @@ test('focused recovery retains the entire selected contract and accepted depende
  const s=replay(setup());const base=s.works[0];s.works=Array.from({length:45},(_,i)=>({...base,id:'d'+i,state:'accepted' as const,acceptance:'a'+i,dependsOn:i<2?[]:['d'+(i-1),'d'+(i-2)],prerequisites:i<2?{}:{['d'+(i-1)]:'a'+(i-1),['d'+(i-2)]:'a'+(i-2)}}));
  assert.equal(workValid(s,s.works[44]),true);s.works[0].acceptance='changed';assert.equal(workValid(s,s.works[44]),false);
  });
+
+test('revoked upstream acceptance blocks downstream execution in the derived view without rewriting recorded activity',()=>{
+ let j=acceptWork(setup(true));
+ j=act(j,{kind:'work',title:'下游实际研发',goalId:'g',requirements:'依赖成果',expected:'交付',completion:'检查',dependsOn:['w']},'manager','MGR','down');
+ j=act(j,{kind:'assign',id:'down',responsible:'FW',boundary:'真实授权',start:true},'manager','MGR');
+ j=act(j,{kind:'transition',id:'w',action:'reopen',note:'前置原件变化'},'manager','MGR');
+ const s=replay(j),before=JSON.stringify(s),down=s.works[1];
+ assert.equal(down.state,'active');assert.equal(workReadiness(s,down,workValid).kind,'dependency');
+ assert.deepEqual(observedWorkFocus(s,workValid).dependency.map(w=>w.id),['down']);
+ assert.deepEqual(observedWorkFocus(s,workValid).inProgress.map(w=>w.id),['w']);
+ assert.match(recoveryText(s,{project:'项目',entry:'入口',observation:'available',role:'FW',manager:false,workId:'down'}),/依赖待满足：调查原件/);
+ assert.deepEqual(dependencyFrontier(s,workValid).map(r=>[r.work.id,r.downstream.map(w=>w.id)]),[['w',['down']]]);
+ assert.equal(JSON.stringify(s),before);
+});
+test('dependency frontier counts diamond descendants once and preserves cancelled roots as decisions rather than work authorization',()=>{
+ const s=replay(setup()),base=s.works[0];
+ s.works=[{...base,id:'root',state:'cancelled'},...['left','right'].map(id=>({...base,id,state:'planned' as const,dependsOn:['root']})),{...base,id:'leaf',state:'planned',dependsOn:['left','right']}];
+ const rows=dependencyFrontier(s,workValid);assert.deepEqual(rows.map(r=>[r.work.id,r.downstream.map(w=>w.id)]),[['root',['left','right','leaf']]]);
+ assert.equal(workReadiness(s,s.works[0],workValid).kind,'history');
+ assert.equal(workReadiness(s,s.works[3],workValid).kind,'dependency');
+ s.lifecycle='paused';assert.equal(workReadiness(s,{...base,dependsOn:[]},workValid).kind,'paused');
+});
