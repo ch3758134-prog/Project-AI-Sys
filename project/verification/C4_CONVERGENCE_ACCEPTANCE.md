@@ -4,9 +4,9 @@
 执行者：负责人进行综合产品验收；本地 Codex 执行真实构建、日志、启动和受控验证；网页研发 AI 修复缺陷。不得修改业务源码、覆盖原数据、向其他业务仓库写测试数据、关闭安全保护或伪造结果。
 
 ## A. 先验证 C0 前置条件
-1. 现有检出快进至明确候选，核对完整 SHA；保留未提交内容，不 reset/clean。关闭旧应用前确认固定 profile 及旧启动参数。备份完整 profile（含 Local Storage、workspace、private-chats、document-revisions、asset-revisions）至独立位置并校验。
-2. desktop 下运行 `npm run verify:candidate -- <实际候选40位SHA> --prepare`（若已具有正确锁和匹配依赖可省略 --prepare）。保存脚本生成的 summary.json、verification.log、package-lock.json；锁文件供网页研发审查，不自动提交。全量 build/test 未通过不得使用新软件打开原 profile。实际错误全部反馈，不能以局部测试替代。
-3. 通过后使用原有启动命令/参数，固定 `D:\08_DevCache\Project-AI-Sys Desktop UserData`，核对原项目、角色、资料和工作记录，关闭重开。禁止把新建空 profile 当通过。实际恢复/破坏性验证仅在隔离副本。
+1. 现有检出快进至明确候选，核对完整 SHA；保留未提交内容，不 reset/clean；若已有本地未跟踪或修改的 package-lock.json 与新受控锁冲突，先原样备份，不能覆盖后冒充原锁。关闭旧应用前确认固定 profile 及旧启动参数。备份完整 profile（含 Local Storage、workspace、private-chats、document-revisions、asset-revisions）至独立位置并校验。
+2. desktop 下运行 `npm run verify:candidate -- <实际候选40位SHA> --prepare`（本次首次采用新的受控锁，必须 --prepare，脚本使用 npm ci）。保存脚本生成的 summary.json、verification.log、package-lock.json；核对输出锁 SHA-256 与当前受控锁一致，保留日志，不自行改依赖或源码。全量 build/test 未通过不得使用新软件打开原 profile。实际错误全部反馈，不能以局部测试替代。
+3. 通过后仅启动已从真实原 profile 校验复制的新隔离副本（不得直接启动原 `D:\08_DevCache\Project-AI-Sys Desktop UserData`），核对原项目、角色、资料、对话关联、工作记录和历史原件，关闭重开。禁止把新建空 profile 当通过；不得对原 profile 或原工程执行故障注入。
 
 ## B. C1/C2/C3 与 C4 连续场景（不是逐按钮清单）
 |场景|真实操作|通过标准|
@@ -20,7 +20,7 @@
 |可靠性|独立副本测试异常退出、损坏记录/索引、容量、恢复、跨项目切换|原数据保留，失败可定位，实际备份可恢复；不误报通过|
 
 C0/C1/C2/C3 的未执行实机或共享验证与 C4 一次集中执行，不将它们转写成已通过。完整 C4 接受以既有 S0–S3 合同为准。
-记录每个场景：实际候选 SHA、环境、所用实际对象、操作、观察、PASS/FAIL/NOT RUN、关键截图或日志。P0/P1 全部修复并回归；P2 经负责人决定。C5 正式冻结发行需另行验收授权。当前未建立锁文件或 Windows 构建/共享往返证据，不承诺正式交付。
+记录每个场景：实际候选 SHA、环境、所用实际对象、操作、观察、PASS/FAIL/NOT RUN、关键截图或日志。P0/P1 全部修复并回归；P2 经负责人决定。C5 正式冻结发行需另行验收授权。当前 Windows 完整构建、锁定依赖、打包证据见下方 2026-12-16 记录；真实共享往返、实际用户数据副本及负责人接受仍独立验证，不承诺正式交付。
 
 ## C. Git-first 综合场景补充（不替代既有 A/B）
 按同一候选 SHA 集中执行。对用户所有实际项目以 Git 管理为前提，但不强制 IDE、固定项目类型、固定管理/产出分支或在线访问；旧无 Git 数据兼容作为回归。
@@ -90,3 +90,7 @@ C0/C1/C2/C3 的未执行实机或共享验证与 C4 一次集中执行，不将�
 
 ### 构建安全收敛第一轮
 2026-12-16 UTC：独立试验升级 Forge CLI/maker-zip 7.10.2→8.1.1、Vite 6.3.6→6.4.6，其他直接依赖不变，实际 npm ci、完整构建、308/308、源码及打包EXE各59/59均通过，零渲染异常。生产审计0、全部依赖1 high（tar 7.5.24，node-gyp 的间接依赖），由31降至1；须继续验证 tar 修复，不以生产审计0代替构建安全。实际 package.json blob db517059ced990bc87a0e115d8647669d06f0100，lock blob 75ac12fd3f37210542a3ab088b24e42044517351，lock SHA256 91f076012882a65861848c13a98cf541b561fab331c34f5e0e11350c2980903b。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49697353260（artifact 16953922827，试验ZIP 16953367308）。此次纳入经过验证的原始两份文件，不修改业务源码。
+
+
+### 当前集中交接规则（覆盖此前历史候选的操作说明）
+当前阶段不以旧候选 292/292 等数字作为验收依据。只使用维护 AI 最终明确给出的完整候选 SHA 及受控 package-lock.json；本地 Codex 仅执行现有目录安全快进、原 profile 完整备份和隔离副本校验、一次 npm ci/build/test、运行实际候选。原 profile、其他项目及其 Git 工作树不改变。若锁冲突、备份不完整或构建失败，保留原状和完整日志，不自行修复或反复试错。正式共享测试仅在获准隔离仓及明确身份中执行，负责人 C4 接受/C5 发布需另行确认。当前 c39f77b 源码修正阅读标签导航绕过编辑保护及关闭标签的失效审查请求；需在最终候选上重新验证，不沿用前一版本结果冒充通过。
