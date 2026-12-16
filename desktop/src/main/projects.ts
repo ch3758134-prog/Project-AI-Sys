@@ -20,7 +20,8 @@ export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
     private readonly pendingSync=new Map<string,Promise<RemoteSnapshot>>();
-    constructor(directory: string,private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory; }
+    private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>;
+    constructor(directory: string,readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory;this.readSnapshot=readSnapshot; }
     async load(): Promise<void> { await fs.mkdir(this.directory, { recursive: true }); try {
         const obj = parseRegistry(JSON.parse(await fs.readFile(path.join(this.directory, 'projects.json'), 'utf8')));
         if (!Array.isArray(obj) || obj.some(p => !p || typeof p.id !== 'string' || (p.repo !== '' && (!validRepo(p.repo) || !validBranch(p.managementRef))) || !Array.isArray(p.engines) || !Array.isArray(p.remoteEngines) || !Array.isArray(p.receipts)))
