@@ -196,3 +196,10 @@ test('ordinary project shows actual work across domains even without formal mana
  picture.domains=[...Array.from({length:25},(_,i)=>({route:'empty:'+i,title:'空领域'+i,parent:'',works:[],records:[],sources:[],actions:[],submissions:[]})),domain];
  const brief=pictureContext(picture,'MGR',true,undefined,true);assert.match(brief,/当前同一文件/);assert.match(brief,/另一原件/);assert.doesNotMatch(brief,/历史同一文件/);assert.match(brief,/其余领域从项目知识入口读取/);
  });
+
+test('an unresolved empty observation is not omitted from AI context',()=>{
+ const {data,snapshot}=fixture();data.description='';data.items=[];data.projectView=undefined;data.structure=undefined;
+ const result=projectPicture(p,data,undefined,{...snapshot,projectView:undefined,structure:undefined,entryAlternatives:['project/INDEX.md'],errors:['实际登记位置错误']},false,'登记位置找不到正式记录');
+ const text=pictureContext(result,'',true,undefined,true);
+ assert.match(text,/不能将登记位置缺失当作空项目/);assert.match(text,/登记位置找不到正式记录/);
+});

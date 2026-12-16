@@ -189,3 +189,11 @@ test('ordinary selected work can be handed off with actual body and constraints 
  const local=ordinaryWorkDiscussionText({project:'本机',title:'实际工作',id:'w',body:'研究问题',status:'进行中',updated:at,local:true});
  assert.match(local,/不自动传输其他资料、附件或本机路径/);assert.doesNotMatch(local,/远端工作状态/);
 });
+
+test('AI handoff treats failed registration as a candidate, preserves the success contract, and marks prior authorization',()=>{
+ const s=replay(acceptWork(setup(true))),w=s.works[0],c={project:'项目',entry:'旧位置',role:'FW',manager:false,workId:w.id,observation:'failed' as const,managementToken:'d'.repeat(40),managementError:'登记位置无记录',entryAlternatives:['https://github.com/a/b/blob/'+ 'e'.repeat(40)+'/project/INDEX.md']};
+ const packet=recoveryText(s,c);
+ assert.match(packet,/登记的管理记录候选入口（尚未核对）：旧位置/);assert.match(packet,/不是源码提交 SHA/);assert.match(packet,/不得据此新建替代管理记录/);
+ assert.ok(packet.includes(s.definition!.success));assert.ok(packet.includes(s.definition!.owner));assert.ok(packet.includes(w.boundary));assert.match(packet,/当前状态不表示可以继续实施/);
+ assert.doesNotMatch(packet,/当前授权：/);
+});

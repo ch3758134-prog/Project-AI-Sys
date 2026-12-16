@@ -64,8 +64,8 @@ function App() {
         try{
             for(const p of projects.filter(p=>p.repo&&!archived(p.id))){
                 const r=await refreshProjectSources(api,p.id);
-                if(r.management)updateManagement(p.id,r.management);
                 if(r.workspace)update(r.workspace);
+                if(r.management)updateManagement(p.id,r.management);
                 setSourceRefreshes(old=>({...old,[p.id]:r.sources}));
                 if(r.managementError)errors.push(p.name+' · 管理：'+r.managementError);
                 if(r.sources.notices.length)errors.push(p.name+' · 资料：'+r.sources.notices.join('；'));

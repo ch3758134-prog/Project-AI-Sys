@@ -112,7 +112,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
  const view=picture.view?.value;
- if(!view&&!picture.domains.length&&!picture.localGoal&&!picture.rootRecords?.length&&!picture.linkedObjects?.length&&!picture.ordinaryWorks?.length)return '';
+ if(!view&&!picture.domains.length&&!picture.localGoal&&!picture.rootRecords?.length&&!picture.linkedObjects?.length&&!picture.ordinaryWorks?.length&&!picture.observation?.failed&&!picture.observation?.notices?.length&&!picture.observation?.entryAlternatives?.length)return '';
  const relevant=picture.domains.filter(d=>workId?d.works.some(w=>w.id===workId&&workInContext(w,role,manager,workId)):manager||d.works.some(w=>workInContext(w,role,false)));
  const activeDomain=(d:Domain)=>d.works.some(w=>!['accepted','cancelled'].includes(w.state)||picture.submissionStates?.[w.id]==='invalidated')||d.actions.some(a=>picture.pendingActions?.some(x=>x.id===a.id))||d.records.some(i=>picture.ordinaryWorks?.some(w=>w.id===i.id));
  const chosen=compact&&!workId?[...relevant.filter(activeDomain),...relevant.filter(d=>!activeDomain(d))]:relevant;
