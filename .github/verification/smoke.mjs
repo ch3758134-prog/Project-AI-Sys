@@ -280,6 +280,7 @@ try{
  await check('medium viewport Git layout has no toolbar overflow','(()=>{const e=document.querySelector(".repo-main-toolbar");return innerWidth===1280&&!!e&&e.scrollWidth<=e.clientWidth+2;})()');
  await capture('05-git-medium');
  await call('Emulation.clearDeviceMetricsOverride');
+ const active='.workspace-shell[data-active=true] ';
  async function selectProject(id){await until('switch '+id,()=>evaluate('(()=>{const e=document.querySelector("select[aria-label=\\"切换项目\\"]");if(!e)return false;Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,'+JSON.stringify(id)+');e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()'));}
  await selectProject('research');
  await check('separate research project opens','document.querySelector(".workspace-shell[data-active=true] .v6-side-head")?.textContent.includes("独立研究项目验证")');
@@ -348,7 +349,7 @@ try{
  await check('navigation can be restored','!!document.querySelector(".workspace-shell[data-active=true] .v6-sidebar")');
  await capture('09-global-navigation');
 
- const active='.workspace-shell[data-active=true] ';
+ 
  async function navigation(label){if(['目标与计划','工作','研发组织','成果与决定'].includes(label))await evaluate('(()=>{const d=[...document.querySelectorAll(".workspace-shell[data-active=true] .v6-sidebar details")].find(x=>x.querySelector("summary")?.textContent==="研发推进与管理");if(d)d.open=true;return true;})()');await act(label,active+'.v6-sidebar button');}
  async function adjust(label,key='ArrowRight'){await until('resize '+label,()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+');if(!e)return false;e.dispatchEvent(new KeyboardEvent("keydown",{key:'+JSON.stringify(key)+',bubbles:true}));return true;})()'));}
  async function paneWidth(label){return evaluate('Number([...document.querySelectorAll(".workspace-shell[data-active=true] [role=separator]")].find(x=>x.getAttribute("aria-label")==='+JSON.stringify(label)+')?.getAttribute("aria-valuenow"))');}
