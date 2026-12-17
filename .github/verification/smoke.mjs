@@ -32,6 +32,15 @@ for(const original of ['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.j
  confirmed.push({path:original,bytes:bytes.length,checkoutNewlineNormalized:!local.equals(committed)});
 }
 console.log('PAIS_REAL_REMOTE_READ '+JSON.stringify({candidate:expected,verified:confirmed,readOnly:true}));
+// Exercise the real production professional reader against the same fixed public Git bytes,
+// not only a hand-written Contents API comparison or a mock transport.
+const {AssetReader}=await import(pathToFileURL(path.join(root,'desktop/src/main/asset-read.ts')).href);
+const originalCache=path.join(profile,'fixed-originals'),reader=new AssetReader(originalCache);
+const actualAsset=await reader.remote(repo,expected,'AGENTS.md');
+if(actualAsset.proof!=='verified'||!('source' in actualAsset)||actualAsset.revision!==expected||!actualAsset.source.text.includes('Project-AI-Sys'))throw Error('Production original reader did not verify the fixed Git blob');
+const offlineAsset=await new AssetReader(originalCache,async()=>{throw Error('verified cache must not perform network reads');}).remote(repo,expected,'AGENTS.md');
+if(offlineAsset.proof!=='verified'||!('source' in offlineAsset)||offlineAsset.source.text!==actualAsset.source.text)throw Error('Verified original cannot be re-read independently offline');
+console.log('PAIS_REAL_ASSET_BLOB_EVIDENCE '+JSON.stringify({candidate:expected,path:'AGENTS.md',verified:true,offline:true,readOnly:true}));
 // Independent public engineering consumer: source identity, actual management contract,
 // and professional context are read from a fixed external commit. Never write or promote its framework.
 const externalRepo='ch3758134-prog/AutoTest',externalSha='980309c0a3e1642c09d07aaab9319010b1c54c7c',externalDir='docs/project-management/current/';

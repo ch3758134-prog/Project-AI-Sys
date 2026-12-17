@@ -61,7 +61,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
    {saved?<Reader identity={identity+':saved'} text={fallback!} source={source} onError={onError} onDocument={follow} initialHeading={initialHeading} initialLine={initialLine}/>:<div className="v6-content">{error?'本机尚无可读正文。可重试或打开原件。':'正在读取原件…'}</div>}
   </div>;
  }
- const key=identity+':'+asset.revision,quote=excerpt?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
+ const key=identity+':'+asset.revision,quote=excerpt&&asset.proof!=='legacy-cache'?(q:string,h:string)=>excerpt(q,h,asset.revision):undefined;
  const label=asset.kind==='code'?'源码':asset.kind==='pdf'?'PDF':asset.kind==='image'?'图片':asset.kind==='html'?'HTML':'文档';
  function renderAsset(asset:ReadAsset){
   if(before){
