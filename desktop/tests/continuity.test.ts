@@ -229,3 +229,17 @@ test('focused handoff exposes cross-role transitive blockers as minimal dependen
  assert.match(packet,/传递依赖根因（只读影响判断，不授予实施权限）/);assert.match(packet,/root · 真正根因/);assert.match(packet,/已取消，须由现行决定处理/);assert.doesNotMatch(packet,/别的完整合同不传递/);
  assert.match(recoveryText(s,{...ctx,observation:'failed'}),/历史传递依赖根因/);assert.equal(JSON.stringify(s),before);
 });
+
+
+test('returned professional work preserves the actual review reason through restart, progress and reassignment until a new candidate',()=>{
+ let j=setup(true);j=act(j,{kind:'transition',id:'w',action:'submit',note:'首份专业成果',reference:url,version:'v1'},'worker','FW','submit-one');
+ j=act(j,{kind:'transition',id:'w',action:'return',note:'必须重新验证原件的反例',},'manager','MGR','return-one');
+ j=act(j,{kind:'assign',id:'w',responsible:'APP',boundary:'按退回条件核对',start:true},'manager','MGR');
+ let s=replay(j);assert.equal(s.works[0].correction?.submissionId,'submit-one');assert.equal(s.works[0].correction?.id,'return-one');assert.equal(s.works[0].correction?.note,'必须重新验证原件的反例');
+ const c={project:'项目',entry:'入口',observation:'available' as const,role:'APP',manager:false,workId:'w'};
+ assert.match(recoveryText(s,c),/必须重新验证原件的反例/);assert.match(recoveryText(s,c),/对应历史成果：v1/);assert.doesNotMatch(recoveryText(s,{...c,role:'FW'}),/必须重新验证原件的反例/);
+ j=act(j,{kind:'transition',id:'w',action:'submit',note:'按退回要求重提',reference:url,version:'v2'},'worker','APP');s=replay(j);assert.equal(s.works[0].correction,undefined);assert.equal(resultHistory(j,s).length,2);
+ j=act(j,{kind:'transition',id:'w',action:'reviewAccept',note:'已检查'},'manager','MGR');j=act(j,{kind:'transition',id:'w',action:'reopen',note:'接受依据失效'},'manager','MGR','reopen-one');j=act(j,{kind:'transition',id:'w',action:'start',note:'开始复查'},'worker','APP');
+ assert.match(recoveryText(replay(j),c),/接受依据失效/);assert.equal(replay(j).works[0].correction?.version,'v2');
+ const next=act(j,{kind:'reviseWork',id:'w',requirements:'新合同',expected:'新成果',completion:'新条件',dependsOn:[],note:'明确变更合同'},'manager','MGR');assert.equal(replay(next).works[0].correction,undefined);assert.equal(sameHistory(j,next),true);
+});

@@ -6,7 +6,7 @@ import {pinnedAsset,fixedAssetRoute} from './asset-format.ts';
 const field=(label:string,text?:string)=>({label,text});
 export function recordEntries(data?:Workspace,managed?:State,repo=''):SearchEntry[]{
  const rows:SearchEntry[]=[];
- for(const w of managed?.works||[])rows.push({route:'managed-work:'+w.id,title:w.title,kind:'正式工作',fields:[field('要求',w.requirements),field('预期成果',w.expected),field('验收',w.completion),field('边界',w.boundary),field('负责人',w.responsible),field('说明',w.note),field('认识',w.progress?.finding),field('差距',w.progress?.gap),field('下一步',w.progress?.next),field('成果',w.submission?.note)]});
+ for(const w of managed?.works||[])rows.push({route:'managed-work:'+w.id,title:w.title,kind:'正式工作',fields:[field('要求',w.requirements),field('预期成果',w.expected),field('验收',w.completion),field('边界',w.boundary),field('负责人',w.responsible),field('说明',w.note),field('退回/重开依据',w.correction?.note),field('认识',w.progress?.finding),field('差距',w.progress?.gap),field('下一步',w.progress?.next),field('成果',w.submission?.note)]});
  for(const g of managed?.goals||[])rows.push({route:'managed-goal:'+g.id,title:g.title,kind:'目标',fields:[field('预期',g.expected),field('条件',g.conditions.join('\n'))]});
  for(const d of managed?.decisions||[])rows.push({route:'managed-decision:'+d.id,title:d.title,kind:'决定',fields:[field('说明',d.note),field('决议',d.resolution)]});
  for(const i of data?.items||[]){const pin=i.source&&i.sourceKey?pinnedAsset(i.source,repo):null;const route=(i.kind==='area'?'area:':'item:')+i.id;
