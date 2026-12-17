@@ -403,6 +403,15 @@ try{
   const {newItem}=await import(pathToFileURL(path.join(root,'desktop','src','shared','workspace.ts')).href);
   const actual=new Projects(repairDir,async p=>{if(p.id!==legacy.id||p.index!==project.index)throw Error('Unknown profile source');return snapshot;});
   await actual.load();
+  // The CI profile deliberately has a second, already-correct registration for the same repo/ref.
+  // Reject an unsafe duplicate; never merge, replace or delete the operator's other project.
+  let conflictBlocked=false;
+  try{await actual.setIndex(legacy.id,project.index,legacy.index);}catch(e){conflictBlocked=String(e).includes('已有其他项目登记');if(!conflictBlocked)throw e;}
+  if(!conflictBlocked||actual.project(legacy.id).index!==legacy.index||actual.list().length!==4)throw Error('Duplicate original registration was not safely rejected');
+  checks.push('duplicate registered source cannot be overwritten by automatic entry correction');console.log('PASS duplicate registered source cannot be overwritten by automatic entry correction');
+  const originals=JSON.parse(await fs.readFile(path.join(repairDir,'projects.json'),'utf8'));
+  await fs.writeFile(path.join(repairDir,'projects.json'),JSON.stringify(originals.filter(p=>p.id!==project.id)));
+  await actual.load(); // Separate profile in which only the legacy registration exists.
   const original=await new Workspaces(repairDir).put(legacy.id,{...newItem('knowledge'),title:'原用户本地知识模拟副本',body:'本机私有资料不可删除'});
   const record=original.items.find(x=>x.title==='原用户本地知识模拟副本');
   if(!record)throw Error('Local original not persisted');
@@ -411,7 +420,7 @@ try{
   const corrected=await actual.sync(legacy.id);
   const imported=await new Workspaces(repairDir).importSnapshot(legacy.id,repo,corrected,project.index,project.managementRef);
   const v=imported.projectView?.value;
-  if(actual.project(legacy.id).id!==oldId||actual.list().length!==4||actual.project(legacy.id).index!==project.index||v?.topics.length!==ownView.topics.length||v?.outputs?.length!==ownView.outputs.length||imported.items.find(x=>x.id===record.id)?.body!==record.body)throw Error('Actual isolated registration repair lost project or original data');
+  if(actual.project(legacy.id).id!==oldId||actual.list().length!==3||actual.project(legacy.id).index!==project.index||v?.topics.length!==ownView.topics.length||v?.outputs?.length!==ownView.outputs.length||imported.items.find(x=>x.id===record.id)?.body!==record.body)throw Error('Actual isolated registration repair lost project or original data');
   const restored=await new Projects(repairDir,async()=>snapshot);await restored.load();
   if(restored.project(legacy.id).id!==oldId)throw Error('Repaired registration did not persist after restart');
   checks.push('existing old entry repaired in a disposable real profile without recreating project or losing local knowledge');console.log('PASS existing old entry repaired in a disposable real profile without recreating project or losing local knowledge');
