@@ -1,13 +1,13 @@
 import {useMemo,useRef,useState,useEffect} from 'react';
 import type {SearchEntry,SearchHit} from '../shared/knowledge-search.ts';
-import {findEntries,researchContext,researchReferences,collaborationContext,researchRole,mergeSearchHits,researchCoverage,fixedResearchSource} from '../shared/knowledge-search.ts';
+import {findEntries,researchContext,researchReferences,collaborationContext,researchRole,mergeSearchHits,researchCoverage,fixedReadingSource} from '../shared/knowledge-search.ts';
 import type {Project} from '../shared/types.ts';
 import type {ObservedIndex} from '../shared/observed-text.ts';
 import {searchObserved} from '../shared/observed-text.ts';
 import type {Chats} from '../shared/chat-routing.ts';
 import type {Work} from '../shared/management.ts';
 import type {ResearchReference} from '../shared/research-references.ts';
-export function KnowledgeSearch({project,entries,query,setQuery,close,open,onError,observed,observedError,chats,onDraft,works,initialWork,readingRoute,active,framework}:{framework?:string;readingRoute?:string;active:boolean;works:Work[];initialWork?:string;observedError?:string;observed:ObservedIndex;chats:Chats;onDraft:(question:string,context:string,result:string,references:ResearchReference[],workId:string)=>void;project:Project;entries:SearchEntry[];query:string;setQuery:(q:string)=>void;close:()=>void;open:(h:SearchHit)=>void;onError:(s:string)=>void}){
+export function KnowledgeSearch({project,entries,query,setQuery,close,open,onError,observed,observedError,chats,onDraft,works,initialWork,reading,active,framework}:{framework?:string;reading?:{route:string;revision:string;repo:string};active:boolean;works:Work[];initialWork?:string;observedError?:string;observed:ObservedIndex;chats:Chats;onDraft:(question:string,context:string,result:string,references:ResearchReference[],workId:string)=>void;project:Project;entries:SearchEntry[];query:string;setQuery:(q:string)=>void;close:()=>void;open:(h:SearchHit)=>void;onError:(s:string)=>void}){
  const [category,setCategory]=useState(''),[scanned,setScanned]=useState<{query:string;hits:SearchHit[];notes:string[]}>();
  const [busy,setBusy]=useState(false),[selected,setSelected]=useState<SearchHit[]>([]),[preview,setPreview]=useState(false),[question,setQuestion]=useState(''),[copyStatus,setCopyStatus]=useState(''),[role,setRole]=useState<string|undefined>(),[opening,setOpening]=useState(false),[result,setResult]=useState(''),[workId,setWorkId]=useState(initialWork||'');
  const epoch=useRef(0);useEffect(()=>()=>{epoch.current++;},[]);
@@ -29,8 +29,8 @@ export function KnowledgeSearch({project,entries,query,setQuery,close,open,onErr
  const branch=project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined,knowledge=project.repo&&project.index?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;
  // An actually read, repository-registered immutable Git original can guide investigation.
  // This remains a candidate, NOT a quote, selected hit, research reference or permission.
- const readingOriginal=selected.length===0?observed.rows.find(r=>r.route===readingRoute&&!!fixedResearchSource(r.route,r.revision,project)):undefined;
- const context=preview?collaborationContext(researchContext(project.name+(project.repo?' · '+project.repo:''),question,selected,{repository:branch,knowledge,framework,scope:project,coverage,reading:readingOriginal?{route:readingOriginal.route,revision:readingOriginal.revision,title:readingOriginal.title}:undefined}),work,chosenRole?.current?{id:chosenRole.id,title:chosenRole.title,generation:chosenRole.history.length+1}:undefined):'';
+ const readingOriginal=selected.length===0&&reading?observed.rows.find(r=>r.route===reading.route&&r.revision===reading.revision&&!!fixedReadingSource(reading,project)):undefined;
+ const context=preview?collaborationContext(researchContext(project.name+(project.repo?' · '+project.repo:''),question,selected,{repository:branch,knowledge,framework,scope:project,coverage,reading:readingOriginal?{route:readingOriginal.route,revision:readingOriginal.revision,repo:reading!.repo,title:readingOriginal.title}:undefined}),work,chosenRole?.current?{id:chosenRole.id,title:chosenRole.title,generation:chosenRole.history.length+1}:undefined):'';
  function leave(){if(result.trim()&&!window.confirm('尚未整理的研究成果将丢失，确定关闭？'))return;close();}
  useEffect(()=>{if(!active)return;function keydown(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!opening)leave();}}window.addEventListener('keydown',keydown,true);return()=>window.removeEventListener('keydown',keydown,true);},[active,result,opening,close]);
  function saveDraft(){try{onDraft(question,context,result,researchReferences(selected),work?.id||'');}catch(e){onError(String(e));}}

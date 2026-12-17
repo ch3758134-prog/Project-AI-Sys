@@ -109,7 +109,7 @@ const observedStudy=observeText(emptyObserved,{route:studyRoute,revision:studySh
 const studyHit=searchObserved(observedStudy,'苏加诺1926年').hits.find(hit=>hit.reference&&hit.location?.startsWith('#'));
 if(!studyHit)throw Error('Actual non-code research original lost published narrative or existing chapter anchor');
 const studyRefs=researchReferences([studyHit]),studyLink=fixedResearchSource(studyRoute,studySha,studyScope);
-const unselectedStudy=researchContext('隔离的公开历史阅读','原件有哪些尚未索引的部分',[],{repository:studyRepo+'@'+studySha,scope:studyScope,reading:{route:studyRoute,revision:studySha,title:'已发表固定HTML原文'},coverage:['当前原文索引不完整，零命中不能证明原件不存在']});
+const unselectedStudy=researchContext('隔离的公开历史阅读','原件有哪些尚未索引的部分',[],{repository:studyRepo+'@'+studySha,scope:studyScope,reading:{route:studyRoute,revision:studySha,repo:studyRepo,title:'已发表固定HTML原文'},coverage:['当前原文索引不完整，零命中不能证明原件不存在']});
 if(!unselectedStudy.includes(studyLink)||!unselectedStudy.includes('当前确已阅读的固定原件调查入口')||researchReferences([]).length||unselectedStudy.includes('摘录原件固定链接'))throw Error('Real fixed no-hit research inquiry lost original identity or fabricated citation');
 console.log('PAIS_REAL_ZERO_HIT_SOURCE '+JSON.stringify({fixedCommit:studySha,registeredRepository:studyRepo,sourceAvailable:true,quotations:0}));
 const studyContext=researchContext('隔离的公开历史阅读','确定原文与版本，不对作者政治判断作代言',[studyHit],{repository:studyRepo+'@'+studySha,knowledge:'https://github.com/'+studyRepo+'/blob/'+studySha+'/research/indonesia-1965/README.md',scope:studyScope});
@@ -245,6 +245,13 @@ try{
  await check('fixed source directory appears in explorer','!!document.querySelector(".resource-breadcrumb")&&document.querySelector(".resource-breadcrumb").innerText.includes("desktop/src/renderer")&&Array.from(document.querySelectorAll(".explorer-tree button")).some(e=>e.getClientRects().length&&e.textContent.includes("RepositoryWorkspace.tsx"))');
  await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
  await capture('02-fixed-source');
+ // The current reader must have actually loaded and verified this fixed Git original in this session.
+ await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
+ await input('.workspace-shell[data-active=true] .knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','NONEXISTENT_EVIDENCE_2026_6431');
+ await act('组织 AI 研究上下文','.workspace-shell[data-active=true] .knowledge-search button');
+ await check('actual fixed Git reader passes repository and revision into no-hit AI inquiry, not a citation','(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .knowledge-context"),t=w?.querySelector("textarea[aria-label=待复制上下文]")?.value||"";return t.includes("当前确已阅读的固定原件调查入口")&&t.includes('+JSON.stringify('https://github.com/'+r+'/blob/'+reviewHead+'/desktop/src/renderer/RepositoryWorkspace.tsx')+')&&t.includes("不是本次命中、摘录")&&!t.includes("摘录原件固定链接")&&!w?.querySelector(".context-selection>*");})()');
+ await act('×','.workspace-shell[data-active=true] .knowledge-search .v6-heading button');
+ await check('closing evidence inquiry retains current fixed source and reading selection','!!document.querySelector(".workspace-shell[data-active=true] .reader")&&!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")');
  const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=仓库及版本]")?.value');
  if(!firstVersion?.endsWith(reviewHead))throw Error('Current source tree identity mismatch');
  await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
