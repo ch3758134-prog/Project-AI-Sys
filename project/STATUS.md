@@ -4,9 +4,9 @@
 唯一 main；第57轮候选；17项正式工作、74事件、5领域3产出保留。负责人要求28分以上再集中查看。原八维22/32（严格21），不是验收率。AI自主认识、管理、生产和自我演进为主，Desktop随实际需求改进。
 
 **实际验证边界**
-- 最近完整成功：[72da7443](https://github.com/ch3758134-prog/Project-AI-Sys/commit/72da74437e830c6d7b094b2f213337414fb01b2b)，第53轮 [CI 49957980249](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49957980249)：381/381、0失败/跳过，两类依赖审计0，完整构建、运行及制品检查成功；第51轮379/379。历史失败保留。
+- 最近完整成功：[0125ea42](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0125ea4242fa04e27b85ec49bfe12cdb236515ef)，第55轮 [CI 49969520904](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49969520904)：383/383、0失败/跳过，两类依赖审计0，完整构建、运行及制品检查成功；第54轮382/382，第53轮381/381。历史失败保留。
 - 最近知识专项：[31b6163a](https://github.com/ch3758134-prog/Project-AI-Sys/commit/31b6163a5d8806c210afe66ae21a312fb34f96dd) / [CI 49958379863](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49958379863)：112/112、0失败/跳过，不代替完整Windows验证。
-- 第54轮源码候选待独立验证，开始下一轮先读实际HEAD和相关CI，不继承未核对结果。
+- 第56轮初次383/385，转义修复后385/385但TS类型检查失败；实际构建阻断已修复，完整新候选仍须验证。第57轮待独立验证，开始下一轮先读实际HEAD和相关CI，不继承未核对结果。
 
 **真实研发现状和差距**
 - 第49–50轮：实际正式S1–S4阶段链及13项未正式接受根工作；全局与指定接续使用一致传递根因，实际自身数据独立对照回归已通过：4个阶段工作、27次间接根因引用、13项未接受根。不是新任务分配或接受。
@@ -20,7 +20,7 @@
 - 实际未解决：原用户登记及数据/DPI、真实多身份授权共享、独立冷启动、专业产出实际净成本；不要求逐轮本机操作，不发布、不签署接受。
 
 **下一次实际推进**
-优先回读第54轮运行及故障日志；按正式W01–W12实际要求、当前产出和证据差距选择相关工作组，自主实施并核验，不按根因数量机械排优先级。普通工作不强制启用滚动规划。依据：[最新系统再研究](research/system-reassessment.md#63-第57轮真实专业证据复核与消费闭环)、[正式管理记录](PROJECT_MANAGEMENT.json)、[验收限制](verification/C4_CONVERGENCE_ACCEPTANCE.md)。
+优先回读第57轮与类型修复候选运行及故障日志；按正式W01–W12实际要求、当前产出和证据差距选择相关工作组，自主实施并核验，不按根因数量机械排优先级。普通工作不强制启用滚动规划。依据：[最新系统再研究](research/system-reassessment.md#63-第57轮真实专业证据复核与消费闭环)、[正式管理记录](PROJECT_MANAGEMENT.json)、[验收限制](verification/C4_CONVERGENCE_ACCEPTANCE.md)。
 
 ## 历史与原件
 [第51轮及此前完整状态文件（固定Git原件）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/c0e576a31870457945dd8a66551b6f78ffd8472c/project/STATUS.md)保留全部历史文字、原验证链接与旧状态；[系统再研究](research/system-reassessment.md)保留每轮推理、反例及评分。更早修订由Git历史取得。当前状态文件只存现行判断，不把旧“当前”、候选或接受条件当作有效结论。

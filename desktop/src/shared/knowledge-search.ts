@@ -22,8 +22,10 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
   const matched=candidates.flatMap(field=>{const match=field.text?originalTextMatch(field.text,query.trim()):undefined;return match?[{field,match}]:[];});
   // If a title or note also matches, preserve the actual cited original rather than replacing it with metadata or derivative prose.
   const picked=matched.find(x=>x.field.label==='引用原文'&&x.field.evidence)||matched.find(x=>x.field.label==='正文'&&x.field.evidence)||matched[0];
-  if(!picked||!picked.field.text)continue;
-  const {field,match:{at,length}}=picked,text=field.text,start=Math.max(0,at-85),end=Math.min(text.length,at+length+140);
+  if(!picked)continue;
+  const {field,match:{at,length}}=picked,text=field.text;
+  if(!text)continue;
+  const start=Math.max(0,at-85),end=Math.min(text.length,at+length+140);
   const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
   hits.push({...rest,match:field.label,evidence,reference:(field.label==='引用原文'||field.label==='正文')&&evidence&&text.slice(start,end).trim()?{...evidence,quote:text.slice(start,end).slice(0,4000)}:undefined,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
  }
