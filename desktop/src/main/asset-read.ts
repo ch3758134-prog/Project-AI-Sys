@@ -6,8 +6,10 @@ import {assetFormat,assetLimit,imageMime} from '../shared/asset-format.ts';
 import {decodeSource,validateRelative} from './files.ts';
 import type {Source} from '../shared/types.ts';
 
-export type ReadAsset={kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array};
+export type ReadAsset=({kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array})&{proof?:'verified'|'legacy-cache'};
 export const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
+/** Actual Git blob identity, distinct from the local cache checksum. */
+const gitBlob=(bytes:Buffer)=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 export function parseAsset(file:string,bytes:Uint8Array,revision:string):ReadAsset{
  const kind=assetFormat(file);
  if(kind==='external')throw Error('此格式请打开原件');
@@ -52,14 +54,18 @@ export class AssetReader{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
-  try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');return parseAsset(file,data,sha);}
+  try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');
+   let blob:string|undefined;try{blob=(await fs.readFile(name+'.blob','utf8')).trim();}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+   if(blob&&(!/^[a-f0-9]{40}$/.test(blob)||blob!==gitBlob(data)))throw Error('缓存原件版本核验失败，保留缓存但不作为固定原件');
+   return {...parseAsset(file,data,sha),proof:blob?'verified':'legacy-cache'};
+  }
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
   const localBytes=await local?.();
-  if(localBytes!==undefined){const value=parseAsset(file,localBytes,sha);await this.storeRemote(dir,name,localBytes);return value;}
+  if(localBytes!==undefined){const value=parseAsset(file,localBytes,sha);await this.storeRemote(dir,name,localBytes);return {...value,proof:'verified' as const};}
   const encoded=file.split('/').map(encodeURIComponent).join('/');
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
   const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
-  let response:Response|undefined,rawProblem='';
+  let response:Response|undefined,rawProblem='',remoteToken:string|undefined;
   try{response=await this.request(url,{redirect:'error',signal:AbortSignal.timeout(15000)});}
   catch(e){rawProblem=githubFailure(e);}
   if(!response||[403,404,429].includes(response.status)||response.status>=500){
@@ -77,15 +83,27 @@ export class AssetReader{
     }
    }catch(e){throw Error('无法获取原件：原件服务'+rawProblem+'；GitHub API '+githubFailure(e));}
    if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+'；原件服务'+rawProblem);}
+   remoteToken=token;
   }
   if(!response)throw Error('无法获取原件：'+rawProblem);
   const data=await limitedResponse(response,limit),asset=parseAsset(file,data,sha);
+  await this.confirmRemoteBlob(endpoint,data,remoteToken);
   await this.storeRemote(dir,name,data);
-  return asset;
+  return {...asset,proof:'verified' as const};
+ }
+ private async confirmRemoteBlob(endpoint:string,data:Buffer,token?:string):Promise<void>{
+  const send=(auth?:string)=>this.request(endpoint,{headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys',...(auth?{Authorization:'Bearer '+auth}:{})},redirect:'error',signal:AbortSignal.timeout(20000)});
+  let response:Response;
+  try{response=await send(token);if(!token&&[403,404,429].includes(response.status)){const auth=await this.credential();if(auth){await response.body?.cancel().catch(()=>{});response=await send(auth);}}}
+  catch(e){throw Error('无法核对固定Git原件字节：'+githubFailure(e));}
+  if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法核对固定Git原件：'+problem);}
+  const meta=await response.json() as {type?:unknown;sha?:unknown;size?:unknown};
+  if(meta.type!=='file'||!Number.isSafeInteger(meta.size)||meta.size!==data.length||meta.sha!==gitBlob(data))
+   throw Error('远端原件字节与固定Git版本不一致，拒绝作为专业证据缓存');
  }
  private async storeRemote(dir:string,name:string,data:Buffer){
   await fs.mkdir(dir,{recursive:true});const temp=name+'.'+randomUUID()+'.tmp';
-  try{await fs.writeFile(temp,data,{flag:'wx'});await fs.rename(temp,name);await fs.writeFile(temp,digest(data),{flag:'wx'});await fs.rename(temp,name+'.sha256');}
+  try{await fs.writeFile(temp,digest(data),{flag:'wx'});await fs.rename(temp,name+'.sha256');await fs.writeFile(temp,gitBlob(data),{flag:'wx'});await fs.rename(temp,name+'.blob');await fs.writeFile(temp,data,{flag:'wx'});await fs.rename(temp,name);}
   finally{await fs.rm(temp,{force:true});}
  }
  private localDir(projectId:string,itemId:string){

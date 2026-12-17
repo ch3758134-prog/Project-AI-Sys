@@ -52,7 +52,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
  const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live){setAsset(value);if('source' in value)onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
+ useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live){setAsset(value);if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
  if(!asset){
   const detail=error.replace(/^Error:\s*Error invoking remote method '[^']+':\s*(?:Error:\s*)?/,'').replace(/^Error:\s*/,'');
   const saved=fallback!==undefined&&fallback.length>0;
@@ -74,7 +74,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
   }
   if('bytes' in asset){
    if(asset.kind==='pdf'){
-    return <Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote} onPageText={(page,text)=>onObserved?.({revision:asset.revision,path:asset.path,kind:'pdf',page,text})}/></Suspense>;
+    return <Suspense fallback={<div className="v6-content">正在加载 PDF 阅读器…</div>}><PdfReader key={key} bytes={asset.bytes} identity={key} initialPage={initialPage} onExcerpt={quote} onPageText={(page,text)=>asset.proof!=='legacy-cache'&&onObserved?.({revision:asset.revision,path:asset.path,kind:'pdf',page,text})}/></Suspense>;
    }
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
@@ -90,6 +90,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
    <button onClick={()=>setRetry(n=>n+1)} title="重新读取原件">↻</button>
    {openOriginal&&<button onClick={openOriginal}>{tools&&asset.kind==='code'?'定位文件':'打开原件'}</button>}
   </div>
+  {(asset.proof==='legacy-cache'||old?.proof==='legacy-cache')&&<p className="asset-read-notice">旧版离线缓存：正文可阅读，但未保留与固定Git原件一致的字节证据；不可据此建立新的确切研究引用，请核对原件。</p>}
   {renderAsset(asset)}
  </div>;
 }

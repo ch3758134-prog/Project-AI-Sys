@@ -7,6 +7,7 @@ import {assetFormat,pinnedAsset,assetLimit} from '../src/shared/asset-format.ts'
 import {AssetReader,parseAsset,limitedResponse} from '../src/main/asset-read.ts';
 const sha='a'.repeat(40),other='b'.repeat(40),repo='owner/repo';
 const url=(file:string,version=sha)=>'https://github.com/'+repo+'/blob/'+version+'/'+file;
+const proof=(text:string)=>{const b=Buffer.from(text);return Response.json({type:'file',size:b.length,sha:createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')});};
 async function fixture(t:import('node:test').TestContext){const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-asset-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));return root;}
 test('source, document, PDF and image routes classify without project-specific names',()=>{
  for(const [file,kind] of [['src/main.c','code'],['Driver.cs','code'],['Makefile','code'],['研究报告.HTML','html'],['技术规范.pdf','pdf'],['图.png','image'],['README.md','markdown'],['log.txt','text'],['table.xlsx','external']])assert.equal(assetFormat(file),kind);
@@ -31,13 +32,13 @@ test('long HTML can exceed the old text cap, with format-specific bounds',()=>{
  assert.throws(()=>parseAsset('large.c',Buffer.alloc(assetLimit('code')+1),sha),/上限/);
 });
 test('remote reads use fixed commit and path, retain old versions offline',async t=>{
- const root=await fixture(t);let calls:string[]=[];const remote:typeof fetch=async(input)=>{calls.push(String(input));return new Response(String(input).includes('/'+sha+'/')?'int old;':'int newer;');};
+ const root=await fixture(t);let calls:string[]=[];const remote:typeof fetch=async(input,init)=>{calls.push(String(input));const body=String(input).includes('/'+sha+'/')?'int old;':'int newer;';return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof(body):new Response(body);};
  const reader=new AssetReader(root,remote),a=await reader.remote(repo,sha,'src/main.c'),b=await reader.remote(repo,other,'src/main.c');
  assert.ok('source' in a&&a.source.text==='int old;');assert.ok('source' in b&&b.source.text==='int newer;');
  assert.equal(calls[0],'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c');
- const reopened=new AssetReader(root,async()=>{throw Error('offline');});assert.deepEqual(await reopened.remote(repo,sha,'src/main.c'),a);assert.equal(calls.length,2);
+ const reopened=new AssetReader(root,async()=>{throw Error('offline');});assert.deepEqual(await reopened.remote(repo,sha,'src/main.c'),a);assert.equal(calls.length,4);
  await assert.rejects(reader.remote(repo,sha,'../outside.c'));await assert.rejects(reader.remote(repo,'main','main.c'));await assert.rejects(reader.remote('owner/..',sha,'main.c'));
- assert.equal(calls.length,2);
+ assert.equal(calls.length,4);
 });
 test('local originals are unchanged and prior content survives original modification or removal',async t=>{
  const root=await fixture(t),file=path.join(root,'report.html'),cache=path.join(root,'cache'),reader=new AssetReader(cache);
@@ -55,19 +56,19 @@ test('stream size limit is enforced even without a content-length header',async(
  await assert.rejects(limitedResponse(new Response('no',{status:403}),5),/403/);
 });
 test('corrupt remote cache fails without silently replacing the fixed revision',async t=>{
- const root=await fixture(t);let calls=0;const reader=new AssetReader(root,async()=>{calls++;return new Response('int a;');});
+ const root=await fixture(t);let calls=0;const reader=new AssetReader(root,async(_input,init)=>{calls++;return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('int a;'):new Response('int a;');});
  await reader.remote(repo,sha,'main.c');const files=await fs.readdir(path.join(root,'remote'));const file=path.join(root,'remote',files.find(f=>f.endsWith('.asset'))!);await fs.writeFile(file,'int b;');
- await assert.rejects(reader.remote(repo,sha,'main.c'),/缓存校验失败/);assert.equal(calls,1);assert.equal(await fs.readFile(file,'utf8'),'int b;');
+ await assert.rejects(reader.remote(repo,sha,'main.c'),/缓存校验失败/);assert.equal(calls,2);assert.equal(await fs.readFile(file,'utf8'),'int b;');
 });
 
 test('private fixed-version fallback authenticates only to GitHub API, not raw host',async t=>{
  const root=await fixture(t),calls:{url:string;authorization:string|null;redirect?:RequestRedirect}[]=[];
  const reader=new AssetReader(root,async(input,init)=>{
   calls.push({url:String(input),authorization:new Headers(init?.headers).get('Authorization'),redirect:init?.redirect});
-  return calls.length===1?new Response('missing',{status:404}):new Response('int private_value;');
+  return calls.length===1?new Response('missing',{status:404}):new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('int private_value;'):new Response('int private_value;');
  },async()=> 'test-token');
  const value=await reader.remote(repo,sha,'src/main.c');assert.ok('source' in value&&value.source.text==='int private_value;');
- assert.deepEqual(calls,[{url:'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c',authorization:null,redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'}]);
+ assert.deepEqual(calls,[{url:'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c',authorization:null,redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'}]);
 });
 test('missing credentials do not invent a private original',async t=>{
  const root=await fixture(t);let calls=0;
@@ -80,11 +81,11 @@ test('raw transport failure falls back to public fixed-version API and retains e
  const reader=new AssetReader(root,async(input,init)=>{
   calls.push(String(input));assert.equal(new Headers(init?.headers).has('Authorization'),false);
   if(calls.length===1)throw new TypeError('fetch failed',{cause:{code:'ENOTFOUND'}});
-  return new Response('actual original');
+  return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('actual original'):new Response('actual original');
  },async()=>{throw Error('public fallback should not request credentials');});
  const value=await reader.remote(repo,sha,'README.md');
  assert.ok('source' in value&&value.source.text==='actual original');
- assert.equal(calls[1],'https://api.github.com/repos/owner/repo/contents/README.md?ref='+sha);
+ assert.equal(calls[1],'https://api.github.com/repos/owner/repo/contents/README.md?ref='+sha);assert.equal(calls.length,3);
  assert.deepEqual(await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md'),value);
 });
 test('both hosts failing reports safe cause without inventing original',async t=>{
@@ -101,4 +102,24 @@ test('local fixed bytes are cached under the exact repository and commit before 
  assert.ok('source' in result&&result.source.text==='exact committed content');
  assert.deepEqual(await reader.remote(repo,sha,'README.md'),result);assert.equal(calls,0);
  await assert.rejects(reader.remote('other/repo',sha,'README.md'));assert.equal(calls,2);
+});
+
+
+test('fixed source refuses corrupted CDN bytes even when they are readable',async t=>{
+ const root=await fixture(t);let calls=0;
+ const reader=new AssetReader(root,async(_input,init)=>{calls++;return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('real committed bytes'):new Response('wrong but readable bytes');});
+ await assert.rejects(reader.remote(repo,sha,'README.md'),/字节与固定Git版本不一致/);
+ assert.equal(calls,2);await assert.rejects(fs.stat(path.join(root,'remote')));
+});
+test('legacy offline cache remains readable without promoting it to verified evidence',async t=>{
+ const root=await fixture(t);const reader=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('old committed bytes'):new Response('old committed bytes'));
+ const first=await reader.remote(repo,sha,'README.md');assert.equal(first.proof,'verified');
+ const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.rm(path.join(dir,names.find(n=>n.endsWith('.blob'))!));
+ const legacy=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md');
+ assert.equal(legacy.proof,'legacy-cache');assert.ok('source' in legacy&&legacy.source.text==='old committed bytes');
+});
+test('tampered Git evidence marker cannot become a verified or legacy cached original',async t=>{
+ const root=await fixture(t);const reader=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('trusted bytes'):new Response('trusted bytes'));
+ await reader.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.writeFile(path.join(dir,names.find(n=>n.endsWith('.blob'))!),'0'.repeat(40));
+ await assert.rejects(new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md'),/缓存原件版本核验失败/);
 });
