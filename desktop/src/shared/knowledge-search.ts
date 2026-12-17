@@ -7,7 +7,7 @@ export type SearchHit=Omit<SearchEntry,'fields'>&{match:string;snippet:string;sc
 /** Match a literal in the original string; case conversion may change UTF-16 offsets. */
 export function originalTextMatch(text:string,query:string,from=0):{at:number;length:number}|undefined{
  if(!query)return undefined;
- const pattern=new RegExp(query.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\export function findEntries('),'giu');
+ const pattern=new RegExp(query.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&'),'giu');
  pattern.lastIndex=from;
  const hit=pattern.exec(text);
  return hit?{at:hit.index,length:hit[0].length}:undefined;
