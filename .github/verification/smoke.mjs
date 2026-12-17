@@ -370,6 +370,7 @@ try{
  await check('note draft accepts actual edited text','document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
  await call('Emulation.setDeviceMetricsOverride',{width:720,height:720,deviceScaleFactor:1,mobile:false});
  await check('narrow reader uses overlay without losing actual draft','!!document.querySelector(".workspace-shell[data-active=true] .overlay .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));
+ await check('narrow global project actions stay on one visible line','(()=>{const h=document.querySelector(".app-header"),r=h?.getBoundingClientRect();if(!h||!r||innerWidth!==720||h.scrollWidth>h.clientWidth+2)return false;return [...h.children].filter(e=>e.getClientRects().length&&e.tagName!=="SPAN").every(e=>{const b=e.getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+2&&b.right<=r.right+2;});})()');
  await capture('19-narrow-reading-draft');
  await call('Emulation.setDeviceMetricsOverride',{width:1600,height:900,deviceScaleFactor:1,mobile:false});
  await check('return to wide reader keeps same title and body','!!document.querySelector(".workspace-shell[data-active=true] .reading-note-dock .record-editor")&&document.querySelector(".workspace-shell[data-active=true] .record-editor input[required]")?.value==="隔离窗口草稿验证"&&document.querySelector(".workspace-shell[data-active=true] .record-body-input")?.value==='+JSON.stringify(draftText));

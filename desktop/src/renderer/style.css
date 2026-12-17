@@ -2160,3 +2160,13 @@ footer {
 .repo-refs-hidden>.repo-history-main,.repo-refs-hidden>.repo-detail{grid-column:1}
 @container(max-width:760px){.repo-layout.repo-working-layout{grid-template-columns:minmax(205px,34%) minmax(0,1fr)}.repo-compare-layout .repo-compare{grid-template-columns:minmax(100px,1fr) minmax(100px,1fr)}.repo-compare-layout .repo-compare>button{grid-column:1/-1;justify-self:start}}
 
+
+/* Narrow independent work surfaces: retain every global action without word wrapping. */
+@media(max-width:800px){
+ .app-header{gap:5px;padding-inline:7px;min-width:0}
+ .app-header .brand{flex:none}
+ .app-header .brand>span{display:none}
+ .app-header>.grow{display:none}
+ .app-header>button,.app-header .app-layout-menu>summary{white-space:nowrap;flex-shrink:0}
+ .app-header>select{flex:1 1 120px;min-width:100px;max-width:172px}
+}
