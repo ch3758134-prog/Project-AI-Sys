@@ -137,7 +137,9 @@ test('different old cache and actual committed bytes cannot silently rewrite the
  const root=await fixture(t);const remote=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('old data'):new Response('old data'));
  await remote.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),items=await fs.readdir(dir);await fs.rm(path.join(dir,items.find(x=>x.endsWith('.blob'))!));
  const saved=path.join(dir,items.find(x=>x.endsWith('.asset'))!);
- await assert.rejects(new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md',async()=>Buffer.from('real committed data')),/旧缓存与已核实/);
+ const historical=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md',async()=>Buffer.from('real committed data'));
+ assert.equal(historical.proof,'legacy-cache');assert.match(historical.warning||'',/本地Git原件不同/);
+ assert.ok('source' in historical&&historical.source.text==='old data');
  assert.equal(await fs.readFile(saved,'utf8'),'old data');
 });
 
@@ -158,4 +160,17 @@ test('mismatched recheck never replaces an older offline original',async t=>{
  await assert.rejects(new AssetReader(root,async()=>proof('different actual bytes')).remote(repo,sha,'README.md',undefined,true),/字节与固定Git版本不一致/);
  const preserved=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md');
  assert.equal(preserved.proof,'legacy-cache');assert.ok('source' in preserved&&preserved.source.text==='saved legacy');
+});
+
+
+test('a later authentic remote check may resolve a conflict with a mismatched associated local original without changing either file',async t=>{
+ const root=await fixture(t),first=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('historical committed original'):new Response('historical committed original'));
+ await first.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.rm(path.join(dir,names.find(x=>x.endsWith('.blob'))!));
+ const differentLocal=async()=>Buffer.from('local Git mismatch');
+ const reader=new AssetReader(root,async(_input,init)=>{assert.equal(new Headers(init?.headers).get('Accept'),'application/vnd.github+json');return proof('historical committed original');});
+ const original=await reader.remote(repo,sha,'README.md',differentLocal,false);
+ assert.equal(original.proof,'legacy-cache');assert.match(original.warning||'',/本地Git原件不同/);
+ const recovered=await reader.remote(repo,sha,'README.md',differentLocal,true);
+ assert.equal(recovered.proof,'verified');assert.match(recovered.warning||'',/关联Git原件/);
+ assert.ok('source' in recovered&&recovered.source.text==='historical committed original');
 });

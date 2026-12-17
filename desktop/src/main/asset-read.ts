@@ -6,7 +6,7 @@ import {assetFormat,assetLimit,imageMime} from '../shared/asset-format.ts';
 import {decodeSource,validateRelative} from './files.ts';
 import type {Source} from '../shared/types.ts';
 
-export type ReadAsset=({kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array})&{proof?:'verified'|'legacy-cache'};
+export type ReadAsset=({kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array})&{proof?:'verified'|'legacy-cache';warning?:string};
 export const digest=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
 /** Actual Git blob identity, distinct from the local cache checksum. */
 const gitBlob=(bytes:Buffer)=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
@@ -59,13 +59,16 @@ export class AssetReader{
    if(blob&&(!/^[a-f0-9]{40}$/.test(blob)||blob!==gitBlob(data)))throw Error('缓存原件版本核验失败，保留缓存但不作为固定原件');
    // A matching associated Git object can verify an older cache entirely offline.
    // Never relabel a legacy cache from its own SHA-256 alone.
+   let localConflict=false;
    if(!blob&&local){
     const original=await local();
     if(original!==undefined){
-     if(!Buffer.from(original).equals(data))throw Error('旧缓存与已核实的本地Git原件不同，保留原缓存，不自动覆盖');
-     blob=gitBlob(data);
-     try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}
-     catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
+     if(!Buffer.from(original).equals(data))localConflict=true;
+     else{
+      blob=gitBlob(data);
+      try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}
+      catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
+     }
     }
    }
    if(!blob&&reverify){
@@ -74,7 +77,7 @@ export class AssetReader{
     blob=gitBlob(data);
     try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
    }
-   return {...parseAsset(file,data,sha),proof:blob?'verified':'legacy-cache'};
+   return {...parseAsset(file,data,sha),proof:blob?'verified':'legacy-cache',...(localConflict?{warning:blob?'本地关联Git原件与已远端核实的缓存不同；请复查关联工程。':'旧缓存与所选提交的本地Git原件不同，仅供历史阅读，不可用作确切版本引用。'}:{})};
   }
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
   const localBytes=await local?.();

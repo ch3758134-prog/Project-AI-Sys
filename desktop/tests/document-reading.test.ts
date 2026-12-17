@@ -23,3 +23,10 @@ test('original and before-comparison contents cannot be rendered under another d
  assert.equal(activeOriginal('repo/sha-b/docs/first.md',{identity:'repo/sha-b/docs/first.md',value:a.value}),a.value);
  assert.equal(activeOriginal('repo/sha-b/docs/first.md',undefined),undefined);
 });
+
+test('identity-scoped asynchronous errors cannot be shown as another document or comparison failure',()=>{
+ const problem={identity:'repo/sha1/old.md',value:'旧文件的认证失败'};
+ assert.equal(activeOriginal(problem.identity,problem),'旧文件的认证失败');
+ assert.equal(activeOriginal('repo/sha2/new.md',problem),undefined);
+ assert.equal(activeOriginal('repo/sha2/new.md',undefined),undefined);
+});
