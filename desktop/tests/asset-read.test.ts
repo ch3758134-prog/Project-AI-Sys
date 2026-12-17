@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import {createHash} from 'node:crypto';
 import {assetFormat,pinnedAsset,assetLimit} from '../src/shared/asset-format.ts';
 import {AssetReader,parseAsset,limitedResponse} from '../src/main/asset-read.ts';
 const sha='a'.repeat(40),other='b'.repeat(40),repo='owner/repo';
