@@ -4,7 +4,7 @@
 - [AGENTS.md](../AGENTS.md)：自身接续、治理与条件加载；唯一 main。
 - [STATUS.md](STATUS.md)：唯一当前接续摘要、最新已核对验证及真实差距；历史从固定原件按需查。
 - [PROJECT_VIEW.json](PROJECT_VIEW.json)：当前综合认识、专业领域与主要产出；不是授权或接受。旧全量认识及历史来源从现行投影内固定历史原件取得。
-- [系统再研究](research/system-reassessment.md)：当前R102实际应用内HTML源行回访及旧轮次研究原件，按主题定位；不把新增候选当正式接受。
+- [系统再研究](research/system-reassessment.md)：首段是当前综合认识与原八维自评，后续125个原有标题保留深链接并各自指向可复核的固定完整正文；按问题展开，不重复传输历史。
 - [管理记录](PROJECT_MANAGEMENT.json)：正式目标、决定、责任、接受；[C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md)：确切受测版本及未覆盖实测。
 - [Desktop](../desktop/README.md)、[能力目录](../skills/INDEX.md)、[运行协议](../core/OPERATING.md)：实施与方法按实际任务获取。
 

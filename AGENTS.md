@@ -4,7 +4,7 @@
 
 ## 自身项目：快速接续
 1. 核对 main 的真实 HEAD，读取 [当前状态](project/STATUS.md) 与 [项目知识索引](project/INDEX.md) 首节；核对实际 HEAD 与最新相关验证结果，历史从固定版本按需读。先建立整体目的、组成、实际进展、重要差距及本次目标。
-2. 根据实际问题选择原件：正式目标/授权/接受看 [管理记录](project/PROJECT_MANAGEMENT.json)；整体认识看 [PROJECT_VIEW.json](project/PROJECT_VIEW.json)（非权威状态）；软件看实际源码、[Desktop 入口](desktop/README.md)；研究方法及历次自评看 [系统再研究](project/research/system-reassessment.md) 最新节。不要默认全量重读历史。
+2. 根据实际问题选择原件：正式目标/授权/接受看 [管理记录](project/PROJECT_MANAGEMENT.json)；整体认识看 [PROJECT_VIEW.json](project/PROJECT_VIEW.json)（非权威状态）；软件看实际源码、[Desktop 入口](desktop/README.md)；研究方法及历次自评看 [系统再研究](project/research/system-reassessment.md) 首段当前综合判断；之后历史标题仅指向固定完整原件。不要默认全量重读历史。
 3. 按 [能力目录](skills/INDEX.md) 加载相关 Skill；系统性自我迭代优先 system-research、project-progression、quality-review、knowledge-management，设计或实施时追加所需专业能力。遵循 [运行协议](core/OPERATING.md)、[治理](core/GOVERNANCE.md)、[知识规范](core/KNOWLEDGE.md)；已有同版本内容可复用，变化或关键写入前核对实际约束。
 4. 以自身实际工作检验体系：重新认识整体、发现共同瓶颈、研究反例、直接实施授权内改进、核对真实结果。每轮在既有研究原件记录自评、评价依据、未验证项与下一轮重点；评分标准随证据迭代，保留可比旧尺度，不把评分当验收或完成率。优先提高 AI 快速、准确、自如运用体系的能力，同时审视人的使用、专业产出、工程、协作、知识及治理。不要以新增文档/功能数代替进步。自身系统的主线是 AI 借助真实共享知识自主认识、组织、生产、验证和改进体系的能力。Desktop 是人的使用接口、协作环境和实际效果检验面，不另立为核心或平行重构主线。每轮从整体目标和共因选择工作，检查有效认识、共享权威、实际实现及人的使用是否一致；凡影响实际操作、资料呈现或接续的变化，在已有产品中落实并核验，不停留在规范或算法。无实际影响则不为迭代而改 UI；明显缺陷按系统性根因在原主线处理。 真实既有项目、旧登记与原数据、现场使用反馈优先于隔离CI自评。出现现场反例应撤回不再成立的评分与交付判断，不以通过构建掩盖产品工作链缺口。
 5. 有意义的变化更新权威原件和必要认识投影，提交 main 并回读；区分当前源码、实际受测版本、正式接受。当前可执行工作连续推进，不要求人逐轮构建。不能承诺无人值守执行。

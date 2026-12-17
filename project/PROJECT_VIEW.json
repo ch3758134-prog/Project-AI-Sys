@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T08:15:50Z",
+  "asOf": "2026-12-17T08:25:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，R102完整Windows410/410、独立源码及打包程序均在真实UI中检索无锚点HTML引文并定位源文件第3行。R103针对真实Windows截图的旧项目入口修正表单，避免小窗口保存操作被遮蔽，候选待核验。正式17工作74事件、5领域3产出不变，原八维22/32（严格21），用户28目标未达；原用户profile、多身份、独立AI及成本仍不充分。",
+  "summary": "唯一main，R103完整Windows410/410，真实源码与打包均完成旧项目登记1024及720窗口可见保存操作；R102无章节ID HTML原文第3行回访。R104当前系统研究改为精炼现行判断+125历史标题固定原文行链接，未丢失旧来源身份，待独立CI。正式17工作74事件、5领域3产出未改；原八维22/32（严格21），28分未达，真实用户旧profile、多身份及独立AI生产与净成本未验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "d366ce6c1ad5e0f9e3398fb9ec85d73d39d17321"
+      "sha": "e29b5174770cee4e9f8b002b0c288b45d8e36796"
     }
   ],
   "sources": [
@@ -937,6 +937,16 @@
       "id": "self-r102-ci",
       "title": "R102真实Windows HTML回访来源行及完整410/410",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50007417662"
+    },
+    {
+      "id": "self-r103-ci",
+      "title": "R103 Windows两尺寸旧登记操作与完整410/410",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50008545395"
+    },
+    {
+      "id": "self-r104-history",
+      "title": "R104压缩前完整125段系统再研究和原始论证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md"
     }
   ],
   "topics": [
@@ -967,10 +977,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Windows原码和打包程序R102完整成功；隔离研究原件与真实源行回访已完成。根据实际1024窗口截图，小窗口项目设置的底部保存可能被滚动区域遮住，R103直接修复操作路径。",
-      "state": "R102完整Windows验证成功；R103旧登记可见性待核",
+      "understanding": "R103独立Windows源码及打包程序410/410成功，隔离既有旧入口在1024和720窗口下可见保存且滚动独立；用户真实profile尚未验收。",
+      "state": "R103实际两尺寸界面验证通过",
       "gap": "用户原登记、个人资料、实际显示比例和操作成本尚未独立复验。",
       "evidence": [
+        "self-r103-ci",
         "self-r102-ci",
         "self-r95-ci",
         "self-r94-legacy",
@@ -1006,10 +1017,11 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "基于公开已发表非代码HTML原文固定Git字节、章节/源行号定位、研究引用回读及脱网复用；R102将源行号接续扩展到真实UI操作。",
-      "state": "实际原件复用持续收敛",
+      "understanding": "系统当前研究原件已累积85,083字符与125章标题，R104仅收敛当前首段、原历史章节按原顺序保留并链接固定旧Git行范围；所有旧source身份不删除。",
+      "state": "现行理解已收敛，真实端到端读取成本待核",
       "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
       "evidence": [
+        "self-r104-history",
         "self-r102-source",
         "self-r99-ci",
         "self-r93-ci",
@@ -1027,10 +1039,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R102 Windows源码及打包程序410/410成功；公开非代码固定Git原件引用、隔离保存、脱网复用、无ID HTML原文窗口第3行回访通过。R103旧登记表单操作可见性待核。",
-      "state": "R102完整Windows成功；R103用户入口实验待核",
+      "understanding": "最新R103 Windows完整410/410和源码/打包程序真实两尺寸保存操作通过，R102真实HTML原文回访410/410。R104完整历史固定引用和125标题保护待核。",
+      "state": "R103完整通过，R104知识收敛待核",
       "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
+        "self-r103-ci",
         "self-r102-ci",
         "self-r101-ci",
         "self-r99-ci",
@@ -1092,14 +1105,23 @@
       "evidence": [
         "self-r99-ci"
       ]
+    },
+    {
+      "title": "R104现行系统认识与125段历史可追溯导航",
+      "detail": "固定Git保留原85,083字符完整研究，当前入口只保留现行判断与每节行范围；原所有标题和引用身份按顺序不变，不冒充独立AI效率实测。",
+      "evidence": [
+        "self-r104-history",
+        "self-r103-ci"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R96自我系统研究：R95真实402/402，原八维22/32及尚未复验的用户环境和独立AI能力。",
+      "description": "当前系统判断、原八维自诊断22/32与R104历史来源收敛；历史125章固定原文可回读，正式接受未发生。",
       "sources": [
+        "self-r104-history",
         "self-r95-ci",
         "self-r93-ci",
         "self-r63-history",
@@ -1121,8 +1143,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R102完整410/410及源码/打包实测无锚点HTML研究引用读回通过；R103纠正真实小窗登记操作。用户真实profile仍未取得。",
+      "description": "R103完整Windows410/410，真实旧项目登记720/1024可见操作和原研究引用回访验证；仍缺用户原profile。",
       "sources": [
+        "self-r103-ci",
         "self-r102-ci",
         "self-r101-ci",
         "self-r99-ci",
