@@ -4,7 +4,7 @@
 唯一 main；第93轮对齐真实验证和当前认识。现有17正式工作、74原管理事件、5领域3主要产出不改身份与授权。原八维自评 **22/32**（知识严格21），达到28分以上才集中验收；不因构建或测试数量虚增得分。
 
 **最后完整独立验证**
-- R92 [固定提交](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c916fead74bb8bc13e20dae89c6f34a024e57089) / [Windows CI 49999283323](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49999283323)：**400/400测试通过、失败0、跳过0、双依赖审计0**，实际Windows源码及打包程序启动、旧登记安全恢复、专业原件在线核验及离线复用成功。最新知识更新为第93轮，知识专项需要独立回读，不能冒充新的Windows完整运行。
+- 最新完整成功：[R92固定提交](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c916fead74bb8bc13e20dae89c6f34a024e57089) / [CI 49999283323](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49999283323)：**400/400测试通过、失败0、跳过0、双依赖审计0**，实际Windows源码及打包程序启动、旧登记安全恢复、专业原件在线核验及离线复用成功。最新知识更新为第93轮，知识专项需要独立回读，不能冒充新的Windows完整运行。
 - R91 [固定提交](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5762a004904c34817d80d708e8a4b6ce8a01d6a4) / [CI 49999120353](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49999120353)：399/399完整成功。R90初次多个候选因测试夹具缺少导入和固定ref模拟不一致而整轮失败（390/397、396/397、398/399），已修并在R91/R92取得后续独立成功；不抹去失败历史。
 - Windows独立runner实际调用**生产专业阅读器**读取自身固定AGENTS Git原件，并二次脱网从已验证缓存复读，日志PAIS_REAL_ASSET_BLOB_EVIDENCE；同时只读实际外部工程固定原件（8领域/8工作/4产出/176来源）。外部工程业务代码、框架或授权均未改动。
 
