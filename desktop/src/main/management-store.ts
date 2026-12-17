@@ -1,7 +1,7 @@
 import {githubFetch,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import type {Project} from '../shared/types.ts';
@@ -44,9 +44,15 @@ export class ManagementStore{
    return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error(githubStatus(r.status));
   const v=await r.json() as {type?:string;sha:string;content:string;encoding:string;size:number};
-  if(v.type!=='file'||v.encoding!=='base64'||!sha.test(v.sha)||typeof v.content!=='string'||v.size>limit)throw Error('管理记录格式或大小无效');
-  const bytes=Buffer.from(v.content,'base64');if(bytes.length>limit)throw Error('管理记录超过安全上限');
-  const journal=parseJournal(JSON.parse(bytes.toString('utf8')));this.identity(p,journal);
+  if(v.type!=='file'||v.encoding!=='base64'||typeof v.sha!=='string'||!sha.test(v.sha)||typeof v.content!=='string'||!Number.isSafeInteger(v.size)||v.size<0||v.size>limit)throw Error('管理记录格式或大小无效');
+  // Git Contents returns the exact blob identity, not the hash of a re-serialized journal.
+  const encoded=v.content.replace(/\s/g,'');
+  if(encoded.length!==Math.ceil(v.size/3)*4)throw Error('管理记录编码长度与声明不一致');
+  const bytes=Buffer.from(encoded,'base64');
+  if(bytes.length!==v.size||bytes.toString('base64')!==encoded)throw Error('管理记录编码或大小与声明不一致');
+  const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  if(actual!==v.sha)throw Error('管理记录内容与 Git blob SHA 不一致，拒绝更新');
+  const journal=parseJournal(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));this.identity(p,journal);
   return {state:'available',journal,token:v.sha,observedAt:new Date().toISOString()};
  }
  /** Verify a local registration correction without creating or moving any remote record. */

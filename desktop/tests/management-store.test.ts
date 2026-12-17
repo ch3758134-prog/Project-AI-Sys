@@ -112,3 +112,34 @@ test('ordinary project can repair its observed knowledge index without creating 
  const v=await store.verifyEntryChange(p,'research/INDEX.md','f'.repeat(40));
  assert.equal(v.state,'missing');assert.equal(v.journal,undefined);assert.equal(remote.puts.length,0);
 });
+
+
+test('remote journal content must match its declared Git blob identity, size and UTF-8 before observation or mutation',async t=>{
+ const {dir,remote}=await fixture(t);
+ let mode:'ok'|'sha'|'size'|'encoding'|'utf8'='ok';
+ const transport:ManagementTransport={credential:remote.transport.credential,request:async(endpoint,token,body)=>{
+  const response=await remote.transport.request(endpoint,token,body);
+  if(mode==='ok'||!response.ok||body!==undefined||!endpoint.includes('/contents/'))return response;
+  const value=await response.json() as {sha:string;size:number;content:string};
+  if(mode==='sha')value.sha='0'.repeat(40);
+  if(mode==='size')value.size++;
+  if(mode==='encoding')value.content='!'+value.content.slice(1);
+  if(mode==='utf8'){
+   const bytes=Buffer.from(value.content,'base64');
+   const i=bytes.indexOf(Buffer.from('实际研究'));assert.ok(i>=0);
+   bytes[i]=0xff;
+   value.content=bytes.toString('base64');
+   value.sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  }
+  return Response.json(value);
+ }};
+ const store=new ManagementStore(dir,transport),trusted=await store.change(p,0,undefined,define,approve);
+ assert.equal(trusted.state,'available');
+ for(const kind of ['sha','size','encoding','utf8'] as const){
+  mode=kind;const result=await store.read(p,true);
+  assert.equal(result.state,'failed',kind);assert.deepEqual(result.journal,trusted.journal);assert.equal(result.token,trusted.token);
+  await assert.rejects(store.change(p,1,trusted.token,{kind:'lifecycle',target:'active',note:'不可写入未核对来源'},approve));
+  assert.equal(remote.puts.length,1);
+ }
+ mode='ok';assert.equal((await store.read(p,true)).state,'available');assert.equal(remote.puts.length,1);
+});
