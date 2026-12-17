@@ -13,7 +13,8 @@ import {projectPicture,pictureContext} from '../src/shared/project-picture.ts';
 import {recoveryText} from '../src/shared/recovery-text.ts';
 import {dependencyFrontier,unresolvedDependencyRoots} from '../src/shared/continuity.ts';
 import {observeText,emptyObserved,searchObserved} from '../src/shared/observed-text.ts';
-import {researchContext,researchReferences,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
+import {researchContext,researchReferences,researchDraft,researchFeedbackText,findEntries} from '../src/shared/knowledge-search.ts';
+import {recordEntries} from '../src/shared/search-records.ts';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -280,6 +281,7 @@ test('local non-code research reuses an actual original through indexed excerpt,
  const note=saved.items.find(i=>i.id!==original.id)!;
  const reopened=await new Workspaces(dir).load('study'),persisted=reopened.items.find(i=>i.id===note.id)!;
  assert.equal(persisted.status,'草稿');assert.deepEqual(persisted.references,refs);assert.equal(reopened.items.filter(i=>i.kind==='work').length,0);
+ const reused=findEntries(recordEntries(reopened),'研究产出').hits.find(h=>h.route==='item:'+persisted.id);assert.ok(reused?.reference);assert.equal(reused.reference.route,'item:'+original.id);assert.equal(reused.reference.revision,version);assert.ok(text.includes(reused.reference.quote));
  const feedback=researchFeedbackText('隔离的开放研究',persisted,[]);
  assert.match(feedback,/研究依据和判断应分开/);assert.ok(feedback.includes(version));assert.match(feedback,/独立研究/);assert.ok(!feedback.includes(file));
  assert.equal(await fs.readFile(file,'utf8'),text);

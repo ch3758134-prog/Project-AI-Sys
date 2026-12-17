@@ -74,3 +74,12 @@ test('research handoff and actual saved feedback preserve the same observed fram
  assert.ok(researchContext('项目','问题',[],entry).includes(framework));
  assert.ok(researchFeedbackText('项目',{title:'研究',updated:'2026-12-16',version:'',status:'草稿',body:'实际研究'},[],entry).includes(framework));
 });
+
+
+test('matching metadata and derivative prose cannot hide a matching fixed original quotation',()=>{
+ const sha='a'.repeat(40),reference={route:'source:file:'+sha+':spec.md',revision:sha,title:'规范',location:'spec.md : 9'};
+ const entry={route:'item:note',title:'GPIO',kind:'研究笔记',revision:'2026-12-16T00:00:00.000Z',fields:[{label:'正文',text:'GPIO 派生判断',evidence:{route:'item:note',revision:'2026-12-16T00:00:00.000Z',title:'笔记',location:''}},{label:'引用名称',text:'GPIO',evidence:reference},{label:'引用原文',text:'GPIO 寄存器的实际约束',evidence:reference}]};
+ const hit=findEntries([entry],'gpio').hits[0];assert.equal(hit.score,0);assert.equal(hit.match,'引用原文');assert.deepEqual(researchReferences([hit]),[{...reference,quote:'GPIO 寄存器的实际约束'}]);
+ const other=findEntries([{...entry,fields:[entry.fields[0]]}],'GPIO').hits[0];assert.equal(other.match,'正文');assert.equal(other.reference?.route,'item:note');
+ const literal=findEntries([{...entry,title:'x',fields:[{...entry.fields[0],text:'İ'.repeat(250)+'\nGPIO[1]\n后文'}]}],'GPIO[1]').hits[0];assert.equal(literal.reference?.location,'正文 : 2');assert.match(literal.reference!.quote,/GPIO\[1\]/);
+});

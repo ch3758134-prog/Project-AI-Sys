@@ -4,6 +4,14 @@ import type {ResearchReference} from './research-references.ts';
 export type SearchEvidence={route:string;revision:string;location:string;title:string};
 export type SearchEntry={route:string;title:string;kind:string;fields:{label:string;text?:string;evidence?:SearchEvidence}[];revision?:string;location?:string;origin?:string};
 export type SearchHit=Omit<SearchEntry,'fields'>&{match:string;snippet:string;score:number;evidence?:SearchEvidence;reference?:ResearchReference};
+/** Match a literal in the original string; case conversion may change UTF-16 offsets. */
+export function originalTextMatch(text:string,query:string,from=0):{at:number;length:number}|undefined{
+ if(!query)return undefined;
+ const pattern=new RegExp(query.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\export function findEntries('),'giu');
+ pattern.lastIndex=from;
+ const hit=pattern.exec(text);
+ return hit?{at:hit.index,length:hit[0].length}:undefined;
+}
 export function findEntries(entries:readonly SearchEntry[],query:string,limit=200):{hits:SearchHit[];total:number}{
  const q=query.trim().toLocaleLowerCase();if(!q)return {hits:[],total:0};
  const hits:SearchHit[]=[];
@@ -11,11 +19,13 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
   const {fields,...rest}=entry;
   const title=entry.title.toLocaleLowerCase();
   const candidates:SearchEntry['fields']=[{label:'名称',text:entry.title},...fields];
-  const field=candidates.find(f=>f.text?.toLocaleLowerCase().includes(q));
-  if(!field?.text)continue;
-  const at=field.text.toLocaleLowerCase().indexOf(q),start=Math.max(0,at-85),end=Math.min(field.text.length,at+q.length+140);
-  const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(field.text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
-  hits.push({...rest,match:field.label,evidence,reference:(field.label==='引用原文'||field.label==='正文')&&evidence&&field.text.slice(start,end).trim()?{...evidence,quote:field.text.slice(start,end).slice(0,4000)}:undefined,snippet:(start?'…':'')+field.text.slice(start,end)+(end<field.text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
+  const matched=candidates.flatMap(field=>{const match=field.text?originalTextMatch(field.text,query.trim()):undefined;return match?[{field,match}]:[];});
+  // If a title or note also matches, preserve the actual cited original rather than replacing it with metadata or derivative prose.
+  const picked=matched.find(x=>x.field.label==='引用原文'&&x.field.evidence)||matched.find(x=>x.field.label==='正文'&&x.field.evidence)||matched[0];
+  if(!picked||!picked.field.text)continue;
+  const {field,match:{at,length}}=picked,text=field.text,start=Math.max(0,at-85),end=Math.min(text.length,at+length+140);
+  const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
+  hits.push({...rest,match:field.label,evidence,reference:(field.label==='引用原文'||field.label==='正文')&&evidence&&text.slice(start,end).trim()?{...evidence,quote:text.slice(start,end).slice(0,4000)}:undefined,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
  }
  hits.sort((a,b)=>a.score-b.score||a.title.localeCompare(b.title,'zh-CN')||a.route.localeCompare(b.route));
  return {hits:hits.slice(0,limit),total:hits.length};

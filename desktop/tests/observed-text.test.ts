@@ -32,3 +32,9 @@ test('long original exposes separated matches without merging versions or claimi
  assert.ok(r.hits.every(h=>h.reference?.revision===a.revision));
  assert.equal(searchObserved(index,'GPIO',1).limited,true);
 });
+
+
+test('original text search uses original Unicode offsets and literal metacharacters',()=>{
+ const text='İ'.repeat(250)+'\nGPIO[1]\n后文';const hit=searchObserved(observeText(emptyObserved,{...a,text}),'gpio[1]').hits[0];
+ assert.equal(hit.location,'main.c : 2');assert.match(hit.reference!.quote,/GPIO\[1\]/);assert.ok(text.includes(hit.reference!.quote));
+});
