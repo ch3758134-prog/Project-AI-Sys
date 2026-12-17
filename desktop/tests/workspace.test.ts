@@ -6,11 +6,12 @@ import path from 'node:path';
 import { Workspaces } from '../src/main/workspace.ts';
 import { Projects } from '../src/main/projects.ts';
 import { newItem } from '../src/shared/workspace.ts';
-import {parseJournal,replay} from '../src/shared/management.ts';
+import {parseJournal,replay,workValid} from '../src/shared/management.ts';
 import {parseProjectView} from '../src/shared/project-view.ts';
 import {parseStructure} from '../src/shared/project-structure.ts';
 import {projectPicture,pictureContext} from '../src/shared/project-picture.ts';
 import {recoveryText} from '../src/shared/recovery-text.ts';
+import {dependencyFrontier,unresolvedDependencyRoots} from '../src/shared/continuity.ts';
 import {observeText,emptyObserved,searchObserved} from '../src/shared/observed-text.ts';
 import {researchContext,researchReferences,researchDraft,researchFeedbackText} from '../src/shared/knowledge-search.ts';
 import {createHash} from 'node:crypto';
@@ -217,6 +218,29 @@ test('checked-out self project recovers real management, understanding, sources 
  const work=picture.domains.flatMap(d=>d.works).find(w=>w.requirements.trim())!;
  const recoveryOptions={project:project.name,entry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/project/PROJECT_MANAGEMENT.json',knowledgeEntry:'https://github.com/'+source.repo+'/blob/'+source.ref+'/'+project.index,observedSha:head,role:'项目接续',manager:true,observation:'available' as const,compact:true};
  const context=recoveryText(state,{...recoveryOptions,workId:work.id});
+ // Real project acceptance chains, not a hand-authored synthetic dependency graph.
+ // Independently walk the actual predecessor records, then compare the production index and handoff.
+ const actualRoots=(id:string):string[]=>{
+  const w=state.works.find(row=>row.id===id);assert.ok(w,'Missing actual work '+id);
+  if(workValid(state,w))return [];
+  const unresolved=w.dependsOn.filter(key=>{const dep=state.works.find(row=>row.id===key);assert.ok(dep,'Missing actual predecessor '+key);return !workValid(state,dep);});
+  return w.state==='cancelled'||!unresolved.length?[id]:[...new Set(unresolved.flatMap(actualRoots))];
+ };
+ const frontier=dependencyFrontier(state,workValid);
+ let inspected=0,indirectRoots=0;
+ for(const target of state.works.filter(w=>w.dependsOn.length&&w.state!=='cancelled'&&!workValid(state,w))){
+  const expected=[...new Set(target.dependsOn.flatMap(actualRoots))].sort();
+  const found=unresolvedDependencyRoots(state,target,workValid).map(w=>w.id).sort();
+  assert.deepEqual(found,expected,target.id);
+  assert.deepEqual(frontier.filter(row=>row.downstream.some(w=>w.id===target.id)).map(row=>row.work.id).sort(),expected,target.id);
+  const packet=recoveryText(state,{...recoveryOptions,workId:target.id});
+  assert.ok(packet.includes(target.requirements));assert.ok(packet.includes(target.completion));
+  const indirect=expected.filter(id=>!target.dependsOn.includes(id));indirectRoots+=indirect.length;
+  for(const id of indirect.slice(0,20))assert.ok(packet.includes(id+' · '),'Missing actual root '+id+' in '+target.id);
+  inspected++;
+ }
+ console.log('PAIS_SELF_DEPENDENCY_EVIDENCE '+JSON.stringify({head,inspected,indirectRoots,frontier:frontier.map(row=>({id:row.work.id,affected:row.downstream.length}))}));
+
  const allFull=recoveryText(state,{...recoveryOptions,compact:false})+'\n'+pictureContext(picture,'',true);
  const allBrief=recoveryText(state,recoveryOptions)+'\n'+general;
  const specific=context+'\n'+pictureContext(picture,'',true,work.id,true);
