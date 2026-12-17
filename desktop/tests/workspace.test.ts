@@ -423,3 +423,21 @@ test('parallel verifier prevents obsolete runtime builds without allowing a know
  assert.match(yaml,/runtime:\r?\n\s+concurrency:\r?\n\s+group: pais-runtime-\$\{\{ github.ref \}\}\r?\n\s+cancel-in-progress: true/);
  assert.match(yaml,/git diff --quiet "\$BEFORE" "\$GITHUB_SHA" -- desktop \.github\/workflows\/isolated-desktop-verification\.yml \.github\/verification/);
 });
+
+test('actual preserved research heading identities resolve to full fixed originals after live knowledge convergence',async()=>{
+ const root=new URL('../../',import.meta.url),originalCommit='e29b5174770cee4e9f8b002b0c288b45d8e36796';
+ const current=await fs.readFile(new URL('../../project/research/system-reassessment.md',import.meta.url),'utf8');
+ const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8'}).trim();
+ const shallow=git('rev-parse','--is-shallow-repository')==='true';
+ if(shallow){console.log('PAIS_SELF_HISTORY_EVIDENCE '+JSON.stringify({shallow:true,originalUnavailable:true}));return;}
+ const original=git('show',originalCommit+':project/research/system-reassessment.md');
+ const heading=(source:string)=>[...source.matchAll(/^(#{2,6}) (.+)$/gm)];
+ const oldHeadings=heading(original),newHeadings=heading(current),url='https://github.com/ch3758134-prog/Project-AI-Sys/blob/'+originalCommit+'/project/research/system-reassessment.md';
+ assert.ok(oldHeadings.length>100);assert.ok(current.length<original.length*.5);
+ assert.deepEqual(newHeadings.map(m=>m[0]),oldHeadings.map(m=>m[0]));
+ for(const m of oldHeadings){
+  const line=original.slice(0,m.index).split(String.fromCharCode(10)).length;
+  assert.ok(current.includes(url+'#L'+line+'-L'),'Lost exact previous chapter source '+m[0]);
+ }
+ console.log('PAIS_SELF_HISTORY_EVIDENCE '+JSON.stringify({shallow:false,originalChars:original.length,liveChars:current.length,originalHeadings:oldHeadings.length,allLinksFixed:true}));
+});
