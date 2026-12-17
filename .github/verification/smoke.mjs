@@ -101,8 +101,8 @@ if(studyRule.proof!=='verified'||!('source' in studyRule)||!studyRule.source.tex
 const {fixedAssetRoute}=await import(pathToFileURL(path.join(root,'desktop/src/shared/asset-format.ts')).href);
 const {emptyObserved,observeText,searchObserved}=await import(pathToFileURL(path.join(root,'desktop/src/shared/observed-text.ts')).href);
 const {researchReferences,researchContext,researchDraft,fixedResearchSource}=await import(pathToFileURL(path.join(root,'desktop/src/shared/knowledge-search.ts')).href);
-const {Workspaces}=await import(pathToFileURL(path.join(root,'desktop/src/main/workspace.ts')).href);
-const {newItem}=await import(pathToFileURL(path.join(root,'desktop/src/shared/workspace.ts')).href);
+const {Workspaces:StudyWorkspaces}=await import(pathToFileURL(path.join(root,'desktop/src/main/workspace.ts')).href);
+const {newItem:studyNewItem}=await import(pathToFileURL(path.join(root,'desktop/src/shared/workspace.ts')).href);
 const studyScope={repo:studyRepo,engines:[],repositories:[]};
 const studyRoute=fixedAssetRoute({repo:studyRepo,sha:studySha,path:studyDocPath},studyRepo);
 const observedStudy=observeText(emptyObserved,{route:studyRoute,revision:studySha,title:'公开发表的连续历史正文',path:studyDocPath,text:published.source.text,kind:'html'});
@@ -111,9 +111,9 @@ if(!studyHit)throw Error('Actual non-code research original lost published narra
 const studyRefs=researchReferences([studyHit]),studyLink=fixedResearchSource(studyRoute,studySha,studyScope);
 const studyContext=researchContext('隔离的公开历史阅读','确定原文与版本，不对作者政治判断作代言',[studyHit],{repository:studyRepo+'@'+studySha,knowledge:'https://github.com/'+studyRepo+'/blob/'+studySha+'/research/indonesia-1965/README.md',scope:studyScope});
 if(studyRefs.length!==1||studyRefs[0].revision!==studySha||!published.source.text.includes(studyRefs[0].quote)||!studyLink||!studyContext.includes(studyLink)||!studyContext.includes(studyRefs[0].location))throw Error('Actual public historical citation lost fixed source or raw original quote');
-const studyStorage=path.join(profile,'isolated-public-study-workspace'),studyWs=new Workspaces(studyStorage);
-await studyWs.put('published-only',{...newItem('knowledge'),...researchDraft('仅复核公开已发表正文的来源位置',studyContext,'本次只完成原文与固定版本定位；历史事实、未读档案与作者最终政治判断仍待原项目核对。'),references:studyRefs});
-const savedStudy=await new Workspaces(studyStorage).load('published-only');
+const studyStorage=path.join(profile,'isolated-public-study-workspace'),studyWs=new StudyWorkspaces(studyStorage);
+await studyWs.put('published-only',{...studyNewItem('knowledge'),...researchDraft('仅复核公开已发表正文的来源位置',studyContext,'本次只完成原文与固定版本定位；历史事实、未读档案与作者最终政治判断仍待原项目核对。'),references:studyRefs});
+const savedStudy=await new StudyWorkspaces(studyStorage).load('published-only');
 const studyNote=savedStudy.items.find(item=>item.kind==='knowledge'&&item.status==='草稿');
 if(!studyNote||studyNote.references?.length!==1||studyNote.references[0].route!==studyRoute||studyNote.references[0].location!==studyRefs[0].location||!studyNote.body.includes(studyLink))throw Error('Actual public non-code research reference was not durable after a fresh workspace reload');
 const studyOffline=await new AssetReader(path.join(profile,'isolated-public-study-cache'),async()=>{throw Error('verified study must be readable offline');}).remote(studyRepo,studySha,studyDocPath);

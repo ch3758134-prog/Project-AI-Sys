@@ -17,7 +17,7 @@
 
 - R98新候选：存在真实本地Git原件与旧缓存不一致时，继续允许带警告阅读历史原文，不生成确切研究引文；用户主动远端复核若证实旧缓存仍属该固定提交，则恢复可信状态并保留本地冲突提示。当前/比较版本的异步错误也按身份隔离。新增回归，尚待独立CI。
 
-- R99新候选：HTML真实原件搜索从空定位改为保留已有section/heading ID的可回访章节锚点，无可验证ID则用原始文件行号；原字节片段及固定Git版本不变。Windows源码及制品验收加入另一种公开非代码历史研究项目的已发表HTML→固定证据→引用索引→本地草稿持久化→脱网复读；仅独立只读复用，不打开作者保留的个人立场或修改外部仓库。R99完整CI待核。
+- R99新候选：HTML真实原件搜索从空定位改为保留已有section/heading ID的可回访章节锚点，无可验证ID则用原始文件行号；原字节片段及固定Git版本不变。Windows源码及制品验收加入另一种公开非代码历史研究项目的已发表HTML→固定证据→引用索引→本地草稿持久化→脱网复读；仅独立只读复用，不打开作者保留的个人立场或修改外部仓库。R99首次CI因验证脚本重复顶层声明在预检失败，已修复并等待独立重跑；不可当作实际研究成功。
 
 **入口**
 [系统再研究第86节](research/system-reassessment.md#86-第95轮实际windows原件旧缓存在线恢复验收) · [管理记录](PROJECT_MANAGEMENT.json) · [当前认识](PROJECT_VIEW.json) · [C4验收条件](verification/C4_CONVERGENCE_ACCEPTANCE.md) · [全量历史](https://github.com/ch3758134-prog/Project-AI-Sys/blob/592067e7da83bd8e54970d7e19b780658fd63642/project/PROJECT_VIEW.json)。

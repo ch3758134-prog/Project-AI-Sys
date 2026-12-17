@@ -813,3 +813,5 @@ R97按原件身份隔离异步读到的正文，但旧错误信息与比较版�
 实际共享observed-text原本对HTML直接返回undefined位置，研究引用虽有确切Git revision和原文片段，后续重新打开往往无法定位原章节；这与历史HTML的实际内容和多章节阅读要求矛盾。新增对已存在的section/h1–h6且有实际安全ID的章节/事件锚点定位，找不到则回退原HTML源码行号；不制造章节、不改原文、不把目录当全文。保留原始引用text substring，结果进入同一searchObserved/researchReferences/researchContext流程；测试覆盖双章节精确位置、原文一致与无anchor回退。
 
 Windows真实源码及独立打包验证增加使用用户已公开的固定历史研究HTML和AGENTS只读，通过生产AssetReader真实Git blob核验、章节anchor回访、固定引用生成、本地隔离研究草稿持久化和重新载入、无网络脱网原件再次读取。不生成作者政治判断，不写研究项目，不将搜索到的段落当独立史料已核实结论。新证据级别是**实际公开非代码专业材料被已实现的软件工具独立使用**，还不是另一AI独立完成研究、用户现场实测或成果被用户接受。R98完整Windows CI50003213830 job154143836434 405/405成功、0失败/跳过、双审计0，保留此前失败与用户现场限制；R99新候选等待独立CI，评分仍原八维22/32（严格21）。
+
+第99轮首次CI50004188786在Windows“Verify exact checked-out commit and tracked lock”步骤失败，源头为smoke整合时对已有后续声明的Workspaces与newItem再次使用同一顶层const名称，导致node --check语法失败；它发生在实际专业阅读执行前，不能解释为外部研究原件不可取得或逻辑不通过。现保留原研究管线与源码/打包验证，给新段导入加显式StudyWorkspaces/studyNewItem局部标识，后续真实CI独立回读。不得因测试脚本预检失败删除非代码研究验收。
