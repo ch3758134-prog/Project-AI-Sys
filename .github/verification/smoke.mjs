@@ -14,6 +14,20 @@ await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'pais-runtime-'));
 await fs.mkdir(path.join(profile,'workspace'));
 const repo='ch3758134-prog/Project-AI-Sys';
+// A real, read-only GitHub observation from the independent Windows runner.
+// Fixed SHA is mandatory; changing branch HEADs cannot be treated as the tested candidate.
+const confirmed=[];
+for(const original of ['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','AGENTS.md']){
+ const endpoint='https://api.github.com/repos/'+repo+'/contents/'+original+'?ref='+expected;
+ const response=await fetch(endpoint,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
+ if(!response.ok)throw Error('Actual GitHub fixed read failed '+original+': HTTP '+response.status);
+ const remote=await response.json();
+ if(remote.type!=='file'||remote.encoding!=='base64'||typeof remote.content!=='string'||remote.size>2000000)throw Error('GitHub fixed result invalid: '+original);
+ const bytes=Buffer.from(remote.content.replace(/\\s/g,''),'base64'),local=await fs.readFile(path.join(root,original));
+ if(!bytes.equals(local)||remote.sha!==git('rev-parse','HEAD:'+original)||remote.size!==bytes.length)throw Error('Remote GitHub original differs from exact Windows candidate: '+original);
+ confirmed.push({path:original,bytes:bytes.length});
+}
+console.log('PAIS_REAL_REMOTE_READ '+JSON.stringify({candidate:expected,verified:confirmed,readOnly:true}));
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
 const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
