@@ -23,9 +23,13 @@ for(const original of ['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.j
  if(!response.ok)throw Error('Actual GitHub fixed read failed '+original+': HTTP '+response.status);
  const remote=await response.json();
  if(remote.type!=='file'||remote.encoding!=='base64'||typeof remote.content!=='string'||remote.size>2000000)throw Error('GitHub fixed result invalid: '+original);
- const bytes=Buffer.from(remote.content.replace(/\\s/g,''),'base64'),local=await fs.readFile(path.join(root,original));
- if(!bytes.equals(local)||remote.sha!==git('rev-parse','HEAD:'+original)||remote.size!==bytes.length)throw Error('Remote GitHub original differs from exact Windows candidate: '+original);
- confirmed.push({path:original,bytes:bytes.length});
+ const bytes=Buffer.from(remote.content.replace(/\s/g,''),'base64'),local=await fs.readFile(path.join(root,original));
+ const committed=execFileSync('git',['show','HEAD:'+original],{cwd:root,windowsHide:true});
+ // Windows checkout may translate LF to CRLF; verify pinned Git object and only that text transform.
+ const checkoutMatches=local.equals(committed)||Buffer.from(local.toString('utf8').replace(/\r\n/g,'\n'),'utf8').equals(committed);
+ const objectMatches=bytes.equals(committed),shaMatches=remote.sha===git('rev-parse','HEAD:'+original),sizeMatches=remote.size===bytes.length;
+ if(!objectMatches||!shaMatches||!sizeMatches||!checkoutMatches)throw Error('Actual GitHub fixed object mismatch '+original+' '+JSON.stringify({objectMatches,shaMatches,sizeMatches,checkoutMatches,remoteSize:remote.size,localBytes:local.length,committedBytes:committed.length}));
+ confirmed.push({path:original,bytes:bytes.length,checkoutNewlineNormalized:!local.equals(committed)});
 }
 console.log('PAIS_REAL_REMOTE_READ '+JSON.stringify({candidate:expected,verified:confirmed,readOnly:true}));
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
