@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T06:32:00Z",
+  "asOf": "2026-12-17T07:16:50Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main · 原八维22/32（严格知识21），28分目标尚未满足。第83轮394/394完整Windows源码与打包验收通过，实际公开工程只读固定原件验证8领域8工作4产出，重复登记冲突被安全阻止；第84轮720px布局修正实际截图显示一行，但新断言失败；第85轮由实际日志证明布局下拉菜单容器非可见摘要边界，真实断言未通过；第88轮改为实际summary边界，完整CI待核。现行全部有效固定原件在真实Git树逐项验证。17项正式工作、74事件、5领域、3产出不变，旧167来源身份保留。用户原本地profile/DPI、独立AI冷启动、真实多主体和专业净效能仍未充分验证。",
+  "summary": "唯一main R93认识同步：实际R92完整Windows源码和独立打包程序400/400通过、双审计0，专业Git文件按固定blob验证、可信离线复用及旧缓存保护，R90早期测试失败已记录。74正式事件、17工作、5领域、3产出身份不变；原八维22/32（严格21），≥28验收目标尚未达。仍欠独立AI冷启动、原用户真实数据/DPI、实际多身份、专业净成本。",
   "basis": [
     {
       "ref": "main",
-      "sha": "0d0da3cd8ee485e33a637953b1b346a8ab7170a5"
+      "sha": "c916fead74bb8bc13e20dae89c6f34a024e57089"
     }
   ],
   "sources": [
@@ -867,6 +867,36 @@
       "id": "self-r89-research",
       "title": "已验证第86轮自身认知过时与权威同步研究",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/41960a8a8c28d12d50b350ff28db6d49c4ec79de/project/research/system-reassessment.md#79-第86轮自身认知过期反证与实际知识一致性"
+    },
+    {
+      "id": "self-r90-byte",
+      "title": "R90 专业原件固定Git字节证明源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/f3e0a2b8ddf17f7205d45724bc173d5e96d2e7f1"
+    },
+    {
+      "id": "self-r91-verified",
+      "title": "R91 完整Windows 399/399与真实专业原件在线离线验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49999120353"
+    },
+    {
+      "id": "self-r92-code",
+      "title": "R92 专业原件及分组持续验证候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/c916fead74bb8bc13e20dae89c6f34a024e57089"
+    },
+    {
+      "id": "self-r92-verified",
+      "title": "R92 完整Windows 400/400且双审计0",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49999283323"
+    },
+    {
+      "id": "self-r92-research",
+      "title": "第92轮原系统再研究及并行证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c916fead74bb8bc13e20dae89c6f34a024e57089/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-r92-status",
+      "title": "R92提交时的状态原件（历史）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c916fead74bb8bc13e20dae89c6f34a024e57089/project/STATUS.md"
     }
   ],
   "topics": [
@@ -878,13 +908,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "连续以真实源代码、现有业务合同、CI原始执行结果及专业工程原件修正自身认识；实际验证不自动等于人和AI成熟使用，正式事件与认知投影保持分离。",
+      "understanding": "按自身W05/W08真实合同和原件闭环实现专业证据保护，严格区分有效固定字节、已验证软件候选、正式接受与个人现场。R92完整Windows400/400成功；原历史来源完整保留。",
       "state": "持续研发，未达到28分验收门槛",
-      "gap": "独立专业生产及净成本、原用户实际工作链仍待核验。",
+      "gap": "原用户实际工作链、AI独立专业生产质量与净成本尚缺充分实际对照。",
       "evidence": [
-        "self-r89-research",
-        "self-r83-ci",
-        "self-r64-research",
+        "self-r92-verified",
+        "self-r92-code",
+        "self-r92-research",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -897,12 +927,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Windows完整源码与真实打包软件的专业工程接续、安全旧项目入口核验第83轮394/394通过。720px窄窗顶栏已依据实际截图修正，第84轮新增测试误判，第85轮按实际矩形验证中。",
-      "state": "第83轮真实Windows通过；第85轮后续候选待核",
-      "gap": "实际原用户登记/数据、显示与操作体验待复验。",
+      "understanding": "R92 Windows真实源码和打包程序启动完整成功400/400；固定Git专业文件在线和离线真实核验通过，旧登记冲突拒绝及安全修复仍保留。",
+      "state": "R92完整运行通过；实际原用户仍待现场复核",
+      "gap": "用户原登记、个人资料、实际显示比例和操作成本尚未独立复验。",
       "evidence": [
-        "self-r83-ci",
-        "self-r85-source",
+        "self-r92-verified",
+        "self-r91-verified",
+        "self-r92-code",
         "self-r63-verify",
         "self-r63-history"
       ]
@@ -915,11 +946,11 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "合法成果提交、原检查/退回、重提交和隔离双持久化客户端恢复有效；第83轮实机桌面复核了旧登记重复拒绝及原项目数据安全；真实独立用户身份仍无复测。",
+      "understanding": "真实W08合同隔离客户端返工和丢响应恢复，旧源身份保护与原件Git blob可证；不把隔离双客户端当实际多主体账号授权。",
       "state": "已验证隔离实际机制",
-      "gap": "真实多主体授权共享、两次真实往返及独立对话换代未验。",
+      "gap": "真人与AI授权两次真实往返、对话换代及用户可实际管理性未验。",
       "evidence": [
-        "self-r83-ci",
+        "self-r92-verified",
         "self-r60-ci",
         "self-r59",
         "self-r63-management",
@@ -934,12 +965,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "当前整体认识必须与最新经验证据同步；既往投影长时间停留第64轮而源码已至第85轮，造成用户总览显示过时判断。第86轮补齐实际CI和固定原件索引并将一致性落实为知识测试。",
+      "understanding": "R90–92真实专业文件源码/HTML/PDF新增固定Git字节证明，历史离线缓存可读且不冒充可信原件；可信本地Git可无网络核验旧缓存；当前引用按真实可用证据选择。",
       "state": "实际原件复用持续收敛",
-      "gap": "独立冷启动、真实专业效用和总成本未经外部对照；后续须避免认识重复过时。",
+      "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
       "evidence": [
-        "self-r89-research",
-        "self-r83-ci",
+        "self-r92-verified",
+        "self-r90-byte",
+        "self-r91-verified",
         "self-r64-adapter",
         "self-r63-history"
       ]
@@ -952,12 +984,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第83轮完整Windows394/394，源码运行和打包运行均通过，两个既有项目只读资料与自身GitHub固定原件按SHA核对；第84轮394/394单测但新增视觉断言失败，第85轮CI尚待完成。",
-      "state": "第83轮完整通过，新候选须独立核查",
-      "gap": "实际现场、真实多身份、独立冷启动和专业净成本未验证。",
+      "understanding": "R92 400/400真实完整Windows、打包及双依赖审计0，真实原件读写核验的源码、打包与外部项目只读证据均已核对；失败版本不冒充成功。",
+      "state": "R92完整Windows验证通过；R93知识专项待运行",
+      "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
-        "self-r83-ci",
-        "self-r85-source",
+        "self-r92-verified",
+        "self-r91-verified",
+        "self-r92-research",
         "self-r63-verify",
         "self-r63-history"
       ]
@@ -968,12 +1001,12 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "按照原八维28分门槛开展真实系统改进；优先独立新会话冷接续、用户工作有效性、真实多主体及专业生产净成本；自主修复Windows回归，保持唯一main和正式74事件完整，不虚构验收。",
+      "reason": "继续≥28原八维目标：按自身已核实的R92完整成果，优先独立模型冷启动、实际用户工作流及专业生产净成本，不靠管理流水账加分；不替用户确认发布或其他项目基线。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r89-research",
-        "self-r83-ci",
+        "self-r92-verified",
+        "self-r92-research",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -981,27 +1014,30 @@
   ],
   "changes": [
     {
-      "title": "真实Windows专业接续与旧项目保护",
-      "detail": "第83轮394/394完整Windows；本地隔离使用自身及外部固定Git原件，验证重复登记拒绝、源码/打包运行，不代替真实用户机器或多主体。",
+      "title": "专业原件固定版本与离线再用完整验证",
+      "detail": "第90/91轮固定原始字节核验与可信旧缓存升级；真实R92完整Windows400/400、在线与离线生产阅读器及打包程序通过；初始夹具失败保留在研究历史。",
       "evidence": [
-        "self-r83-ci",
-        "self-r89-research"
+        "self-r92-verified",
+        "self-r91-verified",
+        "self-r90-byte"
       ]
     },
     {
-      "title": "实际窄窗口布局与来源认知修订",
-      "detail": "第84轮实际截图确认720px布局改善，但新断言使用错误滚动含义导致CI失败；第85轮待核。第86轮当前认识与实际源码、状态和权威引用重新同步。",
+      "title": "连续研发验证资源与证据边界",
+      "detail": "R92分离源码runtime和knowledge同类并发控制，旧过时候选不取代当前；仅知识变更不取消真实源码Windows验证，真实节省尚需后续测量。",
       "evidence": [
-        "self-r85-source",
-        "self-r89-research"
+        "self-r92-code",
+        "self-r92-verified",
+        "self-r92-research"
       ]
     },
     {
-      "title": "完整历史保留",
-      "detail": "保留旧167来源完整标识与原链接、原正式74事件及原全部研究历史，现行引用精简不删唯一原件。",
+      "title": "继续基于用户现场反证的自我管理与历史保护",
+      "detail": "保留真实旧登记安全拒绝、历史固定原件及原有171个来源ID、74正式事件；无独立用户profile或真实多角色的正式接受。",
       "evidence": [
         "self-r63-history",
-        "self-r89-research"
+        "self-r92-verified",
+        "self-r63-management"
       ]
     }
   ],
@@ -1009,10 +1045,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "自身持续研发研究至第86轮，原八维22/32，真实验收边界和独立使用证据持续审查，未正式接受。",
+      "description": "现行R93系统再研究：真实R92完整Windows400/400，原八维22/32，独立使用和现场限制仍未满足；完整历史固定保留。",
       "sources": [
-        "self-r89-research",
-        "self-r83-ci",
+        "self-r92-research",
+        "self-r92-verified",
         "self-r63-history",
         "research"
       ]
@@ -1020,21 +1056,22 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "包含实际专业成果返工、知识版本、跨项目固定原件接续及历史安全治理的main候选；不宣称已批准升级其他项目。",
+      "description": "真实专业原件固定字节证明、成果返工闭环及同类验证并发；仍是未被正式接受的main研发成果。",
       "sources": [
-        "self-r89-research",
+        "self-r92-code",
+        "self-r92-verified",
+        "self-r90-byte",
         "self-r64-adapter",
-        "self-r60-ci",
         "self-r63-history"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第83轮完整394/394和源码/打包程序实际运行成功，第85轮Windows后续候选待核；用户原本机仍未验证。",
+      "description": "R92确切Windows400/400完整成功，原用户资料和实际DPI尚未验证；不等于正式可发布候选。",
       "sources": [
-        "self-r83-ci",
-        "self-r85-source",
+        "self-r92-verified",
+        "self-r91-verified",
         "self-r63-verify",
         "self-r63-history"
       ]
