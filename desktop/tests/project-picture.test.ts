@@ -283,3 +283,20 @@ test('converging active domain evidence must preserve existing saved source iden
  v.topics[0].evidence=['current-id'];const next=projectPicture(p,data,state);
  assert.equal(next.linkedObjects?.[0].url,url);assert.equal(next.linkedObjects?.[0].revision,a);assert.equal(next.linkedObjects?.[0].missing,undefined);assert.match(pictureContext(next,'FW',false,'w'),/完整旧原件/);
 });
+
+
+test('all linked professional sources contribute to change impact, beyond first-read priorities',()=>{
+ const {data,state,snapshot}=fixture(),v=data.projectView!.value;
+ data.projectView!.origin='remote';
+ v.sources.push({id:'priority',title:'优先但未变',url:'https://github.com/a/b/blob/'+a+'/intro.md'},{id:'later',title:'后位专业源码',url:'https://github.com/a/b/blob/'+a+'/src/logic.ts'},{id:'separate',title:'另一个领域的资料',url:'https://github.com/a/b/blob/'+a+'/src/other.ts'},{id:'unlinked',title:'没有关联的旧来源',url:'https://github.com/a/b/blob/'+a+'/src/forgotten.ts'});
+ v.topics[0].evidence=['i6','priority','later'];v.topics[1].evidence=['i7','separate'];
+ snapshot.indexPath=p.index;snapshot.viewObservation='available';snapshot.projectView=v;
+ snapshot.viewBasisChanges={base:a,head:b,limited:false,files:[{path:'src/logic.ts',status:'modified'},{path:'src/other.ts',status:'modified'},{path:'src/forgotten.ts',status:'modified'}]};
+ const picture=projectPicture(p,data,state,snapshot);
+ assert.deepEqual(picture.basisChanges?.affected.map(x=>x.path),['src/other.ts']);
+ assert.deepEqual(picture.basisChanges?.otherAffected.map(x=>x.path),['src/logic.ts']);
+ assert.deepEqual(picture.basisChanges?.otherAffected[0].relations,['topic:firmware']);
+ const focused=pictureContext(picture,'FW',false,'w');assert.match(focused,/其他关联证据路径与变化相交/);assert.match(focused,/src\/logic.ts/);assert.doesNotMatch(focused,/src\/other.ts/);assert.doesNotMatch(focused,/src\/forgotten.ts/);
+ assert.match(pictureContext(picture,'MGR',true),/src\/other.ts/);
+ snapshot.viewBasisChanges.limited=true;assert.match(pictureContext(projectPicture(p,data,state,snapshot),'MGR',true),/差异清单未完整呈现/);
+});

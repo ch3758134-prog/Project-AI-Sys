@@ -10,7 +10,8 @@ import {parseFixedAssetRoute,fixedAssetUrl,projectRepositories,projectGitObject}
 import type {ViewTopic,ViewSource,ViewAction,StoredProjectView} from './project-view.ts';
 
 export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;area?:Item;works:Work[];records:Item[];sources:ViewSource[];actions:ViewAction[];latest?:Work;submissions:Work[]};
-type BasisChange={base:string;head:string;compareUrl:string;files:{path:string;status:string;previous?:string}[];limited:boolean;affected:{title:string;path:string;sourceSha:string;url:string}[]};
+type BasisIntersection={title:string;path:string;sourceSha:string;url:string;relations:string[]};
+type BasisChange={base:string;head:string;compareUrl:string;files:{path:string;status:string;previous?:string}[];limited:boolean;affected:BasisIntersection[];otherAffected:BasisIntersection[]};
 type LinkedObject={workId:string;responsible:string;title:string;url?:string;revision?:string;location?:string;local:boolean;missing?:boolean};
 export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];projectionOnly?:string;basisChanges?:BasisChange;label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean;entryAlternatives?:string[];managementProblem?:string};localGoal?:string;goalSource?:'management'|'historical-management'|'local';rootRecords?:Item[];ordinaryWorks?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
 const fullSha=/^[a-f0-9]{40}$/;
@@ -107,11 +108,19 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  if(view?.origin==='remote'&&!syncFailed&&snapshot?.indexPath===p.index&&snapshot.viewObservation==='available'&&JSON.stringify(snapshot.projectView)===JSON.stringify(view.value)&&comparison&&basis&&comparison.base===basis.sha&&comparison.head===snapshot.managementSha&&observed[p.managementRef]===comparison.head&&changed.includes(p.managementRef)&&!projectionOnly){
   const files=comparison.files,paths=new Set(files.flatMap(f=>[f.path,...(f.previous?[f.previous]:[])]));
   const firstIds=new Set([...view.value.topics.flatMap(t=>t.evidence.slice(0,2)),...(view.value.outputs||[]).flatMap(o=>o.sources.slice(0,2))]);
-  const affected=view.value.sources.flatMap(s=>{
-   const obj=s.url?projectGitObject(s.url,p):null;
-   return firstIds.has(s.id)&&obj?.repo.toLowerCase()===p.repo.toLowerCase()&&obj.kind==='file'&&paths.has(obj.path)?[{title:s.title,path:obj.path,sourceSha:obj.sha,url:s.url!}]:[];
-  });
-  basisChanges={...comparison,compareUrl:'https://github.com/'+p.repo+'/compare/'+comparison.base+'...'+comparison.head,affected};
+  // Read-priority order is not impact coverage: later evidence can be actual changed code.
+  const relations=new Map<string,string[]>();
+  for(const topic of view.value.topics)for(const id of topic.evidence){const list=relations.get(id)||[];list.push('topic:'+topic.id);relations.set(id,list);}
+  for(const output of view.value.outputs||[])for(const id of output.sources){const list=relations.get(id)||[];list.push('output:'+output.id);relations.set(id,list);}
+  const affected:BasisIntersection[]=[],otherAffected:BasisIntersection[]=[];
+  for(const source of view.value.sources){
+   const related=relations.get(source.id);if(!related?.length)continue;
+   const obj=source.url?projectGitObject(source.url,p):null;
+   if(obj?.repo.toLowerCase()!==p.repo.toLowerCase()||obj.kind!=='file'||!paths.has(obj.path))continue;
+   const row={title:source.title,path:obj.path,sourceSha:obj.sha,url:source.url!,relations:[...new Set(related)]};
+   (firstIds.has(source.id)?affected:otherAffected).push(row);
+  }
+  basisChanges={...comparison,compareUrl:'https://github.com/'+p.repo+'/compare/'+comparison.base+'...'+comparison.head,affected,otherAffected};
  }
  const notices:string[]=[];
  if(snapshot&&p.repo&&snapshot.indexPath===undefined)notices.push('旧快照没有记录准确知识入口身份，保留原资料，需核对当前来源');
@@ -171,9 +180,10 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  // Project-level scope is useful as a pointer, not permission to copy unrelated roles' evidence.
  const relatedUrls=new Set(chosen.flatMap(d=>d.sources.flatMap(s=>s.url?[s.url]:[])));
  const scopedAffected=comparison?.affected.filter(s=>globalComparison||relatedUrls.has(s.url))||[];
- const scopedPaths=new Set(scopedAffected.map(s=>s.path));
+ const scopedOtherAffected=comparison?.otherAffected.filter(s=>globalComparison||relatedUrls.has(s.url))||[];
+ const scopedPaths=new Set([...scopedAffected,...scopedOtherAffected].map(s=>s.path));
  const scopedFiles=comparison?.files.filter(f=>globalComparison||scopedPaths.has(f.path)||!!f.previous&&scopedPaths.has(f.previous))||[];
- const compareText=comparison?['实际管理分支净差异（固定依据 '+comparison.base+' → '+comparison.head+'；仅路径级观察，不推定语义或验收）：',comparison.compareUrl,...scopedFiles.slice(0,concise?12:30).map(f=>f.status+' '+(f.previous?f.previous+' → ':'')+f.path),!globalComparison?'指定责任范围仅展开与已关联首读证据相交的路径；其他变化按需核对实际比较。':'',comparison.limited||scopedFiles.length>(concise?12:30)?'差异清单未完整呈现；需从固定比较原件继续核对。':'',...scopedAffected.slice(0,concise?5:15).map(s=>'首读证据路径与变化相交（保留原版本，须核对实际内容）：'+s.title+' · '+s.url),scopedAffected.length>(concise?5:15)?'其余相交证据从项目认识原件核对。':''].filter(Boolean).join('\n'):'';
+ const compareText=comparison?['实际管理分支净差异（固定依据 '+comparison.base+' → '+comparison.head+'；仅路径级观察，不推定语义或验收）：',comparison.compareUrl,...scopedFiles.slice(0,concise?12:30).map(f=>f.status+' '+(f.previous?f.previous+' → ':'')+f.path),!globalComparison?'指定责任范围只展开关联原件的变化路径；其他变化从固定比较按需核对。':'',comparison.limited||scopedFiles.length>(concise?12:30)?'差异清单未完整呈现；需从固定比较原件继续核对。':'',...scopedAffected.slice(0,concise?5:15).map(s=>'优先证据路径与变化相交（保留原版本，须核对实际内容）：'+s.title+' · '+s.url),...scopedOtherAffected.slice(0,concise?7:20).map(s=>'其他关联证据路径与变化相交（不推定结论已失效）：'+s.title+' · '+s.url),scopedAffected.length>(concise?5:15)||scopedOtherAffected.length>(concise?7:20)?'其余相交证据从项目认识原件核对。':''].filter(Boolean).join('\n'):'';
  const domainText=(d:Domain)=>{
   // Explicit recognition evidence is ordered by relevance to this judgment.
   // A browse group's current association must not silently substitute for its fixed evidence.
