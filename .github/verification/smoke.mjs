@@ -492,7 +492,20 @@ try{
  }finally{await fs.rm(repairDir,{recursive:true,force:true});}
  checks.push('existing project entry recovery is visible and cancelling preserves identity');console.log('PASS existing project entry recovery is visible and cancelling preserves identity');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
-} catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
+} catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};try{
+  // This runner always uses an isolated disposable profile. A failure should
+  // preserve actionable visible evidence, not only a generic timeout string.
+  if(socket?.readyState===WebSocket.OPEN){
+   const info=await new Promise((resolve,reject)=>{
+    const id=999998,listener=e=>{const m=JSON.parse(String(e.data));if(m.id!==id)return;socket.removeEventListener('message',listener);clearTimeout(timer);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result?.result?.value);};
+    const timer=setTimeout(()=>{socket.removeEventListener('message',listener);reject(Error('failure UI observation timeout'));},3500);
+    socket.addEventListener('message',listener);
+    socket.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression:'(()=>({modals:[...document.querySelectorAll(".modal")].filter(e=>e.getClientRects().length).map(e=>({title:e.querySelector("h2")?.textContent,alerts:[...e.querySelectorAll("[role=alert]")].map(x=>x.textContent.slice(0,600)),text:e.innerText.slice(0,1200)})),activeProject:document.querySelector(".workspace-shell[data-active=true] .v6-side-head strong")?.textContent,alerts:[...document.querySelectorAll("[role=alert]")].filter(e=>e.getClientRects().length).map(e=>e.textContent.slice(0,600))}))()',returnByValue:true}}));
+   });
+   if(info){await fs.writeFile(path.join(out,'failure-ui.json'),JSON.stringify(info,null,2));console.error('PAIS_RUNTIME_FAILURE_UI '+JSON.stringify(info).slice(0,2400));}
+  }
+ }catch(error){console.error('PAIS_RUNTIME_FAILURE_UI_UNAVAILABLE '+String(error));}
+ await fs.writeFile(path.join(out,'failure.txt'),String(e));}
 finally{
  await fs.writeFile(path.join(out,'summary.json'),JSON.stringify({candidate:expected,checks,exceptions,passed:process.exitCode!==1},null,2));
  socket?.close();
