@@ -19,7 +19,7 @@ function transport(mode:'ok'|'conflict'|'lost'|'unreadable'|'corrupt-before'|'co
   assert.match(String(input),/\/contents\/docs\/PROJECT_VIEW\.json/);
   if(init?.method==='PUT'){
    writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,blobSha(bytes));assert.equal(b.branch,'main');
-   if(mode==='conflict'){raw={...raw,summary:'new external update'};return new Response('',{status:409});}
+   if(mode==='conflict'){raw={...raw,summary:'new external update'};bytes=Buffer.from(JSON.stringify(raw));return new Response('',{status:409});}
    bytes=Buffer.from(b.content,'base64');raw=JSON.parse(bytes.toString());
    if(mode==='lost'||mode==='unreadable')throw Error('network lost after writing');
    return Response.json({commit:{sha}});
@@ -49,7 +49,8 @@ test('a normal Git repository without a project view can create its first output
  const first:OutputCommand={kind:'put',title:'Report',description:'',sources:[],newSources:[{title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md'}]};
  let raw:Record<string,unknown>|undefined,writes=0;
  const request:typeof fetch=async(input,init)=>{
-  if(String(input).endsWith('/commits/main'))return Response.json({sha});
+  if(String(input).endsWith('/commits/main'))return Response.json({sha,commit:{tree:{sha:tree}}});
+  if(String(input).endsWith('/git/trees/'+tree+'?recursive=1'))return Response.json({sha:tree,truncated:false,tree:[{path:'docs/INDEX.md',type:'blob',mode:'100644',sha:blob},{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
   if(String(input).endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
   if(String(input).endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
   if(init?.method==='PUT'){
@@ -87,4 +88,22 @@ test('output edits reject unverified original bytes and never confirm corrupted 
   const body=await r.json() as {content:string};body.content='!'+body.content.slice(1);return Response.json(body);
  };
  await assert.rejects(saveRemoteOutputs(p,expected,cmd,'fake',()=> 'new-output',async()=>true,request),/编码/);assert.equal(invalid.writes(),0);
+});
+
+
+test('first output registration rejects misplaced authority, incomplete discovery and branch changes during confirmation',async()=>{
+ const first:OutputCommand={kind:'put',title:'Report',description:'',sources:[],newSources:[{title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md'}]};
+ for(const mode of ['other-view','other-management','truncated','missing-index','branch-moved'] as const){
+  let writes=0,branches=0,confirmations=0;
+  const request:typeof fetch=async(input,init)=>{
+   const url=String(input);if(init?.method==='PUT'){writes++;throw Error('unexpected write');}
+   if(url.endsWith('/commits/main'))return Response.json({sha:mode==='branch-moved'&&branches++>0?'d'.repeat(40):sha,commit:{tree:{sha:tree}}});
+   if(url.endsWith('/git/trees/'+tree+'?recursive=1'))return Response.json({sha:tree,truncated:mode==='truncated',tree:[...(mode==='missing-index'?[]:[{path:'docs/INDEX.md',type:'blob',mode:'100644',sha:blob}]),...(mode==='other-view'||mode==='other-management'?[{path:'project/PROJECT_'+(mode==='other-view'?'VIEW':'MANAGEMENT')+'.json',type:'blob',mode:'100644',sha:blob}]:[])]});
+   if(url.endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
+   if(url.endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
+   return new Response('',{status:404});
+  };
+  await assert.rejects(saveRemoteOutputs(p,null,first,'fake',()=> 'new-output',async()=>{confirmations++;return true;},request),/实际认识或其他正式管理入口|目录未完整|知识入口未找到|确认期间项目分支已变化/);
+  assert.equal(writes,0,mode);assert.equal(confirmations,mode==='branch-moved'?1:0,mode);
+ }
 });
