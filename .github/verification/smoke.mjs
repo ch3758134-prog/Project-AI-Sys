@@ -440,6 +440,11 @@ try{
  await act('核对并修正登记',active+'.picture-overview button');
  await check('existing project entry correction retains project identity and proposes exact real entry','document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("当前知识入口：docs/INDEX.md")&&document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("核对并修正：project/INDEX.md")');
  await capture('25-existing-entry-recovery');
+ // Existing already-correct registration must be recognized before any attempted mutation.
+ await act('核对并修正：project/INDEX.md',active+'.modal button');
+ await check('existing duplicate is identified to the operator before attempting source migration','document.body.innerText.includes("禁止自动合并")&&document.body.innerText.includes("已登记")');
+ const duplicateProfile=JSON.parse(await fs.readFile(path.join(profile,'workspace','projects.json'),'utf8'));
+ if(duplicateProfile.find(p=>p.id===legacy.id)?.index!==legacy.index||duplicateProfile.length!==4)throw Error('UI duplicate preflight mutated the original profile');
  await act('取消',active+'.modal button');
  const legacyAfter=JSON.parse(await fs.readFile(path.join(profile,'workspace','projects.json'),'utf8')).find(p=>p.id===legacy.id);
  if(legacyAfter.index!==legacy.index)throw Error('Cancel changed actual registered entry');
