@@ -55,3 +55,14 @@ test('cross-repository work links require actual project registration',()=>{
  assert.equal(hasObject(data,route,'owner/management',[],['owner/research']),true);
  assert.equal(hasObject(data,route,'owner/management',[],['owner/else']),false);
 });
+
+
+test('automatic promotion never replaces existing evidence or resolves cancelled work',()=>{
+ const d=fixture(),old={workId:'w1',route:'item:doc1',revision:'r1'},pending={...old,revision:'r2'};
+ d.workLinks=[old];d.pendingWorkLinks=[pending,{workId:'w1',route:'area:area1'}];
+ const before=JSON.stringify(d),r=recoverWorkLinks(d,state,'');
+ assert.deepEqual(r.workLinks,[old]);assert.deepEqual(r.pendingWorkLinks,d.pendingWorkLinks);assert.equal(r.changed,false);assert.equal(JSON.stringify(d),before);
+ const cancelled={works:[{id:'w1',state:'cancelled'}]} as State;
+ assert.equal(recoverWorkLinks({...d,workLinks:[]},cancelled,'').changed,false);
+ const same={...d,pendingWorkLinks:[old]};const settled=recoverWorkLinks(same,state,'');assert.deepEqual(settled.workLinks,[old]);assert.deepEqual(settled.pendingWorkLinks,[]);
+});

@@ -8,9 +8,10 @@ import type {RecordRevision} from './record-history.ts';
 import {parseResearchReferences,notesReferencing} from '../shared/research-references.ts';
 import { parseWorkLinks,changeWorkLinks,stageWorkLinks,recoverWorkLinks } from '../shared/work-context.ts';
 import type { LinkCommand,WorkLink } from '../shared/work-context.ts';
-import {settlePendingLinks} from '../shared/pending-context.ts';
+import {settlePendingLinks,confirmedJournal} from '../shared/pending-context.ts';
 import type {PendingResolution} from '../shared/pending-context.ts';
-import type { State } from '../shared/management.ts';
+import {replay} from '../shared/management.ts';
+import type { State,Journal } from '../shared/management.ts';
 import { applyLocalPlan } from '../shared/local-plan.ts';
 import type { PlanCommand } from '../shared/local-plan.ts';
 import { validateLocalWork } from '../shared/local-work.ts';
@@ -156,8 +157,10 @@ export class Workspaces {
         for(const link of links)await this.captureLinkedRecord(w,link);
         await this.save(w);
     }
-    async recoverFormalLinks(id:string,state:State,repo:string,engineIds:readonly string[],repositories:readonly string[]=[]):Promise<Workspace>{
-        const w=await this.load(id),next=recoverWorkLinks(w,state,repo,engineIds,repositories);
+    async recoverFormalLinks(id:string,view:{state:string;pending?:unknown;journal?:Journal},repo:string,engineIds:readonly string[],repositories:readonly string[]=[]):Promise<Workspace>{
+        const w=await this.load(id),journal=confirmedJournal(view);
+        if(!journal)return w;
+        const next=recoverWorkLinks(w,replay(journal),repo,engineIds,repositories);
         if(!next.changed)return w;
         w.workLinks=next.workLinks;w.pendingWorkLinks=next.pendingWorkLinks;
         return this.save(w);

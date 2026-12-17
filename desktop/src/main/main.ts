@@ -130,7 +130,7 @@ async function init() {
     register('openChat',async url=>{await shell.openExternal(chatUrl(url));});
     async function withRelations(p:Project,v:ManagementView):Promise<ManagementView>{
         try{
-            const w=v.journal?await workspaces.recoverFormalLinks(p.id,replay(v.journal),p.repo,p.engines.map(e=>e.id),projectRepositories(p)):await workspaces.load(p.id);
+            const w=await workspaces.recoverFormalLinks(p.id,v,p.repo,p.engines.map(e=>e.id),projectRepositories(p));
             return {...v,localLinks:w.workLinks||[],localPendingLinks:w.pendingWorkLinks||[]};
         }catch(e){return {...v,localRelationError:'本机关联恢复失败，原记录保留：'+String(e)};}
     }

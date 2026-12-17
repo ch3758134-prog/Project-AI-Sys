@@ -4,7 +4,7 @@
 - [AGENTS.md](../AGENTS.md)：自身接续、治理与条件加载；唯一 main。
 - [STATUS.md](STATUS.md)：唯一当前接续摘要、最新已核对验证及真实差距；历史从固定原件按需查。
 - [PROJECT_VIEW.json](PROJECT_VIEW.json)：当前综合认识、专业领域与主要产出；不是授权或接受。
-- [系统再研究](research/system-reassessment.md#58-第52轮现行知识入口收敛) 第58节：自身迭代的系统认识、证据、评分及下一轮实验；旧节为历史推理。
+- [系统再研究](research/system-reassessment.md#59-第53轮共享协作失败后的真实资料恢复) 第59节：自身迭代的系统认识、证据、评分及下一轮实验；旧节为历史推理。
 - [管理记录](PROJECT_MANAGEMENT.json)：正式目标、决定、责任、接受；[C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md)：确切受测版本及未覆盖实测。
 - [Desktop](../desktop/README.md)、[能力目录](../skills/INDEX.md)、[运行协议](../core/OPERATING.md)：实施与方法按实际任务获取。
 

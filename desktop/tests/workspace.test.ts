@@ -347,3 +347,20 @@ test('legacy snapshot is never relabelled as a different new entry and first rep
  await assert.rejects(workspaces.importSnapshot(p.id,p.repo,cached,'project/INDEX.md',p.managementRef),/旧项目入口/);
  assert.deepEqual(await workspaces.load(p.id),w);
 });
+
+
+test('real shared journal does not settle staged local evidence from a failed or outstanding observation',async t=>{
+ const {store}=await fixture(t);
+ const journal=parseJournal(JSON.parse(await fs.readFile(new URL('../../project/PROJECT_MANAGEMENT.json',import.meta.url),'utf8')));
+ const work=replay(journal).works.find(w=>w.state!=='cancelled')!;assert.ok(work);
+ const item=(await store.put('recover',{...newItem('knowledge'),title:'真实工作待恢复资料',body:'原始引用'})).items[0];
+ const link={route:'item:'+item.id,revision:item.updated,location:'L1',quote:'原始引用'};
+ await store.stageFormalLinks('recover',work.id,[link],journal.source!.repo,[]);
+ for(const view of [{state:'failed',journal},{state:'available',journal,pending:{}},{state:'missing'}]){
+  const w=await store.recoverFormalLinks('recover',view,journal.source!.repo,[]);
+  assert.equal((w.workLinks||[]).length,0);assert.deepEqual(w.pendingWorkLinks,[{...link,workId:work.id}]);
+ }
+ const confirmed=await store.recoverFormalLinks('recover',{state:'available',journal},journal.source!.repo,[]);
+ assert.deepEqual(confirmed.workLinks,[{...link,workId:work.id}]);assert.deepEqual(confirmed.pendingWorkLinks,[]);
+ assert.deepEqual(await store.load('recover'),confirmed);
+});

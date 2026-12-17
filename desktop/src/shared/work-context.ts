@@ -76,10 +76,14 @@ export function recoverWorkLinks(data:Workspace,state:State,repo:string,engineId
  const pending=parseWorkLinks(data.pendingWorkLinks),remaining:WorkLink[]=[];
  for(const workId of new Set(pending.map(l=>l.workId))){
   const group=pending.filter(l=>l.workId===workId);
-  if(!state.works.some(w=>w.id===workId)){remaining.push(...group);continue;}
+  if(!state.works.some(w=>w.id===workId&&w.state!=='cancelled')){remaining.push(...group);continue;}
   try{
    let next=workLinks;
-   for(const link of group)next=changeWorkLinks({...data,workLinks:next},state,repo,{kind:'attach',link},engineIds,repositories);
+   for(const link of group){
+    const previous=next.find(x=>x.workId===link.workId&&x.route===link.route);
+    if(previous&&JSON.stringify(previous)!==JSON.stringify(link))throw Error('已有不同版本的关联，保留待核对资料');
+    next=changeWorkLinks({...data,workLinks:next},state,repo,{kind:'attach',link},engineIds,repositories);
+   }
    workLinks=next;
   }catch{remaining.push(...group);}
  }
