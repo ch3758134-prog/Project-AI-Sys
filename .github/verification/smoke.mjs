@@ -58,9 +58,17 @@ const observed={at:new Date().toISOString(),managementSha:externalSha,indexPath:
 const externalData={schema:1,projectId:externalProject.id,description:'',archived:false,items:[],projectView:{origin:'remote',value:validatedExternalView},structure:{sha:externalSha,observedAt:observed.at,value:validatedExternalTree}};
 const externalResult=externalPicture(externalProject,externalData,externalState,observed);
 const externalSummary=externalContext(externalResult,'MGR',true,undefined,true);
+const {recoveryText:externalRecovery}=await import(pathToFileURL(path.join(root,'desktop','src','shared','recovery-text.ts')).href);
+const chosenExternal=externalState.works.find(w=>w.id==='r1-c3');
+if(!chosenExternal?.responsible)throw Error('External real role assignment not found');
+const externalFocused=externalRecovery(externalState,{project:externalProject.name,entry:'https://github.com/'+externalRepo+'/blob/'+externalSha+'/'+externalDir+'PROJECT_MANAGEMENT.json',observedSha:externalSha,observation:'available',role:chosenExternal.responsible,manager:false,workId:chosenExternal.id,compact:true})+'\\n'+externalContext(externalResult,chosenExternal.responsible,false,chosenExternal.id,true);
+if(!externalFocused.includes(chosenExternal.requirements)||!externalFocused.includes(chosenExternal.completion))throw Error('Independent professional work continuation lost the actual contract');
+const unrelated=externalState.works.find(w=>w.id==='r1-c1');
+if(unrelated&&externalFocused.includes(unrelated.requirements))throw Error('Focused professional contract leaks unrelated full task');
+
 const domainsWithRealWork=externalResult.domains.filter(d=>d.works.length>0),externalFull=externalContext(externalResult,'MGR',true,undefined,false);
 if(externalResult.domains.length!==8||domainsWithRealWork.length!==8||externalResult.view?.value.outputs?.length!==4||externalState.works.length!==8||!externalSummary.includes('项目内容认识')||!externalSummary.includes('主要产出')||externalSummary.length>=externalFull.length)throw Error('Independent engineering project did not recover domain-work relations, outputs and compact context');
-console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,managedDomains:domainsWithRealWork.length,fullCharacters:externalFull.length,compactCharacters:externalSummary.length,verifiedOriginals:externalReads}));
+console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,managedDomains:domainsWithRealWork.length,fullCharacters:externalFull.length,compactCharacters:externalSummary.length,focusedCharacters:externalFocused.length,focusedWork:chosenExternal.id,verifiedOriginals:externalReads}));
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
 const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
