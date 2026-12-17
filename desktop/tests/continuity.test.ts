@@ -243,3 +243,11 @@ test('returned professional work preserves the actual review reason through rest
  assert.match(recoveryText(replay(j),c),/接受依据失效/);assert.equal(replay(j).works[0].correction?.version,'v2');
  const next=act(j,{kind:'reviseWork',id:'w',requirements:'新合同',expected:'新成果',completion:'新条件',dependsOn:[],note:'明确变更合同'},'manager','MGR');assert.equal(replay(next).works[0].correction,undefined);assert.equal(sameHistory(j,next),true);
 });
+
+
+test('version history retains the actual review, return and acceptance decisions on their original submitted version',()=>{
+ let j=setup(true);j=act(j,{kind:'transition',id:'w',action:'submit',note:'原版本',reference:url,version:'v1'},'worker','FW','v1');j=act(j,{kind:'transition',id:'w',action:'review',note:'开始检查'},'manager','MGR','check-v1');j=act(j,{kind:'transition',id:'w',action:'return',note:'旧结论不符合原始条件'},'manager','MGR','return-v1');j=act(j,{kind:'transition',id:'w',action:'start',note:'继续'},'worker','FW');j=act(j,{kind:'transition',id:'w',action:'submit',note:'修订版',reference:url,version:'v2'},'worker','FW','v2');j=act(j,{kind:'transition',id:'w',action:'reviewAccept',note:'新版本完成检查'},'manager','MGR','accept-v2');
+ let rows=resultHistory(j,replay(j));assert.deepEqual(rows.map(r=>[r.id,r.status,r.reviews.map(e=>e.id)]),[['v2','accepted',['accept-v2']],['v1','historical',['check-v1','return-v1']]]);assert.equal(rows[1].reviews[1].note,'旧结论不符合原始条件');
+ j=act(j,{kind:'transition',id:'w',action:'reopen',note:'前置环境发生变化'},'manager','MGR','reopen-v2');j=act(j,{kind:'reviseWork',id:'w',requirements:'新合同',expected:'新成果',completion:'新条件',dependsOn:[],note:'新的范围'},'manager','MGR');j=act(j,{kind:'transition',id:'w',action:'cancel',note:'新合同取消'},'manager','MGR','cancel-new-contract');
+ rows=resultHistory(j,replay(j));assert.deepEqual(rows.map(r=>[r.id,r.status,r.reviews.map(e=>e.id)]),[['v2','historical',['accept-v2','reopen-v2']],['v1','historical',['check-v1','return-v1']]]);assert.ok(rows.every(r=>r.reviews.every(e=>e.id!=='cancel-new-contract')));
+});
