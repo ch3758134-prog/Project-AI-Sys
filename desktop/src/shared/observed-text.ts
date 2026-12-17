@@ -5,17 +5,32 @@ export type ObservedText={route:string;revision:string;title:string;path:string;
 export type ObservedIndex={rows:ObservedText[];limited:boolean};
 export const emptyObserved:ObservedIndex={rows:[],limited:false};
 const identity=(r:ObservedText)=>JSON.stringify([r.route,r.revision,r.page]);
-/** Best available existing HTML heading anchor; raw original text remains the evidence. */
+/** A heading can anchor text only inside its still-open HTML section.
+ * Keep source-line fallback rather than inventing a link from a closed section,
+ * an HTML comment, a script/style block or an unrelated data-id attribute. */
 export function htmlOriginalLocation(original:string,at:number,path:string,line:number):string{
- let anchor='';
- const tags=/<(?:section|h[1-6])\b([^>]{0,600})>/gi;
- for(const match of original.slice(0,at).matchAll(tags)){
-  const id=/\bid\s*=\s*(["'])([A-Za-z][A-Za-z0-9_.:-]{0,119})\1/i.exec(match[1]);
-  if(id)anchor=id[2];
+ const frames:{section:string;heading:string}[]=[{section:'',heading:''}];
+ let opaque='';
+ const tags=/<!--[\s\S]*?(?:-->|$)|<\s*(\/?)\s*(section|h[1-6]|script|style|textarea)\b([^>]{0,600})>/gi;
+ const actualId=(attrs:string)=>/(?:^|\s)id\s*=\s*(["'])([A-Za-z0-9][A-Za-z0-9_.:-]{0,119})\1/i.exec(attrs)?.[2]||'';
+ for(const tag of original.slice(0,at).matchAll(tags)){
+  if(tag[0].startsWith('<!--'))continue;
+  const kind=tag[2].toLowerCase(),closing=tag[1]==='/';
+  if(kind==='script'||kind==='style'||kind==='textarea'){
+   if(!closing&&!opaque)opaque=kind;
+   else if(closing&&opaque===kind)opaque='';
+   continue;
+  }
+  if(opaque)continue;
+  if(kind==='section'){
+   if(closing){if(frames.length>1)frames.pop();else frames[0].heading='';}
+   else frames.push({section:actualId(tag[3]),heading:''});
+  }else if(!closing)frames[frames.length-1].heading=actualId(tag[3]);
  }
- // No invented anchors for HTML without actual ids. Raw source line is still traceable.
+ const active=frames[frames.length-1],anchor=active.heading||active.section;
  return anchor?'#'+anchor:(path+' : '+line).slice(0,1000);
 }
+
 /** Bounded derived text; never a substitute for the original. */
 export function observeText(old:ObservedIndex,input:ObservedText,budget=2000000,capacity=200,perEntry=250000):ObservedIndex{
  if(!input.text.trim()||!input.revision)return old;
@@ -42,7 +57,7 @@ export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits
   }
   if(match)limited=true;
  }
- return {hits,total,...(limited?{limited:true}:{})};
+ return {hits,total,...(limited||index.limited?{limited:true}:{})};
 }
 
 export function parseObservedText(value:unknown):ObservedText{

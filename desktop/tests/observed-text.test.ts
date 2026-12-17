@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyObserved,observeText,searchObserved} from '../src/shared/observed-text.ts';
+import {emptyObserved,observeText,searchObserved,htmlOriginalLocation} from '../src/shared/observed-text.ts';
 import type {ObservedText} from '../src/shared/observed-text.ts';
 const a:ObservedText={route:'engine-file:e:main.c',revision:'a'.repeat(64),title:'main.c',path:'main.c',text:'abc\r\nGPIO_Init();',kind:'code'};
 test('exact observed versions and physical locations remain separate',()=>{
@@ -54,4 +54,37 @@ test('unanchored HTML preserves a real original text line instead of fabricating
  const row=observeText(emptyObserved,{...a,kind:'html',path:'history.html',text:html});
  const hit=searchObserved(row,'原文能定位').hits[0];
  assert.equal(hit.location,'history.html : 3');assert.ok(html.includes(hit.reference!.quote));
+});
+
+test('HTML evidence cannot inherit an anchor from a closed section, comment, attribute or embedded script',()=>{
+ const html=[
+  '<!-- <section id="fake-comment"> -->',
+  '<section id="outer"><h2 id="outer-h">Outer</h2>',
+  '<section id="inner"><h3 id="inner-h">Inner</h3><p>INNER EVIDENCE</p></section>',
+  '<p>OUTER EVIDENCE</p></section>',
+  '<p>OUTSIDE EVIDENCE</p>',
+  '<section data-id="fake-data"><p>DATA EVIDENCE</p></section>',
+  '<section id="section"><h3 id="2digit">NUMBER EVIDENCE</h3><h4>No id</h4><p>NOID EVIDENCE</p></section>',
+  '<script>const fake="<section id=\'script-fake\'>";</script>',
+  '<p>AFTER SCRIPT</p>'
+ ].join('\n');
+ const index=observeText(emptyObserved,{...a,kind:'html',path:'history.html',text:html});
+ const result=(query:string)=>searchObserved(index,query).hits[0].location;
+ assert.equal(result('INNER EVIDENCE'),'#inner-h');
+ assert.equal(result('OUTER EVIDENCE'),'#outer-h');
+ assert.equal(result('OUTSIDE EVIDENCE'),'history.html : 5');
+ assert.equal(result('DATA EVIDENCE'),'history.html : 6');
+ assert.equal(result('NUMBER EVIDENCE'),'#2digit');
+ assert.equal(result('NOID EVIDENCE'),'#section');
+ assert.equal(result('AFTER SCRIPT'),'history.html : 9');
+ assert.equal(htmlOriginalLocation('<section data-id="wrong"><p>body</p></section>',27,'file.html',1),'file.html : 1');
+});
+test('known partial observed originals never produce an apparently exhaustive search',()=>{
+ const short=observeText(emptyObserved,{...a,kind:'html',text:'<section id="real"><p>VISIBLE EVIDENCE</p></section>'+'z'.repeat(260000)});
+ assert.equal(short.limited,true);
+ const r=searchObserved(short,'VISIBLE EVIDENCE');
+ assert.equal(r.hits.length,1);assert.equal(r.limited,true);
+ assert.equal(r.hits[0].location,'#real');
+ const missing=searchObserved(short,'A TERM BEYOND THE CUT');
+ assert.equal(missing.hits.length,0);assert.equal(missing.limited,true);
 });

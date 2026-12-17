@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T07:28:26Z",
+  "asOf": "2026-12-17T07:58:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，R95真实独立Windows402/402、双审计0，专业固定Git字节核验和旧缓存恢复可在源码及打包程序实际完成；R93自我状态入口格式反证首次知识118/119失败、修复后119/119。17正式工作74事件、5领域3产出与原来源身份保持；原八维22/32（严格21），目标28尚未达到。实际用户旧数据/DPI、独立AI冷启动、多主体真实双向协作和专业产出净成本仍未充分验证。",
+  "summary": "唯一main，R99 Windows真实源码及独立打包程序407/407完整通过；实际已发表非代码HTML固定原件、引用、隔离研究成果保存与离线复用成功。R100修正HTML章节锚点可信范围及长文截断检索提示待独立验证。17工作74事件、5领域3产出及所有旧来源身份不变；原八维22/32（严格21），28分目标未达。原用户现场、独立AI冷启动、多身份双向实测及专业生产净成本未充分取得，不发布、不接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "dd3af44f5c5be407a892301dffe4ed3dd0f1db21"
+      "sha": "fba3c0aefda423121431312c937f04bcd236b77d"
     }
   ],
   "sources": [
@@ -917,6 +917,11 @@
       "id": "self-r93-ci",
       "title": "R93修订后知识专项119/119",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50000806365"
+    },
+    {
+      "id": "self-r99-ci",
+      "title": "R99真实公开非代码研究与Windows完整407/407证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50004542131"
     }
   ],
   "topics": [
@@ -985,10 +990,11 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "R93知识入口格式不一致被自我回归真实捕获并修复，119/119；R95固定原始字节及旧缓存再证明形成可复用可信来源。",
+      "understanding": "已发表独立非代码HTML及真实工程均通过固定Git原件回读；索引保存研究引用，R100补上章节闭合/脚本假锚点以及截断覆盖提示。",
       "state": "实际原件复用持续收敛",
       "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
       "evidence": [
+        "self-r99-ci",
         "self-r93-ci",
         "self-r95-ci",
         "self-r94-legacy",
@@ -1004,10 +1010,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R95独立Windows402/402与真实源码/打包两种路径成功、双审计0，原研究失败保留。",
-      "state": "R95真实Windows通过，R96知识专项待核",
+      "understanding": "R99 Windows独立完整407/407、零失败/跳过、双审计0；真实公开非代码HTML原件引用、隔离保存及离线读取在源码和打包程序中通过。R100现行索引完整性与章节边界修复待测。",
+      "state": "R99完整验证已通过，R100新候选待核",
       "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
+        "self-r99-ci",
         "self-r95-ci",
         "self-r93-ci",
         "self-r95-code",
@@ -1058,6 +1065,13 @@
         "self-r63-management",
         "self-r63-history"
       ]
+    },
+    {
+      "title": "R99真实独立非代码原件生产、R100来源定位修复",
+      "detail": "R99完整Windows407/407，真实公开非代码HTML确切版本引用和离线读回通过。R100新增作用域敏感章节锚点与全文截断提示，尚待独立验证。",
+      "evidence": [
+        "self-r99-ci"
+      ]
     }
   ],
   "outputs": [
@@ -1087,8 +1101,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R95 Windows真实源码与打包402/402通过，旧缓存重核Git原始字节成功；非用户现场验收。",
+      "description": "R99确切候选完整Windows407/407、源码与打包程序运行通过，真实用户现场未复验；R100新源码待核。",
       "sources": [
+        "self-r99-ci",
         "self-r95-ci",
         "self-r95-code",
         "self-r63-verify",
