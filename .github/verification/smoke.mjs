@@ -40,8 +40,8 @@ const externalReads=[];
 async function fixedExternal(name){
  const response=await fetch('https://api.github.com/repos/'+externalRepo+'/contents/'+externalDir+name+'?ref='+externalSha,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
  if(!response.ok)throw Error('External fixed public read failed '+name+': '+response.status);
- const value=await response.json(),bytes=Buffer.from(String(value.content||'').replace(/\\s/g,''),'base64');
- const digest=createHash('sha1').update('blob '+bytes.length+'\\0').update(bytes).digest('hex');
+ const value=await response.json(),bytes=Buffer.from(String(value.content||''),'base64');
+ const digest=createHash('sha1').update('blob '+bytes.length).update(Buffer.from([0])).update(bytes).digest('hex');
  if(value.sha!==digest||value.size!==bytes.length||value.encoding!=='base64')throw Error('External Git blob evidence mismatch: '+name);
  externalReads.push({name,bytes:bytes.length});return JSON.parse(bytes.toString('utf8'));
 }
