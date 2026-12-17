@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {saveRemoteOutputs} from '../src/main/output-store.ts';
 import {parseProjectView} from '../src/shared/project-view.ts';
 import type {Project} from '../src/shared/types.ts';
@@ -8,21 +9,23 @@ const sha='a'.repeat(40),blob='b'.repeat(40),tree='c'.repeat(40);
 const p:Project={id:'p',name:'Research',repo:'owner/project',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
 const original={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-10T00:00:00Z',goal:'Goal',summary:'Summary',basis:[{ref:'main',sha}],sources:[{id:'paper',title:'Paper',url:'https://github.com/owner/project/blob/'+sha+'/paper.md'}],topics:[],actions:[],changes:[],extension:{keep:true}};
 const cmd:OutputCommand={kind:'put',title:'Report',description:'',sources:['paper'],newSources:[]};
-function transport(mode:'ok'|'conflict'|'lost'|'unreadable'='ok'){
- let raw:Record<string,unknown>=structuredClone(original),writes=0,reads=0;
+const blobSha=(bytes:Buffer)=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const contents=(bytes:Buffer)=>({type:'file',sha:blobSha(bytes),encoding:'base64',size:bytes.length,content:bytes.toString('base64')});
+function transport(mode:'ok'|'conflict'|'lost'|'unreadable'|'corrupt-before'|'corrupt-after'='ok'){
+ let raw:Record<string,unknown>=structuredClone(original),bytes=Buffer.from(JSON.stringify(raw)),writes=0,reads=0;
  const request:typeof fetch=async(input,init)=>{
   if(String(input).endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
   if(String(input).endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
   assert.match(String(input),/\/contents\/docs\/PROJECT_VIEW\.json/);
   if(init?.method==='PUT'){
-   writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,blob);assert.equal(b.branch,'main');
+   writes++;const b=JSON.parse(String(init.body));assert.equal(b.sha,blobSha(bytes));assert.equal(b.branch,'main');
    if(mode==='conflict'){raw={...raw,summary:'new external update'};return new Response('',{status:409});}
-   raw=JSON.parse(Buffer.from(b.content,'base64').toString());
+   bytes=Buffer.from(b.content,'base64');raw=JSON.parse(bytes.toString());
    if(mode==='lost'||mode==='unreadable')throw Error('network lost after writing');
    return Response.json({commit:{sha}});
   }
   reads++;if(mode==='unreadable'&&reads>1)throw Error('readback unavailable');
-  const bytes=Buffer.from(JSON.stringify(raw));return Response.json({type:'file',sha:blob,encoding:'base64',size:bytes.length,content:bytes.toString('base64')});
+  const value=contents(bytes);if(mode==='corrupt-before'||mode==='corrupt-after'&&reads>1)value.sha='0'.repeat(40);return Response.json(value);
  };
  return {request,writes:()=>writes,raw:()=>raw};
 }
@@ -54,7 +57,7 @@ test('a normal Git repository without a project view can create its first output
    raw=JSON.parse(Buffer.from(b.content,'base64').toString());return Response.json({commit:{sha}});
   }
   if(!raw)return new Response('',{status:404});
-  const bytes=Buffer.from(JSON.stringify(raw));return Response.json({type:'file',sha:blob,encoding:'base64',size:bytes.length,content:bytes.toString('base64')});
+  return Response.json(contents(Buffer.from(JSON.stringify(raw))));
  };
  let n=0;
  assert.equal(await saveRemoteOutputs(p,null,first,'fake',()=> 'new-'+(++n),async()=>true,request),true);
@@ -73,4 +76,15 @@ test('a shared output cannot be saved if its fixed file is not present on the re
  const request:typeof fetch=async(input,init)=>String(input).endsWith('/git/trees/'+tree)?Response.json({sha:tree,tree:[]}):t.request(input,init);
  await assert.rejects(saveRemoteOutputs(p,expected,cmd,'fake',()=> 'new-output',async()=>true,request),/远端不存在所选原件/);
  assert.equal(t.writes(),0);
+});
+
+
+test('output edits reject unverified original bytes and never confirm corrupted write readback',async()=>{
+ const initial=transport('corrupt-before');await assert.rejects(save(initial),/Git blob SHA/);assert.equal(initial.writes(),0);
+ const after=transport('corrupt-after');await assert.rejects(save(after),/无法确认/);assert.equal(after.writes(),1);
+ const invalid=transport();const request:typeof fetch=async(input,init)=>{
+  const r=await invalid.request(input,init);if(!String(input).includes('/contents/')||init?.method==='PUT'||!r.ok)return r;
+  const body=await r.json() as {content:string};body.content='!'+body.content.slice(1);return Response.json(body);
+ };
+ await assert.rejects(saveRemoteOutputs(p,expected,cmd,'fake',()=> 'new-output',async()=>true,request),/编码/);assert.equal(invalid.writes(),0);
 });

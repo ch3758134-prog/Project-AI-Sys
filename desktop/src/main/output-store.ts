@@ -1,4 +1,5 @@
 import {githubFetch,githubStatus} from './github-transport.ts';
+import {verifiedContentsJson} from './github-read.ts';
 import {parseProjectView} from '../shared/project-view.ts';
 import type {ProjectView} from '../shared/project-view.ts';
 import {editOutputs,initialOutputView} from '../shared/output-edit.ts';
@@ -21,14 +22,10 @@ export async function saveRemoteOutputs(p:Project,expected:ProjectView|null,comm
   const response=await fetcher(url,{headers,signal:AbortSignal.timeout(20000)});
   if(response.status===404&&allowMissing)return null;
   if(!response.ok)throw Error(githubStatus(response.status));
-  const r=await response.json() as {type?:string;sha?:string;encoding?:string;size?:number;content?:string};
-  if(r.type!=='file'||typeof r.sha!=='string'||!sha.test(r.sha)||r.encoding!=='base64'||typeof r.content!=='string'||typeof r.size!=='number'||r.size<0||r.size>limit)throw Error('项目认识文件无法安全编辑（需要 1 MB 以内的普通 Git 文件）');
-  const bytes=Buffer.from(r.content,'base64');
-  if(bytes.length!==r.size||bytes.length>limit)throw Error('项目认识文件读取不完整');
-  const raw:unknown=JSON.parse(bytes.toString('utf8'));
+  const {raw,token}=verifiedContentsJson(await response.json(),limit,'项目认识文件');
   const value=parseProjectView(raw,p);
   if(value.sources.some(s=>s.itemId))throw Error('共享项目认识不能包含本地资料身份');
-  return {raw,value,token:r.sha};
+  return {raw,value,token};
  }
  let current=await read(expected===null);
  if(expected===null){

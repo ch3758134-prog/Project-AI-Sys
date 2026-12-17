@@ -1,7 +1,8 @@
 import {githubFetch,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {randomUUID,createHash} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
+import {verifiedContentsJson} from './github-read.ts';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import type {Project} from '../shared/types.ts';
@@ -43,17 +44,9 @@ export class ManagementStore{
    if(checkAlternatives){const observed=await branch.json() as {commit?:{tree?:{sha?:string}}};const treeSha=observed.commit?.tree?.sha;if(!treeSha||!sha.test(treeSha))throw Error('无法核对仓库实际管理入口');const result=await this.transport.request('/repos/'+p.repo+'/git/trees/'+treeSha+'?recursive=1',token);if(!result.ok)throw Error('无法核对仓库实际管理入口：'+githubStatus(result.status));const tree=await result.json() as {tree?:{path:string;type:string;mode?:string}[];truncated?:boolean};if(!Array.isArray(tree.tree)||tree.truncated)throw Error('仓库目录未完整核对，不能确认无管理记录');const other=tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(f.path));if(other.length)throw Error('登记位置无管理记录，但仓库存在实际管理文件：'+other.map(f=>f.path).join('、')+'。请核对并修正项目知识入口，禁止重复建立管理记录。');}
    return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error(githubStatus(r.status));
-  const v=await r.json() as {type?:string;sha:string;content:string;encoding:string;size:number};
-  if(v.type!=='file'||v.encoding!=='base64'||typeof v.sha!=='string'||!sha.test(v.sha)||typeof v.content!=='string'||!Number.isSafeInteger(v.size)||v.size<0||v.size>limit)throw Error('管理记录格式或大小无效');
-  // Git Contents returns the exact blob identity, not the hash of a re-serialized journal.
-  const encoded=v.content.replace(/\s/g,'');
-  if(encoded.length!==Math.ceil(v.size/3)*4)throw Error('管理记录编码长度与声明不一致');
-  const bytes=Buffer.from(encoded,'base64');
-  if(bytes.length!==v.size||bytes.toString('base64')!==encoded)throw Error('管理记录编码或大小与声明不一致');
-  const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-  if(actual!==v.sha)throw Error('管理记录内容与 Git blob SHA 不一致，拒绝更新');
-  const journal=parseJournal(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));this.identity(p,journal);
-  return {state:'available',journal,token:v.sha,observedAt:new Date().toISOString()};
+  const observed=verifiedContentsJson(await r.json(),limit,'管理记录');
+  const journal=parseJournal(observed.raw);this.identity(p,journal);
+  return {state:'available',journal,token:observed.token,observedAt:new Date().toISOString()};
  }
  /** Verify a local registration correction without creating or moving any remote record. */
  async verifyEntryChange(p:Project,index:string,revision=p.managementRef):Promise<ManagementView>{
