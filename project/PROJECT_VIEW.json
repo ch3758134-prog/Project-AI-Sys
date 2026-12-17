@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T08:09:30Z",
+  "asOf": "2026-12-17T08:15:50Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，R101实际Windows完整410/410及源码/打包程序通过，代码与非代码固定原件复用有真实证据。R102增加无章节锚点HTML的真实窗口回访行号测试，待CI。17工作74事件、5领域3产出不变；原八维仍22/32（严格21），目标28尚未满足，原用户现场/真正双身份/独立AI专业生产与实际净成本仍未验证。",
+  "summary": "唯一main，R102完整Windows410/410、独立源码及打包程序均在真实UI中检索无锚点HTML引文并定位源文件第3行。R103针对真实Windows截图的旧项目入口修正表单，避免小窗口保存操作被遮蔽，候选待核验。正式17工作74事件、5领域3产出不变，原八维22/32（严格21），用户28目标未达；原用户profile、多身份、独立AI及成本仍不充分。",
   "basis": [
     {
       "ref": "main",
-      "sha": "7566f2237db2149ab3d2b932548fea6a0f5e89d2"
+      "sha": "d366ce6c1ad5e0f9e3398fb9ec85d73d39d17321"
     }
   ],
   "sources": [
@@ -932,6 +932,11 @@
       "id": "self-r102-source",
       "title": "R101可信HTML源行回访实现",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7566f2237db2149ab3d2b932548fea6a0f5e89d2"
+    },
+    {
+      "id": "self-r102-ci",
+      "title": "R102真实Windows HTML回访来源行及完整410/410",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50007417662"
     }
   ],
   "topics": [
@@ -962,10 +967,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "R95源码及独立打包程序实际验证旧版缓存保留、在线恢复真实Git证明及再次脱网复读；用户原本地profile未复测。",
-      "state": "R95完整Windows通过，现场待核",
+      "understanding": "Windows原码和打包程序R102完整成功；隔离研究原件与真实源行回访已完成。根据实际1024窗口截图，小窗口项目设置的底部保存可能被滚动区域遮住，R103直接修复操作路径。",
+      "state": "R102完整Windows验证成功；R103旧登记可见性待核",
       "gap": "用户原登记、个人资料、实际显示比例和操作成本尚未独立复验。",
       "evidence": [
+        "self-r102-ci",
         "self-r95-ci",
         "self-r94-legacy",
         "self-r95-code",
@@ -1021,10 +1027,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R101独立完整Windows410/410成功；源码/打包程序加载公开非代码HTML确切Git原件并持久化引用，R102扩展真实UI读回无锚点原文行号。",
-      "state": "R101完整通过；R102实际窗口回访待验证",
+      "understanding": "R102 Windows源码及打包程序410/410成功；公开非代码固定Git原件引用、隔离保存、脱网复用、无ID HTML原文窗口第3行回访通过。R103旧登记表单操作可见性待核。",
+      "state": "R102完整Windows成功；R103用户入口实验待核",
       "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
+        "self-r102-ci",
         "self-r101-ci",
         "self-r99-ci",
         "self-r95-ci",
@@ -1114,8 +1121,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R101独立Windows410/410、源码与打包程序实际运行成功；R102无ID HTML引用回访仍待独立验证，用户自身profile未验。",
+      "description": "R102完整410/410及源码/打包实测无锚点HTML研究引用读回通过；R103纠正真实小窗登记操作。用户真实profile仍未取得。",
       "sources": [
+        "self-r102-ci",
         "self-r101-ci",
         "self-r99-ci",
         "self-r95-ci",

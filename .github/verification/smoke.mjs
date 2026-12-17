@@ -516,6 +516,12 @@ try{
  await check('old registration reveals actual formal entry instead of encouraging project recreation','document.querySelector(".workspace-shell[data-active=true] .picture-overview")?.textContent.includes("实际项目入口需要核对")&&document.querySelector(".workspace-shell[data-active=true] .picture-overview")?.textContent.includes("project/INDEX.md")');
  await act('核对并修正登记',active+'.picture-overview button');
  await check('existing project entry correction retains project identity and proposes exact real entry','document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("当前知识入口：docs/INDEX.md")&&document.querySelector(".workspace-shell[data-active=true] .modal")?.textContent.includes("核对并修正：project/INDEX.md")');
+ const repairActionVisible='(()=>{const dialog=[...document.querySelectorAll(".workspace-shell[data-active=true] .project-settings-modal")].find(e=>e.getClientRects().length);if(!dialog)return false;const body=dialog.querySelector(".project-settings-body"),footer=dialog.querySelector(":scope>.actions"),save=[...(footer?.querySelectorAll("button")||[])].find(b=>b.textContent.trim()==="保存");if(!body||!footer||!save)return false;const m=dialog.getBoundingClientRect(),b=body.getBoundingClientRect(),f=footer.getBoundingClientRect(),s=save.getBoundingClientRect();return f.bottom<=innerHeight-8&&s.bottom<=innerHeight-8&&s.top>=f.top&&b.bottom<=f.top+2&&m.bottom<=innerHeight-8&&body.scrollHeight>body.clientHeight+10&&getComputedStyle(body).overflowY==="auto";})()';
+ await check('project source-repair save remains visible at standard Windows size',repairActionVisible);
+ await call('Emulation.setDeviceMetricsOverride',{width:720,height:650,deviceScaleFactor:1,mobile:false});
+ await check('entry correction retains visible save and independent scroll at narrow window',repairActionVisible);
+ await capture('25b-entry-repair-visible-footer-720');
+ await call('Emulation.clearDeviceMetricsOverride');
  await capture('25-existing-entry-recovery');
  // Existing already-correct registration must be recognized before any attempted mutation.
  await act('核对并修正：project/INDEX.md',active+'.modal button');

@@ -2170,3 +2170,42 @@ footer {
  .app-header>button,.app-header .app-layout-menu>summary{white-space:nowrap;flex-shrink:0}
  .app-header>select{flex:1 1 120px;min-width:100px;max-width:172px}
 }
+
+/* Keep actual project-entry repair/save visible at small Windows sizes.
+   The formal source remains unchanged until the user explicitly confirms. */
+.project-settings-modal {
+  width:min(620px,calc(100vw - 24px));
+  max-height:min(90vh,780px);
+  padding:0;
+  gap:0;
+  overflow:hidden;
+  min-height:0;
+}
+.project-settings-modal>h2 {
+  flex:none;
+  padding:16px 20px 12px;
+  border-bottom:1px solid var(--line);
+}
+.project-settings-body {
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  padding:14px 20px;
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+}
+.project-settings-body section {min-width:0;overflow-wrap:anywhere}
+.project-settings-modal>.actions {
+  flex:none;
+  border-top:1px solid var(--line);
+  padding:12px 20px;
+  margin:0;
+  background:var(--surface,#fff);
+}
+@media(max-width:740px) {
+  .project-settings-modal {max-height:calc(100vh - 24px)}
+  .project-settings-body {padding:12px}
+  .project-settings-modal>h2 {padding:13px 12px}
+  .project-settings-modal>.actions {padding:10px 12px}
+}
