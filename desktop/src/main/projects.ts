@@ -183,6 +183,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     ]);
     const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
     let viewProjectionOnly:RemoteSnapshot['viewProjectionOnly'];
+    let viewBasisChanges:RemoteSnapshot['viewBasisChanges'];
     const basis=projectView?.basis.find(b=>basisKey(b,p.repo)===p.managementRef);
     if(basis&&basis.sha!==managementSha){
         // Fixed ancestor comparison; only the exact recognition projection may differ.
@@ -190,7 +191,22 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         try{
             const file=path.posix.join(path.posix.dirname(p.index),'PROJECT_VIEW.json');
             const diff=await read.json('/compare/'+basis.sha+'...'+managementSha+'?per_page=1&page=1') as {status?:string;base_commit?:{sha?:string};merge_base_commit?:{sha?:string};files?:{filename?:string;status?:string;previous_filename?:string}[]};
-            if(diff.status==='ahead'&&diff.base_commit?.sha===basis.sha&&diff.merge_base_commit?.sha===basis.sha&&Array.isArray(diff.files)&&diff.files.length===1&&diff.files[0].filename===file&&['added','modified'].includes(diff.files[0].status||'')&&!diff.files[0].previous_filename)viewProjectionOnly={base:basis.sha,head:managementSha,path:file};
+            if(diff.status==='ahead'&&diff.base_commit?.sha===basis.sha&&diff.merge_base_commit?.sha===basis.sha&&Array.isArray(diff.files)){
+                const rows:NonNullable<RemoteSnapshot['viewBasisChanges']>['files']=[];
+                let invalid=false;
+                for(const f of diff.files){
+                    try{
+                        validateRelative(f.filename||'');
+                        if(!['added','modified','removed','renamed','copied','changed','unchanged'].includes(f.status||''))throw Error('unknown status');
+                        if(f.previous_filename)validateRelative(f.previous_filename);
+                        rows.push({path:f.filename!,status:f.status!,...(f.previous_filename?{previous:f.previous_filename}:{})});
+                    }catch{invalid=true;}
+                }
+                // GitHub compare exposes at most 300 files; at the boundary do not infer completeness.
+                const limited=invalid||diff.files.length>=300||rows.length>80;
+                viewBasisChanges={base:basis.sha,head:managementSha,files:rows.slice(0,80),limited};
+                if(!limited&&rows.length===1&&rows[0].path===file&&['added','modified'].includes(rows[0].status)&&!rows[0].previous)viewProjectionOnly={base:basis.sha,head:managementSha,path:file};
+            }
         }catch{/* Optional comparison cannot establish equivalence on failure. */}
     }
     const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
@@ -272,7 +288,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }
-    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives,entryAlternativesKind, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,viewProjectionOnly,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
+    return { at: new Date().toISOString(), managementSha, indexPath:p.index,entryAlternatives,entryAlternativesKind, index, status, statusPath, structure, plan, issues, issueCoverage, engines, receipts, documents, errors, projectView, viewObservation,viewProjectionOnly,viewBasisChanges,structureObservation,files, filesTruncated,repositories,entryFiles,documentsLimited };
 }
 
 /** Read actual issue comments only on request; never infer acceptance from a comment. */

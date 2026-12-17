@@ -260,3 +260,13 @@ test('long evolving recognition retains both edges and explicit omission within 
  assert.ok(!narrativeExcerpt('😀'.repeat(1500),160).includes('\uFFFD'));
  assert.equal(narrativeExcerpt('完整原件',160),'完整原件');
 });
+
+
+test('actual basis paths help locate changed evidence without substituting the original or asserting semantic change',()=>{
+ const {data,state,snapshot}=fixture();data.projectView!.origin='remote';const v=data.projectView!.value;
+ v.sources.push({id:'fixed',title:'原始固件证据',url:'https://github.com/a/b/blob/'+a+'/src/old.ts'});v.topics[0].evidence.unshift('fixed');snapshot.indexPath=p.index;snapshot.viewObservation='available';snapshot.projectView=v;
+ snapshot.viewBasisChanges={base:a,head:b,limited:false,files:[{path:'src/new.ts',previous:'src/old.ts',status:'renamed'}]};
+ const result=projectPicture(p,data,state,snapshot);assert.equal(result.basisChanges?.affected[0].sourceSha,a);assert.match(result.basisChanges!.affected[0].url,new RegExp(a+'/src/old.ts'));
+ const packet=pictureContext(result,'MGR',true,undefined,true);assert.match(packet,/src\/old.ts → src\/new.ts/);assert.match(packet,/路径与变化相交（保留原版本/);assert.match(packet,/不推定语义或验收/);
+ assert.equal(projectPicture(p,data,state,snapshot,true).basisChanges,undefined);snapshot.indexPath='other/INDEX.md';assert.equal(projectPicture(p,data,state,snapshot).basisChanges,undefined);
+});

@@ -125,3 +125,13 @@ test('fixed knowledge consumers reject mismatched Git bytes and malformed struct
  const bad=await remoteSnapshot(p,read);assert.equal(bad.viewObservation,'failed');assert.equal(bad.projectView,undefined);assert.equal(bad.index,'');assert.ok(bad.errors.some(x=>x.includes('Git blob SHA')));
  mode='invalid-utf8';const malformed=await remoteSnapshot(p,read);assert.equal(malformed.viewObservation,'failed');assert.equal(malformed.projectView,undefined);assert.equal(malformed.index,'真实入口');
 });
+
+
+test('basis comparison retains bounded actual paths and does not mark a capped list projection-only',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'总结',basis:[{ref:'main',sha:b}],sources:[],topics:[],actions:[],changes:[]};
+ let files=[{filename:'src/new.ts',status:'renamed',previous_filename:'src/old.ts'},{filename:'docs/PROJECT_VIEW.json',status:'modified'}];
+ const read=new GitHubRead(p.repo,async input=>{const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return Response.json({sha:a});if(route==='/git/commits/'+a)return Response.json({tree:{sha:c}});if(route==='/git/trees/'+c)return Response.json({tree:[],truncated:false});if(route==='/issues')return Response.json([]);if(route.endsWith('PROJECT_VIEW.json'))return Response.json(contents(Buffer.from(JSON.stringify(view))));if(route==='/compare/'+b+'...'+a)return Response.json({status:'ahead',base_commit:{sha:b},merge_base_commit:{sha:b},files});return new Response('',{status:404});});
+ const s=await remoteSnapshot(p,read);assert.equal(s.viewProjectionOnly,undefined);assert.deepEqual(s.viewBasisChanges,{base:b,head:a,limited:false,files:[{path:'src/new.ts',status:'renamed',previous:'src/old.ts'},{path:'docs/PROJECT_VIEW.json',status:'modified'}]});
+ files=Array.from({length:300},(_,i)=>({filename:'src/file'+i+'.ts',status:'modified',previous_filename:undefined}));const limited=await remoteSnapshot(p,read);assert.equal(limited.viewBasisChanges?.limited,true);assert.equal(limited.viewBasisChanges?.files.length,80);assert.equal(limited.viewProjectionOnly,undefined);
+});

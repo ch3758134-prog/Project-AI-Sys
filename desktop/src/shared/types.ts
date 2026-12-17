@@ -77,6 +77,7 @@ export type RemoteSnapshot = {
     at: string;
     managementSha: string;
     viewProjectionOnly?:{base:string;head:string;path:string};
+    viewBasisChanges?:{base:string;head:string;files:{path:string;status:string;previous?:string}[];limited:boolean};
     indexPath?: string;
     entryAlternatives?: string[];
     entryAlternativesKind?: 'formal'|'knowledge';
