@@ -245,13 +245,14 @@ try{
  await check('fixed source directory appears in explorer','!!document.querySelector(".resource-breadcrumb")&&document.querySelector(".resource-breadcrumb").innerText.includes("desktop/src/renderer")&&Array.from(document.querySelectorAll(".explorer-tree button")).some(e=>e.getClientRects().length&&e.textContent.includes("RepositoryWorkspace.tsx"))');
  await check('TypeScript outline loads actual symbols','!!document.querySelector(".code-outline-list button strong")&&!document.querySelector(".code-outline>small").textContent.includes("失败")');
  await capture('02-fixed-source');
+ await check('current fixed source has verified Git bytes before handoff','!![...document.querySelectorAll(".workspace-shell[data-active=true] .asset-revision")].find(e=>e.textContent.includes("固定Git字节已核验"))');
  // The current reader must have actually loaded and verified this fixed Git original in this session.
  await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
  await input('.workspace-shell[data-active=true] .knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','NONEXISTENT_EVIDENCE_2026_6431');
  await act('组织 AI 研究上下文','.workspace-shell[data-active=true] .knowledge-search button');
  await check('actual fixed Git reader passes repository and revision into no-hit AI inquiry, not a citation','(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .knowledge-context"),t=w?.querySelector("textarea[aria-label=待复制上下文]")?.value||"";return t.includes("当前确已阅读的固定原件调查入口")&&t.includes('+JSON.stringify('https://github.com/'+r+'/blob/'+reviewHead+'/desktop/src/renderer/RepositoryWorkspace.tsx')+')&&t.includes("不是本次命中、摘录")&&!t.includes("摘录原件固定链接")&&!w?.querySelector(".context-selection>*");})()');
  await act('×','.workspace-shell[data-active=true] .knowledge-search .v6-heading button');
- await check('closing evidence inquiry retains current fixed source and reading selection','!!document.querySelector(".workspace-shell[data-active=true] .reader")&&!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")');
+ await check('closing evidence inquiry retains current fixed code source and reading selection','!!document.querySelector(".workspace-shell[data-active=true] .asset-reader .monaco-editor")&&!document.querySelector(".workspace-shell[data-active=true] .knowledge-search")');
  const firstVersion=await evaluate('document.querySelector(".workspace-shell[data-active=true] select[aria-label=仓库及版本]")?.value');
  if(!firstVersion?.endsWith(reviewHead))throw Error('Current source tree identity mismatch');
  await until('navigation back',()=>evaluate('(()=>{const e=document.querySelector(".v6-top button[title=返回]");if(!e||e.disabled)return false;e.click();return true;})()'));
