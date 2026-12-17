@@ -27,3 +27,8 @@ export function relativeResource(document:string,href:string):{path:string;hash:
 export function allowedRasterData(url:string):boolean{
  return url.length<=8*1024*1024&&/^data:image\/(?:png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(url);
 }
+
+/** Keep a loaded original tied to the exact document or comparison version, even before effects run. */
+export function activeOriginal<T>(identity:string,loaded?:{identity:string;value:T}):T|undefined{
+ return loaded?.identity===identity?loaded.value:undefined;
+}

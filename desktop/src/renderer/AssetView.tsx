@@ -3,7 +3,7 @@ import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
 import {Reader} from './Reader';
 import type {ImageLoader} from './MarkdownContent';
-import {relativeResource} from '../shared/document-reading.ts';
+import {relativeResource,activeOriginal} from '../shared/document-reading.ts';
 import {assetFormat} from '../shared/asset-format.ts';
 import {useCallback} from 'react';
 import {CodeView} from './CodeView';
@@ -49,11 +49,13 @@ export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,
  return <AssetView onObserved={onObserved} key={version} identity={identity+':'+(version||'current')} name={name} tools={tools} loadImage={version?undefined:loadImage} onRelative={version?undefined:onRelative} load={async()=>{const result=engine?await window.pais.readEngineeringAsset(pid,engine.id,engine.path,version||undefined):await window.pais.readAttachment(pid,itemId,version||undefined);await refresh();return result;}} onError={onError} follow={follow} excerpt={excerpt} openOriginal={openOriginal} initialLine={initialLine} initialPage={initialPage} initialHeading={initialHeading}/>;
 }
 export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
- const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
- useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
- const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0),lastIdentity=useRef(identity);
- useEffect(()=>{let live=true;const changed=lastIdentity.current!==identity;if(changed){setAsset(undefined);lastIdentity.current=identity;}setError('');
-  void load(!changed&&retry>0).then(value=>{if(live){setAsset(value);if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
+ const [oldLoaded,setOldLoaded]=useState<{identity:string;value:ReadAsset}>(),[compareError,setCompareError]=useState('');
+ const old=before?activeOriginal(before.identity,oldLoaded):undefined;
+ useEffect(()=>{let live=true;setOldLoaded(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOldLoaded({identity:before.identity,value:v});}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
+ const [loaded,setLoaded]=useState<{identity:string;value:ReadAsset}>(),[error,setError]=useState(''),[retry,setRetry]=useState(0),lastIdentity=useRef(identity);
+ const asset=activeOriginal(identity,loaded);
+ useEffect(()=>{let live=true;const changed=lastIdentity.current!==identity;if(changed){setLoaded(undefined);lastIdentity.current=identity;}setError('');
+  void load(!changed&&retry>0).then(value=>{if(live){setLoaded({identity,value});if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
  if(!asset){
   const detail=error.replace(/^Error:\s*Error invoking remote method '[^']+':\s*(?:Error:\s*)?/,'').replace(/^Error:\s*/,'');
   const saved=fallback!==undefined&&fallback.length>0;
