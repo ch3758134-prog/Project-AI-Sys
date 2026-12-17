@@ -258,6 +258,24 @@ test('checked-out self project recovers real management, understanding, sources 
  const selected=new Set([...view.topics.flatMap(d=>d.evidence.slice(0,2)),...(view.outputs||[]).flatMap(o=>o.sources.slice(0,2))]);
  const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  const shallow=git('rev-parse','--is-shallow-repository')==='true';
+ // First-read ordering is not an exemption for the rest of the CURRENT evidence set.
+ // Historical unused source IDs remain available without being misrepresented as active.
+ const activeIds=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources),...view.actions.flatMap(a=>a.evidence),...view.changes.flatMap(c=>c.evidence)]);
+ let ownFixedChecked=0,activeExternal=0,activeHistoryUnavailable=0;
+ for(const id of activeIds){
+  const row=view.sources.find(s=>s.id===id);
+  assert.ok(row,'Current recognition references missing original '+id);
+  const fixed=row.url?projectGitObject(row.url,project):null;
+  if(!fixed||fixed.repo!==source.repo.toLowerCase()){activeExternal++;continue;}
+  try{
+   git('cat-file','-e',fixed.sha+'^{commit}');
+   if(fixed.kind!=='commit')git('cat-file','-e',fixed.sha+':'+fixed.path);
+   ownFixedChecked++;
+  }catch(e){if(!shallow)throw e;activeHistoryUnavailable++;}
+ }
+ console.log('PAIS_SELF_ACTIVE_EVIDENCE_COVERAGE '+JSON.stringify({head,active:activeIds.size,ownFixedChecked,activeExternal,activeHistoryUnavailable,shallow}));
+ assert.equal(ownFixedChecked+activeExternal+activeHistoryUnavailable,activeIds.size);
+
  // Independent Git comparison against the real recognition basis and actual first-read evidence.
  const basis=view.basis.find(b=>!b.repo&&b.ref===source.ref);
  if(basis&&!shallow&&basis.sha!==head){

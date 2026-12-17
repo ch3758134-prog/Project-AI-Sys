@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T06:27:32Z",
+  "asOf": "2026-12-17T06:32:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main · 原八维22/32（严格知识21），28分目标尚未满足。第83轮394/394完整Windows源码与打包验收通过，实际公开工程只读固定原件验证8领域8工作4产出，重复登记冲突被安全阻止；第84轮720px布局修正实际截图显示一行，但新断言失败；第85轮重新按实际可见几何边界验证中。17项正式工作、74事件、5领域、3产出不变，旧167来源身份保留。用户原本地profile/DPI、独立AI冷启动、真实多主体和专业净效能仍未充分验证。",
+  "summary": "唯一main · 原八维22/32（严格知识21），28分目标尚未满足。第83轮394/394完整Windows源码与打包验收通过，实际公开工程只读固定原件验证8领域8工作4产出，重复登记冲突被安全阻止；第84轮720px布局修正实际截图显示一行，但新断言失败；第85轮由实际日志证明布局下拉菜单容器非可见摘要边界，真实断言未通过；第88轮改为实际summary边界，完整CI待核。现行全部有效固定原件在真实Git树逐项验证。17项正式工作、74事件、5领域、3产出不变，旧167来源身份保留。用户原本地profile/DPI、独立AI冷启动、真实多主体和专业净效能仍未充分验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "41960a8a8c28d12d50b350ff28db6d49c4ec79de"
+      "sha": "0d0da3cd8ee485e33a637953b1b346a8ab7170a5"
     }
   ],
   "sources": [
@@ -862,6 +862,11 @@
       "id": "self-r86-review",
       "title": "第86轮自身最新认识及证据核对",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/b823cba72763cbf027c0b4ec5461267ee8f3ed3a/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-r89-research",
+      "title": "已验证第86轮自身认知过时与权威同步研究",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/41960a8a8c28d12d50b350ff28db6d49c4ec79de/project/research/system-reassessment.md#79-第86轮自身认知过期反证与实际知识一致性"
     }
   ],
   "topics": [
@@ -877,7 +882,7 @@
       "state": "持续研发，未达到28分验收门槛",
       "gap": "独立专业生产及净成本、原用户实际工作链仍待核验。",
       "evidence": [
-        "self-r86-review",
+        "self-r89-research",
         "self-r83-ci",
         "self-r64-research",
         "self-r63-management",
@@ -933,7 +938,7 @@
       "state": "实际原件复用持续收敛",
       "gap": "独立冷启动、真实专业效用和总成本未经外部对照；后续须避免认识重复过时。",
       "evidence": [
-        "self-r86-review",
+        "self-r89-research",
         "self-r83-ci",
         "self-r64-adapter",
         "self-r63-history"
@@ -967,7 +972,7 @@
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r86-review",
+        "self-r89-research",
         "self-r83-ci",
         "self-r63-management",
         "self-r63-history"
@@ -980,7 +985,7 @@
       "detail": "第83轮394/394完整Windows；本地隔离使用自身及外部固定Git原件，验证重复登记拒绝、源码/打包运行，不代替真实用户机器或多主体。",
       "evidence": [
         "self-r83-ci",
-        "self-r86-review"
+        "self-r89-research"
       ]
     },
     {
@@ -988,7 +993,7 @@
       "detail": "第84轮实际截图确认720px布局改善，但新断言使用错误滚动含义导致CI失败；第85轮待核。第86轮当前认识与实际源码、状态和权威引用重新同步。",
       "evidence": [
         "self-r85-source",
-        "self-r86-review"
+        "self-r89-research"
       ]
     },
     {
@@ -996,7 +1001,7 @@
       "detail": "保留旧167来源完整标识与原链接、原正式74事件及原全部研究历史，现行引用精简不删唯一原件。",
       "evidence": [
         "self-r63-history",
-        "self-r86-review"
+        "self-r89-research"
       ]
     }
   ],
@@ -1006,7 +1011,7 @@
       "title": "系统再研究与综合产品定义",
       "description": "自身持续研发研究至第86轮，原八维22/32，真实验收边界和独立使用证据持续审查，未正式接受。",
       "sources": [
-        "self-r86-review",
+        "self-r89-research",
         "self-r83-ci",
         "self-r63-history",
         "research"
@@ -1017,7 +1022,7 @@
       "title": "公共研发框架与能力方法",
       "description": "包含实际专业成果返工、知识版本、跨项目固定原件接续及历史安全治理的main候选；不宣称已批准升级其他项目。",
       "sources": [
-        "self-r86-review",
+        "self-r89-research",
         "self-r64-adapter",
         "self-r60-ci",
         "self-r63-history"
