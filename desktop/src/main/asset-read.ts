@@ -57,6 +57,17 @@ export class AssetReader{
   try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');
    let blob:string|undefined;try{blob=(await fs.readFile(name+'.blob','utf8')).trim();}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
    if(blob&&(!/^[a-f0-9]{40}$/.test(blob)||blob!==gitBlob(data)))throw Error('缓存原件版本核验失败，保留缓存但不作为固定原件');
+   // A matching associated Git object can verify an older cache entirely offline.
+   // Never relabel a legacy cache from its own SHA-256 alone.
+   if(!blob&&local){
+    const original=await local();
+    if(original!==undefined){
+     if(!Buffer.from(original).equals(data))throw Error('旧缓存与已核实的本地Git原件不同，保留原缓存，不自动覆盖');
+     blob=gitBlob(data);
+     try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}
+     catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
+    }
+   }
    return {...parseAsset(file,data,sha),proof:blob?'verified':'legacy-cache'};
   }
   catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}

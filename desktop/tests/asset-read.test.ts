@@ -124,3 +124,19 @@ test('tampered Git evidence marker cannot become a verified or legacy cached ori
  await reader.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.writeFile(path.join(dir,names.find(n=>n.endsWith('.blob'))!),'0'.repeat(40));
  await assert.rejects(new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md'),/缓存原件版本核验失败/);
 });
+
+
+test('trusted associated committed bytes upgrade an older cache offline without changing its content',async t=>{
+ const root=await fixture(t);const remote=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('committed original'):new Response('committed original'));
+ await remote.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),items=await fs.readdir(dir);await fs.rm(path.join(dir,items.find(x=>x.endsWith('.blob'))!));
+ const result=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md',async()=>Buffer.from('committed original'));
+ assert.equal(result.proof,'verified');assert.ok('source' in result&&result.source.text==='committed original');
+ const again=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md');assert.equal(again.proof,'verified');
+});
+test('different old cache and actual committed bytes cannot silently rewrite the user history',async t=>{
+ const root=await fixture(t);const remote=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('old data'):new Response('old data'));
+ await remote.remote(repo,sha,'README.md');const dir=path.join(root,'remote'),items=await fs.readdir(dir);await fs.rm(path.join(dir,items.find(x=>x.endsWith('.blob'))!));
+ const saved=path.join(dir,items.find(x=>x.endsWith('.asset'))!);
+ await assert.rejects(new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md',async()=>Buffer.from('real committed data')),/旧缓存与已核实/);
+ assert.equal(await fs.readFile(saved,'utf8'),'old data');
+});
