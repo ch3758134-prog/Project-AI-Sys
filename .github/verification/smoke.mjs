@@ -45,20 +45,22 @@ async function fixedExternal(name){
  if(value.sha!==digest||value.size!==bytes.length||value.encoding!=='base64')throw Error('External Git blob evidence mismatch: '+name);
  externalReads.push({name,bytes:bytes.length});return JSON.parse(bytes.toString('utf8'));
 }
-const [externalView,externalJournal]=await Promise.all([fixedExternal('PROJECT_VIEW.json'),fixedExternal('PROJECT_MANAGEMENT.json')]);
+const [externalView,externalJournal,externalTree]=await Promise.all([fixedExternal('PROJECT_VIEW.json'),fixedExternal('PROJECT_MANAGEMENT.json'),fixedExternal('PROJECT_STRUCTURE.json')]);
 const {parseProjectView:parseExternalView}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-view.ts')).href);
+const {parseStructure:parseExternalStructure}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-structure.ts')).href);
 const {parseJournal:parseExternalJournal,replay:replayExternal}=await import(pathToFileURL(path.join(root,'desktop','src','shared','management.ts')).href);
 const {projectPicture:externalPicture,pictureContext:externalContext}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-picture.ts')).href);
 const externalProject={id:'external-observation',name:externalView.project,repo:externalRepo,managementRef:'R1',index:externalDir+'README.md',engines:[],remoteEngines:[],receipts:[]};
-const validatedExternalView=parseExternalView(externalView,externalProject);
+const validatedExternalView=parseExternalView(externalView,externalProject),validatedExternalTree=parseExternalStructure(externalTree,externalRepo,'R1');
 const parsedExternalJournal=parseExternalJournal(externalJournal),externalState=replayExternal(parsedExternalJournal);
 if(parsedExternalJournal.source?.repo!==externalRepo||parsedExternalJournal.source?.ref!=='R1')throw Error('External management authority mismatch');
-const observed={at:new Date().toISOString(),managementSha:externalSha,indexPath:externalProject.index,index:'',status:'',issues:[],engines:[],receipts:[],errors:[],projectView:validatedExternalView,viewObservation:'available',structureObservation:'absent'};
-const externalData={schema:1,projectId:externalProject.id,description:'',archived:false,items:[],projectView:{origin:'remote',value:validatedExternalView}};
+const observed={at:new Date().toISOString(),managementSha:externalSha,indexPath:externalProject.index,index:'',status:'',issues:[],engines:[],receipts:[],errors:[],projectView:validatedExternalView,viewObservation:'available',structureObservation:'available',structure:validatedExternalTree};
+const externalData={schema:1,projectId:externalProject.id,description:'',archived:false,items:[],projectView:{origin:'remote',value:validatedExternalView},structure:{sha:externalSha,observedAt:observed.at,value:validatedExternalTree}};
 const externalResult=externalPicture(externalProject,externalData,externalState,observed);
 const externalSummary=externalContext(externalResult,'MGR',true,undefined,true);
-if(externalResult.domains.length<8||externalResult.view?.value.outputs?.length!==4||externalState.works.length<8||!externalSummary.includes('项目内容认识')||!externalSummary.includes('主要产出'))throw Error('Independent engineering project did not recover actual domains/contracts and professional outputs');
-console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,compactCharacters:externalSummary.length,verifiedOriginals:externalReads}));
+const domainsWithRealWork=externalResult.domains.filter(d=>d.works.length>0),externalFull=externalContext(externalResult,'MGR',true,undefined,false);
+if(externalResult.domains.length!==8||domainsWithRealWork.length!==8||externalResult.view?.value.outputs?.length!==4||externalState.works.length!==8||!externalSummary.includes('项目内容认识')||!externalSummary.includes('主要产出')||externalSummary.length>=externalFull.length)throw Error('Independent engineering project did not recover domain-work relations, outputs and compact context');
+console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,managedDomains:domainsWithRealWork.length,fullCharacters:externalFull.length,compactCharacters:externalSummary.length,verifiedOriginals:externalReads}));
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
 const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
