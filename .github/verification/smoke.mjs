@@ -41,6 +41,17 @@ if(actualAsset.proof!=='verified'||!('source' in actualAsset)||actualAsset.revis
 const offlineAsset=await new AssetReader(originalCache,async()=>{throw Error('verified cache must not perform network reads');}).remote(repo,expected,'AGENTS.md');
 if(offlineAsset.proof!=='verified'||!('source' in offlineAsset)||offlineAsset.source.text!==actualAsset.source.text)throw Error('Verified original cannot be re-read independently offline');
 console.log('PAIS_REAL_ASSET_BLOB_EVIDENCE '+JSON.stringify({candidate:expected,path:'AGENTS.md',verified:true,offline:true,readOnly:true}));
+const remoteCacheDir=path.join(originalCache,'remote');
+const existingProof=(await fs.readdir(remoteCacheDir)).find(name=>name.endsWith('.blob'));
+if(!existingProof)throw Error('Verified original did not preserve a Git blob identity');
+await fs.rm(path.join(remoteCacheDir,existingProof));
+const legacyAsset=await new AssetReader(originalCache,async()=>{throw Error('legacy cache must remain offline-readable');}).remote(repo,expected,'AGENTS.md');
+if(legacyAsset.proof!=='legacy-cache'||!('source' in legacyAsset)||legacyAsset.source.text!==actualAsset.source.text)throw Error('Legacy cached original was lost during verification reset');
+const recoveredAsset=await reader.remote(repo,expected,'AGENTS.md',undefined,true);
+if(recoveredAsset.proof!=='verified'||!('source' in recoveredAsset)||recoveredAsset.source.text!==actualAsset.source.text)throw Error('Real fixed Git verification did not restore original evidence');
+const verifiedAgain=await new AssetReader(originalCache,async()=>{throw Error('recovered cache must remain offline-verifiable');}).remote(repo,expected,'AGENTS.md');
+if(verifiedAgain.proof!=='verified')throw Error('Recovered original lost trusted Git evidence on restart');
+console.log('PAIS_REAL_LEGACY_REVERIFY_EVIDENCE '+JSON.stringify({candidate:expected,path:'AGENTS.md',legacyReadOnly:true,realRemoteProvenance:true,offlineAfter:true,originalUnchanged:true}));
 // Independent public engineering consumer: source identity, actual management contract,
 // and professional context are read from a fixed external commit. Never write or promote its framework.
 const externalRepo='ch3758134-prog/AutoTest',externalSha='980309c0a3e1642c09d07aaab9319010b1c54c7c',externalDir='docs/project-management/current/';
