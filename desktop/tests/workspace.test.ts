@@ -20,6 +20,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import type {Project} from '../src/shared/types.ts';
 import type { RemoteSnapshot } from '../src/shared/types.ts';
+import {projectGitObject} from '../src/shared/asset-format.ts';
 async function fixture(t: { after(f: () => Promise<void>): void }) {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pais-workspace-'));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));
@@ -250,6 +251,26 @@ test('checked-out self project recovers real management, understanding, sources 
  const selected=new Set([...view.topics.flatMap(d=>d.evidence.slice(0,2)),...(view.outputs||[]).flatMap(o=>o.sources.slice(0,2))]);
  const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  const shallow=git('rev-parse','--is-shallow-repository')==='true';
+ // Independent Git comparison against the real recognition basis and actual first-read evidence.
+ const basis=view.basis.find(b=>!b.repo&&b.ref===source.ref);
+ if(basis&&!shallow&&basis.sha!==head){
+  git('merge-base','--is-ancestor',basis.sha,head);
+  const diff=git('diff','--name-status','--no-renames','-z',basis.sha,head).split('\0').filter(Boolean);
+  const files:NonNullable<RemoteSnapshot['viewBasisChanges']>['files']=[];
+  for(let i=0;i<diff.length;i+=2){const status=({A:'added',M:'modified',D:'removed',T:'changed'} as Record<string,string>)[diff[i]];assert.ok(status&&diff[i+1]);files.push({path:diff[i+1],status});}
+  const proof={...snapshot,indexPath:project.index,viewObservation:'available' as const,viewBasisChanges:{base:basis.sha,head,files:files.slice(0,80),limited:files.length>80}};
+  const projection=files.length===1&&files[0].path==='project/PROJECT_VIEW.json'&&['added','modified'].includes(files[0].status);
+  if(projection)Object.assign(proof,{viewProjectionOnly:{base:basis.sha,head,path:files[0].path}});
+  const reviewed=projectPicture(project,imported,state,proof);
+  if(projection){assert.equal(reviewed.projectionOnly,source.ref);assert.equal(reviewed.basisChanges,undefined);}
+  else{
+   const paths=new Set(files.slice(0,80).map(f=>f.path));
+   const expected=view.sources.filter(s=>selected.has(s.id)&&s.url).flatMap(s=>{const o=projectGitObject(s.url!,project);return o?.kind==='file'&&o.repo===source.repo.toLowerCase()&&paths.has(o.path)?[s.url!]:[];});
+   assert.deepEqual(reviewed.basisChanges?.affected.map(s=>s.url),expected);
+   const packet=pictureContext(reviewed,'',true,undefined,true);assert.ok(packet.includes('https://github.com/'+source.repo+'/compare/'+basis.sha+'...'+head));
+  }
+  console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0}));
+ }
  let fixedChecked=0,historyUnavailable=0,externalObservation=0;
  for(const id of selected){
   const original=view.sources.find(s=>s.id===id);assert.ok(original?.url,'Missing selected original: '+id);assert.ok(general.includes(original.url),'Selected original lost in actual context: '+id);

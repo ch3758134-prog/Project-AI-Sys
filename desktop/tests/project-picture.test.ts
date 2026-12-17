@@ -265,8 +265,10 @@ test('long evolving recognition retains both edges and explicit omission within 
 test('actual basis paths help locate changed evidence without substituting the original or asserting semantic change',()=>{
  const {data,state,snapshot}=fixture();data.projectView!.origin='remote';const v=data.projectView!.value;
  v.sources.push({id:'fixed',title:'原始固件证据',url:'https://github.com/a/b/blob/'+a+'/src/old.ts'});v.topics[0].evidence.unshift('fixed');snapshot.indexPath=p.index;snapshot.viewObservation='available';snapshot.projectView=v;
- snapshot.viewBasisChanges={base:a,head:b,limited:false,files:[{path:'src/new.ts',previous:'src/old.ts',status:'renamed'}]};
+ v.sources.push({id:'other-fixed',title:'无关历史证据',url:'https://github.com/a/b/blob/'+a+'/other/file.ts'});v.topics[1].evidence.unshift('other-fixed');
+ snapshot.viewBasisChanges={base:a,head:b,limited:false,files:[{path:'src/new.ts',previous:'src/old.ts',status:'renamed'},{path:'other/file.ts',status:'modified'}]};
  const result=projectPicture(p,data,state,snapshot);assert.equal(result.basisChanges?.affected[0].sourceSha,a);assert.match(result.basisChanges!.affected[0].url,new RegExp(a+'/src/old.ts'));
- const packet=pictureContext(result,'MGR',true,undefined,true);assert.match(packet,/src\/old.ts → src\/new.ts/);assert.match(packet,/路径与变化相交（保留原版本/);assert.match(packet,/不推定语义或验收/);
+ const packet=pictureContext(result,'MGR',true,undefined,true);assert.match(packet,/src\/old.ts → src\/new.ts/);assert.match(packet,/路径与变化相交（保留原版本/);assert.match(packet,/不推定语义或验收/);assert.ok(packet.includes('https://github.com/a/b/compare/'+a+'...'+b));assert.match(packet,/other\/file.ts/);
+ const focused=pictureContext(result,'FW',false,'w');assert.match(focused,/src\/old.ts → src\/new.ts/);assert.doesNotMatch(focused,/other\/file.ts/);assert.match(focused,/指定责任范围/);
  assert.equal(projectPicture(p,data,state,snapshot,true).basisChanges,undefined);snapshot.indexPath='other/INDEX.md';assert.equal(projectPicture(p,data,state,snapshot).basisChanges,undefined);
 });
