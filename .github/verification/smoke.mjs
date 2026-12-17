@@ -32,6 +32,33 @@ for(const original of ['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.j
  confirmed.push({path:original,bytes:bytes.length,checkoutNewlineNormalized:!local.equals(committed)});
 }
 console.log('PAIS_REAL_REMOTE_READ '+JSON.stringify({candidate:expected,verified:confirmed,readOnly:true}));
+// Independent public engineering consumer: source identity, actual management contract,
+// and professional context are read from a fixed external commit. Never write or promote its framework.
+const externalRepo='ch3758134-prog/AutoTest',externalSha='980309c0a3e1642c09d07aaab9319010b1c54c7c',externalDir='docs/project-management/current/';
+const {createHash}=await import('node:crypto');
+const externalReads=[];
+async function fixedExternal(name){
+ const response=await fetch('https://api.github.com/repos/'+externalRepo+'/contents/'+externalDir+name+'?ref='+externalSha,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
+ if(!response.ok)throw Error('External fixed public read failed '+name+': '+response.status);
+ const value=await response.json(),bytes=Buffer.from(String(value.content||'').replace(/\\s/g,''),'base64');
+ const digest=createHash('sha1').update('blob '+bytes.length+'\\0').update(bytes).digest('hex');
+ if(value.sha!==digest||value.size!==bytes.length||value.encoding!=='base64')throw Error('External Git blob evidence mismatch: '+name);
+ externalReads.push({name,bytes:bytes.length});return JSON.parse(bytes.toString('utf8'));
+}
+const [externalView,externalJournal]=await Promise.all([fixedExternal('PROJECT_VIEW.json'),fixedExternal('PROJECT_MANAGEMENT.json')]);
+const {parseProjectView:parseExternalView}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-view.ts')).href);
+const {parseJournal:parseExternalJournal,replay:replayExternal}=await import(pathToFileURL(path.join(root,'desktop','src','shared','management.ts')).href);
+const {projectPicture:externalPicture,pictureContext:externalContext}=await import(pathToFileURL(path.join(root,'desktop','src','shared','project-picture.ts')).href);
+const externalProject={id:'external-observation',name:externalView.project,repo:externalRepo,managementRef:'R1',index:externalDir+'README.md',engines:[],remoteEngines:[],receipts:[]};
+const validatedExternalView=parseExternalView(externalView,externalProject);
+const parsedExternalJournal=parseExternalJournal(externalJournal),externalState=replayExternal(parsedExternalJournal);
+if(parsedExternalJournal.source?.repo!==externalRepo||parsedExternalJournal.source?.ref!=='R1')throw Error('External management authority mismatch');
+const observed={at:new Date().toISOString(),managementSha:externalSha,indexPath:externalProject.index,index:'',status:'',issues:[],engines:[],receipts:[],errors:[],projectView:validatedExternalView,viewObservation:'available',structureObservation:'absent'};
+const externalData={schema:1,projectId:externalProject.id,description:'',archived:false,items:[],projectView:{origin:'remote',value:validatedExternalView}};
+const externalResult=externalPicture(externalProject,externalData,externalState,observed);
+const externalSummary=externalContext(externalResult,'MGR',true,undefined,true);
+if(externalResult.domains.length<8||externalResult.view?.value.outputs?.length!==4||externalState.works.length<8||!externalSummary.includes('项目内容认识')||!externalSummary.includes('主要产出'))throw Error('Independent engineering project did not recover actual domains/contracts and professional outputs');
+console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,compactCharacters:externalSummary.length,verifiedOriginals:externalReads}));
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
 const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
