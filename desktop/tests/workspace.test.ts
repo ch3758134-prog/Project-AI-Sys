@@ -267,9 +267,12 @@ test('checked-out self project recovers real management, understanding, sources 
    const paths=new Set(files.slice(0,80).map(f=>f.path));
    const expected=view.sources.filter(s=>selected.has(s.id)&&s.url).flatMap(s=>{const o=projectGitObject(s.url!,project);return o?.kind==='file'&&o.repo===source.repo.toLowerCase()&&paths.has(o.path)?[s.url!]:[];});
    assert.deepEqual(reviewed.basisChanges?.affected.map(s=>s.url),expected);
+   const allLinked=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources)]);
+   const independentOther=view.sources.filter(s=>allLinked.has(s.id)&&!selected.has(s.id)&&s.url).flatMap(s=>{const o=projectGitObject(s.url!,project);return o?.kind==='file'&&o.repo===source.repo.toLowerCase()&&paths.has(o.path)?[s.url!]:[];});
+   assert.deepEqual(reviewed.basisChanges?.otherAffected.map(s=>s.url),independentOther);
    const packet=pictureContext(reviewed,'',true,undefined,true);assert.ok(packet.includes('https://github.com/'+source.repo+'/compare/'+basis.sha+'...'+head));
   }
-  console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0}));
+  console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0,secondaryIntersections:reviewed.basisChanges?.otherAffected.length||0}));
  }
  let fixedChecked=0,historyUnavailable=0,externalObservation=0;
  for(const id of selected){
