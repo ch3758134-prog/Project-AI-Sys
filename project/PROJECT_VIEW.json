@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T04:05:05Z",
+  "asOf": "2026-12-17T04:11:29Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，第58–63轮：真实返工原因、各版检查决定、隔离双端返工与固定差异定位。17正式工作74事件、5领域3产出不变，原八维22/32（严格21），目标28分以上未达。第60轮389/389完整CI成功，61–63轮相应验证待回读。现行认识收敛，全部148个旧来源身份与链接不变，完整旧投影固定保留；实际原用户数据/现场、真实多主体、独立冷启动、专业净成本尚未验证，不发布或接受。",
+  "summary": "唯一main，第58–64轮：实际专业返工、固定差异、现行认识收敛与已读原件增量复用。17正式工作74事件、5领域3产出不变，原八维22/32（严格21），28分以上目标未达。第63轮392/392完整CI、116/116知识专项成功；第64轮协议与投影待独立核验。全部旧来源身份和链接保留；原用户现场、真实多主体、独立冷启动与实际专业净成本尚未验证，不发布或接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "7fa9fa6e09685292b3cbc8318d837450642512b6"
+      "sha": "415376abcb24075080760770ccc8c57992e715ea"
     }
   ],
   "sources": [
@@ -822,6 +822,31 @@
       "id": "self-r63-verify",
       "title": "当前固定验收合同与限制",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+    },
+    {
+      "id": "self-r64-status",
+      "title": "第64轮实际当前状态",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/415376abcb24075080760770ccc8c57992e715ea/project/STATUS.md"
+    },
+    {
+      "id": "self-r64-research",
+      "title": "实际原件身份与增量接续研究",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/415376abcb24075080760770ccc8c57992e715ea/project/research/system-reassessment.md#70-第64轮实际文件身份与增量接续"
+    },
+    {
+      "id": "self-r64-adapter",
+      "title": "按实际文件身份增量接续方法",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/415376abcb24075080760770ccc8c57992e715ea/adapters/chatgpt-web.md"
+    },
+    {
+      "id": "self-r63-complete-ci",
+      "title": "第63轮完整Windows392/392及双端返工回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49972692408"
+    },
+    {
+      "id": "self-r63-projection-ci",
+      "title": "第63轮知识专项116/116",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49973038723"
     }
   ],
   "topics": [
@@ -833,12 +858,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "基于实际W05/W08合同与真实专业原件反推系统改进；当前认识与历史过程分开，按实际目标和证据选择工作，不堆叠管理记录。",
+      "understanding": "基于实际W05/W08合同、真实专业原件与实际接续成本反推系统改进；不堆叠管理记录，现行认识与完整历史分开。",
       "state": "持续实际系统性改进",
       "gap": "独立专业生产及净成本、原用户实际工作链仍待核验。",
       "evidence": [
-        "self-r63-research",
-        "self-r63-status",
+        "self-r64-research",
+        "self-r64-status",
         "self-r63-governance",
         "self-r63-management",
         "baseline",
@@ -853,11 +878,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "第60轮完整Windows 389/389通过；实际返工理由、各版检查决定与隔离持久化客户端连贯；第61–62轮固定比较实际路径及范围待核。",
-      "state": "第60轮完整CI通过；新候选待核",
+      "understanding": "第63轮完整Windows392/392通过；真实合同隔离返工、固定比较及旧来源对象关联回归成功。",
+      "state": "第63轮完整CI通过，原用户现场仍待复验",
       "gap": "实际原用户登记/数据、显示与操作体验待复验。",
       "evidence": [
-        "self-r60-ci",
+        "self-r63-complete-ci",
         "self-r59",
         "self-r62",
         "self-r63-verify",
@@ -893,16 +918,16 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "现行认识按实际有效依据收敛，保留全部旧source身份和链接及完整历史投影；固定原件严格校验、真实跨项目专业证据复核、差异路径辅助定位。",
+      "understanding": "按现行需要收敛主动引用，完整保留旧来源对象及历史；两棵真实固定Git树核对14个入口/方法文件，8个相同、6个变更正文取得并核对。已读且仍可消费的相同原件可复用，不能推定冷启动已读。",
       "state": "实际原件复用持续收敛",
       "gap": "独立会话、专业结果质量与实际总成本仍待对照。",
       "evidence": [
+        "self-r64-adapter",
+        "self-r64-research",
         "self-r63-method",
         "self-r63-history",
-        "self-r62",
         "self-r57-research",
-        "self-r57-fix",
-        "self-r52"
+        "self-r63-projection-ci"
       ]
     },
     {
@@ -913,13 +938,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第60轮389/389完整CI成功，实际W08隔离返工4次确认、原74事件不变。第57–59轮修正386/386、387/387、388/388；第61–63轮需独立回读。",
-      "state": "第60轮完整通过；新候选待验",
+      "understanding": "第63轮完整392/392、知识116/116，实际W08隔离返工4次确认、原74事件不变；第61/62轮完整391/391。第64轮方法待独立核验。",
+      "state": "第63轮完整及知识专项通过",
       "gap": "实际现场、真实多身份、独立冷启动和专业净成本未验证。",
       "evidence": [
-        "self-r60-ci",
-        "self-r63-status",
-        "self-r62-ci",
+        "self-r63-complete-ci",
+        "self-r64-status",
+        "self-r63-projection-ci",
         "self-r63-verify",
         "self-r56-ci",
         "self-r63-history"
@@ -931,12 +956,12 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "继续28分以上目标；先回读61–63轮实际结果，沿真实W05/W08合同、相关专业成果和证据差距选择完整行动，优先独立接续及实际专业净成本，不改变正式接受或外部固定框架。",
+      "reason": "继续28分以上目标；以第64轮真实状态与方法为入口，围绕既有实际专业任务检验独立接续和专业净成本，不改变正式接受或外部固定框架。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r63-research",
-        "self-r63-status",
+        "self-r64-research",
+        "self-r64-status",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -963,11 +988,19 @@
     },
     {
       "title": "第61–62轮 实际变化与责任范围",
-      "detail": "复用实际固定比较请求和原证据路径交集，保留固定原件；相关测试结果待核。",
+      "detail": "第61/62轮完整391/391；实际固定比较20个路径、2个首读相交项，不改变固定原件。",
       "evidence": [
         "self-r61",
         "self-r62",
         "self-r62-ci"
+      ]
+    },
+    {
+      "title": "第64轮实际原件身份与增量接续",
+      "detail": "实际固定树核对14项，8项字节一致，6项新正文取得并核对；只复用实际仍持有的正文，不等于已证实独立任务耗时。",
+      "evidence": [
+        "self-r64-adapter",
+        "self-r64-research"
       ]
     }
   ],
@@ -975,10 +1008,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "方案B及实际系统自我演进至第63轮；现行整体判断22/32（严格21），历史全量认识及原研究保留；未正式接受。",
+      "description": "实际系统自我演进至第64轮；现行整体判断22/32（严格21），未正式接受，完整历史固定保留。",
       "sources": [
-        "self-r63-research",
-        "self-r63-status",
+        "self-r64-research",
+        "self-r64-status",
         "self-r63-history",
         "research",
         "baseline"
@@ -987,9 +1020,9 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "实际第63轮候选，完整专业返工链与固定差异、知识身份保护；新候选待独立核验，不代表正式发布。",
+      "description": "第64轮候选，专业返工链、固定差异、来源身份保护及按原件身份增量复用；不代表正式发布。",
       "sources": [
-        "self-r63-governance",
+        "self-r64-adapter",
         "self-r63-method",
         "self-r60",
         "self-r62",
@@ -999,11 +1032,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第60轮389/389完整CI成功；61–63轮相应新候选待核，实际原用户现场尚未复验。",
+      "description": "第63轮完整Windows392/392通过，实际原用户现场仍未复验。",
       "sources": [
-        "self-r60-ci",
-        "self-r63-status",
-        "self-r62-ci",
+        "self-r63-complete-ci",
+        "self-r64-status",
+        "self-r63-projection-ci",
         "self-r63-verify",
         "self-r63-history"
       ]
