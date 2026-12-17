@@ -33,7 +33,7 @@ test('long HTML can exceed the old text cap, with format-specific bounds',()=>{
  assert.throws(()=>parseAsset('large.c',Buffer.alloc(assetLimit('code')+1),sha),/上限/);
 });
 test('remote reads use fixed commit and path, retain old versions offline',async t=>{
- const root=await fixture(t);let calls:string[]=[];const remote:typeof fetch=async(input,init)=>{calls.push(String(input));const body=String(input).includes('/'+sha+'/')?'int old;':'int newer;';return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof(body):new Response(body);};
+ const root=await fixture(t);let calls:string[]=[];const remote:typeof fetch=async(input,init)=>{calls.push(String(input));const body=String(input).includes('/'+sha+'/')||String(input).endsWith('?ref='+sha)?'int old;':'int newer;';return new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof(body):new Response(body);};
  const reader=new AssetReader(root,remote),a=await reader.remote(repo,sha,'src/main.c'),b=await reader.remote(repo,other,'src/main.c');
  assert.ok('source' in a&&a.source.text==='int old;');assert.ok('source' in b&&b.source.text==='int newer;');
  assert.equal(calls[0],'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c');
