@@ -1,9 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {remoteSnapshot} from '../src/main/projects.ts';
+import {remoteSnapshot,document} from '../src/main/projects.ts';
+import {createHash} from 'node:crypto';
 import type {Project} from '../src/shared/types.ts';
 import {GitHubRead} from '../src/main/github-read.ts';
 const ok=()=>new Response('{"ok":true}');
+const contents=(bytes:Buffer)=>({type:'file',encoding:'base64',sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),size:bytes.length,content:bytes.toString('base64')});
 test('public repositories read without invoking local credential provider',async()=>{
     let credentials=0;
     const read=new GitHubRead('owner/repo',async(input,init)=>{
@@ -42,14 +44,14 @@ test('rate limiting may use the configured account, not an unrelated host',async
 
  test('fixed remote observation separately reports absent, failed and readable project sources',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'项目',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
- const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json({type:'file',encoding:'base64',size:Buffer.byteLength(text),content:Buffer.from(text).toString('base64')});
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json(contents(Buffer.from(text)));
  const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return json({sha:a});if(route==='/git/commits/'+a)return json({tree:{sha:b}});if(route==='/git/trees/'+b)return json({tree:[],truncated:false});if(route==='/issues')return json([]);if(route==='/contents/docs/INDEX.md')return file('# 实际索引');if(route.endsWith('PROJECT_VIEW.json'))return file('{invalid');return new Response('missing',{status:404});});
  const s=await remoteSnapshot(p,read);assert.equal(s.viewObservation,'failed');assert.equal(s.structureObservation,'absent');assert.equal(s.index,'# 实际索引');assert.equal(s.issueCoverage,'complete');assert.ok(s.errors.some(e=>e.startsWith('项目认识')));
  });
 
 test('ordinary repository discovers real entry originals and uses a single pinned commit for independent reads',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'开放研究',repo:'owner/repo',managementRef:'main',index:'',engines:[],remoteEngines:[],receipts:[]};
- const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json({type:'file',encoding:'base64',size:Buffer.byteLength(text),content:Buffer.from(text).toString('base64')});
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json(contents(Buffer.from(text)));
  const seen:string[]=[];let pending=0,maxPending=0;
  const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];seen.push(route);
   if(route==='/commits/main')return json({sha:a});
@@ -93,11 +95,33 @@ test('ordinary project with missing knowledge index proposes only files in the a
 
 test('snapshot compares fixed recognition basis and only accepts exact projection-only ancestor differences',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
- const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json({type:'file',encoding:'base64',size:Buffer.byteLength(text),content:Buffer.from(text).toString('base64')});
+ const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json(contents(Buffer.from(text)));
  const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'总结',basis:[{ref:'main',sha:b}],sources:[],topics:[],actions:[],changes:[]};
  const exact={status:'ahead',base_commit:{sha:b},merge_base_commit:{sha:b},files:[{filename:'docs/PROJECT_VIEW.json',status:'modified'}]};
  let diff:unknown=exact;
  const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return json({sha:a});if(route==='/git/commits/'+a)return json({tree:{sha:c}});if(route==='/git/trees/'+c)return json({tree:[],truncated:false});if(route==='/issues')return json([]);if(route==='/contents/docs/INDEX.md')return file('# 索引');if(route.endsWith('PROJECT_VIEW.json'))return file(JSON.stringify(view));if(route==='/compare/'+b+'...'+a)return diff===null?new Response('',{status:404}):json(diff);return new Response('',{status:404});});
  assert.deepEqual((await remoteSnapshot(p,read)).viewProjectionOnly,{base:b,head:a,path:'docs/PROJECT_VIEW.json'});
  for(const bad of [{...exact,files:[...exact.files,{filename:'src/main.ts',status:'modified'}]},{...exact,merge_base_commit:{sha:c}},{...exact,files:[{filename:'other/PROJECT_VIEW.json',status:'modified'}]},null]){diff=bad;assert.equal((await remoteSnapshot(p,read)).viewProjectionOnly,undefined);}
+});
+
+
+test('fixed knowledge consumers reject mismatched Git bytes and malformed structured text, not an absent source',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'总结',basis:[{ref:'main',sha:a}],sources:[],topics:[],actions:[],changes:[]};
+ let mode:'valid'|'wrong-blob'|'invalid-utf8'='valid';
+ const read=new GitHubRead(p.repo,async input=>{
+  const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];
+  if(route==='/commits/main')return Response.json({sha:a});if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
+  if(route==='/git/trees/'+b)return Response.json({tree:[],truncated:false});if(route==='/issues')return Response.json([]);
+  if(route.endsWith('INDEX.md')){const v=contents(Buffer.from('真实入口'));return Response.json(mode==='wrong-blob'?{...v,sha:'0'.repeat(40)}:v);}
+  if(route.endsWith('PROJECT_VIEW.json')){
+   const bytes=Buffer.from(JSON.stringify(view));if(mode==='invalid-utf8')bytes[bytes.indexOf(Buffer.from('总结'))]=0xff;
+   const v=contents(bytes);return Response.json(mode==='wrong-blob'?{...v,sha:'0'.repeat(40)}:v);
+  }
+  return new Response('',{status:404});
+ });
+ assert.equal((await remoteSnapshot(p,read)).viewObservation,'available');
+ mode='wrong-blob';await assert.rejects(document(p.repo,a,p.index,read),/Git blob SHA/);
+ const bad=await remoteSnapshot(p,read);assert.equal(bad.viewObservation,'failed');assert.equal(bad.projectView,undefined);assert.equal(bad.index,'');assert.ok(bad.errors.some(x=>x.includes('Git blob SHA')));
+ mode='invalid-utf8';const malformed=await remoteSnapshot(p,read);assert.equal(malformed.viewObservation,'failed');assert.equal(malformed.projectView,undefined);assert.equal(malformed.index,'真实入口');
 });

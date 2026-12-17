@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
 import {formalEntryChoices,projectIndexChoices} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
-import { GitHubRead } from './github-read.ts';
+import { GitHubRead,verifiedContentsBytes } from './github-read.ts';
 import { credential } from './management-store.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
@@ -114,14 +114,18 @@ export async function head(repo: string, ref: string, read=reader(repo)): Promis
     sha: string;
 }; if (!shaPattern.test(r.sha))
     throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
-export async function document(repo: string, sha: string, relative: string, read=reader(repo)): Promise<Source> { if (!shaPattern.test(sha))
-    throw new Error('文档需固定 SHA'); validateRelative(relative); const r = await read.json('/contents/' + relative.split('/').map(encodeURIComponent).join('/') + '?ref=' + sha) as {
-    type: string;
-    encoding: string;
-    size: number;
-    content: string;
-}; if (r.type !== 'file' || r.encoding !== 'base64' || r.size > 1000000 || typeof r.content !== 'string')
-    throw new Error('仅支持 GitHub 1 MB 内文本文件'); return decodeSource(relative, Buffer.from(r.content, 'base64')); }
+async function documentBytes(sha:string,relative:string,read:GitHubRead):Promise<Buffer>{
+ if(!shaPattern.test(sha))throw Error('文档需固定 SHA');
+ validateRelative(relative);
+ const r=await read.json('/contents/'+relative.split('/').map(encodeURIComponent).join('/')+'?ref='+sha);
+ return verifiedContentsBytes(r,1000000,'固定文档').bytes;
+}
+export async function document(repo:string,sha:string,relative:string,read=reader(repo)):Promise<Source>{
+ return decodeSource(relative,await documentBytes(sha,relative,read));
+}
+async function jsonDocument(sha:string,relative:string,read:GitHubRead){
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read)));
+}
 export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
     const managementSha = await head(p.repo, p.managementRef,read);
     const errors: string[] = [];
@@ -136,21 +140,21 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     async function observeView():Promise<{value?:ProjectView;observation:NonNullable<RemoteSnapshot['viewObservation']>;error?:string}>{
         try{
             const file=path.posix.join(path.posix.dirname(p.index),'PROJECT_VIEW.json');
-            const value=parseProjectView(JSON.parse((await document(p.repo,managementSha,file,read)).text),p);
+            const value=parseProjectView(await jsonDocument(managementSha,file,read),p);
             if(value.sources.some(x=>x.itemId))throw Error('远程认识不得引用本机资料 ID');
             return {value,observation:'available'};
         }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目认识：'+String(e)};}
     }
     async function observePlan():Promise<PlanObservation>{
         try{
-            const value=parsePlan(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read)).text));
+            const value=parsePlan(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read));
             if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
             return {kind:'available',value};
         }catch(e){return String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};}
     }
     async function observeStructure():Promise<{value?:ProjectStructure;observation:NonNullable<RemoteSnapshot['structureObservation']>;error?:string}>{
         try{
-            const value=parseStructure(JSON.parse((await document(p.repo,managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read)).text),p.repo,p.managementRef);
+            const value=parseStructure(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read),p.repo,p.managementRef);
             return {value,observation:'available'};
         }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目结构：'+String(e)};}
     }
@@ -246,7 +250,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     for (const r of p.receipts) {
         try {
             const h = await head(p.repo, r.branch,read);
-            const v = JSON.parse((await document(p.repo, h, r.path,read)).text);
+            const v = await jsonDocument(h,r.path,read);
             if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
                 throw new Error('回执格式无效');
             const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);

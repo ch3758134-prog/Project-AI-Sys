@@ -33,7 +33,7 @@ export class GitHubRead {
 }
 
 /** Verify the original Git Contents bytes, never a re-serialized JSON object. */
-export function verifiedContentsJson(input:unknown,limit:number,label:string):{raw:unknown;token:string}{
+export function verifiedContentsBytes(input:unknown,limit:number,label:string):{bytes:Buffer;token:string}{
  const v=input as {type?:string;sha?:string;content?:string;encoding?:string;size?:number}|null;
  if(!v||v.type!=='file'||v.encoding!=='base64'||typeof v.sha!=='string'||!/^[a-f0-9]{40}$/.test(v.sha)||typeof v.content!=='string'||typeof v.size!=='number'||!Number.isSafeInteger(v.size)||v.size<0||v.size>limit)throw Error(label+'格式或大小无效');
  const encoded=v.content.replace(/\s/g,'');
@@ -42,5 +42,9 @@ export function verifiedContentsJson(input:unknown,limit:number,label:string):{r
  if(bytes.length!==v.size||bytes.toString('base64')!==encoded)throw Error(label+'编码或大小与声明不一致');
  const actual=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
  if(actual!==v.sha)throw Error(label+'内容与 Git blob SHA 不一致，拒绝更新');
- return {raw:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),token:v.sha};
+ return {bytes,token:v.sha};
+}
+export function verifiedContentsJson(input:unknown,limit:number,label:string):{raw:unknown;token:string}{
+ const {bytes,token}=verifiedContentsBytes(input,limit,label);
+ return {raw:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),token};
 }
