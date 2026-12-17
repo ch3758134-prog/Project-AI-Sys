@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T07:16:50Z",
+  "asOf": "2026-12-17T07:28:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main R93认识同步：实际R92完整Windows源码和独立打包程序400/400通过、双审计0，专业Git文件按固定blob验证、可信离线复用及旧缓存保护，R90早期测试失败已记录。74正式事件、17工作、5领域、3产出身份不变；原八维22/32（严格21），≥28验收目标尚未达。仍欠独立AI冷启动、原用户真实数据/DPI、实际多身份、专业净成本。",
+  "summary": "唯一main，R95真实独立Windows402/402、双审计0，专业固定Git字节核验和旧缓存恢复可在源码及打包程序实际完成；R93自我状态入口格式反证首次知识118/119失败、修复后119/119。17正式工作74事件、5领域3产出与原来源身份保持；原八维22/32（严格21），目标28尚未达到。实际用户旧数据/DPI、独立AI冷启动、多主体真实双向协作和专业产出净成本仍未充分验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "c916fead74bb8bc13e20dae89c6f34a024e57089"
+      "sha": "dd3af44f5c5be407a892301dffe4ed3dd0f1db21"
     }
   ],
   "sources": [
@@ -897,6 +897,26 @@
       "id": "self-r92-status",
       "title": "R92提交时的状态原件（历史）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c916fead74bb8bc13e20dae89c6f34a024e57089/project/STATUS.md"
+    },
+    {
+      "id": "self-r95-ci",
+      "title": "R95完整Windows402/402及真实旧原件恢复",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50001022953"
+    },
+    {
+      "id": "self-r95-code",
+      "title": "R95固定专业原件恢复与实际运行",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/dd3af44f5c5be407a892301dffe4ed3dd0f1db21"
+    },
+    {
+      "id": "self-r94-legacy",
+      "title": "R94旧缓存主动在线核验实现",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/aca7ea178ea3b0447dfbc42d1af86ba958dca514"
+    },
+    {
+      "id": "self-r93-ci",
+      "title": "R93修订后知识专项119/119",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50000806365"
     }
   ],
   "topics": [
@@ -908,13 +928,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "按自身W05/W08真实合同和原件闭环实现专业证据保护，严格区分有效固定字节、已验证软件候选、正式接受与个人现场。R92完整Windows400/400成功；原历史来源完整保留。",
+      "understanding": "自主专业原件研究、源码/客户端改造、Windows真实验证与来源一致性反证形成系统闭环；R95完整402/402。",
       "state": "持续研发，未达到28分验收门槛",
       "gap": "原用户实际工作链、AI独立专业生产质量与净成本尚缺充分实际对照。",
       "evidence": [
-        "self-r92-verified",
-        "self-r92-code",
-        "self-r92-research",
+        "self-r95-ci",
+        "self-r95-code",
+        "self-r93-ci",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -927,13 +947,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "R92 Windows真实源码和打包程序启动完整成功400/400；固定Git专业文件在线和离线真实核验通过，旧登记冲突拒绝及安全修复仍保留。",
-      "state": "R92完整运行通过；实际原用户仍待现场复核",
+      "understanding": "R95源码及独立打包程序实际验证旧版缓存保留、在线恢复真实Git证明及再次脱网复读；用户原本地profile未复测。",
+      "state": "R95完整Windows通过，现场待核",
       "gap": "用户原登记、个人资料、实际显示比例和操作成本尚未独立复验。",
       "evidence": [
-        "self-r92-verified",
-        "self-r91-verified",
-        "self-r92-code",
+        "self-r95-ci",
+        "self-r94-legacy",
+        "self-r95-code",
         "self-r63-verify",
         "self-r63-history"
       ]
@@ -946,11 +966,11 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "真实W08合同隔离客户端返工和丢响应恢复，旧源身份保护与原件Git blob可证；不把隔离双客户端当实际多主体账号授权。",
+      "understanding": "隔离客户端真实合同的退回与恢复、专业Git原件来源贯通；不等于两个真实账号或不同AI的双向实践。",
       "state": "已验证隔离实际机制",
       "gap": "真人与AI授权两次真实往返、对话换代及用户可实际管理性未验。",
       "evidence": [
-        "self-r92-verified",
+        "self-r95-ci",
         "self-r60-ci",
         "self-r59",
         "self-r63-management",
@@ -965,13 +985,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "R90–92真实专业文件源码/HTML/PDF新增固定Git字节证明，历史离线缓存可读且不冒充可信原件；可信本地Git可无网络核验旧缓存；当前引用按真实可用证据选择。",
+      "understanding": "R93知识入口格式不一致被自我回归真实捕获并修复，119/119；R95固定原始字节及旧缓存再证明形成可复用可信来源。",
       "state": "实际原件复用持续收敛",
       "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
       "evidence": [
-        "self-r92-verified",
-        "self-r90-byte",
-        "self-r91-verified",
+        "self-r93-ci",
+        "self-r95-ci",
+        "self-r94-legacy",
         "self-r64-adapter",
         "self-r63-history"
       ]
@@ -984,13 +1004,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R92 400/400真实完整Windows、打包及双依赖审计0，真实原件读写核验的源码、打包与外部项目只读证据均已核对；失败版本不冒充成功。",
-      "state": "R92完整Windows验证通过；R93知识专项待运行",
+      "understanding": "R95独立Windows402/402与真实源码/打包两种路径成功、双审计0，原研究失败保留。",
+      "state": "R95真实Windows通过，R96知识专项待核",
       "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
-        "self-r92-verified",
-        "self-r91-verified",
-        "self-r92-research",
+        "self-r95-ci",
+        "self-r93-ci",
+        "self-r95-code",
         "self-r63-verify",
         "self-r63-history"
       ]
@@ -1001,12 +1021,12 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "继续≥28原八维目标：按自身已核实的R92完整成果，优先独立模型冷启动、实际用户工作流及专业生产净成本，不靠管理流水账加分；不替用户确认发布或其他项目基线。",
+      "reason": "目标≥28且真实证据未充分，继续围绕独立AI接续、专业完整产出和真实用户工作流自主实施；不因CI数量擅自上调评分或触碰外部业务仓库。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r92-verified",
-        "self-r92-research",
+        "self-r95-ci",
+        "self-r93-ci",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -1014,30 +1034,29 @@
   ],
   "changes": [
     {
-      "title": "专业原件固定版本与离线再用完整验证",
-      "detail": "第90/91轮固定原始字节核验与可信旧缓存升级；真实R92完整Windows400/400、在线与离线生产阅读器及打包程序通过；初始夹具失败保留在研究历史。",
+      "title": "专业原件固定Git证明与历史恢复",
+      "detail": "R95在Windows源码和打包程序实际402/402成功，证明固定原件读写、模拟旧版缓存保留、在线复验原字节、再次脱网可信读取。",
       "evidence": [
-        "self-r92-verified",
-        "self-r91-verified",
-        "self-r90-byte"
+        "self-r95-ci",
+        "self-r95-code",
+        "self-r94-legacy"
       ]
     },
     {
-      "title": "连续研发验证资源与证据边界",
-      "detail": "R92分离源码runtime和knowledge同类并发控制，旧过时候选不取代当前；仅知识变更不取消真实源码Windows验证，真实节省尚需后续测量。",
+      "title": "当前认识与状态机器合同",
+      "detail": "R93首次知识专项因最新CI状态标签不匹配118/119失败，恢复固定读取契约后119/119；资料与正式事件保持完整。",
       "evidence": [
-        "self-r92-code",
-        "self-r92-verified",
-        "self-r92-research"
+        "self-r93-ci",
+        "self-r95-ci"
       ]
     },
     {
-      "title": "继续基于用户现场反证的自我管理与历史保护",
-      "detail": "保留真实旧登记安全拒绝、历史固定原件及原有171个来源ID、74正式事件；无独立用户profile或真实多角色的正式接受。",
+      "title": "剩余外部独立能力验收",
+      "detail": "保持原22/32，真实用户profile、独立AI冷启动、另一个授权主体与净成本未验。",
       "evidence": [
-        "self-r63-history",
-        "self-r92-verified",
-        "self-r63-management"
+        "self-r95-ci",
+        "self-r63-management",
+        "self-r63-history"
       ]
     }
   ],
@@ -1045,10 +1064,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "现行R93系统再研究：真实R92完整Windows400/400，原八维22/32，独立使用和现场限制仍未满足；完整历史固定保留。",
+      "description": "R96自我系统研究：R95真实402/402，原八维22/32及尚未复验的用户环境和独立AI能力。",
       "sources": [
-        "self-r92-research",
-        "self-r92-verified",
+        "self-r95-ci",
+        "self-r93-ci",
         "self-r63-history",
         "research"
       ]
@@ -1056,11 +1075,11 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "真实专业原件固定字节证明、成果返工闭环及同类验证并发；仍是未被正式接受的main研发成果。",
+      "description": "专业原件Git身份、历史缓存恢复、知识一致性及真实管理闭环的main候选，未正式接受。",
       "sources": [
-        "self-r92-code",
-        "self-r92-verified",
-        "self-r90-byte",
+        "self-r95-code",
+        "self-r95-ci",
+        "self-r94-legacy",
         "self-r64-adapter",
         "self-r63-history"
       ]
@@ -1068,10 +1087,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R92确切Windows400/400完整成功，原用户资料和实际DPI尚未验证；不等于正式可发布候选。",
+      "description": "R95 Windows真实源码与打包402/402通过，旧缓存重核Git原始字节成功；非用户现场验收。",
       "sources": [
-        "self-r92-verified",
-        "self-r91-verified",
+        "self-r95-ci",
+        "self-r95-code",
         "self-r63-verify",
         "self-r63-history"
       ]
