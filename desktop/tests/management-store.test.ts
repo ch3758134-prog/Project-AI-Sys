@@ -8,6 +8,11 @@ import {ManagementStore} from '../src/main/management-store.ts';
 import type {ManagementTransport} from '../src/main/management-store.ts';
 import type {Project} from '../src/shared/types.ts';
 import type {Journal,Command} from '../src/shared/management.ts';
+import {parseJournal,replay,sameHistory} from '../src/shared/management.ts';
+import {recoveryText} from '../src/shared/recovery-text.ts';
+import {resultHistory} from '../src/shared/result-history.ts';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 
 const p:Project={id:'p',name:'项目',repo:'a/b',managementRef:'management',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
 const define:Command={kind:'define',purpose:'实际研究',scope:'调查',success:'报告',owner:'负责人',constraints:''};
@@ -142,4 +147,42 @@ test('remote journal content must match its declared Git blob identity, size and
   assert.equal(remote.puts.length,1);
  }
  mode='ok';assert.equal((await store.read(p,true)).state,'available');assert.equal(remote.puts.length,1);
+});
+
+
+test('actual self W05/W08 contracts and fixed originals survive isolated two-client review, rework and lost response recovery',async t=>{
+ const {dir,remote}=await fixture(t),root=new URL('../../',import.meta.url),file=new URL('project/PROJECT_MANAGEMENT.json',root);
+ const original=await fs.readFile(file,'utf8'),journal=parseJournal(JSON.parse(original)),state=replay(journal);
+ const project:Project={...p,name:journal.name,repo:journal.source!.repo,managementRef:journal.source!.ref,index:'project/INDEX.md'};
+ const work=state.works.find(w=>w.id==='v1-w08');assert.ok(work&&work.state==='active');assert.ok(state.works.some(w=>w.id==='v1-w05'));
+ const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8'}).trim();
+ const head=git('rev-parse','HEAD'),ref1='https://github.com/'+project.repo+'/blob/'+head+'/project/design/V1_IMPLEMENTATION_PLAN.md',ref2='https://github.com/'+project.repo+'/blob/'+head+'/project/research/system-reassessment.md';
+ // Use real checked-out originals and actual contracts; all added events are isolated test fixtures, never the shared project.
+ assert.ok(git('rev-parse',head+':project/design/V1_IMPLEMENTATION_PLAN.md'));assert.ok(git('rev-parse',head+':project/research/system-reassessment.md'));
+ remote.journal=structuredClone(journal);
+ const a=new ManagementStore(path.join(dir,'author'),remote.transport),b=new ManagementStore(path.join(dir,'reviewer'),remote.transport);
+ let av=await a.read(project,true),bv=await b.read(project,true);
+ const mutate=(client:ManagementStore,v:typeof av,command:Command)=>client.change(project,v.journal!.entries.length,v.token,command,approve);
+ av=await mutate(a,av,{kind:'transition',id:work.id,action:'submit',reference:ref1,version:'isolated-first',note:'隔离活动：实际合同原件'});
+ assert.equal(av.state,'available');
+ await assert.rejects(mutate(b,bv,{kind:'transition',id:work.id,action:'return',note:'过时记录不得覆盖'}),/已变化/);
+ bv=await b.read(project,true);const first=bv.journal!.entries.at(-1)!.id;
+ bv=await mutate(b,bv,{kind:'transition',id:work.id,action:'return',note:'隔离活动：须补真实系统研究依据'});
+ const correction=bv.journal!.entries.at(-1)!.id;
+ av=await a.read(project,true);av=await mutate(a,av,{kind:'transition',id:work.id,action:'start',note:'隔离活动：按原退回继续'});
+ const c={project:project.name,entry:project.index,observation:'available' as const,role:work.responsible,manager:false,workId:work.id};
+ const packet=recoveryText(replay(av.journal!),c);
+ assert.ok(packet.includes(work.requirements));assert.ok(packet.includes(work.completion));assert.ok(packet.includes(correction));assert.ok(packet.includes(ref1));assert.match(packet,/须补真实系统研究依据/);
+ remote.mode='lost-after';av=await mutate(a,av,{kind:'transition',id:work.id,action:'submit',reference:ref2,version:'isolated-revised',note:'隔离活动：新原件'});
+ assert.ok(av.pending);const revised=av.pending!.proposal.entries.at(-1)!.id;
+ remote.offline=false;remote.mode='ok';
+ const recovered=new ManagementStore(path.join(dir,'author'),remote.transport);
+ av=await recovered.read(project,true);bv=await b.read(project,true);assert.equal(av.token,bv.token);assert.equal(av.pending,undefined);
+ const history=resultHistory(bv.journal!,replay(bv.journal!));
+ const rows=history.filter(r=>r.workId===work.id);
+ assert.deepEqual(rows.slice(0,2).map(r=>[r.id,r.reference,r.status,r.reviews.map(e=>e.id)]),[[revised,ref2,'review',[]],[first,ref1,'historical',[correction]]]);
+ assert.equal(remote.puts.filter(id=>id===revised).length,1);assert.equal(remote.puts.length,4);assert.ok(sameHistory(journal,bv.journal!));
+ assert.equal(bv.journal!.entries.length,journal.entries.length+4);
+ assert.equal(await fs.readFile(file,'utf8'),original);
+ console.log('PAIS_SELF_REWORK_EVIDENCE '+JSON.stringify({head,actualContract:work.id,originalEvents:journal.entries.length,isolatedEvents:4,fixedOriginals:2,confirmedWrites:remote.puts.length,staleWriteRejected:true,lostResponseRecovered:true,originalUnchanged:true}));
 });
