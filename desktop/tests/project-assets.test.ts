@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText,projectIndexChoices,refreshProjectSources,needsProjectSourceCheck} from '../src/shared/project-assets.ts';
+import {observeIssue,isActualWork,workFinished,workLabel,issueCoverage,emptyWorkMessage,newerObservation,ordinaryWorkActivity,frameworkEntry,frameworkEntryText,projectIndexChoices,refreshProjectSources,needsProjectSourceCheck,conflictingProjectEntry} from '../src/shared/project-assets.ts';
 import {parseStructure,mergeStructure,structureIssueScopes} from '../src/shared/project-structure.ts';
 import type {Item,Workspace} from '../src/shared/workspace.ts';
 import type {RemoteSnapshot} from '../src/shared/types.ts';
@@ -114,4 +114,15 @@ test('a literal declared framework ref must agree with entry links; old entry ob
  assert.equal(frameworkEntry(s,'deep/README.md').kind,'conflict');
  assert.equal(frameworkEntry(s,'other/README.md').kind,'historical');
  assert.equal(frameworkEntry({...s,indexPath:undefined},'deep/README.md').kind,'historical');
+});
+
+
+test('duplicate registered project entry is rejected by identical source and directory, preserving distinct local identities',()=>{
+ const origin={id:'legacy',repo:'owner/project',managementRef:'main'};
+ const records=[{id:'active',name:'实际项目',repo:'Owner/Project',managementRef:'main',index:'project/INDEX.md'},{id:'legacy',name:'旧入口',repo:'owner/project',managementRef:'main',index:'docs/INDEX.md'}];
+ assert.equal(conflictingProjectEntry(origin,'project/README.md',records)?.id,'active');
+ assert.equal(conflictingProjectEntry(origin,'docs/README.md',records),undefined);
+ assert.equal(conflictingProjectEntry(origin,'project/README.md',[{...records[0],managementRef:'R1'}]),undefined);
+ assert.equal(conflictingProjectEntry(origin,'project/README.md',[{...records[0],repo:'other/repo'}]),undefined);
+ assert.equal(conflictingProjectEntry({...origin,id:'active'},'project/INDEX.md',records),undefined);
 });

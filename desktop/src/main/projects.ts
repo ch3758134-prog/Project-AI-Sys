@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
-import {formalEntryChoices,projectIndexChoices} from '../shared/project-assets.ts';
+import {formalEntryChoices,projectIndexChoices,conflictingProjectEntry} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
 import { GitHubRead,verifiedContentsBytes } from './github-read.ts';
 import { credential } from './management-store.ts';
@@ -46,7 +46,7 @@ export class Projects {
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
     async setIndex(pid:string,index:string,expected:string):Promise<Project[]>{
         const p=this.project(pid);if(!p.repo||p.index!==expected||this.changingIndex.has(pid))throw Error('项目来源登记已经变化，请重新核对');validateRelative(index);
-        if(this.records.some(x=>x.id!==pid&&x.repo.toLowerCase()===p.repo.toLowerCase()&&x.managementRef===p.managementRef&&path.posix.dirname(x.index)===path.posix.dirname(index)))throw Error('该入口已有其他项目登记，请勿重复关联');
+        if(conflictingProjectEntry(p,index,this.records))throw Error('该入口已有其他项目登记，请勿重复关联');
         // Block new snapshot operations while preserving and relabelling the old observation.
         this.changingIndex.add(pid);
         try{

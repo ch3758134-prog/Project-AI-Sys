@@ -64,7 +64,7 @@ import type { Item, ItemInput, Kind, Workspace } from '../shared/workspace.ts';
 import type { Project, RemoteSnapshot,GitState } from '../shared/types.ts';
 import type { ViewSource, ViewAction } from '../shared/project-view.ts';
 import { structureIssueScopes } from '../shared/project-structure.ts';
-import { isActualWork, isControl, workFinished, workLabel, issueCoverage, emptyWorkMessage, frameworkEntryText, needsProjectSourceCheck } from '../shared/project-assets.ts';
+import { isActualWork, isControl, workFinished, workLabel, issueCoverage, emptyWorkMessage, frameworkEntryText, needsProjectSourceCheck, conflictingProjectEntry } from '../shared/project-assets.ts';
 
 type Props={externalRefresh?:import('../shared/project-assets.ts').SourceRefresh;project:Project;data:Workspace;management:ManagementView;managementChanged:(v:ManagementView)=>void;changed:(w:Workspace)=>void;updateProjects:(p:Project[])=>void;onError:(s:string)=>void;visible:boolean;requested?:{route:string;sequence:number}};
 type Node={id:string;parent:string;title:string;item?:Item;topicId?:string};
@@ -253,7 +253,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{await refreshManagement();try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);setSyncFailure(!s);}catch(e){setSyncFailure(true);onError('共享资料读取失败：'+String(e));}}finally{syncingRef.current=false;setSyncing(false);}}
     async function repairEntry(index:string){
         if(!index||index===project.index)return;
-        await run(async()=>{try{const r=await api.repairProjectIndex(pid,index);if(r){updateProjects(r.projects);changed(r.workspace);managementChanged(r.management);setSnapshot(r.snapshot);setSyncFailure(!!r.error);setSettings(false);onError(r.error||'已保留原项目并修正知识入口');}}catch(e){updateProjects(await api.projects());setSyncFailure(true);throw e;}});
+        await run(async()=>{try{const registered=await api.projects(),collision=conflictingProjectEntry(project,index,registered);if(collision){onError('该仓库、分支与目录已有项目登记「'+collision.name+'」。禁止自动合并、替换或删除原资料；请先打开现有项目，或核对两份登记各自的本机资料。');return;}const r=await api.repairProjectIndex(pid,index);if(r){updateProjects(r.projects);changed(r.workspace);managementChanged(r.management);setSnapshot(r.snapshot);setSyncFailure(!!r.error);setSettings(false);onError(r.error||'已保留原项目并修正知识入口');}}catch(e){updateProjects(await api.projects());setSyncFailure(true);throw e;}});
     }
     function discussionEntry(){
         const repository=project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined;

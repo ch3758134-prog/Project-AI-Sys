@@ -1,5 +1,11 @@
 import type { Item, Workspace } from './workspace.ts';
-import type { RemoteSnapshot,Bridge } from './types.ts';
+import type { RemoteSnapshot,Bridge,Project } from './types.ts';
+/** Duplicate registration is a real profile boundary, never an opportunity to silently merge local data. */
+export function conflictingProjectEntry(current:Pick<Project,'id'|'repo'|'managementRef'>,index:string,records:readonly Pick<Project,'id'|'name'|'repo'|'managementRef'|'index'>[]):Pick<Project,'id'|'name'|'repo'|'managementRef'|'index'>|undefined{
+ const directory=(file:string)=>file.slice(0,Math.max(0,file.lastIndexOf('/')+1));
+ return records.find(p=>p.id!==current.id&&!!current.repo&&p.repo.toLowerCase()===current.repo.toLowerCase()&&p.managementRef===current.managementRef&&directory(p.index)===directory(index));
+}
+
 import type { ManagementView } from '../main/management-store.ts';
 export type RemoteIssue = RemoteSnapshot['issues'][number];
 export type WorkObservation = {kind:'control'|'work'; responsibility:string; reportedState:string; platformState:'open'|'closed'};
