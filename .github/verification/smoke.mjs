@@ -132,7 +132,10 @@ const pdfText=['BT /F1 18 Tf 40 740 Td (Project workbench - isolated reader chec
 const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 6 0 R >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 7 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',...pdfText.map(t=>'<< /Length '+Buffer.byteLength(t)+' >>\nstream\n'+t+'\nendstream')];
 let pdf='%PDF-1.4\n',offsets=[0];for(let i=0;i<objs.length;i++){offsets.push(Buffer.byteLength(pdf));pdf+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n';}const xref=Buffer.byteLength(pdf);pdf+='xref\n0 '+offsets.length+'\n0000000000 65535 f \n'+offsets.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
 await fs.writeFile(path.join(researchRoot,'阅读验证.pdf'),pdf);
-researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf');researchGit('commit','-m','Import actual design text and isolated format fixtures');
+// A committed, unanchored HTML source exercises actual fallback citation navigation.
+const unanchoredHtml='<!doctype html>\n<html lang="zh-CN"><body>\n<p>UNANCHORED_HTML_2026 appears at physical source line three.</p>\n</body></html>\n';
+await fs.writeFile(path.join(researchRoot,'无锚点阅读.html'),unanchoredHtml);
+researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf','无锚点阅读.html');researchGit('commit','-m','Import actual design text and isolated format fixtures');
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
 const ordinary={id:'ordinary',name:'普通研究项目验证',repo:'',managementRef:'',index:'',engines:[],remoteEngines:[],receipts:[]};
@@ -283,6 +286,16 @@ try{
  await until('open actual research markdown',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] button.tree-row[title=\\"研究文稿.md\\"]");if(!e||e.disabled)return false;e.click();return true;})()'));
  await check('research file opens without engineering-specific requirements','!!Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .asset-reader,.workspace-shell[data-active=true] .monaco-editor,.workspace-shell[data-active=true] .reader")).find(e=>e.getClientRects().length>0)');
  await capture('06-research-project');
+ // Genuine UI path: committed HTML -> verified local original -> indexed raw quote
+ // -> clickable result -> the exact original source line in Monaco.
+ await until('open committed unanchored HTML original',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] button.tree-row")].find(x=>x.title==="无锚点阅读.html");if(!e||e.disabled)return false;e.click();return true;})()'));
+ await check('unanchored HTML is actually rendered as a verified source','(()=>{const a=[...document.querySelectorAll(".workspace-shell[data-active=true] .asset-version")].find(e=>e.getClientRects().length);const body=[...document.querySelectorAll(".workspace-shell[data-active=true] .reader-scroll article")].find(e=>e.getClientRects().length);return !!a&&a.textContent.includes("HTML")&&body?.textContent.includes("UNANCHORED_HTML_2026");})()');
+ await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
+ await input('.workspace-shell[data-active=true] .knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','UNANCHORED_HTML_2026');
+ await until('observed HTML original has real source line instead of a fabricated anchor',()=>evaluate('Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")).some(e=>e.querySelector("strong")?.textContent==="无锚点阅读.html"&&e.querySelector("small")?.textContent.includes("HTML 原文")&&e.textContent.includes("无锚点阅读.html : 3"))'));
+ await until('follow actual HTML original citation',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="无锚点阅读.html"&&x.textContent.includes("无锚点阅读.html : 3"));if(!e)return false;e.querySelector("button").click();return true;})()'));
+ await check('unanchored HTML citation opens read-only raw original at exact line 3','(()=>{const reader=[...document.querySelectorAll(".workspace-shell[data-active=true] .reader")].find(e=>e.getClientRects().length);if(!reader)return false;const selected=[...reader.querySelectorAll(".reader-modes button")].find(e=>e.classList.contains("chosen"));const status=reader.querySelector(".reader-raw .code-status span")?.textContent||"";return selected?.textContent.trim()==="原文"&&status.includes("Ln 3, Col 1")&&!!reader.querySelector(".reader-raw .monaco-editor");})()');
+ await capture('06b-unanchored-html-citation-line');
  await selectProject('runtime');
  await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
  if(researchGit('status','--porcelain'))throw Error('Research fixture worktree changed');checks.push('research Git worktree unchanged');console.log('PASS research Git worktree unchanged');

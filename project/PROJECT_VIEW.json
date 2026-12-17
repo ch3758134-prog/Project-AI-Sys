@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T07:58:00Z",
+  "asOf": "2026-12-17T08:09:30Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，R99 Windows真实源码及独立打包程序407/407完整通过；实际已发表非代码HTML固定原件、引用、隔离研究成果保存与离线复用成功。R100修正HTML章节锚点可信范围及长文截断检索提示待独立验证。17工作74事件、5领域3产出及所有旧来源身份不变；原八维22/32（严格21），28分目标未达。原用户现场、独立AI冷启动、多身份双向实测及专业生产净成本未充分取得，不发布、不接受。",
+  "summary": "唯一main，R101实际Windows完整410/410及源码/打包程序通过，代码与非代码固定原件复用有真实证据。R102增加无章节锚点HTML的真实窗口回访行号测试，待CI。17工作74事件、5领域3产出不变；原八维仍22/32（严格21），目标28尚未满足，原用户现场/真正双身份/独立AI专业生产与实际净成本仍未验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "fba3c0aefda423121431312c937f04bcd236b77d"
+      "sha": "7566f2237db2149ab3d2b932548fea6a0f5e89d2"
     }
   ],
   "sources": [
@@ -922,6 +922,16 @@
       "id": "self-r99-ci",
       "title": "R99真实公开非代码研究与Windows完整407/407证据",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50004542131"
+    },
+    {
+      "id": "self-r101-ci",
+      "title": "R101 Windows完整410/410和源码打包程序研究原件复用",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50006471088"
+    },
+    {
+      "id": "self-r102-source",
+      "title": "R101可信HTML源行回访实现",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7566f2237db2149ab3d2b932548fea6a0f5e89d2"
     }
   ],
   "topics": [
@@ -990,10 +1000,11 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已发表独立非代码HTML及真实工程均通过固定Git原件回读；索引保存研究引用，R100补上章节闭合/脚本假锚点以及截断覆盖提示。",
+      "understanding": "基于公开已发表非代码HTML原文固定Git字节、章节/源行号定位、研究引用回读及脱网复用；R102将源行号接续扩展到真实UI操作。",
       "state": "实际原件复用持续收敛",
       "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
       "evidence": [
+        "self-r102-source",
         "self-r99-ci",
         "self-r93-ci",
         "self-r95-ci",
@@ -1010,10 +1021,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R99 Windows独立完整407/407、零失败/跳过、双审计0；真实公开非代码HTML原件引用、隔离保存及离线读取在源码和打包程序中通过。R100现行索引完整性与章节边界修复待测。",
-      "state": "R99完整验证已通过，R100新候选待核",
+      "understanding": "R101独立完整Windows410/410成功；源码/打包程序加载公开非代码HTML确切Git原件并持久化引用，R102扩展真实UI读回无锚点原文行号。",
+      "state": "R101完整通过；R102实际窗口回访待验证",
       "gap": "实际用户现场、多身份、独立AI接续、专业净成本及正式接受未验。",
       "evidence": [
+        "self-r101-ci",
         "self-r99-ci",
         "self-r95-ci",
         "self-r93-ci",
@@ -1028,10 +1040,11 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "目标≥28且真实证据未充分，继续围绕独立AI接续、专业完整产出和真实用户工作流自主实施；不因CI数量擅自上调评分或触碰外部业务仓库。",
+      "reason": "继续≥28/32旧标准，优先在真实隔离工作流程验证专业原件回访与独立AI生产复用；必要时修复现有管理/实际操作缺陷，不擅自签署接受或修改外部固定框架。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-r101-ci",
         "self-r95-ci",
         "self-r93-ci",
         "self-r63-management",
@@ -1101,8 +1114,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R99确切候选完整Windows407/407、源码与打包程序运行通过，真实用户现场未复验；R100新源码待核。",
+      "description": "R101独立Windows410/410、源码与打包程序实际运行成功；R102无ID HTML引用回访仍待独立验证，用户自身profile未验。",
       "sources": [
+        "self-r101-ci",
         "self-r99-ci",
         "self-r95-ci",
         "self-r95-code",
