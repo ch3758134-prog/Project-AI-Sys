@@ -236,6 +236,10 @@ try{
  await check('actual checked-out main knowledge appears in human overview','document.querySelector(".workspace-shell[data-active=true] .picture-summary")?.textContent.includes('+JSON.stringify(ownView.summary.slice(0,30))+')&&document.querySelectorAll(".workspace-shell[data-active=true] .picture-output-grid article").length==='+ownView.outputs.length+'&&document.querySelectorAll(".workspace-shell[data-active=true] .picture-table tbody tr").length>='+ownView.topics.length);
  await check('actual assigned or active work is visible without creating planning events','!!document.querySelector(".workspace-shell[data-active=true] .picture-focus")&&document.querySelector(".workspace-shell[data-active=true] .picture-focus")?.textContent.includes("已分配与进行中的工作")');
  await capture('20-actual-self-overview');
+ // A direct single click from the actual overview must open the exact registered output.
+ await until('open self output in one click',()=>evaluate('(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .picture-output-grid article .picture-link");if(!e||!e.getClientRects().length)return false;e.click();return true;})()'));
+ await check('one click reaches exact professional output','document.querySelector(".workspace-shell[data-active=true] .output-detail h2")?.textContent==='+JSON.stringify(ownView.outputs[0].title));
+ await navigation('项目总览');
  await navigation('目标与计划');
  await check('actual project management goals and conditions render','document.querySelector(".workspace-shell[data-active=true] .plan-target-list")?.children.length>=2&&!!document.querySelector(".workspace-shell[data-active=true] .plan-target-detail .m2-condition")');
  const goalWidth=await paneWidth('调整目标列表宽度');
