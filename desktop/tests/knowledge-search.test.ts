@@ -107,3 +107,16 @@ test('no-hit professional research may start an honest evidence inquiry without 
  const draft=researchDraft('未出现的原件证据在哪里',context,'');
  assert.match(draft.body,/尚未取得实际返回成果/);assert.match(draft.body,/未选择任何命中原件/);
 });
+
+
+test('a zero-hit inquiry can reopen a registered fixed original without turning the hint into a quote or exposing another repo',()=>{
+ const sha='a'.repeat(40),route='source:file:'+sha+':docs%2Foriginal.html',scope={repo:'owner/repo',engines:[]};
+ const reading={route,revision:sha,title:'确切已读研究原件'},coverage=['搜索只覆盖已读取片段，仍可能存在未检索正文。'];
+ const packet=researchContext('项目','确认未检索资料',[],{scope,reading,coverage});
+ assert.match(packet,/当前确已阅读的固定原件调查入口/);assert.ok(packet.includes('https://github.com/owner/repo/blob/'+sha+'/docs/original.html'));
+ assert.match(packet,/不是本次命中、摘录/);assert.match(packet,/仍可能存在未检索正文/);assert.deepEqual(researchReferences([]),[]);
+ const foreign=researchContext('项目','确认未检索资料',[],{scope:{...scope,repo:'else/other'},reading,coverage});
+ assert.doesNotMatch(foreign,/当前确已阅读的固定原件调查入口/);assert.doesNotMatch(foreign,/docs\/original.html/);
+ const mismatch=researchContext('项目','确认未检索资料',[],{scope,reading:{...reading,revision:'b'.repeat(40)}});
+ assert.doesNotMatch(mismatch,/docs\/original.html/);
+});

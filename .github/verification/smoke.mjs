@@ -109,6 +109,9 @@ const observedStudy=observeText(emptyObserved,{route:studyRoute,revision:studySh
 const studyHit=searchObserved(observedStudy,'苏加诺1926年').hits.find(hit=>hit.reference&&hit.location?.startsWith('#'));
 if(!studyHit)throw Error('Actual non-code research original lost published narrative or existing chapter anchor');
 const studyRefs=researchReferences([studyHit]),studyLink=fixedResearchSource(studyRoute,studySha,studyScope);
+const unselectedStudy=researchContext('隔离的公开历史阅读','原件有哪些尚未索引的部分',[],{repository:studyRepo+'@'+studySha,scope:studyScope,reading:{route:studyRoute,revision:studySha,title:'已发表固定HTML原文'},coverage:['当前原文索引不完整，零命中不能证明原件不存在']});
+if(!unselectedStudy.includes(studyLink)||!unselectedStudy.includes('当前确已阅读的固定原件调查入口')||researchReferences([]).length||unselectedStudy.includes('摘录原件固定链接'))throw Error('Real fixed no-hit research inquiry lost original identity or fabricated citation');
+console.log('PAIS_REAL_ZERO_HIT_SOURCE '+JSON.stringify({fixedCommit:studySha,registeredRepository:studyRepo,sourceAvailable:true,quotations:0}));
 const studyContext=researchContext('隔离的公开历史阅读','确定原文与版本，不对作者政治判断作代言',[studyHit],{repository:studyRepo+'@'+studySha,knowledge:'https://github.com/'+studyRepo+'/blob/'+studySha+'/research/indonesia-1965/README.md',scope:studyScope});
 if(studyRefs.length!==1||studyRefs[0].revision!==studySha||!published.source.text.includes(studyRefs[0].quote)||!studyLink||!studyContext.includes(studyLink)||!studyContext.includes(studyRefs[0].location))throw Error('Actual public historical citation lost fixed source or raw original quote');
 const studyStorage=path.join(profile,'isolated-public-study-workspace'),studyWs=new StudyWorkspaces(studyStorage);
