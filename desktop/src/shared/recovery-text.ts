@@ -1,7 +1,7 @@
 import {goalValid,workValid,conditionMet,workStatus,acceptanceIssues} from './management.ts';
 import type {State,Work} from './management.ts';
 import {submissionStatus,submissionLabels} from './result-history.ts';
-import {currentPriorities,observedWorkFocus,workInContext,readinessLabel,dependencyFrontier,workReadiness} from './continuity.ts';
+import {currentPriorities,observedWorkFocus,workInContext,readinessLabel,dependencyFrontier,workReadiness,unresolvedDependencyRoots} from './continuity.ts';
 
 type Context={project:string;entry:string;revision?:number;observation:'available'|'missing'|'failed'|'unobserved';observedAt?:string;role:string;manager:boolean;generation?:number;workId?:string;previous?:string;compact?:boolean;knowledgeEntry?:string;repositoryEntry?:string;observedSha?:string;managementToken?:string;managementError?:string;entryAlternatives?:string[]};
 const cut=(s:string,max=3000)=>s.length>max?s.slice(0,max)+'…（此处截断，请读原件）':s;
@@ -43,6 +43,8 @@ export function recoveryText(s:State|undefined,c:Context):string{
    if(focused){
     lines.push(historical?'历史指定工作（完整记录；当前授权未核对）：':'本次指定工作（完整要求；不代表新增授权）：',workText(s,focused,true));
     if(focused.dependsOn.length)lines.push('直接前置工作（观察状态，须回查）：',...focused.dependsOn.map(id=>{const w=s.works.find(x=>x.id===id);return w?[id+' · '+w.title+' ['+workStatus(s,w)+'] · '+(workValid(s,w)?'有效接受':'尚未有效接受'),w.submission?submissionLabels[submissionStatus(s,w)]+'：'+w.submission.reference+' · '+w.submission.version:'',w.progress?.reference?'阶段依据：'+w.progress.reference+' · '+w.progress.version:''].filter(Boolean).join('；'):id+' · 未找到';}));
+     const roots=unresolvedDependencyRoots(s,focused,workValid).filter(w=>!focused.dependsOn.includes(w.id));
+    if(roots.length)lines.push(historical?'历史传递依赖根因（当前未核对）：':'传递依赖根因（只读影响判断，不授予实施权限）：',...roots.slice(0,20).map(w=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.state==='cancelled'?'已取消，须由现行决定处理，不能直接开展':w.responsible?'记录责任：'+w.responsible:'尚未分配',w.submission?'原成果依据：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；')),roots.length>20?'其余根因请从实际管理记录读取。':'');
    }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
   }
   if(s.priorities&&s.lifecycle!=='ended'&&s.lifecycle!=='archived')lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束；不等于可开展）：'+(p.slice(0,20).map(w=>w.id+' · '+cut(w.title,300)).join(' → ')||'无')+(p.length>20?'；另有 '+(p.length-20)+' 项，请读管理记录。':''));

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,acceptanceIssues} from '../src/shared/management.ts';
 import type {Command,Journal,Role} from '../src/shared/management.ts';
-import {currentPriorities,missingDependencies,observedWorkFocus,workReadiness,dependencyFrontier} from '../src/shared/continuity.ts';
+import {currentPriorities,missingDependencies,observedWorkFocus,workReadiness,dependencyFrontier,unresolvedDependencyRoots} from '../src/shared/continuity.ts';
 import {resultHistory,submissionStatus} from '../src/shared/result-history.ts';
 import {recoveryText,objectDiscussionText,ordinaryWorkDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
@@ -215,4 +215,17 @@ test('focused manager packet excludes unrelated work but retains transitive depe
  assert.equal(focused.split('direct · 直接前置唯一标题').length-1,1);assert.doesNotMatch(focused,/无关领域工作唯一标题/);assert.match(focused,/未展开其他目标/);
  assert.doesNotMatch(recoveryText(s,{...ctx,manager:false}),/他人下游保密标题/);
  assert.match(recoveryText(s,{...ctx,workId:undefined}),/无关领域工作唯一标题/);
+});
+
+
+test('focused handoff exposes cross-role transitive blockers as minimal dependency evidence, not other contracts',()=>{
+ const s=replay(setup(true)),base=s.works[0];
+ s.works=[{...base,id:'root',title:'真正根因',state:'cancelled',responsible:'APP',requirements:'别的完整合同不传递',dependsOn:[]},{...base,id:'left',title:'左前置',dependsOn:['root']},{...base,id:'right',title:'右前置',dependsOn:['root']},{...base,id:'target',title:'目标研究',dependsOn:['left','right']}];
+ const before=JSON.stringify(s),target=s.works[3];
+ assert.deepEqual(unresolvedDependencyRoots(s,target,workValid).map(w=>w.id),['root']);
+ assert.deepEqual(dependencyFrontier(s,workValid).find(r=>r.work.id==='root')?.downstream.map(w=>w.id),['left','right','target']);
+ const ctx={project:'项目',entry:'入口',role:'FW',manager:false,workId:'target',observation:'available' as const};
+ const packet=recoveryText(s,ctx);
+ assert.match(packet,/传递依赖根因（只读影响判断，不授予实施权限）/);assert.match(packet,/root · 真正根因/);assert.match(packet,/已取消，须由现行决定处理/);assert.doesNotMatch(packet,/别的完整合同不传递/);
+ assert.match(recoveryText(s,{...ctx,observation:'failed'}),/历史传递依赖根因/);assert.equal(JSON.stringify(s),before);
 });

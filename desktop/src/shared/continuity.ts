@@ -54,6 +54,21 @@ export function readinessLabel(s:State,w:Work,valid:(s:State,w:Work)=>boolean):s
  const r=workReadiness(s,w,valid);
  return r.kind==='dependency'?'依赖待满足：'+r.blockers.map(x=>x.title).join('、'):r.kind==='paused'?'项目未开展或已暂停':r.kind==='review'&&r.blockers.length?'成果复核 · 前置失效：'+r.blockers.map(x=>x.title).join('、'):'';
 }
+/** Actual unresolved root dependencies. Cancelled predecessors remain decisions, not runnable tasks. */
+function rootsFor(target:Work,byId:Map<string,Work>,validity:Map<string,boolean>):Work[]{
+ const seen=new Set<string>(),roots:Work[]=[],pending=[...target.dependsOn].reverse();
+ while(pending.length){
+  const id=pending.pop()!;if(seen.has(id)||validity.get(id))continue;seen.add(id);
+  const w=byId.get(id);if(!w)continue;
+  const parents=w.dependsOn.filter(d=>!validity.get(d));
+  if(w.state==='cancelled'||!parents.length){roots.push(w);continue;}
+  for(const parent of [...parents].reverse())pending.push(parent);
+ }
+ return roots;
+}
+export function unresolvedDependencyRoots(s:State,target:Work,valid:(s:State,w:Work)=>boolean):Work[]{
+ return rootsFor(target,new Map(s.works.map(w=>[w.id,w])),new Map(s.works.map(w=>[w.id,valid(s,w)])));
+}
 /** Show dependency roots, not a made-up priority. A diamond is counted once per downstream work. */
 export function dependencyFrontier(s:State,valid:(s:State,w:Work)=>boolean):{work:Work;downstream:Work[]}[]{
  if(s.lifecycle==='ended'||s.lifecycle==='archived')return [];
@@ -61,18 +76,7 @@ export function dependencyFrontier(s:State,valid:(s:State,w:Work)=>boolean):{wor
  const validity=new Map(s.works.map(w=>[w.id,valid(s,w)]));
  for(const target of s.works){
   if(target.state==='cancelled'||validity.get(target.id))continue;
-  const seen=new Set<string>();
-  function visit(id:string){
-   if(seen.has(id)||validity.get(id))return;seen.add(id);
-   const w=byId.get(id);if(!w)return;
-   const parents=w.dependsOn.filter(d=>!validity.get(d));
-   // Cancelled work is itself an unresolved decision, not an executable task.
-   if(w.state==='cancelled'||!parents.length){
-    const row=roots.get(id)||{work:w,downstream:[]};row.downstream.push(target);roots.set(id,row);return;
-   }
-   parents.forEach(visit);
-  }
-  target.dependsOn.forEach(visit);
+  for(const w of rootsFor(target,byId,validity)){const row=roots.get(w.id)||{work:w,downstream:[]};row.downstream.push(target);roots.set(w.id,row);}
  }
  return [...roots.values()].sort((a,b)=>b.downstream.length-a.downstream.length);
 }
