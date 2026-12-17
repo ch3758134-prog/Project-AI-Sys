@@ -1,6 +1,7 @@
 import {lazy,Suspense,useEffect,useMemo,useState,useRef} from 'react';
 import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
+import type {Source} from '../shared/types.ts';
 import {Reader} from './Reader';
 import type {ImageLoader} from './MarkdownContent';
 import {relativeResource,activeOriginal} from '../shared/document-reading.ts';
@@ -29,11 +30,11 @@ function staticHtml(text:string):string{
  }
  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'"><style>body{margin:16px;overflow-wrap:anywhere}img{max-width:100%;height:auto}</style></head><body>'+t.innerHTML+'</body></html>';
 }
-function HtmlReader({text,identity,source,onError,follow,excerpt,initialHeading,loadImage,onRelative}:{loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;text:string;identity:string;source?:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:(q:string,h:string)=>void;initialHeading?:string}){
+function HtmlReader({text,identity,source,onError,follow,excerpt,initialHeading,initialLine,rawSource,loadImage,onRelative}:{loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;text:string;identity:string;source?:string;onError:(s:string)=>void;follow:(s:string)=>boolean;excerpt?:(q:string,h:string)=>void;initialHeading?:string;initialLine?:number;rawSource?:Source}){
  const [original,setOriginal]=useState(false);
  const html=useMemo(()=>original?staticHtml(text):'',[original,text]);
  return <div className="asset-reader"><div className="toolbar asset-tools"><button className={!original?'chosen':''} onClick={()=>setOriginal(false)}>正文阅读</button><button className={original?'chosen':''} onClick={()=>setOriginal(true)}>原版排版</button>{original&&<small>离线静态预览 · 不执行脚本或加载外部资源</small>}</div>
- {original?<iframe title="HTML 原版静态预览" className="asset-html-frame" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>:<Reader text={text} identity={identity} source={source} html onError={onError} onDocument={follow} onExcerpt={excerpt} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>}</div>;
+ {original?<iframe title="HTML 原版静态预览" className="asset-html-frame" sandbox="" referrerPolicy="no-referrer" srcDoc={html}/>:<Reader text={text} identity={identity} source={source} html onError={onError} onDocument={follow} onExcerpt={excerpt} initialHeading={initialHeading} initialLine={initialLine} rawSource={rawSource} loadImage={loadImage} onRelative={onRelative}/>}</div>;
 }
 function ImageReader({bytes,mime,name}:{bytes:Uint8Array;mime:string;name:string}){
  const [url,setUrl]=useState(''),[zoom,setZoom]=useState(100);
@@ -84,7 +85,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
   }
   if(asset.kind==='code'&&/\.csv$/i.test(asset.source.path||name))return <CsvReader key={key} source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='code'||asset.kind==='text')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
-  if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} loadImage={loadImage} onRelative={onRelative}/>;
+  if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} initialLine={initialLine} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
   return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
  return <div className="asset-reader">

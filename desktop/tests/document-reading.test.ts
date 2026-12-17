@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {headingAnchors,relativeResource,allowedRasterData,activeOriginal} from '../src/shared/document-reading.ts';
+import {headingAnchors,relativeResource,allowedRasterData,activeOriginal,readerInitialMode} from '../src/shared/document-reading.ts';
 test('heading anchors are stable, distinguish repeated Chinese and English titles',()=>{
  assert.deepEqual(headingAnchors(['GPIO 配置','GPIO 配置','A-1','A','A','!!!']),['gpio-配置','gpio-配置-1','a-1','a','a-2','section']);
 });
@@ -29,4 +29,17 @@ test('identity-scoped asynchronous errors cannot be shown as another document or
  assert.equal(activeOriginal(problem.identity,problem),'旧文件的认证失败');
  assert.equal(activeOriginal('repo/sha2/new.md',problem),undefined);
  assert.equal(activeOriginal('repo/sha2/new.md',undefined),undefined);
+});
+
+
+test('unanchored published HTML citation returns to the exact source line, not an invented rendered anchor',()=>{
+ const html='<!doctype html>\n<section><h2>事件</h2>\n<p>无法通过 ID 定位，但原文第3行明确可查。</p>\n</section>';
+ const at=html.indexOf('原文第3行'),line=html.slice(0,at).split('\n').length;
+ assert.equal(line,3);
+ assert.equal(readerInitialMode(true,false,line),'raw');
+ assert.equal(readerInitialMode(true,false,undefined),'read');
+ assert.equal(readerInitialMode(true,false,0),'read');
+ assert.equal(readerInitialMode(true,false,Number.NaN),'read');
+ assert.equal(readerInitialMode(false,false,line),'read');
+ assert.equal(readerInitialMode(true,true,line),'read');
 });

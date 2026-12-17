@@ -23,3 +23,5 @@
 [系统再研究第86节](research/system-reassessment.md#86-第95轮实际windows原件旧缓存在线恢复验收) · [管理记录](PROJECT_MANAGEMENT.json) · [当前认识](PROJECT_VIEW.json) · [C4验收条件](verification/C4_CONVERGENCE_ACCEPTANCE.md) · [全量历史](https://github.com/ch3758134-prog/Project-AI-Sys/blob/592067e7da83bd8e54970d7e19b780658fd63642/project/PROJECT_VIEW.json)。
 
 - R100候选：针对HTML闭合章节、脚本、注释与非id属性导致的错误原文锚点，改为实际章节作用域解析；截断/淘汰的原文索引在搜索无命中时也明确标为不完整。已核对真实已发表HTML原件的既有 `#ch2` 可回访定位不变；新源码与全量Windows尚待独立CI。没有改变原研究正文、已有引用或正式管理。
+
+- R101候选：`原文引用 → 固定版本HTML → 真实源文件行号` 的现有阅读路径存在末端丢参，已在原 `AssetView/Reader` 中传递 `initialLine` 与真实原文 Source；无章节ID时自动进入可显示源行的只读源码阅读，存在章节锚点时仍进入正文阅读。新增无锚点HTML回访模式回归，独立Windows候选待验证，不冒充用户现场。

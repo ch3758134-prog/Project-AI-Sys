@@ -6,6 +6,10 @@ export function headingAnchors(titles:readonly string[]):string[]{
   let id=base,i=1;while(used.has(id))id=base+'-'+i++;used.add(id);return id;
  });
 }
+/** A source-line HTML citation cannot be inferred from rendered text nodes. Show the real raw HTML at its original line; ordinary anchored HTML keeps the human reading view. */
+export function readerInitialMode(html:boolean,plain:boolean,line?:number):'read'|'raw'{
+ return html&&!plain&&Number.isSafeInteger(line)&&Number(line)>0?'raw':'read';
+}
 /** Only relative document paths, never drive paths, URLs or a path outside the declared root. */
 export function relativeResource(document:string,href:string):{path:string;hash:string}|null{
  if(typeof href!=='string'||href.length>2048||!href||/^[a-z][a-z0-9+.-]*:|^[\\/]|[\\\x00-\x1f]/i.test(href))return null;
