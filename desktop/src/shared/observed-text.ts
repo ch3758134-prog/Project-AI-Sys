@@ -5,6 +5,17 @@ export type ObservedText={route:string;revision:string;title:string;path:string;
 export type ObservedIndex={rows:ObservedText[];limited:boolean};
 export const emptyObserved:ObservedIndex={rows:[],limited:false};
 const identity=(r:ObservedText)=>JSON.stringify([r.route,r.revision,r.page]);
+/** Best available existing HTML heading anchor; raw original text remains the evidence. */
+export function htmlOriginalLocation(original:string,at:number,path:string,line:number):string{
+ let anchor='';
+ const tags=/<(?:section|h[1-6])\b([^>]{0,600})>/gi;
+ for(const match of original.slice(0,at).matchAll(tags)){
+  const id=/\bid\s*=\s*(["'])([A-Za-z][A-Za-z0-9_.:-]{0,119})\1/i.exec(match[1]);
+  if(id)anchor=id[2];
+ }
+ // No invented anchors for HTML without actual ids. Raw source line is still traceable.
+ return anchor?'#'+anchor:(path+' : '+line).slice(0,1000);
+}
 /** Bounded derived text; never a substitute for the original. */
 export function observeText(old:ObservedIndex,input:ObservedText,budget=2000000,capacity=200,perEntry=250000):ObservedIndex{
  if(!input.text.trim()||!input.revision)return old;
@@ -25,7 +36,7 @@ export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits
   // Keep distinct locations, with a bounded per-original excerpt budget.
   while(match&&count<3&&hits.length<limit){
    const {at,length}=match,line=row.text.slice(0,at).split(/\r\n|\r|\n/).length,start=Math.max(0,at-85),end=Math.min(row.text.length,at+length+140);
-   const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?undefined:row.path+' : '+line;
+   const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?htmlOriginalLocation(row.text,at,row.path,line):row.path+' : '+line;
    hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',reference:{route:row.route,revision:row.revision,location:(location||'').slice(0,1000),title:row.title.slice(0,200),quote:row.text.slice(start,end).slice(0,4000)},snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
    count++;match=originalTextMatch(row.text,q,Math.max(end,at+length));
   }

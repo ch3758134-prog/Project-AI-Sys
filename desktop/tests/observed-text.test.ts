@@ -21,7 +21,7 @@ test('PDF page identity, HTML original text and result limits',()=>{
  const v=observeText(observeText(emptyObserved,pdf),{...pdf,page:4});
  assert.equal(searchObserved(v,'GPIO',1).total,2);assert.equal(searchObserved(v,'GPIO',1).hits[0].location,'PDF 第 3 页');
  const h=observeText(emptyObserved,{...a,kind:'html',text:'<p>GPIO</p>'});
- assert.equal(searchObserved(h,'GPIO').hits[0].location,undefined);
+ assert.equal(searchObserved(h,'GPIO').hits[0].location,'main.c : 1');
 });
 
 test('long original exposes separated matches without merging versions or claiming exhaustive coverage',()=>{
@@ -37,4 +37,21 @@ test('long original exposes separated matches without merging versions or claimi
 test('original text search uses original Unicode offsets and literal metacharacters',()=>{
  const text='İ'.repeat(250)+'\nGPIO[1]\n后文';const hit=searchObserved(observeText(emptyObserved,{...a,text}),'gpio[1]').hits[0];
  assert.equal(hit.location,'main.c : 2');assert.match(hit.reference!.quote,/GPIO\[1\]/);assert.ok(text.includes(hit.reference!.quote));
+});
+
+
+test('non-code HTML original retains exact quote and existing chapter/event anchors across independent sections',()=>{
+ const sha='c'.repeat(40),path='chapters/history.html',route='source:file:'+sha+':chapters%2Fhistory.html';
+ const text='<section class="chapter" id="ch1"><h3 id="e-first">事件</h3><p>真正史料原句 1965。</p></section>\n<section id="ch2"><h3 id="e-second">后续</h3><p>第二段原句 1970。</p></section>';
+ const index=observeText(emptyObserved,{route,revision:sha,title:'已出版HTML历史正文',path,text,kind:'html'});
+ const first=searchObserved(index,'真正史料原句').hits[0],second=searchObserved(index,'第二段原句').hits[0];
+ assert.equal(first.location,'#e-first');assert.equal(first.reference?.location,'#e-first');
+ assert.equal(second.location,'#e-second');assert.ok(first.reference&&text.includes(first.reference.quote));
+ assert.ok(second.reference&&text.includes(second.reference.quote));assert.equal(first.reference?.revision,sha);
+});
+test('unanchored HTML preserves a real original text line instead of fabricating a section id',()=>{
+ const html='<!doctype html>\n<html>\n<p>无法定位章节但原文能定位。</p>\n</html>';
+ const row=observeText(emptyObserved,{...a,kind:'html',path:'history.html',text:html});
+ const hit=searchObserved(row,'原文能定位').hits[0];
+ assert.equal(hit.location,'history.html : 3');assert.ok(html.includes(hit.reference!.quote));
 });

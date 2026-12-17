@@ -89,6 +89,37 @@ if(unrelated&&externalFocused.includes(unrelated.requirements))throw Error('Focu
 const domainsWithRealWork=externalResult.domains.filter(d=>d.works.length>0),externalFull=externalContext(externalResult,'MGR',true,undefined,false);
 if(externalResult.domains.length!==8||domainsWithRealWork.length!==8||externalResult.view?.value.outputs?.length!==4||externalState.works.length!==8||!externalSummary.includes('项目内容认识')||!externalSummary.includes('主要产出')||externalSummary.length>=externalFull.length)throw Error('Independent engineering project did not recover domain-work relations, outputs and compact context');
 console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:externalSha,readOnly:true,domainCount:externalResult.domains.length,workCount:externalState.works.length,outputCount:externalResult.view.value.outputs.length,sourceCount:externalResult.view.value.sources.length,managedDomains:domainsWithRealWork.length,fullCharacters:externalFull.length,compactCharacters:externalSummary.length,focusedCharacters:externalFocused.length,focusedWork:chosenExternal.id,verifiedOriginals:externalReads}));
+// An actual public NON-CODE project uses native AGENTS/HTML history, without forcing an M2 ledger.
+// Scope was reviewed separately: only already-published material, never the author's reserved position.
+const studyRepo='ch3758134-prog/aca',studySha='b94dd06e595de705db9e5e5e50dbdf475b6d3021';
+const studyRulePath='research/indonesia-1965/AGENTS.md';
+const studyDocPath='research/indonesia-1965/briefs/readable-history/indonesia-left-history-continuous-1830-2026.html';
+const studyReader=new AssetReader(path.join(profile,'isolated-public-study-cache'));
+const studyRule=await studyReader.remote(studyRepo,studySha,studyRulePath);
+const published=await studyReader.remote(studyRepo,studySha,studyDocPath);
+if(studyRule.proof!=='verified'||!('source' in studyRule)||!studyRule.source.text.includes('项目工作规则')||published.proof!=='verified'||published.kind!=='html'||!('source' in published))throw Error('Actual public non-code knowledge and HTML originals cannot be verified');
+const {fixedAssetRoute}=await import(pathToFileURL(path.join(root,'desktop/src/shared/asset-format.ts')).href);
+const {emptyObserved,observeText,searchObserved}=await import(pathToFileURL(path.join(root,'desktop/src/shared/observed-text.ts')).href);
+const {researchReferences,researchContext,researchDraft,fixedResearchSource}=await import(pathToFileURL(path.join(root,'desktop/src/shared/knowledge-search.ts')).href);
+const {Workspaces}=await import(pathToFileURL(path.join(root,'desktop/src/main/workspace.ts')).href);
+const {newItem}=await import(pathToFileURL(path.join(root,'desktop/src/shared/workspace.ts')).href);
+const studyScope={repo:studyRepo,engines:[],repositories:[]};
+const studyRoute=fixedAssetRoute({repo:studyRepo,sha:studySha,path:studyDocPath},studyRepo);
+const observedStudy=observeText(emptyObserved,{route:studyRoute,revision:studySha,title:'公开发表的连续历史正文',path:studyDocPath,text:published.source.text,kind:'html'});
+const studyHit=searchObserved(observedStudy,'苏加诺1926年').hits.find(hit=>hit.reference&&hit.location?.startsWith('#'));
+if(!studyHit)throw Error('Actual non-code research original lost published narrative or existing chapter anchor');
+const studyRefs=researchReferences([studyHit]),studyLink=fixedResearchSource(studyRoute,studySha,studyScope);
+const studyContext=researchContext('隔离的公开历史阅读','确定原文与版本，不对作者政治判断作代言',[studyHit],{repository:studyRepo+'@'+studySha,knowledge:'https://github.com/'+studyRepo+'/blob/'+studySha+'/research/indonesia-1965/README.md',scope:studyScope});
+if(studyRefs.length!==1||studyRefs[0].revision!==studySha||!published.source.text.includes(studyRefs[0].quote)||!studyLink||!studyContext.includes(studyLink)||!studyContext.includes(studyRefs[0].location))throw Error('Actual public historical citation lost fixed source or raw original quote');
+const studyStorage=path.join(profile,'isolated-public-study-workspace'),studyWs=new Workspaces(studyStorage);
+await studyWs.put('published-only',{...newItem('knowledge'),...researchDraft('仅复核公开已发表正文的来源位置',studyContext,'本次只完成原文与固定版本定位；历史事实、未读档案与作者最终政治判断仍待原项目核对。'),references:studyRefs});
+const savedStudy=await new Workspaces(studyStorage).load('published-only');
+const studyNote=savedStudy.items.find(item=>item.kind==='knowledge'&&item.status==='草稿');
+if(!studyNote||studyNote.references?.length!==1||studyNote.references[0].route!==studyRoute||studyNote.references[0].location!==studyRefs[0].location||!studyNote.body.includes(studyLink))throw Error('Actual public non-code research reference was not durable after a fresh workspace reload');
+const studyOffline=await new AssetReader(path.join(profile,'isolated-public-study-cache'),async()=>{throw Error('verified study must be readable offline');}).remote(studyRepo,studySha,studyDocPath);
+if(studyOffline.proof!=='verified'||!('source' in studyOffline)||studyOffline.source.text!==published.source.text)throw Error('Actual non-code published original cannot be reused offline');
+console.log('PAIS_REAL_PUBLIC_RESEARCH_USE '+JSON.stringify({fixedCommit:studySha,readOnly:true,publicProject:true,requiredM2:false,sourceKind:'published HTML',fixedOriginals:2,originalBytes:Buffer.byteLength(published.source.text),anchor:studyRefs[0].location,quoteInOriginal:true,isolatedDraftPersisted:true,offlineVerified:true}));
+
 const project={id:'runtime',name:'Project-AI-Sys 实际版本验证',repo,managementRef:'main',index:'project/INDEX.md',engines:[{id:'candidate',name:'候选源代码',root,entry:'',candidateBranch:'',repo}],remoteEngines:[],receipts:[]};
 const researchRoot=await fs.mkdtemp(path.join(os.tmpdir(),'pais-research-'));
 const researchGit=(...args)=>execFileSync('git',args,{cwd:researchRoot,encoding:'utf8',windowsHide:true}).trim();
