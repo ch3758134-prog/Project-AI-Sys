@@ -415,3 +415,11 @@ test('real shared journal does not settle staged local evidence from a failed or
  assert.deepEqual(confirmed.workLinks,[{...link,workId:work.id}]);assert.deepEqual(confirmed.pendingWorkLinks,[]);
  assert.deepEqual(await store.load('recover'),confirmed);
 });
+
+
+test('parallel verifier prevents obsolete runtime builds without allowing a knowledge-only change to cancel the last code validation',async()=>{
+ const yaml=await fs.readFile(new URL('../../.github/workflows/isolated-desktop-verification.yml',import.meta.url),'utf8');
+ assert.match(yaml,/knowledge:\r?\n\s+concurrency:\r?\n\s+group: pais-knowledge-\$\{\{ github.ref \}\}\r?\n\s+cancel-in-progress: true/);
+ assert.match(yaml,/runtime:\r?\n\s+concurrency:\r?\n\s+group: pais-runtime-\$\{\{ github.ref \}\}\r?\n\s+cancel-in-progress: true/);
+ assert.match(yaml,/git diff --quiet "\$BEFORE" "\$GITHUB_SHA" -- desktop \.github\/workflows\/isolated-desktop-verification\.yml \.github\/verification/);
+});

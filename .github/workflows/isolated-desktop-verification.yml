@@ -43,6 +43,9 @@ jobs:
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
           echo "Desktop/runtime verification required: $desktop"
   knowledge:
+    concurrency:
+      group: pais-knowledge-${{ github.ref }}
+      cancel-in-progress: true
     needs: scope
     if: needs.scope.outputs.desktop == 'false'
     runs-on: windows-latest
@@ -68,6 +71,9 @@ jobs:
           git diff --exit-code HEAD
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   runtime:
+    concurrency:
+      group: pais-runtime-${{ github.ref }}
+      cancel-in-progress: true
     needs: scope
     if: ${{ always() && !cancelled() && needs.scope.outputs.desktop != 'false' }}
     runs-on: windows-latest
