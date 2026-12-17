@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T03:47:44Z",
+  "asOf": "2026-12-17T04:05:05Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main；自主认识、管理、生产与自我演进，第54–57轮候选。17正式工作74事件、5领域3产出保留。原八维22/32（严格21），28分以上查看门槛未达。第55轮完整383/383通过，第53轮知识112/112通过；第56轮测试385/385但类型构建失败，已修复待核；第57轮专业证据与固定消费待验证。真实跨项目专业原件对照及历史引用差异已核对，未重新执行外部测试。实际现场、独立冷启动、真实多主体和专业净成本仍未验证。",
+  "summary": "唯一main，第58–63轮：真实返工原因、各版检查决定、隔离双端返工与固定差异定位。17正式工作74事件、5领域3产出不变，原八维22/32（严格21），目标28分以上未达。第60轮389/389完整CI成功，61–63轮相应验证待回读。现行认识收敛，全部148个旧来源身份与链接不变，完整旧投影固定保留；实际原用户数据/现场、真实多主体、独立冷启动、专业净成本尚未验证，不发布或接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "3ce573227af3c79b473b9f8bd59ae4c0ea5450fe"
+      "sha": "7fa9fa6e09685292b3cbc8318d837450642512b6"
     }
   ],
   "sources": [
@@ -752,6 +752,76 @@
       "id": "self-r53-knowledge",
       "title": "第53轮认识投影112/112知识专项",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49958379863"
+    },
+    {
+      "id": "self-r58",
+      "title": "第58轮真实返工理由连续保留",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4a96a013516aa9c17ad27180f534720ddb4cb39a"
+    },
+    {
+      "id": "self-r59",
+      "title": "第59轮每版原检查与决定",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/15e7694a4cd24d1132961680493b7b8a9fe14016"
+    },
+    {
+      "id": "self-r60",
+      "title": "第60轮实际W08合同隔离双端返工",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/51f45678ca98eb4757b282afe8cad09d0ac93c3c"
+    },
+    {
+      "id": "self-r60-ci",
+      "title": "第60轮完整Windows CI 389/389，真实合同隔离返工通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49971694156"
+    },
+    {
+      "id": "self-r61",
+      "title": "第61轮固定比较路径与证据相交",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7c26896f3f05a474a43ec11d746afe81002c3e12"
+    },
+    {
+      "id": "self-r62",
+      "title": "第62轮责任范围及真实Git比较",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/276c0ae57b556d97642780be0ff945be3ab5606c"
+    },
+    {
+      "id": "self-r62-ci",
+      "title": "第62轮完整验证（回读实际状态）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49972220499"
+    },
+    {
+      "id": "self-r63-history",
+      "title": "第57轮完整认识、148来源与全部历史关系原件",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/592067e7da83bd8e54970d7e19b780658fd63642/project/PROJECT_VIEW.json"
+    },
+    {
+      "id": "self-r63-status",
+      "title": "第63轮当前权威状态与验证边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/project/STATUS.md"
+    },
+    {
+      "id": "self-r63-research",
+      "title": "第63轮综合认识收敛与实际自评",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/project/research/system-reassessment.md#69-第63轮现行综合认识与历史来源收敛"
+    },
+    {
+      "id": "self-r63-method",
+      "title": "现行知识维护与来源身份保护方法",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/skills/knowledge-management/SKILL.md"
+    },
+    {
+      "id": "self-r63-governance",
+      "title": "现行自主研发入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/AGENTS.md"
+    },
+    {
+      "id": "self-r63-management",
+      "title": "实际74事件和W05/W08工作合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/project/PROJECT_MANAGEMENT.json"
+    },
+    {
+      "id": "self-r63-verify",
+      "title": "当前固定验收合同与限制",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7fa9fa6e09685292b3cbc8318d837450642512b6/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
     }
   ],
   "topics": [
@@ -763,53 +833,16 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "系统真实接续不再把原件存在当作专业质量；实际核对两类既有项目的当前需求/验收、实测输入指纹、认识原件变化，形成可检查判断。",
-      "state": "实际专业证据闭环持续改进",
-      "gap": "独立专业生产、原用户工作链及实际净成本尚待取得。",
+      "understanding": "基于实际W05/W08合同与真实专业原件反推系统改进；当前认识与历史过程分开，按实际目标和证据选择工作，不堆叠管理记录。",
+      "state": "持续实际系统性改进",
+      "gap": "独立专业生产及净成本、原用户实际工作链仍待核验。",
       "evidence": [
-        "self-r57-research",
-        "self-r57-status",
-        "self-r50",
-        "self-r53-status",
-        "self-r48-research",
-        "self-r48-status",
-        "self-r46-research",
-        "self-r46-status",
-        "self-r43-research",
-        "self-r43-status",
-        "self-r42",
-        "research",
+        "self-r63-research",
+        "self-r63-status",
+        "self-r63-governance",
+        "self-r63-management",
         "baseline",
-        "overview-code",
-        "outputs-code",
-        "understanding-method",
-        "workflow-core",
-        "final-windows-evidence",
-        "main-continuation-code",
-        "self-entry-v1",
-        "self-method-v11",
-        "self-cross-project",
-        "self-focused-work",
-        "self-r7",
-        "self-r8",
-        "self-r9",
-        "self-r12",
-        "self-r16",
-        "self-r21",
-        "self-r23",
-        "self-r24",
-        "self-r26",
-        "self-r27",
-        "self-r28",
-        "self-r29",
-        "control-history",
-        "self-r31",
-        "self-r32",
-        "self-r33",
-        "self-r35",
-        "self-r37",
-        "self-r41",
-        "self-current-status"
+        "self-r63-history"
       ]
     },
     {
@@ -820,66 +853,15 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "第55轮完整383/383成功；第56轮测试通过但类型检查失败，修正后需重新完整运行。第57轮固定文档及结构化认识使用统一字节校验。",
-      "state": "第55轮完整CI成功；新候选待核",
-      "gap": "真实原登记、用户数据、显示、工作体验及第57轮完整运行尚待复验。",
+      "understanding": "第60轮完整Windows 389/389通过；实际返工理由、各版检查决定与隔离持久化客户端连贯；第61–62轮固定比较实际路径及范围待核。",
+      "state": "第60轮完整CI通过；新候选待核",
+      "gap": "实际原用户登记/数据、显示与操作体验待复验。",
       "evidence": [
-        "self-r55-ci",
-        "self-r57-fix",
-        "self-r51-ci",
-        "self-r53",
-        "self-r47",
-        "self-r47-ci",
-        "self-r44",
-        "self-r45",
-        "self-r43",
-        "self-r41",
-        "self-r43-status",
-        "desktop-candidate",
-        "readme",
-        "outputs-code",
-        "overview-code",
-        "verify",
-        "workflow-core",
-        "object-discussion",
-        "navigation-core",
-        "verification-core",
-        "layout-core",
-        "final-windows-evidence",
-        "main-continuation-code",
-        "main-observation-fix",
-        "self-ordinary-git",
-        "self-focused-work",
-        "self-cross-project",
-        "self-r6",
-        "self-r7",
-        "self-r8",
-        "self-r10",
-        "self-r11",
-        "self-r12",
-        "self-r13",
-        "self-r14",
-        "self-r15",
-        "self-r15-toolchain",
-        "self-r15-smoke-fix",
-        "self-r17",
-        "self-r19",
-        "self-r20",
-        "self-r21",
-        "self-r23",
-        "self-r24",
-        "self-r26",
-        "self-r27",
-        "self-r28",
-        "self-r29",
-        "control-history",
-        "self-r31",
-        "self-r32",
-        "self-r35-ci",
-        "self-r36",
-        "self-r37",
-        "self-r42",
-        "self-current-status"
+        "self-r60-ci",
+        "self-r59",
+        "self-r62",
+        "self-r63-verify",
+        "self-r63-history"
       ]
     },
     {
@@ -890,43 +872,17 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "第53轮失败资料恢复完整CI通过；第54轮共享产出与管理统一原件核验，第55轮首次登记确认固定树和真实入口，原CAS不变。",
-      "state": "共享协作机制完整技术验证通过至55轮",
-      "gap": "真实多身份共享与独立冷启动、现场协作成本未验。",
+      "understanding": "退回、重开理由在继续或重分配后保持；每版原检查决定关联原提交。真实W08合同隔离双端返工4操作、2固定原件、过时写拒绝、丢响应恢复通过。",
+      "state": "已验证隔离实际机制",
+      "gap": "真实多主体授权共享、两次真实往返及独立对话换代未验。",
       "evidence": [
-        "self-r54",
-        "self-r55",
-        "self-r51",
-        "self-r53",
-        "self-r48",
-        "self-r48-status",
-        "self-r45",
-        "self-r46-status",
-        "self-r41",
-        "self-r43-status",
-        "self-r34-management",
+        "self-r60",
+        "self-r60-ci",
+        "self-r58",
+        "self-r59",
+        "self-r63-management",
         "collaboration",
-        "governance",
-        "research",
-        "object-discussion",
-        "verification-core",
-        "self-r8",
-        "self-r10",
-        "self-r12",
-        "self-r13",
-        "self-r14",
-        "self-r18",
-        "self-r22",
-        "self-r23",
-        "self-r26",
-        "self-r27",
-        "self-r28",
-        "self-r29",
-        "control-history",
-        "self-r33",
-        "self-r37",
-        "self-r42",
-        "self-current-status"
+        "self-r63-history"
       ]
     },
     {
@@ -937,50 +893,16 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "第56轮重复研究优先匹配真实原件引用，保持实际原始位置；第57轮实际跨项目固定证据对照，历史原件不能被当前同路径静默替换；固定消费端严格字节校验待完整验证。",
+      "understanding": "现行认识按实际有效依据收敛，保留全部旧source身份和链接及完整历史投影；固定原件严格校验、真实跨项目专业证据复核、差异路径辅助定位。",
       "state": "实际原件复用持续收敛",
-      "gap": "独立会话、专业结果质量与实际AI总成本待验证。",
+      "gap": "独立会话、专业结果质量与实际总成本仍待对照。",
       "evidence": [
-        "self-r57",
+        "self-r63-method",
+        "self-r63-history",
+        "self-r62",
         "self-r57-research",
-        "self-r52",
-        "self-r52-ci",
-        "self-r46-knowledge-ci",
-        "self-r48",
-        "self-r45",
-        "self-r46-research",
-        "self-r43-research",
-        "self-r43",
-        "self-r42",
-        "entry",
-        "research-skill",
-        "knowledge-skill",
-        "progress-skill",
-        "design-skill",
-        "understanding-method",
-        "self-entry-v1",
-        "self-method-v11",
-        "self-cross-project",
-        "self-r7",
-        "self-r8",
-        "self-r9",
-        "self-r9-ci",
-        "self-r11",
-        "self-r11-ci",
-        "self-r16",
-        "self-r16-terminology",
-        "self-r17",
-        "self-r19",
-        "self-r20",
-        "self-r21",
-        "self-r24",
-        "self-r27",
-        "self-r28",
-        "self-r28-ci",
-        "self-r36",
-        "self-r37",
-        "self-r41",
-        "self-current-status"
+        "self-r57-fix",
+        "self-r52"
       ]
     },
     {
@@ -991,72 +913,16 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第53轮381/381、第54轮382/382、第55轮383/383完整成功；第53轮112/112知识专项；第56轮385/385但类型构建失败。修订及第57轮新候选独立核对。",
-      "state": "第55轮完整CI成功；新候选待验",
-      "gap": "原用户现场、真实授权共享、独立冷启动未验证。",
+      "understanding": "第60轮389/389完整CI成功，实际W08隔离返工4次确认、原74事件不变。第57–59轮修正386/386、387/387、388/388；第61–63轮需独立回读。",
+      "state": "第60轮完整通过；新候选待验",
+      "gap": "实际现场、真实多身份、独立冷启动和专业净成本未验证。",
       "evidence": [
-        "self-r55-ci",
+        "self-r60-ci",
+        "self-r63-status",
+        "self-r62-ci",
+        "self-r63-verify",
         "self-r56-ci",
-        "self-r51-ci",
-        "self-r52-ci",
-        "self-r46-knowledge-ci",
-        "self-r48-status",
-        "self-r41-ci",
-        "self-r46-status",
-        "self-r39-ci",
-        "self-r43-status",
-        "self-r40-ci",
-        "verify",
-        "management",
-        "research",
-        "workflow-core",
-        "object-discussion",
-        "navigation-core",
-        "verification-core",
-        "layout-core",
-        "final-windows-evidence",
-        "main-continuation-ci",
-        "main-observation-fix",
-        "self-main-verified",
-        "self-ordinary-ci",
-        "self-cross-ci",
-        "self-focused-ci",
-        "self-r6-ci",
-        "self-r7-ci",
-        "self-r8-ci",
-        "self-r9-ci",
-        "self-r10-ci",
-        "self-r11-ci",
-        "self-r12-ci",
-        "self-r13-ci",
-        "self-r14-ci",
-        "self-r15-ci",
-        "self-r15-toolchain-ci",
-        "self-r15-smoke-fix",
-        "self-r15-smoke-ci",
-        "self-r17",
-        "self-r17-ci",
-        "self-r18-ci",
-        "self-r19-ci",
-        "self-r20-ci",
-        "self-r21-ci",
-        "self-r22-ci",
-        "self-r23-ci",
-        "self-r24-ci",
-        "self-r26-ci",
-        "self-r27-ci",
-        "self-r28-ci",
-        "self-r29-ci",
-        "self-r30-ci",
-        "self-r31-ci",
-        "self-r32-ci",
-        "self-r33-ci",
-        "self-r35-ci",
-        "self-r36-ci",
-        "self-r37-ci",
-        "self-r41",
-        "self-r42",
-        "self-current-status"
+        "self-r63-history"
       ]
     }
   ],
@@ -1065,333 +931,43 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "继续28分以上目标；回读第57轮类型修复候选完整结果，沿真实W05/W08专业成果交付、退回、修订和接续提高实际能力；以原件及证据差距选择行动，不改变正式接受或外部固定框架。",
+      "reason": "继续28分以上目标；先回读61–63轮实际结果，沿真实W05/W08合同、相关专业成果和证据差距选择完整行动，优先独立接续及实际专业净成本，不改变正式接受或外部固定框架。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r57-research",
-        "self-r57-status",
-        "self-r53-research",
-        "self-r53-status",
-        "self-r48-research",
-        "self-r48-status",
-        "self-r46-research",
-        "self-r46-status",
-        "self-r43-research",
-        "self-r43-status",
-        "research",
-        "management",
-        "verify",
-        "desktop-candidate",
-        "self-r41",
-        "self-r42",
-        "self-current-status"
+        "self-r63-research",
+        "self-r63-status",
+        "self-r63-management",
+        "self-r63-history"
       ]
     }
   ],
   "changes": [
     {
-      "title": "综合产品定义与自我迭代方法",
-      "detail": "依据已有研究及实际源码形成候选产品取舍；首次使用现有认识投影呈现自身真实成果。不是正式验收。",
+      "title": "现行综合认识与完整历史的分离",
+      "detail": "原148来源及链接身份逐项保留；历次29项变化及原领域和成果引用在固定历史投影中完整保留。现行只组织必要判断及阅读路径，不另建权威记录。",
       "evidence": [
-        "research",
-        "design-skill"
+        "self-r63-history",
+        "self-r63-research",
+        "self-r63-method"
       ]
     },
     {
-      "title": "实际核心验证与产品方案",
-      "detail": "用 Git blob 一致的真实 TypeScript 和投影执行核心验证；形成保留既有数据的活动驱动产品方案，区分事实、推导和未实测事项。",
+      "title": "第58–60轮 实际专业成果退回、修订、版本与恢复",
+      "detail": "第60轮完整389/389成功，真实W08合同隔离试验4操作、2固定原件、过时写入拒绝和丢响应恢复，74原正式事件未改。非实际独立账号或AI。",
       "evidence": [
-        "research",
-        "understanding-method"
+        "self-r58",
+        "self-r59",
+        "self-r60-ci"
       ]
     },
     {
-      "title": "负责人选择方案 B",
-      "detail": "从研究进入实际实施；原正式验收状态不变。",
+      "title": "第61–62轮 实际变化与责任范围",
+      "detail": "复用实际固定比较请求和原证据路径交集，保留固定原件；相关测试结果待核。",
       "evidence": [
-        "research",
-        "baseline"
-      ]
-    },
-    {
-      "title": "方案 B 首批真实源码实施",
-      "detail": "以现有核心和数据贯通人的实际工作路径；核心回归通过，不改变正式工作接受或发布。",
-      "evidence": [
-        "research",
-        "desktop-candidate",
-        "workflow-core",
-        "object-discussion"
-      ]
-    },
-    {
-      "title": "专业工具与实际对象连续性",
-      "detail": "固定目录位置、阅读身份共享、建议去重；实际核心导航及去重断言通过；不改变正式验收。",
-      "evidence": [
-        "research",
-        "navigation-core",
-        "workflow-core"
-      ]
-    },
-    {
-      "title": "实际成果审查、工程验证及反馈路径",
-      "detail": "实际源码三批连续提交；候选及观测、受测版本、结果和正式接受独立；22项核心回归通过；未实机接受。",
-      "evidence": [
-        "research",
-        "verification-core",
-        "verify"
-      ]
-    },
-    {
-      "title": "实际空间、编辑保护和恢复入口",
-      "detail": "第四批源码修改，实际核心回归28/28；原底层保存和授权不变，待完整实机。",
-      "evidence": [
-        "research",
-        "layout-core",
-        "verify"
-      ]
-    },
-    {
-      "title": "构建工具链安全升级",
-      "detail": "308/308与两套59项运行检查通过；开发审计31→1。",
-      "evidence": [
-        "verify",
-        "desktop-candidate"
-      ]
-    },
-    {
-      "title": "最后依赖安全试验通过",
-      "detail": "生产及全部依赖审计0，308项和两套59项通过；最后源码另需整仓复验。",
-      "evidence": [
-        "verify",
-        "desktop-candidate"
-      ]
-    },
-    {
-      "title": "集中验收候选交付",
-      "detail": "真实锁、完整构建、308项及两套66项均通过；实际原数据和真实共享需集中验收。",
-      "evidence": [
-        "verify",
-        "final-windows-evidence",
-        "final-windows-package"
-      ]
-    },
-    {
-      "title": "自身研发来源统一 main",
-      "detail": "负责人明确要求单主线；保留原46条管理事件并追加真实决定，不自动接受软件。",
-      "evidence": [
-        "research",
-        "management",
-        "verify"
-      ]
-    },
-    {
-      "title": "自身单主线接续与观测一致性",
-      "detail": "实际代码与 CI 分别固定版本；修正同一 ref 多次观测冲突，不能以缓存顺序选择证据。新候选尚未完成验证，不自动更新正式接受。",
-      "evidence": [
-        "main-continuation-code",
-        "main-continuation-ci",
-        "main-observation-fix"
-      ]
-    },
-    {
-      "title": "自身连续自评与真实接续纠偏",
-      "detail": "三轮分别简化入口、修订接管和质量方法、实际修复普通Git接续；首轮读取实测支持效率提高一档，其他能力尚无新独立证据不加分。评分非验收。",
-      "evidence": [
-        "self-entry-v1",
-        "self-method-v11",
-        "self-ordinary-git",
-        "self-main-verified",
-        "self-ordinary-ci"
-      ]
-    },
-    {
-      "title": "第四、五轮：真实接管反例与按活动接续",
-      "detail": "在两个实际项目只读检查中发现目录和版本差异，修订模板及方法；源码接续突出建议原件、当前工作及依赖，不强加分工或重复全文。保留旧评分18/32，新增CI待验证。",
-      "evidence": [
-        "self-cross-project",
-        "self-focused-work",
-        "self-ordinary-ci",
-        "self-cross-ci",
-        "self-focused-ci"
-      ]
-    },
-    {
-      "title": "第六至十轮：实际生产链整体收敛",
-      "detail": "来源状态与失败恢复、项目认识和对象关系、非代码研究接续、真实原件集成、依赖接受失效统一推进。评价V1.9，19/32；独立使用与正式验收不冒充已通过。",
-      "evidence": [
-        "self-r6",
-        "self-r6-ci",
-        "self-r7",
-        "self-r7-ci",
-        "self-r8",
-        "self-r8-ci",
-        "self-r9",
-        "self-r9-ci",
-        "self-r10",
-        "self-r10-ci"
-      ]
-    },
-    {
-      "title": "第十一至十六轮：知识、行动、同步、成果和能力方法整体收敛",
-      "detail": "实际原件与版本、正式状态及研究链路一致性改进；11–12轮完整CI通过，13–15轮测试失败已定位并修复，新验证尚未完成。公共六Skill减少重复，不把字符下降或自评当验收。",
-      "evidence": [
-        "self-r11",
-        "self-r11-ci",
-        "self-r12",
-        "self-r12-ci",
-        "self-r13",
-        "self-r13-ci",
-        "self-r14",
-        "self-r14-ci",
-        "self-r15",
-        "self-r15-ci",
-        "self-r15-toolchain",
-        "self-r15-toolchain-ci",
-        "self-r16"
-      ]
-    },
-    {
-      "title": "实际运行纠错及数据恢复",
-      "detail": "333项全量测试通过；实际运行通过部分新路径后因测试选择器错误中断，修正而不降低断言。项目身份及备份完整性修复、实际原件隔离恢复回归待核对。评价V1.16不加分。",
-      "evidence": [
-        "self-r15-toolchain-ci",
-        "self-r15-smoke-fix",
-        "self-r15-smoke-ci",
-        "self-r16-terminology",
-        "self-r17",
-        "self-r17-ci"
-      ]
-    },
-    {
-      "title": "第18–24轮整体活动链收敛",
-      "detail": "真实入口、完整合同及依赖、研究与产出、普通项目工作面及大型项目上下文和有效性计算。评价V1.23 19/32，最新完整CI证据342项；后续候选不继承通过。",
-      "evidence": [
-        "self-r18",
-        "self-r18-ci",
-        "self-r19",
-        "self-r19-ci",
-        "self-r20",
-        "self-r20-ci",
-        "self-r21",
-        "self-r21-ci",
-        "self-r22",
-        "self-r22-ci",
-        "self-r23",
-        "self-r23-ci",
-        "self-r24",
-        "self-r24-ci"
-      ]
-    },
-    {
-      "title": "完整运行验证与实际接续材料量测",
-      "detail": "第21–23轮完整验证成功。实际自身17项工作、5领域的接续测试：第21轮23723→6185字符，指定v1-w01为5183字符；第22及23轮23750→6212字符，指定工作5210字符。第23轮紧凑材料较全量减少73.84%，指定工作减少78.06%；断言保留实际要求与完成条件。只量测构造材料字符数，不代表模型耗时、实际token成本、独立接续质量或长期使用效果。",
-      "evidence": [
-        "self-r21-ci",
-        "self-r22-ci",
-        "self-r23-ci"
-      ]
-    },
-    {
-      "title": "第25–30轮实际迭代与独立复用核对",
-      "detail": "就绪判断、普通项目闭环、固定引用、资料刷新及确切成果；历史控制纠错。原八维25/32，保守敏感性24，允许集中体验不等于正式验收。",
-      "evidence": [
-        "self-r26",
-        "self-r26-ci",
-        "self-r27",
-        "self-r27-ci",
-        "self-r28",
-        "self-r28-ci",
-        "self-r29",
-        "self-r29-ci",
-        "self-r30",
-        "self-r30-ci",
-        "control-history"
-      ]
-    },
-    {
-      "title": "实际桌面体验反证与评价纠正",
-      "detail": "第29轮真实运行发现自身项目缺管理认识、桌面工作链未充分收敛。撤回25分门槛，自评22/32；不更改正式接受。",
-      "evidence": [
-        "research",
-        "verify",
-        "self-r29",
-        "self-r29-ci"
-      ]
-    },
-    {
-      "title": "负责人澄清自我演进主线",
-      "detail": "桌面是实际使用接口和效果检验面，随系统能力改进，不设平行核心；以真实影响面和消费者验证闭环，现场缺陷保留。",
-      "evidence": [
-        "research",
-        "verify"
-      ]
-    },
-    {
-      "title": "第31–34轮 自主认知、登记与授权一致性",
-      "detail": "实际来源识别、现有项目安全修正、历史证据与有效接续，纠正13活跃工作边界。保留原48事件、17工作和全部未接受状态；22/32不加分。",
-      "evidence": [
-        "self-r31",
-        "self-r32",
-        "self-r33",
-        "management"
-      ]
-    },
-    {
-      "title": "第38–42轮 来源身份、成果消费与自身知识闭环",
-      "detail": "历史及未核对资料与有效来源分离，核对登记入口、固定成果及各领域认识；保留74正式事件、原证据和未接受状态；22/32不加分。",
-      "evidence": [
-        "self-r41",
-        "self-r42",
-        "self-current-status"
-      ]
-    },
-    {
-      "title": "第43轮 实际知识消费与确切证据选择",
-      "detail": "短接续优先显式先读证据，不以浏览关联版本替换；更新主要产出、领域与历史引用。第39轮真实完整CI成功，其他新候选不继承；评分不变。",
-      "evidence": [
-        "self-r43",
-        "self-r43-research",
-        "self-r39-ci"
-      ]
-    },
-    {
-      "title": "第44–46轮 真实专业接续与验证输入闭包",
-      "detail": "跨项目只读反例、长认识有界消费、领域关联证据、固定声明冲突、真实原件定位与知识专项验证；第41轮完整CI成功，第43轮失败，后续须验证。保持22/32及74事件。",
-      "evidence": [
-        "self-r44",
-        "self-r45",
-        "self-r46",
-        "self-r41-ci"
-      ]
-    },
-    {
-      "title": "第47–48轮 历史确切定位及真实关联接续",
-      "detail": "历史规模反例驱动直接定位，实际运行已越过该失败步骤；指定工作保持完整合同并按实际关联缩小其余索引。第46轮知识专项109/109成功；新候选完整验证仍独立核对，评分不变。",
-      "evidence": [
-        "self-r47",
-        "self-r48",
-        "self-r46-knowledge-ci"
-      ]
-    },
-    {
-      "title": "第49–53轮 实际依赖、共享权威及现行知识闭环",
-      "detail": "实际4阶段27次间接根因引用；第51轮379/379完整CI成功；第52轮111/111知识专项通过，状态缩减95.2%，历史原件保留；第53轮资料恢复待独立核验。",
-      "evidence": [
-        "self-r50-ci",
-        "self-r51-ci",
-        "self-r52-ci",
-        "self-r53"
-      ]
-    },
-    {
-      "title": "第54–57轮 专业成果登记、原件复用与证据消费",
-      "detail": "第55轮383/383完整成功；第56轮385/385测试但类型构建失败，修订待核；实际跨项目追溯及指纹检查和固定原件差异已完成，未重跑外部工程。第57轮固定文档校验待独立验证。",
-      "evidence": [
-        "self-r54-ci",
-        "self-r55-ci",
-        "self-r56-ci",
-        "self-r57-research"
+        "self-r61",
+        "self-r62",
+        "self-r62-ci"
       ]
     }
   ],
@@ -1399,127 +975,37 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "方案B及系统实际自我演进至第57轮，真实专业证据复核和消费；22/32（严格21），未正式接受。",
+      "description": "方案B及实际系统自我演进至第63轮；现行整体判断22/32（严格21），历史全量认识及原研究保留；未正式接受。",
       "sources": [
-        "self-r57-research",
-        "self-r57-status",
-        "self-r53-research",
-        "self-r53-status",
-        "self-r48-research",
-        "self-r48-status",
-        "self-r46-research",
-        "self-r46-status",
-        "self-r43-research",
-        "self-r43-status",
-        "research"
+        "self-r63-research",
+        "self-r63-status",
+        "self-r63-history",
+        "research",
+        "baseline"
       ]
     },
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "第57轮实际候选，统一共享产出与固定文档原件校验、专业引用复用；新候选待验证，不代表正式发布。",
+      "description": "实际第63轮候选，完整专业返工链与固定差异、知识身份保护；新候选待独立核验，不代表正式发布。",
       "sources": [
-        "self-r57",
-        "self-r57-fix",
-        "self-r53",
-        "self-r53-status",
-        "self-r48",
-        "self-r46-knowledge-ci",
-        "self-r45",
-        "self-r46",
-        "self-r43",
-        "self-r43-research",
-        "self-r43-status",
-        "entry",
-        "governance",
-        "research-skill",
-        "knowledge-skill",
-        "progress-skill",
-        "design-skill",
-        "understanding-method",
-        "self-entry-v1",
-        "self-method-v11",
-        "self-cross-project",
-        "self-r7",
-        "self-r8",
-        "self-r9",
-        "self-r16",
-        "self-r16-terminology",
-        "self-r18",
-        "self-r22",
-        "self-r24",
-        "self-r27",
-        "self-r28",
-        "control-history",
-        "self-r33",
-        "self-r34-management",
-        "self-r35",
-        "self-r37"
+        "self-r63-governance",
+        "self-r63-method",
+        "self-r60",
+        "self-r62",
+        "self-r63-history"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第55轮383/383完整CI成功；第56轮385/385测试通过但类型构建失败，已修复待核；现场尚未复验。",
+      "description": "第60轮389/389完整CI成功；61–63轮相应新候选待核，实际原用户现场尚未复验。",
       "sources": [
-        "self-r55-ci",
-        "self-r57-ci",
-        "self-r51-ci",
-        "self-r53-ci",
-        "self-r47",
-        "self-r48-status",
-        "self-r41-ci",
-        "self-r46-status",
-        "self-r39-ci",
-        "self-r43-status",
-        "self-r43",
-        "desktop-candidate",
-        "readme",
-        "verify",
-        "workflow-core",
-        "object-discussion",
-        "navigation-core",
-        "verification-core",
-        "layout-core",
-        "final-windows-evidence",
-        "final-windows-package",
-        "main-continuation-ci",
-        "main-observation-fix",
-        "self-main-verified",
-        "self-ordinary-git",
-        "self-focused-work",
-        "self-cross-ci",
-        "self-focused-ci",
-        "self-r8-ci",
-        "self-r9-ci",
-        "self-r10",
-        "self-r12-ci",
-        "self-r13",
-        "self-r14",
-        "self-r15",
-        "self-r15-toolchain",
-        "self-r15-toolchain-ci",
-        "self-r15-smoke-fix",
-        "self-r15-smoke-ci",
-        "self-r17",
-        "self-r17-ci",
-        "self-r20",
-        "self-r20-ci",
-        "self-r21",
-        "self-r23",
-        "self-r24",
-        "self-r24-ci",
-        "self-r26-ci",
-        "self-r28-ci",
-        "self-r29",
-        "self-r29-ci",
-        "self-r30-ci",
-        "self-r31",
-        "self-r32",
-        "self-r33",
-        "self-r35-ci",
-        "self-r36",
-        "self-r37"
+        "self-r60-ci",
+        "self-r63-status",
+        "self-r62-ci",
+        "self-r63-verify",
+        "self-r63-history"
       ]
     }
   ]
