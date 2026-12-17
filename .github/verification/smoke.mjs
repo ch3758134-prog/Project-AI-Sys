@@ -235,6 +235,15 @@ try{
  await check('work list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .work-queue-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
  await check('management controls are not duplicated in the page header','!document.querySelector(".workspace-shell[data-active=true] .m2-page>.v6-heading .v6-links button")&&!!document.querySelector(".workspace-shell[data-active=true] .v6-side-foot button")');
  await capture('11-work');
+ // Real Windows pixels at 125%/150% correspond to smaller CSS viewports.
+ // Exercise source and packaged EXE at both scale factors; do not treat CI emulation as the operator's monitor.
+ for(const factor of [{width:1024,height:576,deviceScaleFactor:1.25,label:'125'},{width:853,height:480,deviceScaleFactor:1.5,label:'150'}]){
+  await call('Emulation.setDeviceMetricsOverride',{width:factor.width,height:factor.height,deviceScaleFactor:factor.deviceScaleFactor,mobile:false});
+  await check('work remains selectable at '+factor.label+' percent scaling','(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .work-queue-layout"),l=w?.querySelector(".work-queue-list"),d=w?.querySelector(".work-queue-detail");return innerWidth==='+factor.width+'&&!!l&&!!d&&l.clientWidth>=140&&d.clientWidth>=180&&l.querySelectorAll(".v6-line").length>0&&!!d.querySelector(".work-detail")})()');
+  await check('work list does not require horizontal scrolling at '+factor.label+' percent scaling','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .work-queue-list");return !!e&&e.scrollWidth<=e.clientWidth+2})()');
+  await capture('11-work-scale-'+factor.label);
+ }
+ await call('Emulation.clearDeviceMetricsOverride');
  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await check('wide work queue keeps a bounded list and large detail','(()=>{const p=document.querySelector(".workspace-shell[data-active=true] .work-queue-layout"),l=p?.querySelector(".work-queue-list"),d=p?.querySelector(".work-queue-detail");return !!l&&!!d&&l.clientWidth<=480&&d.clientWidth>p.clientWidth*.5;})()');
  await capture('11-work-wide');
@@ -385,6 +394,28 @@ try{
  await act('取消',active+'.modal button');
  const legacyAfter=JSON.parse(await fs.readFile(path.join(profile,'workspace','projects.json'),'utf8')).find(p=>p.id===legacy.id);
  if(legacyAfter.index!==legacy.index)throw Error('Cancel changed actual registered entry');
+ // Actual imported old-registration profile in a separate disposable directory.
+ // Verify correction completes without creating a second project or losing local original records.
+ const repairDir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-entry-repair-'));
+ try{
+  await fs.copyFile(path.join(profile,'workspace','projects.json'),path.join(repairDir,'projects.json'));
+  const {Projects}=await import(pathToFileURL(path.join(root,'desktop','src','main','projects.ts')).href);
+  const {newItem}=await import(pathToFileURL(path.join(root,'desktop','src','shared','workspace.ts')).href);
+  const actual=new Projects(repairDir,async p=>{if(p.id!==legacy.id||p.index!==project.index)throw Error('Unknown profile source');return snapshot;});
+  await actual.load();
+  const original=await new Workspaces(repairDir).put(legacy.id,{...newItem('knowledge'),title:'原用户本地知识模拟副本',body:'本机私有资料不可删除'});
+  const record=original.items.find(x=>x.title==='原用户本地知识模拟副本');
+  if(!record)throw Error('Local original not persisted');
+  const oldId=actual.project(legacy.id).id;
+  await actual.setIndex(legacy.id,project.index,legacy.index);
+  const corrected=await actual.sync(legacy.id);
+  const imported=await new Workspaces(repairDir).importSnapshot(legacy.id,repo,corrected,project.index,project.managementRef);
+  const v=imported.projectView?.value;
+  if(actual.project(legacy.id).id!==oldId||actual.list().length!==4||actual.project(legacy.id).index!==project.index||v?.topics.length!==ownView.topics.length||v?.outputs?.length!==ownView.outputs.length||imported.items.find(x=>x.id===record.id)?.body!==record.body)throw Error('Actual isolated registration repair lost project or original data');
+  const restored=await new Projects(repairDir,async()=>snapshot);await restored.load();
+  if(restored.project(legacy.id).id!==oldId)throw Error('Repaired registration did not persist after restart');
+  checks.push('existing old entry repaired in a disposable real profile without recreating project or losing local knowledge');console.log('PASS existing old entry repaired in a disposable real profile without recreating project or losing local knowledge');
+ }finally{await fs.rm(repairDir,{recursive:true,force:true});}
  checks.push('existing project entry recovery is visible and cancelling preserves identity');console.log('PASS existing project entry recovery is visible and cancelling preserves identity');
  if(exceptions.length)throw Error('Renderer exceptions: '+exceptions.join('\n').slice(0,5000));
 } catch(e){console.error(e);process.exitCode=1;try{if(socket?.readyState===WebSocket.OPEN){const shot=await new Promise((resolve,reject)=>{const id=999999;const listener=e=>{const m=JSON.parse(String(e.data));if(m.id===id){socket.removeEventListener('message',listener);m.error?reject(Error(JSON.stringify(m.error))):resolve(m.result);}};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method:'Page.captureScreenshot',params:{format:'png',fromSurface:true}}));setTimeout(()=>reject(Error('failure screenshot timeout')),4000).unref();});if(shot?.data)await fs.writeFile(path.join(out,'failure.png'),Buffer.from(shot.data,'base64'));}}catch{};await fs.writeFile(path.join(out,'failure.txt'),String(e));}
