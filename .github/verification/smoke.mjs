@@ -444,7 +444,8 @@ try{
  await capture('25-existing-entry-recovery');
  // Existing already-correct registration must be recognized before any attempted mutation.
  await act('核对并修正：project/INDEX.md',active+'.modal button');
- await check('existing duplicate is identified to the operator before attempting source migration','document.body.innerText.includes("禁止自动合并")&&document.body.innerText.includes("已登记")');
+ await check('existing duplicate is identified inside the source repair dialog before mutation','document.querySelector(".workspace-shell[data-active=true] .modal .inline-error[role=alert]")?.textContent.includes("禁止自动合并")&&document.querySelector(".workspace-shell[data-active=true] .modal .inline-error[role=alert]")?.textContent.includes("已登记")');
+ await capture('25-duplicate-source-repair-blocked');
  const duplicateProfile=JSON.parse(await fs.readFile(path.join(profile,'workspace','projects.json'),'utf8'));
  if(duplicateProfile.find(p=>p.id===legacy.id)?.index!==legacy.index||duplicateProfile.length!==4)throw Error('UI duplicate preflight mutated the original profile');
  await act('取消',active+'.modal button');
