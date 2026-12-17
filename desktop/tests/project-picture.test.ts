@@ -272,3 +272,14 @@ test('actual basis paths help locate changed evidence without substituting the o
  const focused=pictureContext(result,'FW',false,'w');assert.match(focused,/src\/old.ts → src\/new.ts/);assert.doesNotMatch(focused,/other\/file.ts/);assert.match(focused,/指定责任范围/);
  assert.equal(projectPicture(p,data,state,snapshot,true).basisChanges,undefined);snapshot.indexPath='other/INDEX.md';assert.equal(projectPicture(p,data,state,snapshot).basisChanges,undefined);
 });
+
+
+test('converging active domain evidence must preserve existing saved source identities and fixed links',()=>{
+ const {data,state}=fixture(),v=data.projectView!.value,url='https://github.com/a/b/blob/'+a+'/history.md';
+ v.sources.push({id:'historical-id',title:'完整旧原件',url},{id:'current-id',title:'当前判断依据',url:'https://github.com/a/b/blob/'+b+'/current.md'});
+ v.topics[0].evidence=['historical-id','current-id'];data.workLinks=[{workId:'w',route:'source:historical-id',revision:a,location:'第2节'}];
+ const prior=projectPicture(p,data,state);assert.equal(prior.linkedObjects?.[0].url,url);
+ // Current reading priority is no longer the old evidence, but existing local object routes still resolve.
+ v.topics[0].evidence=['current-id'];const next=projectPicture(p,data,state);
+ assert.equal(next.linkedObjects?.[0].url,url);assert.equal(next.linkedObjects?.[0].revision,a);assert.equal(next.linkedObjects?.[0].missing,undefined);assert.match(pictureContext(next,'FW',false,'w'),/完整旧原件/);
+});
