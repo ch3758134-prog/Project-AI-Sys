@@ -135,7 +135,10 @@ await fs.writeFile(path.join(researchRoot,'阅读验证.pdf'),pdf);
 // A committed, unanchored HTML source exercises actual fallback citation navigation.
 const unanchoredHtml='<!doctype html>\n<html lang="zh-CN"><body>\n<p>UNANCHORED_HTML_2026 appears at physical source line three.</p>\n</body></html>\n';
 await fs.writeFile(path.join(researchRoot,'无锚点阅读.html'),unanchoredHtml);
-researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf','无锚点阅读.html');researchGit('commit','-m','Import actual design text and isolated format fixtures');
+// Full original is real, but the bounded search index cannot cover this original's tail.
+const partialHtml='<html lang="zh-CN"><body><p>VISIBLE_RESEARCH_2026</p><!--'+'x'.repeat(260000)+'--><p>UNSEEN_AFTER_INDEX_2026</p></body></html>';
+await fs.writeFile(path.join(researchRoot,'不完整原文.html'),partialHtml);
+researchGit('add','--','研究文稿.md','版本记录.csv','阅读验证.pdf','无锚点阅读.html','不完整原文.html');researchGit('commit','-m','Import actual design text and isolated format fixtures');
 const researchHead=researchGit('rev-parse','HEAD');
 const research={id:'research',name:'独立研究项目验证',repo:'',managementRef:'',index:'',engines:[{id:'documents',name:'研究文稿仓库',root:researchRoot,entry:'',candidateBranch:'',repo:''}],remoteEngines:[],receipts:[]};
 const ordinary={id:'ordinary',name:'普通研究项目验证',repo:'',managementRef:'',index:'',engines:[],remoteEngines:[],receipts:[]};
@@ -295,7 +298,19 @@ try{
  await until('observed HTML original has real source line instead of a fabricated anchor',()=>evaluate('Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")).some(e=>e.querySelector("strong")?.textContent==="无锚点阅读.html"&&e.querySelector("small")?.textContent.includes("HTML 原文")&&e.textContent.includes("无锚点阅读.html : 3"))'));
  await until('follow actual HTML original citation',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="无锚点阅读.html"&&x.textContent.includes("无锚点阅读.html : 3"));if(!e)return false;e.querySelector("button").click();return true;})()'));
  await check('unanchored HTML citation opens read-only raw original at exact line 3','(()=>{const reader=[...document.querySelectorAll(".workspace-shell[data-active=true] .reader")].find(e=>e.getClientRects().length);if(!reader)return false;const selected=[...reader.querySelectorAll(".reader-modes button")].find(e=>e.classList.contains("chosen"));const status=reader.querySelector(".reader-raw .code-status span")?.textContent||"";return selected?.textContent.trim()==="原文"&&status.includes("Ln 3, Col 1")&&!!reader.querySelector(".reader-raw .monaco-editor");})()');
+
  await capture('06b-unanchored-html-citation-line');
+ await until('open actual long original with bounded index',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] button.tree-row")].find(x=>x.title==="不完整原文.html");if(!e)return false;e.click();return true;})()'));
+ await check('long original is actually rendered as verified HTML','!![...document.querySelectorAll(".workspace-shell[data-active=true] .reader-scroll article")].find(e=>e.getClientRects().length&&e.textContent.includes("VISIBLE_RESEARCH_2026"))');
+ await evaluate('window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true}));true');
+ await input(active+'.knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','UNSEEN_AFTER_INDEX_2026');
+ await check('truncated original cannot claim an exhaustive negative result','(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .knowledge-search");return !!w&&!w.querySelector(".knowledge-hit")&&w.querySelector("[role=status]")?.textContent.includes("不能证明原件不存在")&&w.textContent.includes("有截断或淘汰");})()');
+ await input(active+'.knowledge-search input[placeholder="搜索名称、认识、摘录、工作要求"]','VISIBLE_RESEARCH_2026');
+ await until('select original excerpt with incomplete observed index',()=>evaluate('(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .knowledge-search");const e=[...w.querySelectorAll(".knowledge-hit")].find(x=>x.querySelector("strong")?.textContent==="不完整原文.html"&&x.textContent.includes("VISIBLE_RESEARCH_2026"));if(!e)return false;e.querySelector("input").click();return true;})()'));
+ await act('组织 AI 研究上下文',active+'.knowledge-search button');
+ await check('AI research handoff includes actual missing coverage','(()=>{const w=document.querySelector(".workspace-shell[data-active=true] .knowledge-context");const t=w?.querySelector("textarea[aria-label=待复制上下文]")?.value||"";return t.includes("不完整原文.html")&&t.includes("检索覆盖缺口")&&t.includes("零命中不能证明原始资料不存在")&&t.includes("工程正文扫描");})()');
+ await capture('06c-partial-original-coverage-context');
+ await act('×',active+'.knowledge-search .v6-heading button');
  await selectProject('runtime');
  await check('returning to candidate keeps its Git review','document.querySelector(".workspace-shell[data-active=true] .repo-selected-commit small")?.title==='+JSON.stringify(reviewHead));
  if(researchGit('status','--porcelain'))throw Error('Research fixture worktree changed');checks.push('research Git worktree unchanged');console.log('PASS research Git worktree unchanged');

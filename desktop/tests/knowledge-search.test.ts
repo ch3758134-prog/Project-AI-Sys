@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
 import {researchReferences} from '../src/shared/knowledge-search.ts';
-import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits} from '../src/shared/knowledge-search.ts';
+import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
  const r=findEntries(entries,' gpio ',1);assert.equal(r.total,2);assert.equal(r.hits[0].route,'item:b');
@@ -82,4 +82,17 @@ test('matching metadata and derivative prose cannot hide a matching fixed origin
  const hit=findEntries([entry],'gpio').hits[0];assert.equal(hit.score,0);assert.equal(hit.match,'引用原文');assert.deepEqual(researchReferences([hit]),[{...reference,quote:'GPIO 寄存器的实际约束'}]);
  const other=findEntries([{...entry,fields:[entry.fields[0]]}],'GPIO').hits[0];assert.equal(other.match,'正文');assert.equal(other.reference?.route,'item:note');
  const literal=findEntries([{...entry,title:'x',fields:[{...entry.fields[0],text:'İ'.repeat(250)+'\nGPIO[1]\n后文'}]}],'GPIO[1]').hits[0];assert.equal(literal.reference?.location,'正文 : 2');assert.match(literal.reference!.quote,/GPIO\[1\]/);
+});
+
+test('partial original search preserves actual coverage limitations in AI handoff',()=>{
+ const warnings=researchCoverage({metadataTotal:9,metadataShown:4,observedIncomplete:true,observedFailed:true,engineeringRoots:2,engineeringScanned:false,engineeringIncomplete:false});
+ assert.equal(warnings.length,4);
+ const message=researchContext('项目','是否有原件反证',[],{coverage:warnings,repository:'https://github.com/a/b/tree/main'});
+ assert.match(message,/检索覆盖缺口/);assert.match(message,/零命中不能证明原始资料不存在/);assert.match(message,/未执行工程正文扫描/);
+ assert.ok(message.includes('已登记条目仅展示部分命中（4/9）'));
+ const complete=researchCoverage({metadataTotal:4,metadataShown:4,observedIncomplete:false,observedFailed:false,engineeringRoots:0,engineeringScanned:false,engineeringIncomplete:false});
+ assert.deepEqual(complete,[]);
+ const scanned=researchCoverage({metadataTotal:0,metadataShown:0,observedIncomplete:false,observedFailed:false,engineeringRoots:1,engineeringScanned:true,engineeringIncomplete:true});
+ assert.match(scanned.join(String.fromCharCode(10)),/工程正文仅按当前工作目录/);
+ assert.match(scanned.join(String.fromCharCode(10)),/不得把未命中当作完整排除证据/);
 });
