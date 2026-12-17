@@ -161,7 +161,7 @@ export interface Bridge {
     revealEngineeringAsset(pid:string,eid:string,file:string):Promise<void>;
     observedIndex(pid:string):Promise<import('./observed-text.ts').ObservedIndex>;
     observeText(pid:string,input:import('./observed-text.ts').ObservedText):Promise<void>;
-    readAsset(pid: string, sha: string, path: string, repo?:string): Promise<ReadAsset>;
+    readAsset(pid: string, sha: string, path: string, repo?:string, reverify?:boolean): Promise<ReadAsset>;
     assetTree(pid:string,sha:string,repo?:string):Promise<{files:{path:string;size:number}[];truncated:boolean}>;
     setRepositories(pid:string,repositories:import('./associated-repositories.ts').AssociatedRepository[]):Promise<Project[]>;
     repositoryHead(pid:string,repo:string,branch:string):Promise<string>;

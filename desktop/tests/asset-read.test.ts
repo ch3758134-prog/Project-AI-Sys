@@ -140,3 +140,22 @@ test('different old cache and actual committed bytes cannot silently rewrite the
  await assert.rejects(new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md',async()=>Buffer.from('real committed data')),/旧缓存与已核实/);
  assert.equal(await fs.readFile(saved,'utf8'),'old data');
 });
+
+
+test('manual online recheck upgrades exact older offline text without redownloading the source',async t=>{
+ const root=await fixture(t),first=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('old original'):new Response('old original'));
+ await first.remote(repo,sha,'README.md');
+ const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.rm(path.join(dir,names.find(n=>n.endsWith('.blob'))!));
+ const legacy=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md');assert.equal(legacy.proof,'legacy-cache');
+ let calls=0;const reader=new AssetReader(root,async(input,init)=>{calls++;assert.equal(new Headers(init?.headers).get('Accept'),'application/vnd.github+json');assert.match(String(input),new RegExp('ref='+sha+'$'));return proof('old original');});
+ const value=await reader.remote(repo,sha,'README.md',undefined,true);assert.equal(value.proof,'verified');assert.equal(calls,1);
+ assert.ok('source' in value&&value.source.text==='old original');assert.equal((await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md')).proof,'verified');
+});
+test('mismatched recheck never replaces an older offline original',async t=>{
+ const root=await fixture(t),first=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('saved legacy'):new Response('saved legacy'));
+ await first.remote(repo,sha,'README.md');
+ const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.rm(path.join(dir,names.find(n=>n.endsWith('.blob'))!));
+ await assert.rejects(new AssetReader(root,async()=>proof('different actual bytes')).remote(repo,sha,'README.md',undefined,true),/字节与固定Git版本不一致/);
+ const preserved=await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md');
+ assert.equal(preserved.proof,'legacy-cache');assert.ok('source' in preserved&&preserved.source.text==='saved legacy');
+});

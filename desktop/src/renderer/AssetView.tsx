@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useMemo,useState} from 'react';
+import {lazy,Suspense,useEffect,useMemo,useState,useRef} from 'react';
 import type {ReactNode} from 'react';
 import type {ReadAsset} from '../main/asset-read.ts';
 import {Reader} from './Reader';
@@ -12,7 +12,7 @@ const PdfReader=lazy(()=>import('./PdfReader'));
 
 type Excerpt=(quote:string,location:string,revision:string)=>void;
 export type ObservedAsset=(value:{revision:string;path:string;kind:'markdown'|'text'|'code'|'html'|'pdf';text:string;page?:number})=>void;
-type Props={onObserved?:ObservedAsset;loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;tools?:ReactNode;identity:string;name:string;source?:string;load:()=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
+type Props={onObserved?:ObservedAsset;loadImage?:ImageLoader;onRelative?:(href:string)=>boolean;tools?:ReactNode;identity:string;name:string;source?:string;load:(reverify?:boolean)=>Promise<ReadAsset>;onError:(message:string)=>void;follow:(url:string)=>boolean;excerpt?:Excerpt;openOriginal?:()=>void;fallback?:string;initialLine?:number;initialPage?:number;initialHeading?:string;before?:{identity:string;load:()=>Promise<ReadAsset>}};
 
 /** Inert, offline static preview. It retains inline style and vector drawings,
  * but no script, form, external resource or privileged navigation is allowed. */
@@ -51,8 +51,9 @@ export function LocalAssetView({pid,itemId,identity,name,onError,follow,excerpt,
 export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,source,load,onError,follow,excerpt,openOriginal,fallback,initialLine,initialPage,initialHeading,before}:Props){
  const [old,setOld]=useState<ReadAsset>(),[compareError,setCompareError]=useState('');
  useEffect(()=>{let live=true;setOld(undefined);setCompareError('');if(before)void before.load().then(v=>{if(live)setOld(v);}).catch(e=>{if(live)setCompareError(String(e));});return()=>{live=false;};},[before?.identity]);
- const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0);
- useEffect(()=>{let live=true;setAsset(undefined);setError('');void load().then(value=>{if(live){setAsset(value);if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
+ const [asset,setAsset]=useState<ReadAsset>(),[error,setError]=useState(''),[retry,setRetry]=useState(0),lastIdentity=useRef(identity);
+ useEffect(()=>{let live=true;const changed=lastIdentity.current!==identity;if(changed){setAsset(undefined);lastIdentity.current=identity;}setError('');
+  void load(!changed&&retry>0).then(value=>{if(live){setAsset(value);if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setError(String(e));});return()=>{live=false;};},[identity,retry]);
  if(!asset){
   const detail=error.replace(/^Error:\s*Error invoking remote method '[^']+':\s*(?:Error:\s*)?/,'').replace(/^Error:\s*/,'');
   const saved=fallback!==undefined&&fallback.length>0;
@@ -86,10 +87,11 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
  return <div className="asset-reader">
   <div className="asset-version">
    <strong title={name}>{name.split('/').at(-1)||name}</strong>
-   {tools}<span className="asset-revision" title={asset.revision}>{label} · {asset.revision.slice(0,8)}</span>
-   <button onClick={()=>setRetry(n=>n+1)} title="重新读取原件">↻</button>
+   {tools}<span className="asset-revision" title={asset.revision}>{label} · {asset.revision.slice(0,8)}{asset.proof==='verified'?' · 固定Git字节已核验':''}</span>
+   <button onClick={()=>setRetry(n=>n+1)} title={asset.proof==='legacy-cache'?'在线核对旧版缓存与固定Git原件是否一致':'重新打开原件'}>{asset.proof==='legacy-cache'?'核验旧版':'↻'}</button>
    {openOriginal&&<button onClick={openOriginal}>{tools&&asset.kind==='code'?'定位文件':'打开原件'}</button>}
   </div>
+  {error&&<p className="asset-read-notice">本次核验未完成：{error.replace(/^Error:\s*/,'')}。已保留旧版正文及其原证明状态。</p>}
   {(asset.proof==='legacy-cache'||old?.proof==='legacy-cache')&&<p className="asset-read-notice">旧版离线缓存：正文可阅读，但未保留与固定Git原件一致的字节证据；不可据此建立新的确切研究引用，请核对原件。</p>}
   {renderAsset(asset)}
  </div>;

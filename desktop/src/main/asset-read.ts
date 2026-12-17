@@ -50,7 +50,7 @@ export class AssetReader{
  private readonly request:typeof fetch;
  private readonly credential:()=>Promise<string|undefined>;
  constructor(root:string,request:typeof fetch=githubFetch,credential:()=>Promise<string|undefined>=async()=>undefined){this.root=root;this.request=request;this.credential=credential;}
- async remote(repo:string,sha:string,file:string,local?:()=>Promise<Buffer|undefined>):Promise<ReadAsset>{
+ async remote(repo:string,sha:string,file:string,local?:()=>Promise<Buffer|undefined>,reverify=false):Promise<ReadAsset>{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
@@ -67,6 +67,12 @@ export class AssetReader{
      try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}
      catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
     }
+   }
+   if(!blob&&reverify){
+    const endpoint='https://api.github.com/repos/'+repo+'/contents/'+file.split('/').map(encodeURIComponent).join('/')+'?ref='+sha;
+    await this.confirmRemoteBlob(endpoint,data);
+    blob=gitBlob(data);
+    try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
    }
    return {...parseAsset(file,data,sha),proof:blob?'verified':'legacy-cache'};
   }

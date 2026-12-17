@@ -86,11 +86,12 @@ async function init() {
     const management = new ManagementStore(profile.workspace);
     const chats = new ChatStore(path.join(app.getPath('userData'),'private-chats'));
     let backingUp=false;
-    async function readProjectAsset(pid:string,sha:string,file:string,repo?:string){
+    async function readProjectAsset(pid:string,sha:string,file:string,repo?:string,reverify?:boolean){
+        if(reverify!==undefined&&typeof reverify!=='boolean')throw Error('核验方式无效');
         if(repo!==undefined&&typeof repo!=='string')throw Error('仓库标识无效');
         const p=store.project(pid),actual=(repo??p.repo).toLowerCase();
         if(!projectRepositories(p).includes(actual))throw Error('仓库未关联到当前项目');
-        return assets.remote(actual,sha,file,()=>localCommittedAsset(p,actual,sha,file,assetLimit(assetFormat(file))));
+        return assets.remote(actual,sha,file,()=>localCommittedAsset(p,actual,sha,file,assetLimit(assetFormat(file))),reverify===true);
     }
     const cacheOperations=new Set<Promise<unknown>>();
     async function cacheOperation<T>(run:()=>Promise<T>):Promise<T>{
@@ -253,7 +254,7 @@ async function init() {
     register('revealEngineeringAsset',async(pid,eid,file)=>{const m=store.engineering(pid,eid);validateRelative(file);const actual=await scoped(m.root,file);if(!(await fs.stat(actual)).isFile())throw Error('不是普通文件');shell.showItemInFolder(actual);});
     register('observedIndex',async pid=>{store.project(pid);return observed.read(pid);});
     register('observeText',async(pid,input)=>{const p=store.project(pid),r=parseObservedText(input);if(r.route.startsWith('item:')){const i=(await workspaces.load(pid)).items.find(x=>'item:'+x.id===r.route);if(!i?.attachment)throw Error('资料未登记');}else if(r.route.startsWith('engine-file:')){store.engineering(pid,r.route.split(':')[1]);}else {const fixed=parseFixedAssetRoute(r.route,p.repo);if(!fixed||!projectRepositories(p).includes(fixed.repo))throw Error('未关联仓库');}await observed.add(pid,r);});
-    register('readAsset',async(pid,sha,file,repo)=>cacheOperation(()=>readProjectAsset(pid,sha,file,repo)),false);
+    register('readAsset',async(pid,sha,file,repo,reverify)=>cacheOperation(()=>readProjectAsset(pid,sha,file,repo,reverify)),false);
     register('assetTree',async(pid,sha,repo)=>{
         const p=store.project(pid),actual=(repo??p.repo).toLowerCase();
         if(!projectRepositories(p).includes(actual))throw Error('仓库未关联到当前项目');
