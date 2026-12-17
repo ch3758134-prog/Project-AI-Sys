@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-17T04:11:29Z",
+  "asOf": "2026-12-17T06:25:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，第58–64轮：实际专业返工、固定差异、现行认识收敛与已读原件增量复用。17正式工作74事件、5领域3产出不变，原八维22/32（严格21），28分以上目标未达。第63轮392/392完整CI、116/116知识专项成功；第64轮协议与投影待独立核验。全部旧来源身份和链接保留；原用户现场、真实多主体、独立冷启动与实际专业净成本尚未验证，不发布或接受。",
+  "summary": "唯一main · 原八维22/32（严格知识21），28分目标尚未满足。第83轮394/394完整Windows源码与打包验收通过，实际公开工程只读固定原件验证8领域8工作4产出，重复登记冲突被安全阻止；第84轮720px布局修正实际截图显示一行，但新断言失败；第85轮重新按实际可见几何边界验证中。17项正式工作、74事件、5领域、3产出不变，旧167来源身份保留。用户原本地profile/DPI、独立AI冷启动、真实多主体和专业净效能仍未充分验证。",
   "basis": [
     {
       "ref": "main",
-      "sha": "415376abcb24075080760770ccc8c57992e715ea"
+      "sha": "b823cba72763cbf027c0b4ec5461267ee8f3ed3a"
     }
   ],
   "sources": [
@@ -847,6 +847,21 @@
       "id": "self-r63-projection-ci",
       "title": "第63轮知识专项116/116",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49973038723"
+    },
+    {
+      "id": "self-r83-ci",
+      "title": "第83轮394/394完整Windows应用及打包闭环",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49990455700"
+    },
+    {
+      "id": "self-r85-source",
+      "title": "第85轮720像素控件实际布局验证候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/b823cba72763cbf027c0b4ec5461267ee8f3ed3a"
+    },
+    {
+      "id": "self-r86-review",
+      "title": "第86轮自身最新认识及证据核对",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/b823cba72763cbf027c0b4ec5461267ee8f3ed3a/project/research/system-reassessment.md"
     }
   ],
   "topics": [
@@ -858,15 +873,14 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "基于实际W05/W08合同、真实专业原件与实际接续成本反推系统改进；不堆叠管理记录，现行认识与完整历史分开。",
-      "state": "持续实际系统性改进",
+      "understanding": "连续以真实源代码、现有业务合同、CI原始执行结果及专业工程原件修正自身认识；实际验证不自动等于人和AI成熟使用，正式事件与认知投影保持分离。",
+      "state": "持续研发，未达到28分验收门槛",
       "gap": "独立专业生产及净成本、原用户实际工作链仍待核验。",
       "evidence": [
+        "self-r86-review",
+        "self-r83-ci",
         "self-r64-research",
-        "self-r64-status",
-        "self-r63-governance",
         "self-r63-management",
-        "baseline",
         "self-r63-history"
       ]
     },
@@ -878,13 +892,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "第63轮完整Windows392/392通过；真实合同隔离返工、固定比较及旧来源对象关联回归成功。",
-      "state": "第63轮完整CI通过，原用户现场仍待复验",
+      "understanding": "Windows完整源码与真实打包软件的专业工程接续、安全旧项目入口核验第83轮394/394通过。720px窄窗顶栏已依据实际截图修正，第84轮新增测试误判，第85轮按实际矩形验证中。",
+      "state": "第83轮真实Windows通过；第85轮后续候选待核",
       "gap": "实际原用户登记/数据、显示与操作体验待复验。",
       "evidence": [
-        "self-r63-complete-ci",
-        "self-r59",
-        "self-r62",
+        "self-r83-ci",
+        "self-r85-source",
         "self-r63-verify",
         "self-r63-history"
       ]
@@ -897,16 +910,14 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "退回、重开理由在继续或重分配后保持；每版原检查决定关联原提交。真实W08合同隔离双端返工4操作、2固定原件、过时写拒绝、丢响应恢复通过。",
+      "understanding": "合法成果提交、原检查/退回、重提交和隔离双持久化客户端恢复有效；第83轮实机桌面复核了旧登记重复拒绝及原项目数据安全；真实独立用户身份仍无复测。",
       "state": "已验证隔离实际机制",
       "gap": "真实多主体授权共享、两次真实往返及独立对话换代未验。",
       "evidence": [
-        "self-r60",
+        "self-r83-ci",
         "self-r60-ci",
-        "self-r58",
         "self-r59",
         "self-r63-management",
-        "collaboration",
         "self-r63-history"
       ]
     },
@@ -918,16 +929,14 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "按现行需要收敛主动引用，完整保留旧来源对象及历史；两棵真实固定Git树核对14个入口/方法文件，8个相同、6个变更正文取得并核对。已读且仍可消费的相同原件可复用，不能推定冷启动已读。",
+      "understanding": "当前整体认识必须与最新经验证据同步；既往投影长时间停留第64轮而源码已至第85轮，造成用户总览显示过时判断。第86轮补齐实际CI和固定原件索引并将一致性落实为知识测试。",
       "state": "实际原件复用持续收敛",
-      "gap": "独立会话、专业结果质量与实际总成本仍待对照。",
+      "gap": "独立冷启动、真实专业效用和总成本未经外部对照；后续须避免认识重复过时。",
       "evidence": [
+        "self-r86-review",
+        "self-r83-ci",
         "self-r64-adapter",
-        "self-r64-research",
-        "self-r63-method",
-        "self-r63-history",
-        "self-r57-research",
-        "self-r63-projection-ci"
+        "self-r63-history"
       ]
     },
     {
@@ -938,15 +947,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "第63轮完整392/392、知识116/116，实际W08隔离返工4次确认、原74事件不变；第61/62轮完整391/391。第64轮方法待独立核验。",
-      "state": "第63轮完整及知识专项通过",
+      "understanding": "第83轮完整Windows394/394，源码运行和打包运行均通过，两个既有项目只读资料与自身GitHub固定原件按SHA核对；第84轮394/394单测但新增视觉断言失败，第85轮CI尚待完成。",
+      "state": "第83轮完整通过，新候选须独立核查",
       "gap": "实际现场、真实多身份、独立冷启动和专业净成本未验证。",
       "evidence": [
-        "self-r63-complete-ci",
-        "self-r64-status",
-        "self-r63-projection-ci",
+        "self-r83-ci",
+        "self-r85-source",
         "self-r63-verify",
-        "self-r56-ci",
         "self-r63-history"
       ]
     }
@@ -956,12 +963,12 @@
       "id": "self-use-main",
       "title": "以自身真实研发开展自我迭代",
       "topic": "product",
-      "reason": "继续28分以上目标；以第64轮真实状态与方法为入口，围绕既有实际专业任务检验独立接续和专业净成本，不改变正式接受或外部固定框架。",
+      "reason": "按照原八维28分门槛开展真实系统改进；优先独立新会话冷接续、用户工作有效性、真实多主体及专业生产净成本；自主修复Windows回归，保持唯一main和正式74事件完整，不虚构验收。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-r64-research",
-        "self-r64-status",
+        "self-r86-review",
+        "self-r83-ci",
         "self-r63-management",
         "self-r63-history"
       ]
@@ -969,38 +976,27 @@
   ],
   "changes": [
     {
-      "title": "现行综合认识与完整历史的分离",
-      "detail": "原148来源及链接身份逐项保留；历次29项变化及原领域和成果引用在固定历史投影中完整保留。现行只组织必要判断及阅读路径，不另建权威记录。",
+      "title": "真实Windows专业接续与旧项目保护",
+      "detail": "第83轮394/394完整Windows；本地隔离使用自身及外部固定Git原件，验证重复登记拒绝、源码/打包运行，不代替真实用户机器或多主体。",
+      "evidence": [
+        "self-r83-ci",
+        "self-r86-review"
+      ]
+    },
+    {
+      "title": "实际窄窗口布局与来源认知修订",
+      "detail": "第84轮实际截图确认720px布局改善，但新断言使用错误滚动含义导致CI失败；第85轮待核。第86轮当前认识与实际源码、状态和权威引用重新同步。",
+      "evidence": [
+        "self-r85-source",
+        "self-r86-review"
+      ]
+    },
+    {
+      "title": "完整历史保留",
+      "detail": "保留旧167来源完整标识与原链接、原正式74事件及原全部研究历史，现行引用精简不删唯一原件。",
       "evidence": [
         "self-r63-history",
-        "self-r63-research",
-        "self-r63-method"
-      ]
-    },
-    {
-      "title": "第58–60轮 实际专业成果退回、修订、版本与恢复",
-      "detail": "第60轮完整389/389成功，真实W08合同隔离试验4操作、2固定原件、过时写入拒绝和丢响应恢复，74原正式事件未改。非实际独立账号或AI。",
-      "evidence": [
-        "self-r58",
-        "self-r59",
-        "self-r60-ci"
-      ]
-    },
-    {
-      "title": "第61–62轮 实际变化与责任范围",
-      "detail": "第61/62轮完整391/391；实际固定比较20个路径、2个首读相交项，不改变固定原件。",
-      "evidence": [
-        "self-r61",
-        "self-r62",
-        "self-r62-ci"
-      ]
-    },
-    {
-      "title": "第64轮实际原件身份与增量接续",
-      "detail": "实际固定树核对14项，8项字节一致，6项新正文取得并核对；只复用实际仍持有的正文，不等于已证实独立任务耗时。",
-      "evidence": [
-        "self-r64-adapter",
-        "self-r64-research"
+        "self-r86-review"
       ]
     }
   ],
@@ -1008,35 +1004,32 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "实际系统自我演进至第64轮；现行整体判断22/32（严格21），未正式接受，完整历史固定保留。",
+      "description": "自身持续研发研究至第86轮，原八维22/32，真实验收边界和独立使用证据持续审查，未正式接受。",
       "sources": [
-        "self-r64-research",
-        "self-r64-status",
+        "self-r86-review",
+        "self-r83-ci",
         "self-r63-history",
-        "research",
-        "baseline"
+        "research"
       ]
     },
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "第64轮候选，专业返工链、固定差异、来源身份保护及按原件身份增量复用；不代表正式发布。",
+      "description": "包含实际专业成果返工、知识版本、跨项目固定原件接续及历史安全治理的main候选；不宣称已批准升级其他项目。",
       "sources": [
+        "self-r86-review",
         "self-r64-adapter",
-        "self-r63-method",
-        "self-r60",
-        "self-r62",
+        "self-r60-ci",
         "self-r63-history"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "第63轮完整Windows392/392通过，实际原用户现场仍未复验。",
+      "description": "第83轮完整394/394和源码/打包程序实际运行成功，第85轮Windows后续候选待核；用户原本机仍未验证。",
       "sources": [
-        "self-r63-complete-ci",
-        "self-r64-status",
-        "self-r63-projection-ci",
+        "self-r83-ci",
+        "self-r85-source",
         "self-r63-verify",
         "self-r63-history"
       ]
