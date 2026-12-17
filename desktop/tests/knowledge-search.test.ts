@@ -96,3 +96,14 @@ test('partial original search preserves actual coverage limitations in AI handof
  assert.match(scanned.join(String.fromCharCode(10)),/工程正文仅按当前工作目录/);
  assert.match(scanned.join(String.fromCharCode(10)),/不得把未命中当作完整排除证据/);
 });
+
+
+test('no-hit professional research may start an honest evidence inquiry without fabricated citations',()=>{
+ const scope={repo:'owner/repo',engines:[]};
+ const coverage=researchCoverage({metadataTotal:0,metadataShown:0,observedIncomplete:true,observedFailed:false,engineeringRoots:1,engineeringScanned:false,engineeringIncomplete:false});
+ const context=researchContext('实际研究','未出现的原件证据在哪里',[],{repository:'https://github.com/owner/repo/tree/main',scope,coverage});
+ assert.match(context,/未选择任何命中原件/);assert.match(context,/检索空结果不是原件不存在的证明/);assert.match(context,/不能证明原始资料不存在/);assert.match(context,/当前未执行工程正文扫描/);assert.doesNotMatch(context,/摘录原件固定链接/);
+ assert.deepEqual(researchReferences([]),[]);
+ const draft=researchDraft('未出现的原件证据在哪里',context,'');
+ assert.match(draft.body,/尚未取得实际返回成果/);assert.match(draft.body,/未选择任何命中原件/);
+});
