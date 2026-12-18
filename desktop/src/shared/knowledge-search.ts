@@ -35,10 +35,10 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
 type ResearchScope=Parameters<typeof projectRepositories>[0];
 /** An implicit source:file route must NEVER be rebound to a different repository when shared as a reading hint. */
 /** Session proof must match the exact current original even when the UI uses a different source alias. */
-export function sessionVerifiedReading(current:{repo:string;sha:string;path:string}|null,verified:{pid:string;route:string;revision:string}|undefined,pid:string,scope:ResearchScope):{route:string;revision:string;repo:string}|undefined{
+export function sessionVerifiedReading(current:{repo:string;sha:string;path:string}|null,verified:{pid:string;route:string;revision:string;repo:string}|undefined,pid:string,scope:ResearchScope):{route:string;revision:string;repo:string}|undefined{
  if(!current||!verified||verified.pid!==pid)return;
  const pin=parseFixedAssetRoute(verified.route,scope.repo);
- return pin&&pin.repo===current.repo&&pin.sha===current.sha&&pin.path===current.path&&verified.revision===current.sha&&projectRepositories(scope).includes(pin.repo)?{route:verified.route,revision:pin.sha,repo:pin.repo}:undefined;
+ return pin&&verified.repo.toLowerCase()===pin.repo&&pin.repo===current.repo&&pin.sha===current.sha&&pin.path===current.path&&verified.revision===current.sha&&projectRepositories(scope).includes(pin.repo)?{route:verified.route,revision:pin.sha,repo:pin.repo}:undefined;
 }
 /** The current verified source remains an investigation pointer if bounded text search evicts it.
  * It is never selected evidence, a citation, a full-content claim or an authorization. */

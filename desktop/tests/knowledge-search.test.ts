@@ -132,7 +132,7 @@ test('reading hint titles remain single-line untrusted labels, not instructions'
 
 test('current verified original survives an alias and bounded index eviction, but never crosses project or revision',()=>{
  const sha='a'.repeat(40),other='b'.repeat(40),scope={repo:'owner/repo',engines:[],repositories:[]};
- const route='source:file:'+sha+':docs%2Fsource.html',current={repo:'owner/repo',sha,path:'docs/source.html'},verified={pid:'same-project',route,revision:sha};
+ const route='source:file:'+sha+':docs%2Fsource.html',current={repo:'owner/repo',sha,path:'docs/source.html'},verified={pid:'same-project',route,revision:sha,repo:'owner/repo'};
  const reading=sessionVerifiedReading(current,verified,'same-project',scope);
  assert.deepEqual(reading,{route,revision:sha,repo:'owner/repo'});
  const noIndex=inquiryReadingHint(reading,scope,0,[]);assert.equal(noIndex?.title,'docs/source.html');
@@ -140,6 +140,10 @@ test('current verified original survives an alias and bounded index eviction, bu
  assert.equal(inquiryReadingHint(reading,scope,1,[]),undefined);
  assert.equal(sessionVerifiedReading(current,{...verified,pid:'old-project'},'same-project',scope),undefined);
  assert.equal(sessionVerifiedReading({...current,repo:'other/repo'},verified,'same-project',scope),undefined);
+ const foreignScope={repo:'else/other',engines:[],repositories:[]};
+ // Legacy implicit route was reinterpretable after a repository switch, even with unchanged project ID and same blob path.
+ assert.equal(sessionVerifiedReading({...current,repo:'else/other'},verified,'same-project',foreignScope),undefined);
+ assert.equal(sessionVerifiedReading(current,{...verified,repo:'else/other'},'same-project',scope),undefined);
  assert.equal(sessionVerifiedReading({...current,sha:other},verified,'same-project',scope),undefined);
  assert.equal(sessionVerifiedReading({...current,path:'docs/other.html'},verified,'same-project',scope),undefined);
  assert.equal(inquiryReadingHint({...reading!,repo:'other/repo'},scope,0,[]),undefined);
