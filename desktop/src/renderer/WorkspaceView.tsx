@@ -1,6 +1,6 @@
 import type {RemoteReviewRequest} from '../shared/project-activity.ts';
 import {commitReviewText,verificationDraft,verificationFeedbackText} from '../shared/commit-review.ts';
-import {researchDraft,researchFeedbackText,fixedResearchSource} from '../shared/knowledge-search.ts';
+import {researchDraft,researchFeedbackText,fixedResearchSource,sessionVerifiedReading} from '../shared/knowledge-search.ts';
 import type {CommitReviewContext,VerificationTarget} from '../shared/commit-review.ts';
 import {tabLabels} from '../shared/reading-presentation.ts';
 import {ProjectActivity,useProjectActivity} from './ProjectActivity';
@@ -462,9 +462,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const activeLink=contextLink(current),associated=managed?.works.filter(w=>activeDomain?.works.some(x=>x.id===w.id)||activeLink&&linksAt(data,activeLink.route).some(l=>l.workId===w.id)||activeItem&&linksAt(data,'item:'+activeItem.id).some(l=>l.workId===w.id))||[];
     
     const showInspector=!readingEdit&&!!(activeDomain||activeItem||activeSource||engineFile(current))&&!focus&&!actualCompare;
-    const readPin=projectPinnedAsset(remoteOf(current)?.url||'',project),verifiedPin=verifiedReading?.pid===pid?parseFixedAssetRoute(verifiedReading.route,project.repo):null;
-    // Reading proof belongs to the fixed original, not the transient source alias or search index.
-    const researchReading=readPin&&verifiedPin&&readPin.repo===verifiedPin.repo&&readPin.sha===verifiedPin.sha&&readPin.path===verifiedPin.path&&verifiedReading?.revision===readPin.sha?{route:verifiedReading.route,revision:readPin.sha,repo:readPin.repo}:undefined;
+    const readPin=projectPinnedAsset(remoteOf(current)?.url||'',project);
+    // Route aliases and historical observed-index entries cannot create a fresh verified reading.
+    const researchReading=sessionVerifiedReading(readPin,verifiedReading,pid,project);
     const navButton=(r:string,t:string)=> <button key={r} className={'v6-nav '+(current===r||r==='works'&&current.startsWith('managed-work:')||r==='plan'&&current.startsWith('managed-goal:')||r==='results'&&current.startsWith('managed-decision:')?'active':'')} onClick={()=>go(r,'')}>{t}</button>;
     const selectedEngine=engineFile(current);
     const [engineeringId,setEngineeringId]=useState(()=>pref('engineering.'+pid+'.engine'));

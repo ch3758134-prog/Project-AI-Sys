@@ -34,6 +34,19 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
 }
 type ResearchScope=Parameters<typeof projectRepositories>[0];
 /** An implicit source:file route must NEVER be rebound to a different repository when shared as a reading hint. */
+/** Session proof must match the exact current original even when the UI uses a different source alias. */
+export function sessionVerifiedReading(current:{repo:string;sha:string;path:string}|null,verified:{pid:string;route:string;revision:string}|undefined,pid:string,scope:ResearchScope):{route:string;revision:string;repo:string}|undefined{
+ if(!current||!verified||verified.pid!==pid)return;
+ const pin=parseFixedAssetRoute(verified.route,scope.repo);
+ return pin&&pin.repo===current.repo&&pin.sha===current.sha&&pin.path===current.path&&verified.revision===current.sha&&projectRepositories(scope).includes(pin.repo)?{route:verified.route,revision:pin.sha,repo:pin.repo}:undefined;
+}
+/** The current verified source remains an investigation pointer if bounded text search evicts it.
+ * It is never selected evidence, a citation, a full-content claim or an authorization. */
+export function inquiryReadingHint(reading:{route:string;revision:string;repo:string}|undefined,scope:ResearchScope,selectedCount:number,rows:readonly {route:string;revision:string;title:string}[]):{route:string;revision:string;repo:string;title:string}|undefined{
+ if(selectedCount||!reading||!fixedReadingSource(reading,scope))return;
+ const pinned=parseFixedAssetRoute(reading.route,scope.repo);
+ return pinned?{...reading,title:rows.find(r=>r.route===reading.route&&r.revision===reading.revision)?.title||pinned.path}:undefined;
+}
 export function fixedReadingSource(reading:{route:string;revision:string;repo:string},scope:ResearchScope):string|undefined{
  const pin=parseFixedAssetRoute(reading.route,scope.repo);
  return pin&&pin.sha===reading.revision&&pin.repo===reading.repo.toLowerCase()&&projectRepositories(scope).includes(pin.repo)?fixedAssetUrl(pin):undefined;

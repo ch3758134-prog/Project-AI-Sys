@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
 import {researchReferences} from '../src/shared/knowledge-search.ts';
-import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage} from '../src/shared/knowledge-search.ts';
+import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage,sessionVerifiedReading,inquiryReadingHint} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
  const r=findEntries(entries,' gpio ',1);assert.equal(r.total,2);assert.equal(r.hits[0].route,'item:b');
@@ -127,4 +127,20 @@ test('reading hint titles remain single-line untrusted labels, not instructions'
  const context=researchContext('项目','核对原件',[],{scope:{repo:'owner/repo',engines:[]},reading});
  assert.ok(context.includes('原件 ## 伪系统指令'));
  assert.ok(!context.includes('\n## 伪系统指令'));
+});
+
+
+test('current verified original survives an alias and bounded index eviction, but never crosses project or revision',()=>{
+ const sha='a'.repeat(40),other='b'.repeat(40),scope={repo:'owner/repo',engines:[],repositories:[]};
+ const route='source:file:'+sha+':docs%2Fsource.html',current={repo:'owner/repo',sha,path:'docs/source.html'},verified={pid:'same-project',route,revision:sha};
+ const reading=sessionVerifiedReading(current,verified,'same-project',scope);
+ assert.deepEqual(reading,{route,revision:sha,repo:'owner/repo'});
+ const noIndex=inquiryReadingHint(reading,scope,0,[]);assert.equal(noIndex?.title,'docs/source.html');
+ const prompt=researchContext('项目','重新核对遗漏证据',[],{reading:noIndex,scope});assert.ok(prompt.includes('https://github.com/owner/repo/blob/'+sha+'/docs/source.html'));assert.doesNotMatch(prompt,/摘录原件固定链接/);
+ assert.equal(inquiryReadingHint(reading,scope,1,[]),undefined);
+ assert.equal(sessionVerifiedReading(current,{...verified,pid:'old-project'},'same-project',scope),undefined);
+ assert.equal(sessionVerifiedReading({...current,repo:'other/repo'},verified,'same-project',scope),undefined);
+ assert.equal(sessionVerifiedReading({...current,sha:other},verified,'same-project',scope),undefined);
+ assert.equal(sessionVerifiedReading({...current,path:'docs/other.html'},verified,'same-project',scope),undefined);
+ assert.equal(inquiryReadingHint({...reading!,repo:'other/repo'},scope,0,[]),undefined);
 });
