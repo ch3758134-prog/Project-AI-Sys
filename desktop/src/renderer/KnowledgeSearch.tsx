@@ -4,6 +4,7 @@ import {findEntries,researchContext,researchReferences,collaborationContext,rese
 import type {Project} from '../shared/types.ts';
 import type {ObservedIndex} from '../shared/observed-text.ts';
 import {searchObserved} from '../shared/observed-text.ts';
+import {parseFixedAssetRoute} from '../shared/asset-format.ts';
 import type {Chats} from '../shared/chat-routing.ts';
 import type {Work} from '../shared/management.ts';
 import type {ResearchReference} from '../shared/research-references.ts';
@@ -29,7 +30,11 @@ export function KnowledgeSearch({project,entries,query,setQuery,close,open,onErr
  const branch=project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined,knowledge=project.repo&&project.index?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;
  // An actually read, repository-registered immutable Git original can guide investigation.
  // This remains a candidate, NOT a quote, selected hit, research reference or permission.
- const readingOriginal=selected.length===0&&reading?observed.rows.find(r=>r.route===reading.route&&r.revision===reading.revision&&!!fixedReadingSource(reading,project)):undefined;
+ const pinnedReading=selected.length===0&&reading&&fixedReadingSource(reading,project)?parseFixedAssetRoute(reading.route,project.repo):null;
+ const indexedReading=pinnedReading?observed.rows.find(r=>r.route===reading!.route&&r.revision===reading!.revision):undefined;
+ // An actual session-verified reader remains an investigation pointer when the bounded index
+ // evicts its text. It is NOT a search hit, quote or claim that the full original is indexed.
+ const readingOriginal=pinnedReading&&reading?{...reading,title:indexedReading?.title||pinnedReading.path}:undefined;
  const context=preview?collaborationContext(researchContext(project.name+(project.repo?' · '+project.repo:''),question,selected,{repository:branch,knowledge,framework,scope:project,coverage,reading:readingOriginal?{route:readingOriginal.route,revision:readingOriginal.revision,repo:reading!.repo,title:readingOriginal.title}:undefined}),work,chosenRole?.current?{id:chosenRole.id,title:chosenRole.title,generation:chosenRole.history.length+1}:undefined):'';
  function leave(){if(result.trim()&&!window.confirm('尚未整理的研究成果将丢失，确定关闭？'))return;close();}
  useEffect(()=>{if(!active)return;function keydown(e:KeyboardEvent){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!opening)leave();}}window.addEventListener('keydown',keydown,true);return()=>window.removeEventListener('keydown',keydown,true);},[active,result,opening,close]);
