@@ -1,6 +1,12 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**当前有效综合认识（2026-12-17 UTC）**：本系统以 AI 在真实共享资料上自主认识、判断、专业生产、版本验证与自我改进为主线；GitHub 中的来源、决定、原代码/报告为实际权威，桌面是用户监督、操作与消费成果的工作面。不要用项目管理页面、CI测试数量或反思文字代替专业成果。单一 main、自身当前17正式工作及74原事件、5专业领域、3主要产出保持不变；不为迭代强制创造角色、分支、管理事件或发布。
+**当前有效综合认识（2026-12-17 UTC）**：本系统以 AI 在真实共享资料上自主认识、判断、专业生产、版本验证与自我改进为主线；GitHub 中的来源、决定、原代码/报告为实际权威，桌面是用户监督、操作与消费成果的工作面。不要用项目管理页面、CI测试数量或反思文字代替专业成果。单一 main、自身当前17项正式工作、76事件（74项历史 + R116 两项决定）、5专业领域、3主要产出保持不变；不为迭代强制创造角色、分支、管理事件或发布。
+
+**R116 · 2026-12-20 环境解耦首轮迭代**：据负责人本轮要求，已在 PROJECT_MANAGEMENT.json 追加并由 owner 事件明确批准本项目研发可按工作授权使用网页 AI 或本地 Harness。更新 AGENTS.md、orchestration/ENVIRONMENT.md、adapters/chatgpt-web.md 和 V1_IMPLEMENTATION_PLAN.md W04/W05/W09；原工作包和正式接受门槛仍有效，其他项目不升级框架。R115 代码、桌面数据 schema、私有用户 profile 未修改。当前共享状态仍唯一写者管理，候选源码记录 GitHub main 和精确提交。
+
+- 研究补充：DSH 官方 ACP README 说明 session/list 和 session/resume 可跨进程恢复持久会话，但旧 turn/update 不回放。因此跨 AI 的知识与任务连续性必须以项目原件、当前正式授权、提交和可核对产物为基础；聊天回放只能帮助恢复会话界面。官方 CLI 提供 profile/ACP 等入口，不等于已在用户机器安装或验证。见 [DSH CLI](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/README.md) 与 [DSH ACP 合同](https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/acp/acp/README.md)。
+- 评分仍为 **22/32（严格21/32）**：R116 仅修正授权与合同，暂时没有本地 Harness 冷启动、同任务成本对照、用户原 profile/DPI 或桌面跨环境接续的实测，不能提分。
+- 下一轮先把“可在本地环境独立研发”落实为可重复工作包：固定项目及框架 SHA→读取唯一 AGENTS/授权→在指定工作树行动→保存精确 commit/日志→独立新会话回读；然后处理桌面 ChatGPT URL 专属模型的适配设计，保留旧路由兼容和私有会话信息本地化。真实 DSH 安装/API 账号或本机试验未提供，故本次不宣称接管已实测。
 
 **2026-12-20 跨 AI 独立性专项研究（候选，非正式授权/验收）**：已回读 R115 固定源码 f8bd3c95073e3801332fb2ec0b09dae69ba489a6 与 [完整 CI 50442342766](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50442342766)：独立 runtime job 155641425355 成功，锁定版本安装、Electron、构建、全量测试、真实桌面 Git 工作流、审计及 Windows 制品检查均通过；未取得该次精确测试计数，不继承 R114 数量。已改善软件验证证据，仍缺独立模型与原用户现场，不提高评分。
 

@@ -12,7 +12,7 @@
 ## 当前产品合同和边界
 负责人已选方案 B（product-workflow-direction-20261211）：保留基础能力、整体重组实际工作方式。[系统再研究第11节](project/research/system-reassessment.md) 是设计依据；[V1 实施计划](project/design/V1_IMPLEMENTATION_PLAN.md)、[需求](project/requirements/BASELINE.md) 与现有 W01–W12/S0–S4 是完整产品范围，正式实施/验收时回查全部依赖和未完成项。普通方法研究无需每轮重跑全部工作。既有数据、原件、安全和协议保留，重大架构/权限/发布仍由负责人决定。
 
-[C4 验收与证据](project/verification/C4_CONVERGENCE_ACCEPTANCE.md) 区分实际候选与历史验证；原数据副本、真实授权共享、实际 DPI 和负责人接受未完成。按真实缺口实施，不把自评、CI 或候选当正式交付。网页 AI 研究、设计、写源码和修复；本地 Codex 只获取确切候选、构建、测试、启动及反馈，不自行改源码。
+[C4 验收与证据](project/verification/C4_CONVERGENCE_ACCEPTANCE.md) 区分实际候选与历史验证；原数据副本、真实授权共享、实际 DPI 和负责人接受未完成。按真实缺口实施，不把自评、CI 或候选当正式交付。负责人已要求本项目支持跨 AI 环境研发：网页 AI 与本地 Harness 都可在实际任务授权内研究、设计、修改源码、验证并维护知识。工具环境不授予写权限；以当前正式记录核对责任、基线、允许动作和成果通道。同一共享事实的写入应串行，避免多个环境同时修改。其他项目继续采用各自已批准边界。
 
 ## 正式管理与其他项目（条件入口）
 - M2：明确接入项目以合法 [管理记录](project/PROJECT_MANAGEMENT.json) 事件为正式状态权威，参考 [M2 设计](project/design/MANAGEMENT_SYSTEM_M2.md) 及 desktop/src/shared/management.ts。写入前读最新 blob、检查权限/依赖、保留历史前缀与身份、用唯一 ID 和真实依据、按原 SHA 条件写入并回读；不能冒充负责人批准。实际身份隔离未实现。

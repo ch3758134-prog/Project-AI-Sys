@@ -1221,6 +1221,33 @@
         "boundary": "按已批准 self-main-only-20261216 及方案 B，由 PAIS-MGR 在本项目唯一 main 内研究、设计、实现、验证并维护知识；桌面按实际影响同步落实。保留用户资料和其他项目固定版本；本地 Codex 仅获取、构建、测试、启动与反馈。重大设计、共享协议变化、正式接受及发布仍按原治理确认。",
         "start": true
       }
+    },
+    {
+      "id": "ai-environment-neutrality-20261220",
+      "at": "2026-12-21T02:49:19.058Z",
+      "actor": {
+        "name": "网页研发 AI",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "Project-AI-Sys 自身研发环境与 AI 平台解耦",
+        "note": "负责人明确要求系统支持在不使用 ChatGPT 网页端或桌面端时改用 DeepSeek，并使项目管理体系本身不依赖特定 AI；本轮要求先研究再开始迭代。将本项目工具环境选择与任务职责分离，允许在已授权工作范围内使用网页 AI 或本地 Harness 研究、设计、修改源码和验证；GitHub main 与确切提交继续承载共享权威，用户与其他项目数据按各自规则保护。该决定不证明不同模型能力等价，不授予其他项目权限，也不构成软件验收或发布。"
+      }
+    },
+    {
+      "id": "ai-environment-neutrality-20261220-accepted",
+      "at": "2026-12-21T02:49:19.058Z",
+      "actor": {
+        "name": "项目负责人明确授权（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "ai-environment-neutrality-20261220",
+        "approved": true,
+        "note": "负责人要求研究系统对不同 AI 的独立性并在研究后开始迭代；据此批准 Project-AI-Sys 自身研发可按工作合同选择网页或本地 AI 环境。实际行动仍逐项核对项目、责任、基线、写入范围和成果通道；同一权威事实串行写入。"
+      }
     }
   ]
 }
