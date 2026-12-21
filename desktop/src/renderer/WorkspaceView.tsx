@@ -38,7 +38,7 @@ import {WorkComposer} from './WorkComposer';
 import type {WorkDraft} from './WorkComposer';
 import {objectRoute,linksAt,linksFor} from '../shared/work-context.ts';
 import type {WorkLink} from '../shared/work-context.ts';
-import { projectPicture,pictureContext } from '../shared/project-picture.ts';
+import { projectPicture } from '../shared/project-picture.ts';
 import { DomainTable,DomainPicture,ProjectPicture,PictureOrigin } from './ProjectPicture';
 import type { ReviewCursor } from '../shared/change-review.ts';
 import {RemoteSources} from './RemoteSources';
@@ -46,7 +46,7 @@ import {RemoteFileChoice} from './ResourcePicker';
 import { ChatOrganization } from './ChatOrganization';
 import { emptyChats, routedChat, deliverContinuation } from '../shared/chat-routing.ts';
 import type { Chats, ChatCommand, ChatVersion } from '../shared/chat-routing.ts';
-import { recoveryText, objectDiscussionText, ordinaryWorkDiscussionText } from '../shared/recovery-text.ts';
+import { portableRecoveryText, objectDiscussionText, ordinaryWorkDiscussionText } from '../shared/recovery-text.ts';
 import { replay } from '../shared/management.ts';
 import type { Work,Command } from '../shared/management.ts';
 import type { ManagementView } from '../main/management-store.ts';
@@ -127,17 +127,46 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     const observedRoles=[...new Set((management.journal?.entries||[]).flatMap(e=>e.command.kind==='assign'?[e.command.responsible]:[]))];
     useEffect(()=>{let live=true;setChatsLoaded(false);void api.chatsRead(pid).then(v=>{if(live){setChats(v);setChatError('');setChatsLoaded(true);}}).catch(e=>{if(live){setChatError(String(e));setChatsLoaded(false);}});return()=>{live=false;};},[pid]);
     async function changeChat(rev:number,cmd:ChatCommand){const next=await api.chatsChange(pid,rev,cmd);setChats(next);}
-    function openChatRole(role?:string){const v=routedChat(chats,role);if(!chatsLoaded||!v){go('organization','');return;}const target=v.target;if(target.kind==='web')void run(()=>api.openChat(target.url));else void run(()=>routePrompt(v,chatContext(role),'本地接续材料已复制。','本地接续材料已复制，请恢复对应会话后继续。'));}
+    function openChatRole(role?:string,work?:Work){const v=routedChat(chats,role);if(!chatsLoaded||!v){go('organization','');return;}const target=v.target;if(target.kind==='web')void run(()=>api.openChat(target.url));else void run(()=>routePrompt(v,chatContext(role,work),'本地接续材料已复制。','本地接续材料已复制，请恢复对应会话后继续。'));}
     function chatContext(role?:string,w?:Work){
         const id=w?(role||w.responsible):(role||chats.manager),wholeProject=!w&&(!role||id===chats.manager),manager=wholeProject||!!id&&id===chats.manager,compact=wholeProject;
         const recordPath=project.index.split('/').slice(0,-1).concat('PROJECT_MANAGEMENT.json').map(encodeURIComponent).join('/');
         const base=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/':'';
-        return recoveryText(managed,{project:project.name,entry:base?base+recordPath:'本地项目（无共享仓库）',knowledgeEntry:base&&project.index?base+project.index.split('/').map(encodeURIComponent).join('/'):undefined,repositoryEntry:project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined,observedSha:snapshot?.managementSha,managementToken:management.token,managementError:management.state==='failed'?management.error||'管理来源未核对':undefined,entryAlternatives:snapshot?.entryAlternatives?.map(file=>'https://github.com/'+project.repo+'/blob/'+snapshot.managementSha+'/'+file.split('/').map(encodeURIComponent).join('/')),revision:management.journal?.entries.length,observation:project.repo&&management.state==='missing'&&!management.observedAt?'unobserved':management.state,observedAt:management.observedAt,role:id||'未绑定对话（项目接续）',manager,workId:w?.id,compact})+'\n\n'+pictureContext(picture,id||'',manager,w?.id,compact)+(snapshot?.entryFiles?.length&&base?'\n\n已观测项目入口原件（固定版本，仍须核对当前）：\n'+snapshot.entryFiles.map(file=>'https://github.com/'+project.repo+'/blob/'+snapshot.managementSha+'/'+file.split('/').map(encodeURIComponent).join('/')).join('\n'):'')+(project.repo?'\n\n'+frameworkEntryText(snapshot,project.index,syncFailure):'')+'\n\n关联 Git 仓库（本机登记，不代表授权）：\n'+projectRepositories(project).join('\n');
+        const shared=picture.view?.origin==='remote'&&!picture.observation?.failed&&!picture.observation?.viewIncomplete?picture.view.value:undefined;
+        const focus=w?picture.domains.filter(d=>d.works.some(row=>row.id===w.id)).map(d=>d.topic?.id):[];
+        const sharedActions=shared?.actions.filter(a=>w?focus.includes(a.topic):wholeProject).slice(0,2)||[];
+        const pointers=sharedActions.map(a=>{
+            const url=shared?.sources.find(s=>a.evidence[0]===s.id)?.url;
+            return '待核对的建议（不增加授权） '+a.title+(url?' '+url:'');
+        });
+        const packet=portableRecoveryText(managed,{
+            project:project.name,entry:base?base+recordPath:'本地项目（无共享仓库）',
+            knowledgeEntry:base&&project.index?base+project.index.split('/').map(encodeURIComponent).join('/'):undefined,
+            repositoryEntry:project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined,
+            observedSha:snapshot?.managementSha,managementToken:management.token,
+            managementError:management.state==='failed'?management.error||'管理来源未核对':undefined,
+            entryAlternatives:snapshot?.entryAlternatives?.map(file=>'https://github.com/'+project.repo+'/blob/'+snapshot.managementSha+'/'+file.split('/').map(encodeURIComponent).join('/')),
+            revision:management.journal?.entries.length,observedAt:management.observedAt,
+            observation:management.pending||project.repo&&syncFailure?'failed':project.repo&&management.state==='missing'&&!management.observedAt?'unobserved':management.state,
+            role:id||'',manager,workId:w?.id,compact
+        },shared?[shared.summary,...pointers].join('\n'):undefined);
+        const fixed=base&&snapshot?.entryFiles?.length?snapshot.entryFiles.map(file=>'https://github.com/'+project.repo+'/blob/'+snapshot.managementSha+'/'+file.split('/').map(encodeURIComponent).join('/')):[];
+        return [packet,picture.changed.length||picture.unknown.length||picture.observation?.viewIncomplete?'部分来源已变化或尚未核对，先回读实际版本。':'',
+            fixed.length?'上次观测的入口原件（须核对当前版本）\n'+fixed.join('\n'):'',
+            project.repo?frameworkEntryText(snapshot,project.index,syncFailure):''].filter(Boolean).join('\n\n');
     }
     async function routePrompt(version:ChatVersion|undefined,text:string,webMessage:string,missingMessage:string){const target=chatsLoaded?version?.target:undefined;const result=await deliverContinuation(text,target,true,{copy:t=>api.copyText(t),open:u=>api.openChat(u)});if(result==='web'){onError(webMessage);return;}if(result==='local'&&target?.kind==='local'){onError('接续材料已复制。请在本机 '+target.provider+' 中恢复会话 ID '+target.sessionId+'，核对其可见上下文后粘贴并发送。');return;}onError(missingMessage);}
     function openVersion(version:ChatVersion,role:string){const target=version.target;if(target.kind==='web')void run(()=>api.openChat(target.url));else void run(()=>routePrompt(version,chatContext(role),'','本地会话接续材料已复制，请恢复对应会话后继续。'));}
-    function copyChatContext(role?:string,w?:Work){void run(()=>deliverContinuation(chatContext(role,w),undefined,false,{copy:t=>api.copyText(t),open:u=>api.openChat(u)}).then(()=>{onError('已复制给任意 AI 的项目接续材料；未打开会话。');}));}
-    function continueCommitReview(context:CommitReviewContext){const role=chats.manager,target=routedChat(chats,role);void run(()=>routePrompt(target,chatContext(role)+'\n\n'+commitReviewText(context),'本次提交及项目上下文已复制，对话已打开；请在网页发送。','已复制本次提交及项目上下文，请粘贴到可用会话。'));}
+    async function copyMaterial(text:string,notice:string){
+        await deliverContinuation(text,undefined,false,{copy:t=>api.copyText(t),open:u=>api.openChat(u)});
+        onError(notice+' 请核对后粘贴到选用的工具。');
+    }
+    function copyChatContext(role?:string,w?:Work){
+        void run(()=>copyMaterial(chatContext(role,w),w?'已复制工作接续信息。':'已复制项目接续信息。'));
+    }
+    function continueCommitReview(context:CommitReviewContext){
+        void run(()=>copyMaterial(chatContext()+'\n\n'+commitReviewText(context),'已复制本次提交及项目上下文。'));
+    }
     async function continueWork(w?:Work){copyChatContext(w?.responsible,w);}
 
     const picture=projectPicture(project,data,managed,snapshot,syncFailure,project.repo&&management.state==='failed'?management.error||'正式管理来源未核对':undefined),view=picture.view?.value;
@@ -270,9 +299,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         const number=i.sharedIssue?.number||(i.sourceKey?.startsWith(project.repo+':issue:')?Number(i.sourceKey.split(':').at(-1)):undefined);
         const w=number?managed?.works.find(w=>w.issue===number):undefined;
         if(w){void continueWork(w);return;}
-        const role=i.assignee&&chats.roles.some(r=>r.id===i.assignee&&r.current)?i.assignee:chats.manager,target=routedChat(chats,role),entry=discussionEntry();
+        const entry=discussionEntry();
         const text=ordinaryWorkDiscussionText({project:project.name,repository:entry.repository,entry:entry.knowledge,framework:entry.framework,title:i.title,id:i.id,body:i.body,status:workLabel(i),responsible:i.assignee,source:i.sharedIssue?.url||i.source,updated:i.updated,observedAt:i.observedAt,version:i.version,next:i.next,criteria:i.criteria,review:i.review,local:!i.sourceKey,observationFailed:!!i.sourceKey&&syncFailure});
-        void run(()=>routePrompt(target,text,'选定工作的实际正文与来源已复制，请在网页对话核对并发送。','选定工作的实际正文与来源已复制，请粘贴到现有会话核对并发送。'));
+        void run(()=>copyMaterial(text,'选定工作的实际正文与来源已复制。'));
     }
     function publish(i:Item){
         if(!project.repo||i.sourceKey||i.sharedIssue)return;
@@ -396,11 +425,11 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     function openEvidence(url:string){const local=parseLocalEvidence(url);if(local){const r='item:'+local.itemId;if(!valid(r)){onError('未找到本地成果原件');return;}go(r,undefined,{revision:local.revision});return;}if(!follow(url))void run(()=>api.openLink(url));}
     async function discussObject(){
         const r=current,source=remoteOf(r),domain=picture.domains.find(d=>d.route===r),action=r.startsWith('suggestion:')?suggestion(r):undefined;
-        const {position:location,identity}=readerObject(r),role=chats.manager,target=routedChat(chats,role);
+        const {position:location,identity}=readerObject(r);
         const entry=discussionEntry();
         const detail=domain?.topic?[domain.topic.goal,domain.topic.understanding,domain.topic.gap?'记录差距：'+domain.topic.gap:''].filter(Boolean).join('\n\n'):action?[action.actor+' / '+action.kind,action.reason].join('\n\n'):undefined;
         const text=objectDiscussionText({project:project.name,entry:entry.knowledge,repository:entry.repository,framework:entry.framework,title:title(r),scope:scope&&scope!==r?title(scope):undefined,context:detail,source:identity.local&&location?.revision?undefined:source?.url,revision:identity.revision,location:location?.location,local:identity.local,references:(domain?.sources||action?.evidence.flatMap(id=>{const v=src(id);return v?[v]:[];})||[]).flatMap(x=>x.url?[{title:x.title,url:x.url}]:[])});
-        await run(()=>routePrompt(target,text,'当前对象信息已复制，对话已打开；请在网页粘贴并发送。','当前对象信息已复制，请粘贴到现有会话。'));
+        await run(()=>copyMaterial(text,'已复制当前对象信息。'));
     }
     function openPictureSource(id:string){const s=src(id);if(s)openSource(s);else onError('未找到所关联资料');}
     const pictureProps={picture,state:managed,go:(r:string)=>go(r),openEvidence};
@@ -410,23 +439,21 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         const root=project.index.split('/').slice(0,-1).join('/');
         const file=(root?root+'/':'')+'PROJECT_VIEW.json';
         const request=chatContext()+'\n\n请核对最新真实项目资料、工程/证据版本与管理记录，维护 '+file+'（现有 project-ai-sys/project-view/1 格式；先阅读项目现有文件及框架 desktop/src/shared/project-view.ts）。以稳定内容 ID 组织长期专业领域的认识、实际差距、可定位原件和研究建议，不按任务数量推断完成度；引用实际 commit，不把历史研究当成最新事实。若依据来自其他仓库，在 basis 中使用可选 repo 字段和真实分支 ref，不能把不同仓库的同名分支混为一谈。明确主要产出时使用可选 outputs:[{id,title,description,sources:[已有 sources ID]}]，只记录真实成果及原件，不根据项目类型或文件后缀猜测，不自动认定验收。只更新有依据的综合认识，不自动改目标、授权或成果接受；已有 PROJECT_STRUCTURE.json 如需关联不带 Issue 的正式工作，可在相应稳定领域节点的可选 workIds 数组中引用真实 M2 工作 ID，保持旧字段和现有 ID，不另建工作台账；按项目权限提交并回读。';
-        const target=routedChat(chats,chats.manager);await run(()=>routePrompt(target,request,'认识更新要求已复制，请在网页对话核对并发送。','认识更新要求已复制，请粘贴到现有会话核对并发送。'));
+        await run(()=>copyMaterial(request,'已复制更新项目认识的要求。'));
     }
-    const roleLinks=<div className="v1-role-links"><button onClick={()=>void continueWork()}>复制项目接续</button><button onClick={()=>void updatePicture()}>{project.repo?'更新项目认识 ↗':'导入项目认识'}</button>{roleIds.filter(id=>!!project.repo||chats.roles.some(r=>r.id===id)).map(id=><button key={id} onClick={()=>openChatRole(id)}>{chats.roles.find(r=>r.id===id)?.title||id} · {chats.roles.find(r=>r.id===id)?.current?'继续对话 ↗':'绑定对话'}</button>)}{(project.repo||chats.roles.length>0)&&<button onClick={()=>go('organization','')}>研发组织 ›</button>}</div>;
+    const roleLinks=<div className="v1-role-links"><button onClick={()=>void continueWork()}>复制项目接续</button><button onClick={()=>void updatePicture()}>{project.repo?'复制认识更新要求':'导入项目认识'}</button>{roleIds.filter(id=>!!project.repo||chats.roles.some(r=>r.id===id)).map(id=><button key={id} onClick={()=>openChatRole(id)}>{chats.roles.find(r=>r.id===id)?.title||id} · {chats.roles.find(r=>r.id===id)?.current?'继续对话 ↗':'绑定对话'}</button>)}{(project.repo||chats.roles.length>0)&&<button onClick={()=>go('organization','')}>研发组织 ›</button>}</div>;
     function linkObject(wid:string,r:string){const l=contextLink(r);if(!l){onError('此对象无法建立稳定引用');return;}void run(async()=>{changed(await api.linkFormalWork(pid,{kind:'attach',link:{...l,workId:wid}}));setAttachId('');});}
     function openRelation(l:WorkLink){const i=l.route.startsWith('item:')?item(l.route):undefined;if(i&&!i.attachment&&l.revision&&!/^\d{4}-\d\d-\d\dT/.test(l.revision)&&l.revision!==(i.version||i.updated))onError('旧引用未保存确切正文版本；原有引文仍保留。');go(l.route,undefined,{revision:l.revision,location:l.location});}
     function openEngineering(eid:string,file:string,line?:number){const r='engine-file:'+eid+':'+encodeURIComponent(file);if(!line&&(r===current||openTabs.includes(r)||pinned.includes(r))){openTab(r);return;}go(r,'',{location:line?file+' : '+line:undefined});}
     function engineeringVerification(eid:string,gs?:GitState,readError?:string,target?:VerificationTarget){if(editor||draft){onError('请先保存或关闭当前编辑内容');return;}const e=project.engines.find(x=>x.id===eid);if(!e)return;create('validation','');setEditor(v=>v?{...v,...verificationDraft(target,{name:e.name,repo:e.repo,head:gs?.head,dirty:gs?.dirty,error:readError,at:new Date().toISOString()}),title:'验证：'+e.name}:v);}
     function feedbackResearch(i:Item){
         const workIds=[...new Set((data.workLinks||[]).filter(l=>l.route==='item:'+i.id).map(l=>l.workId))];
-        const roles=[...new Set((managed?.works||[]).filter(w=>workIds.includes(w.id)).map(w=>w.responsible).filter(Boolean))];
-        const role=roles.length===1&&chats.roles.some(r=>r.id===roles[0]&&r.current)?roles[0]:chats.manager,target=routedChat(chats,role);
         const repository=project.repo?'https://github.com/'+project.repo+'/tree/'+encodeURIComponent(project.managementRef):undefined;
         const knowledge=project.repo&&project.index?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;
         const text=researchFeedbackText(project.name,i,workIds,{repository,knowledge,framework:discussionEntry().framework},r=>fixedResearchSource(r.route,r.revision,project));
-        void run(()=>routePrompt(target,text,'研究正文及原始引用已复制，请在网页检查并发送。','研究正文及原始引用已复制，请粘贴到现有会话检查并发送。'));
+        void run(()=>copyMaterial(text,'已复制研究正文及原始引用。'));
     }
-    function feedbackValidation(i:Item){const role=chats.manager,target=routedChat(chats,role),workIds=(data.workLinks||[]).filter(l=>l.route==='item:'+i.id).map(l=>l.workId);void run(()=>{const entry=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;return routePrompt(target,verificationFeedbackText(project.name,i,workIds,entry),'验证记录已复制，请在网页检查并发送。','验证正文及版本已复制，请粘贴到现有会话检查并发送。');});}
+    function feedbackValidation(i:Item){const workIds=(data.workLinks||[]).filter(l=>l.route==='item:'+i.id).map(l=>l.workId);void run(()=>{const entry=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/'+project.index.split('/').map(encodeURIComponent).join('/'):undefined;return copyMaterial(verificationFeedbackText(project.name,i,workIds,entry),'已复制验证正文及版本。');});}
     function reviewResult(target:VerificationTarget){const pin=projectGitObject(target.reference,project);if(pin)void reviewOutput(pin.repo,'',pin.sha);}
     function verifyResult(workId:string,target:VerificationTarget){const w=managed?.works.find(x=>x.id===workId);if(!w||editor||draft){onError('请核对实际工作并先保存或关闭当前编辑内容');return;}create('validation',domainsFor(w)[0]?.route||'');setRecordWork(w.id);setKeepReading(true);setEditor(v=>v?{...v,...verificationDraft(target),title:('验证：'+w.title).slice(0,200)}:v);}
     function removeLink(l:WorkLink){void run(async()=>changed(await api.linkFormalWork(pid,{kind:'detach',workId:l.workId,route:l.route})));}

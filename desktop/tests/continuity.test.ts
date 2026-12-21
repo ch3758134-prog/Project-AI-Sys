@@ -4,7 +4,7 @@ import {append,replay,parseJournal,goalValid,workValid,sameHistory,workStatus,ac
 import type {Command,Journal,Role} from '../src/shared/management.ts';
 import {currentPriorities,missingDependencies,observedWorkFocus,workReadiness,dependencyFrontier,unresolvedDependencyRoots} from '../src/shared/continuity.ts';
 import {resultHistory,submissionStatus} from '../src/shared/result-history.ts';
-import {recoveryText,objectDiscussionText,ordinaryWorkDiscussionText} from '../src/shared/recovery-text.ts';
+import {recoveryText,portableRecoveryText,objectDiscussionText,ordinaryWorkDiscussionText} from '../src/shared/recovery-text.ts';
 import {changeChats,emptyChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
 
@@ -21,6 +21,19 @@ function setup(shared=false,start=true){
 function enable(j:Journal){return act(j,{kind:'enablePlanning',note:'明确采用扩展'});}
 const report:Command={kind:'checkpoint',id:'w',finding:'已发现实际证据',gap:'缺少独立核对',next:'核对原件',reference:url,version:'a'.repeat(40)};
 function acceptWork(j:Journal){j=act(j,{kind:'transition',id:'w',action:'submit',note:'候选',reference:url,version:'v1'},'worker','FW');return act(j,{kind:'transition',id:'w',action:'reviewAccept',note:'已检查'},'manager','MGR');}
+test('portable work keeps scope and decisions ahead of definition without local chat metadata',()=>{
+ let j=act(setup(true),{kind:'decision',title:'执行环境',note:'允许按分配在本机开展'},'manager','MGR','environment');
+ j=act(j,{kind:'resolve',id:'environment',approved:true,note:'按现行分配执行'});
+ const s=replay(j),c={project:'项目',entry:'管理入口',repositoryEntry:'https://github.com/owner/project',workId:'w',role:'FW',manager:false,observation:'available' as const,generation:7,previous:'本机私有交接 session ID: hidden'};
+ const packet=portableRecoveryText(s,c,'已同步的下一项');
+ assert.ok(packet.includes('仅离线调查')&&packet.includes('按现行分配执行')&&packet.includes('禁止扩大授权'));
+ assert.ok(packet.indexOf('仅离线调查')<packet.indexOf('按现行分配执行')&&packet.indexOf('按现行分配执行')<packet.indexOf('禁止扩大授权'));
+ assert.match(packet,/已同步的下一项/);assert.doesNotMatch(packet,/hidden|本机私有交接|第 7 代/);
+ const stale=portableRecoveryText(s,{...c,observation:'failed',managementError:'private-path'},'已同步的下一项');
+ assert.match(stale,/历史指定工作/);assert.doesNotMatch(stale,/已同步的下一项|private-path/);
+ assert.doesNotMatch(portableRecoveryText(s,{...c,role:'OTHER'}),/仅离线调查/);
+ assert.match(recoveryText(s,c),/本机私有交接/);
+});
 test('legacy journal still replays and completes without planning events',()=>{
  let j=acceptWork(setup(true));assert.equal(replay(j).planning,undefined);
  j=act(j,{kind:'evaluate',goalId:'g',condition:0,workId:'w',result:'met',note:'核对'},'manager','MGR');j=act(j,{kind:'acceptGoal',id:'g',note:'接受'});
@@ -146,6 +159,7 @@ test('focused recovery retains the entire selected contract and accepted depende
  j=act(j,{kind:'work',title:'无关未分配工作',goalId:'other-goal',requirements:'不应导入的工作正文',expected:'报告',completion:'检查',dependsOn:[]},'manager','MGR','unassigned');
  const s=replay(j),ctx={project:'项目',entry:'管理入口',role:'',manager:false,observation:'available' as const,workId:'chosen'};
  const text=recoveryText(s,ctx);
+ const portable=portableRecoveryText(s,ctx);assert.ok(portable.includes(long));assert.match(portable,/未分配，不据此开展实施/);assert.doesNotMatch(portable,/不应导入的工作正文/);
  assert.ok(text.includes(long));assert.match(text,/未分配，不据此开展实施/);assert.match(text,/直接前置工作/);assert.ok(text.includes(url+' · v1'));assert.doesNotMatch(text,/无关目标长正文|无关验收条件|无关未分配工作|不应导入的工作正文/);
  assert.doesNotMatch(recoveryText(s,{...ctx,workId:undefined}),/选定工作|无关未分配工作/);
 });

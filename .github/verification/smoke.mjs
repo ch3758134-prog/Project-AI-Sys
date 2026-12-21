@@ -388,6 +388,21 @@ try{
  await check('actual work list has selected work detail','document.querySelector(".workspace-shell[data-active=true] .work-queue-list")?.querySelectorAll(".v6-line").length>0&&!!document.querySelector(".workspace-shell[data-active=true] .work-queue-detail .work-detail")');
  await check('work list has no horizontal overflow','(()=>{const e=document.querySelector(".workspace-shell[data-active=true] .work-queue-list");return !!e&&e.scrollWidth<=e.clientWidth+2;})()');
  await check('management controls are not duplicated in the page header','!document.querySelector(".workspace-shell[data-active=true] .m2-page>.v6-heading .v6-links button")&&!!document.querySelector(".workspace-shell[data-active=true] .v6-side-foot button")');
+ // Exercise the real project's current assignment without registering or contacting any AI.
+ const workForHandoff=replay(shared).works.find(w=>w.id==='v1-w09');
+ if(!workForHandoff)throw Error('Missing actual engineering work');
+ await until('open own engineering work',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".workspace-shell[data-active=true] .work-queue-list .v6-line")).find(b=>b.textContent.includes('+JSON.stringify(workForHandoff.title)+'));if(!e)return false;e.click();return true;})()'));
+ const detailSelector='.workspace-shell[data-active=true] .work-queue-detail .work-detail';
+ await check('W09 displays the actual assignment and decision links', '(()=>{const d=document.querySelector('+JSON.stringify(detailSelector)+');return d?.querySelector("h2")?.textContent==='+JSON.stringify(workForHandoff.title)+'&&d.textContent.includes('+JSON.stringify(workForHandoff.boundary)+')&&d.textContent.includes("核对项目决定和定义原文")&&d.querySelectorAll(".chat-work-actions button").length===1})()');
+ await act('复制给任意 AI',detailSelector+' .chat-work-actions button');
+ await check('W09 copies without binding and stays on the selected work','document.querySelector(".notice")?.textContent.includes("已复制工作接续信息")&&document.querySelector('+JSON.stringify(detailSelector+' h2')+')?.textContent==='+JSON.stringify(workForHandoff.title));
+ // Validate the isolated Windows runner's newly written clipboard, never log its text.
+ if(process.platform==='win32'&&process.env.GITHUB_ACTIONS==='true'){
+  const code='$t=Get-Clipboard -Raw; if(!$t -or !$t.Contains($env:PAIS_WORK_ID) -or !$t.Contains($env:PAIS_SCOPE) -or !$t.Contains($env:PAIS_REF) -or $t.Contains("session ID")){exit 1}';
+  execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command',code],{windowsHide:true,timeout:15000,env:{...process.env,PAIS_WORK_ID:workForHandoff.id,PAIS_SCOPE:workForHandoff.boundary,PAIS_REF:expected},stdio:'ignore'});
+  checks.push('W09 clipboard carries actual scope and checked-out revision');
+  console.log('PASS W09 clipboard carries actual scope and checked-out revision');
+ }
  await capture('11-work');
  // Real Windows pixels at 125%/150% correspond to smaller CSS viewports.
  // Exercise source and packaged EXE at both scale factors; do not treat CI emulation as the operator's monitor.

@@ -13,14 +13,13 @@ function workText(s:State,w:Work,focused=false){
 export function recoveryText(s:State|undefined,c:Context):string{
  const compact=!!c.compact&&!c.workId;
  const ordinary=c.observation==='missing'&&!s;
- const lines=['接续 '+c.project+' / '+c.role+(c.generation?'（本地第 '+c.generation+' 代对话）':''),...(c.repositoryEntry?['实际仓库入口：'+c.repositoryEntry]:[]),...(ordinary?(c.repositoryEntry?['未发现正式管理记录；候选路径（未确认存在）：'+c.entry]:['本地项目，没有已取得的正式管理记录']):[(c.observation==='available'?'项目管理入口：':'登记的管理记录候选入口（尚未核对）：')+c.entry]),...(c.knowledgeEntry?['项目知识入口：'+c.knowledgeEntry]:[]),...(c.observedSha&&/^[a-f0-9]{40}$/.test(c.observedSha)?['最近观测资料提交：'+c.observedSha+'（须重新核对当前分支）']:[]),'本机观察修订：'+(c.revision??'未知')+'；读取状态：'+({available:'已取得记录',missing:'没有管理记录',failed:'刷新失败，可能为旧缓存',unobserved:'尚未核对共享管理记录'}[c.observation])+(c.observedAt?'；记录观测时间：'+c.observedAt:''),ordinary?'这是接续材料，不是新的授权或验收。先从实际仓库入口（如有）、AGENTS.md、README 或现有项目规范定位目标、原件和约束；无需为了研究先建立正式管理记录或专项分工。仅在现有授权内行动，不据未发现记录推定权限。':'这是接续材料，不是新的授权或验收。先核对最新实际管理记录、项目规范、工程版本及成果通道；仅采用独立工作单元协议时核对授权 epoch，正式事件管理核对当前分配和依赖。对话代次不能代替远端授权。'];
+ const lines=['接续 '+c.project+' / '+(c.role||(c.workId?'未分配工作':'项目接续'))+(c.generation?'（本地第 '+c.generation+' 代对话）':''),...(c.repositoryEntry?['实际仓库入口：'+c.repositoryEntry]:[]),...(ordinary?(c.repositoryEntry?['未发现正式管理记录；候选路径（未确认存在）：'+c.entry]:['本地项目，没有已取得的正式管理记录']):[(c.observation==='available'?'项目管理入口：':'登记的管理记录候选入口（尚未核对）：')+c.entry]),...(c.knowledgeEntry?['项目知识入口：'+c.knowledgeEntry]:[]),...(c.observedSha&&/^[a-f0-9]{40}$/.test(c.observedSha)?['最近观测资料提交：'+c.observedSha+'（须重新核对当前分支）']:[]),'本机观察修订：'+(c.revision??'未知')+'；读取状态：'+({available:'已取得记录',missing:'没有管理记录',failed:'刷新失败，可能为旧缓存',unobserved:'尚未核对共享管理记录'}[c.observation])+(c.observedAt?'；记录观测时间：'+c.observedAt:''),ordinary?'这是接续材料，不是新的授权或验收。先从实际仓库入口（如有）、AGENTS.md、README 或现有项目规范定位目标、原件和约束；无需为了研究先建立正式管理记录或专项分工。仅在现有授权内行动，不据未发现记录推定权限。':'这是接续材料，不是新的授权或验收。先核对最新实际管理记录、项目规范、工程版本及成果通道；仅采用独立工作单元协议时核对授权 epoch，正式事件管理核对当前分配和依赖。对话代次不能代替远端授权。'];
  if(c.managementToken&&/^[a-f0-9]{40}$/.test(c.managementToken))lines.push('最近取得的管理文件 blob：'+c.managementToken+'（不是源码提交 SHA）');
  if(c.managementError)lines.push('管理来源核对问题：'+cut(c.managementError,2000)+'。保留已取得历史；不得据此新建替代管理记录或推定授权。');
  if(c.entryAlternatives?.length)lines.push('其他已观测项目入口候选（须回读现行入口，不自动切换权威）：',...c.entryAlternatives.slice(0,20),c.entryAlternatives.length>20?'其余候选查实际树。':'');
  if(s){
   const historical=c.observation!=='available';
   if(historical)lines.push('以下为已保留的管理记录历史快照；目标、分配、依赖、接受和决定均未确认仍有效。可用于调查，不据此继续实施、提交、写入或接受；先重新取得现行权威并核对实际授权。');
-  if(s.definition)lines.push('项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),'记录的项目负责人：'+cut(s.definition.owner,500),'约束：'+cut(s.definition.constraints,6000));
   const relevant=s.works.filter(w=>workInContext(w,c.role,c.manager,c.workId));
   const focused=c.workId?relevant.find(w=>w.id===c.workId):undefined;
   // Same-goal context and actual ancestor/descendant relations, not all manager-visible work.
@@ -47,6 +46,19 @@ export function recoveryText(s:State|undefined,c:Context):string{
     if(roots.length)lines.push(historical?'历史传递依赖根因（当前未核对）：':'传递依赖根因（只读影响判断，不授予实施权限）：',...roots.slice(0,20).map(w=>[w.id+' · '+w.title+' ['+workStatus(s,w)+']',w.state==='cancelled'?'已取消，须由现行决定处理，不能直接开展':w.responsible?'记录责任：'+w.responsible:'尚未分配',w.submission?'原成果依据：'+w.submission.reference+' · '+w.submission.version:''].filter(Boolean).join('；')),roots.length>20?'其余根因请从实际管理记录读取。':'');
    }else lines.push('指定工作未在当前责任范围或记录中找到：'+c.workId+'；不得据此推定权限。');
   }
+  if(compact){
+   const active=relevant.filter(w=>w.state==='active');
+   const scope=active[0]?.boundary;
+   if(scope&&active.every(w=>w.boundary===scope))lines.push((historical?'历史快照中的':'记录中')+'进行中工作共用的分配边界（须逐项核实）：'+cut(scope));
+  }
+  // Show the selected assignment and resolutions before the definition. Text alone cannot settle conflicts.
+  const resolved=s.decisions.filter(d=>d.state!=='pending');
+  if(resolved.length)lines.push('已处理的项目决定（按明确适用范围与工作分配、项目定义合读）：',
+   ...resolved.slice(-10).reverse().map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)),
+   ...(resolved.length>10?['另有 '+(resolved.length-10)+' 项已处理决定，请回读管理原件。']:[]));
+  if(s.definition)lines.push('项目定义原文（部分内容可能经明确决定调整，冲突未核清时先做不受影响的工作）：',
+   '项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),
+   '记录的项目负责人：'+cut(s.definition.owner,500),'定义中的约束：'+cut(s.definition.constraints,6000));
   if(s.priorities&&s.lifecycle!=='ended'&&s.lifecycle!=='archived')lines.push('近期重点依据：'+cut(s.priorities.note),'近期重点（仍未结束；不等于可开展）：'+(p.slice(0,20).map(w=>w.id+' · '+cut(w.title,300)).join(' → ')||'无')+(p.length>20?'；另有 '+(p.length-20)+' 项，请读管理记录。':''));
   const goalOrder=[...s.goals.filter(g=>g.id===focused?.goalId),...s.goals.filter(g=>g.id!==focused?.goalId&&s.focus.includes(g.id)),...s.goals.filter(g=>g.id!==focused?.goalId&&!s.focus.includes(g.id))];
   lines.push('目标路线：',...goalOrder.slice(0,20).map(g=>g.id+' · '+g.title+' · '+(s.focus.includes(g.id)?'当前关注；':'')+(goalValid(s,g)?'已接受':g.acceptance?'原接受需复核':'尚未接受')+(compact||!!c.workId&&g.id!==focused?.goalId?'':('\n预期成果：'+cut(g.expected,1500)+'\n接受条件：'+g.conditions.slice(0,20).map((condition,i)=>(conditionMet(s,g,i)?'已记录满足：':'待满足或核对：')+cut(condition,600)).join('；')+(g.conditions.length>20?'；另有 '+(g.conditions.length-20)+' 项接受条件，须查完整目标原件。':'')))));
@@ -66,7 +78,6 @@ export function recoveryText(s:State|undefined,c:Context):string{
   if(invalidated.length)lines.push('原接受已失效、需要复核（不自动重开或扩大授权）：',...invalidated.slice(0,20).map(w=>w.id+' · '+w.title+'；'+acceptanceIssues(s,w).map(x=>x.title+'：'+x.reason).join('；')));
   const done=scoped.filter(w=>w.submission&&workValid(s,w)&&(!focused||w.id===focused.id||focused.dependsOn.includes(w.id))).slice(-10);
   if(done.length)lines.push('在所观察记录中有效接受的工作：',...done.map(w=>w.id+' · '+w.title+' · '+w.submission!.version+' · '+w.submission!.reference));
-  const resolved=s.decisions.filter(d=>d.state!=='pending').slice(-10);if(resolved.length)lines.push('近期已处理决定（仍需回读最新约束）：',...resolved.map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)));
   const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push('未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)));
  }
  if(c.previous)lines.push('上一代本地交接原文（仅历史参考，不代表当前授权）：'+cut(c.previous,compact?600:2000));
@@ -75,6 +86,12 @@ export function recoveryText(s:State|undefined,c:Context):string{
  return packet.length<=900000?packet:packet.slice(0,899800)+'\n\n【接续材料超出容量，后续内容未完整呈现；必须读取实际管理入口及原件，不得以此摘要代替授权、约束或验收。】';
 }
 
+/** A portable copy omits private chat history, local error details and workspace notes. */
+export function portableRecoveryText(s:State|undefined,c:Context,sharedSummary?:string):string{
+ const text=recoveryText(s,{...c,previous:undefined,generation:undefined,managementError:c.managementError?'读取异常，先在原环境核对。':undefined});
+ const summary=c.observation==='available'&&sharedSummary?'上次取得的共享认识（仅供查找，须核对当前版本）\n'+cut(sharedSummary,1200):'';
+ return [text,summary,c.repositoryEntry?'请从现有本地工程或共享仓库核对当前分支、工作树和项目入口，按已授权范围继续。无需绑定对话。':'请在原项目核对本地资料和实际授权，未附带本机文件。'].filter(Boolean).join('\n\n');
+}
 /** A focused discussion starts from the actual object, not a generated task or full project dump. */
 export function objectDiscussionText(c:{project:string;entry?:string;title:string;scope?:string;source?:string;revision?:string;location?:string;local?:boolean;context?:string;repository?:string;framework?:string;references?:readonly {title:string;url:string}[]}):string{
  const lines=['项目：'+cut(c.project,200),'讨论对象：'+cut(c.title,300)];
