@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T13:07:12.000Z",
+  "asOf": "2026-12-21T13:20:00.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。修复知识来源记录身份与正文路径错配，隔离 Desktop 实际加载固定来源的项目索引。远端最新自动化 50800508681 只完成知识检查且 runtime 跳过，故与本机完整验证及最新远端完整 Windows CI 分列。评分维持 22/32（严格21）。",
+  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。修复知识来源记录身份与正文路径错配，隔离 Desktop 实际加载固定来源项目索引。核实远端 50800508681 仅知识检查通过且 runtime 跳过。整体认知与优先判断基于来源冲突识别、阻断优先修复及下游回归提升至3/4，总分23/32（严格22）。外部用户、独立 AI 和真实多身份证据仍缺。",
   "basis": [
     {
       "ref": "main",
-      "sha": "357e814915461a2c62f7b04140745afb1e61d8aa"
+      "sha": "c24ef7a33fd4292ebd7d034815da41c0def7dbb7"
     }
   ],
   "sources": [
+    {
+      "id": "self-c4-score-review",
+      "title": "C4 28分门槛与现行23分自评",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c24ef7a33fd4292ebd7d034815da41c0def7dbb7/project/verification/C4_CONVERGENCE_ACCEPTANCE.md"
+    },
     {
       "id": "self-remote-latest-knowledge",
       "title": "main 后续知识检查成功但 runtime skipped",
@@ -40,13 +45,13 @@
     },
     {
       "id": "self-main-status",
-      "title": "5bd41e5 本机完整验证、Desktop 实测与远端 CI 状态",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/357e814915461a2c62f7b04140745afb1e61d8aa/project/STATUS.md"
+      "title": "5bd41e5 本机验证、Desktop 实测、远端回读与评分边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c24ef7a33fd4292ebd7d034815da41c0def7dbb7/project/STATUS.md"
     },
     {
       "id": "self-main-research",
-      "title": "5bd41e5 知识来源身份与路径修复及评分边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a0821f6ce4244e3b57052bca7cb13219740cd89c/project/research/system-reassessment.md"
+      "title": "5bd41e5 来源身份修复及整体认知评分依据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c24ef7a33fd4292ebd7d034815da41c0def7dbb7/project/research/system-reassessment.md"
     },
     {
       "id": "self-r123-errors",
@@ -1098,7 +1103,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "本机从真实反例修复知识引用身份与正文路径错配，精确 5bd41e5 构建及 429/429 测试通过。隔离 Desktop 仅实证正确来源读取，分数继续按外部独立证据计。",
+      "understanding": "本机从真实来源身份与路径冲突中发现数据可信度问题，修复并以17项专项、429/429全量测试、真实Desktop读取及远端CI类型核对下游。整体认知与优先判断提升至3/4，总分23/32（严格22）。外部独立证据仍缺。",
       "state": "按已选方案 B 推进，未进入集中验收",
       "gap": "用户原环境的实际接受、另一执行者不看旧对话的独立接续、跨 AI 真实返工及时间成本对照仍未取得。",
       "evidence": [
@@ -1120,7 +1125,8 @@
         "self-current-5bd-source",
         "self-current-5bd-tests",
         "self-current-5bd-candidate",
-        "self-remote-latest-knowledge"
+        "self-remote-latest-knowledge",
+        "self-c4-score-review"
       ]
     },
     {
@@ -1221,7 +1227,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "精确代码候选 5bd41e5 在 Windows x64 完整构建通过，429/429 项测试通过。源码 Desktop 使用固定隔离 profile 实际打开项目索引并核对固定来源状态。",
+      "understanding": "精确候选5bd41e5在Windows完整构建和429/429测试通过。隔离Desktop实际打开项目索引。后续远端CI50800508681只执行知识检查且runtime跳过，与本机验证分开记录。整体认知评分23/32（严格22）。",
       "state": "源码候选完整验证和隔离 UI 检查通过，用户环境及正式接受待核",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
@@ -1247,16 +1253,17 @@
         "self-candidate-65-test",
         "self-current-5bd-candidate",
         "self-current-5bd-tests",
-        "self-remote-latest-knowledge"
+        "self-remote-latest-knowledge",
+        "self-c4-score-review"
       ]
     }
   ],
   "actions": [
     {
       "id": "self-use-main",
-      "title": "独立回读已推送 main 并复核知识接续",
+      "title": "按当前 W06/W08 合同复查真实来源与历史引用",
       "topic": "knowledge",
-      "reason": "5bd41e5 完整构建、429/429 测试和隔离 Desktop 项目索引实测通过。下一步安全回写后，从独立干净检出核对 main 精确 SHA、接续状态及知识入口。保持 22/32，只有真实独立证据满足评分锚点时才更新。",
+      "reason": "精确候选完整构建及429/429测试、隔离Desktop项目索引读取和远端main回读均完成。下一轮只读检查既有真实隔离资料的来源键、Git路径、历史版本及离线回读。仅对可复现缺陷修改源码和回归，不改原用户profile。真实用户、独立AI与双授权主体证据仍未取得。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
@@ -1266,11 +1273,26 @@
         "self-candidate-65-shared",
         "self-candidate-65-test",
         "self-current-5bd-candidate",
-        "self-current-5bd-tests"
+        "self-current-5bd-tests",
+        "self-c4-score-review",
+        "self-remote-latest-knowledge"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "按冲突来源修复实证复评整体认知与优先判断",
+      "detail": "发现固定来源记录身份与Git路径冲突会错引正文，优先修复来源可信度并验证真实消费者下游。17项专项、429/429全量测试和隔离Desktop读取通过。另将远端知识检查通过但runtime跳过与最新完整Windows CI分开记录。该同执行者证据支持整体认知与优先判断从2/4至3/4，总分23/32（严格22），不增加独立协作或用户实际工作评分。",
+      "evidence": [
+        "self-main-status",
+        "self-main-research",
+        "self-current-5bd-source",
+        "self-current-5bd-tests",
+        "self-current-5bd-candidate",
+        "self-remote-latest-knowledge",
+        "self-c4-score-review"
+      ]
+    },
     {
       "title": "修复知识固定引用的记录身份与正文路径错配",
       "detail": "精确 5bd41e5 完成 Windows x64 完整构建和 429/429 自动测试。17 项知识专项回归覆盖正确匹配、同仓错路径、错键型、缺基线、错仓及版本等反例。源码 Desktop 在真实资料隔离副本打开本项目 project/INDEX.md，固定原件状态可见。未使用原用户 profile、未写入业务仓库或打包。",
@@ -1370,7 +1392,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Desktop 0.15 代码候选 5bd41e5 在 Windows x64 完整构建、429/429 自动测试和隔离 Desktop 项目知识索引读取通过。修复固定引用与登记路径错配。用户环境、另一执行者及真实多身份证据仍缺，评分 22/32（严格21）。",
+      "description": "Windows完整构建、429/429自动测试及隔离Desktop项目索引读取通过。修复知识来源记录身份与正文路径错配。整体认知与优先判断基于发现冲突、优先修复与下游核验提升至3/4，总分23/32（严格22）。用户环境、另一执行者及真实多身份往返仍待证。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1392,7 +1414,8 @@
         "self-candidate-65-embedded",
         "self-current-5bd-source",
         "self-current-5bd-tests",
-        "self-current-5bd-candidate"
+        "self-current-5bd-candidate",
+        "self-c4-score-review"
       ]
     },
     {
