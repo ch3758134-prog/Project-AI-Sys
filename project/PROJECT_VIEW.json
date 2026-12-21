@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T12:58:19.000Z",
+  "asOf": "2026-12-21T13:07:12.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。新增知识来源身份与登记路径联合校验，正确匹配的项目索引在隔离 Desktop 实际加载并标记固定 Git 字节已核验。证据属同一执行者本机自测，不含原用户 profile、真实跨身份或正式接受。评分维持 22/32（严格21）。",
+  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。修复知识来源记录身份与正文路径错配，隔离 Desktop 实际加载固定来源的项目索引。远端最新自动化 50800508681 只完成知识检查且 runtime 跳过，故与本机完整验证及最新远端完整 Windows CI 分列。评分维持 22/32（严格21）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "a0821f6ce4244e3b57052bca7cb13219740cd89c"
+      "sha": "357e814915461a2c62f7b04140745afb1e61d8aa"
     }
   ],
   "sources": [
+    {
+      "id": "self-remote-latest-knowledge",
+      "title": "main 后续知识检查成功但 runtime skipped",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50800508681"
+    },
     {
       "id": "self-current-5bd-source",
       "title": "5bd41e5 知识记录键与固定来源路径联合约束",
@@ -35,8 +40,8 @@
     },
     {
       "id": "self-main-status",
-      "title": "5bd41e5 本机完整验证、Desktop 知识索引实测及边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a0821f6ce4244e3b57052bca7cb13219740cd89c/project/STATUS.md"
+      "title": "5bd41e5 本机完整验证、Desktop 实测与远端 CI 状态",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/357e814915461a2c62f7b04140745afb1e61d8aa/project/STATUS.md"
     },
     {
       "id": "self-main-research",
@@ -1114,7 +1119,8 @@
         "self-candidate-65-test",
         "self-current-5bd-source",
         "self-current-5bd-tests",
-        "self-current-5bd-candidate"
+        "self-current-5bd-candidate",
+        "self-remote-latest-knowledge"
       ]
     },
     {
@@ -1240,7 +1246,8 @@
         "self-candidate-65-search",
         "self-candidate-65-test",
         "self-current-5bd-candidate",
-        "self-current-5bd-tests"
+        "self-current-5bd-tests",
+        "self-remote-latest-knowledge"
       ]
     }
   ],
@@ -1273,7 +1280,8 @@
         "self-current-5bd-source",
         "self-current-5bd-consumers",
         "self-current-5bd-tests",
-        "self-current-5bd-candidate"
+        "self-current-5bd-candidate",
+        "self-remote-latest-knowledge"
       ]
     },
     {
