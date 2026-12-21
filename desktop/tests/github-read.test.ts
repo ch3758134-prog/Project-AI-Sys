@@ -109,7 +109,8 @@ test('snapshot compares fixed recognition basis and only accepts exact projectio
  let diff:unknown=exact;
  const read=new GitHubRead(p.repo,async input=>{const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];if(route==='/commits/main')return json({sha:a});if(route==='/git/commits/'+a)return json({tree:{sha:c}});if(route==='/git/trees/'+c)return json({tree:[],truncated:false});if(route==='/issues')return json([]);if(route==='/contents/docs/INDEX.md')return file('# 索引');if(route.endsWith('PROJECT_VIEW.json'))return file(JSON.stringify(view));if(route==='/compare/'+b+'...'+a)return diff===null?new Response('',{status:404}):json(diff);return new Response('',{status:404});});
  assert.deepEqual((await remoteSnapshot(p,read)).viewProjectionOnly,{base:b,head:a,path:'docs/PROJECT_VIEW.json'});
- for(const bad of [{...exact,files:[...exact.files,{filename:'src/main.ts',status:'modified'}]},{...exact,merge_base_commit:{sha:c}},{...exact,files:[{filename:'other/PROJECT_VIEW.json',status:'modified'}]},null]){diff=bad;assert.equal((await remoteSnapshot(p,read)).viewProjectionOnly,undefined);}
+ for(const bad of [{...exact,files:[...exact.files,{filename:'src/main.ts',status:'modified'}]},{...exact,files:[{filename:'other/PROJECT_VIEW.json',status:'modified'}]}]){diff=bad;const result=await remoteSnapshot(p,read);assert.equal(result.viewProjectionOnly,undefined);assert.ok(result.viewBasisChanges);assert.ok(!result.errors.some(e=>e.includes('认识依据差异未核对')));}
+ for(const bad of [{...exact,merge_base_commit:{sha:c}},null]){diff=bad;const result=await remoteSnapshot(p,read);assert.equal(result.viewProjectionOnly,undefined);assert.equal(result.viewBasisChanges,undefined);assert.equal(result.viewObservation,'available');assert.deepEqual(result.projectView?.basis,view.basis);const notice=result.errors.find(e=>e.includes('认识依据差异未核对'));assert.ok(notice?.includes(b)&&notice.includes(a));if(bad===null)assert.match(notice,/是否已共享及访问权限/);}
 });
 
 

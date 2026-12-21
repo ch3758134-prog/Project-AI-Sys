@@ -3,19 +3,39 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T19:56:00Z",
+  "asOf": "2026-12-21T20:16:21Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "SSH同步d653991历史Markdown定位修复并普通合并，候选bbf4faa在Windows x64完整构建与438/438测试通过，0失败0跳过。W04/W05专项55/55，真实项目测试确认决定提案依据随处理结论接续，125个历史章节链接精确指向Markdown原文范围。新版Desktop从隔离恢复副本启动，显示Project-AI-Sys、104条管理修订、工程路径和本机bbf4faa。项目接续复制提示成功，旧共享摘要明确标注来源已变化。前序W12实际完成69文件备份恢复，14,843,043字节逐项长度和SHA-256匹配。原用户profile未修改，未刷新BrakeSync或写入其他仓库。评分23/32（严格22），尚未达到28分。",
+  "summary": "远端独立核对：77bd8e9 修复共享文档内容后，CI 50888426218 仍失败（本机候选 bbf4faa 无法在远端读取，不可作为 main 比较依据）。d653991 完整 Windows CI 50880510469 已通过438/438、运行及打包检查；后续桌面缓存提示源码尚无完整远端运行验证。77bd8e9 状态原件报告本机 bbf4faa 的438/438、隔离启动和备份恢复，此为本机报告，未独立读取该候选及本机证据。评分沿用23/32（严格22），不进入验收。",
   "basis": [
     {
       "ref": "main",
-      "sha": "bbf4faa1a1282afd5e47924794f8c1265957da2e"
+      "sha": "77bd8e9b9a8156b5032ff425899b78e225c5eb6a"
     }
   ],
   "sources": [
     {
+      "id": "self-77bd-reviewed-head",
+      "title": "77bd8e9 远端实际认识基准（不是已验证候选）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/77bd8e9b9a8156b5032ff425899b78e225c5eb6a"
+    },
+    {
+      "id": "self-current-d653-full-ci",
+      "title": "d653991 独立完整 Windows CI 438/438，运行和打包成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50880510469"
+    },
+    {
+      "id": "self-77bd-ci-failure",
+      "title": "77bd8e9 知识检查失败：本机比较依据不能在远端检出",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50888426218"
+    },
+    {
+      "id": "self-77bd-local-report",
+      "title": "77bd8e9 状态原件中的本机报告（本机候选和证据未独立复核）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/77bd8e9b9a8156b5032ff425899b78e225c5eb6a/project/STATUS.md"
+    },
+    {
       "id": "self-current-bbf4-w045-w06",
-      "title": "bbf4faa Windows 438/438、W04/W05真实接续及W06/W07精确历史范围",
+      "title": "历史本机 bbf4faa 报告的旧提交链接（远端未能读取，不作独立原件）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/bbf4faa1a1282afd5e47924794f8c1265957da2e"
     },
     {
@@ -1203,10 +1223,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "本机合并候选 fa59845 包含 W06/W08 保存研究多原件搜索修复及远端固件稀疏镜像研究，完整构建和432/432测试通过。Desktop隔离副本重启后同步至9c141c6并打开最新知识索引，历史双引用经重启保持分离。评分维持23/32（严格22），独立用户和授权主体证据仍待取得。",
-      "state": "按已选方案 B 推进，未进入集中验收",
+      "understanding": "远端复核发现本机报告与共享 main 认识基准混用，导致接续验证失败；分开保存可回读的共享证据和本机报告，继续按方案 B 推进。",
+      "state": "共享依据修复候选待验证",
       "gap": "用户原环境的实际接受、另一执行者不看旧对话的独立接续、跨 AI 真实返工及时间成本对照仍未取得。",
       "evidence": [
+        "self-77bd-reviewed-head",
+        "self-77bd-ci-failure",
+        "self-77bd-local-report",
         "self-main-status",
         "self-main-research",
         "self-w09-review-guard",
@@ -1244,10 +1267,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "fa59845 在 Windows x64 完整构建及432/432测试通过。现有隔离资料副本重启后同步到GitHub main 9c141c6，实际读取最新project/INDEX.md并显示固定Git字节已核验；已保存研究记录中的INDEX.md与STATUS.md两条引用在重启及同步后仍分开呈现。原用户profile未用。",
-      "state": "fa59845本机432/432全量验证，Desktop隔离副本重启、同步至9c141c6并复核双原件引用",
+      "understanding": "本机状态报告 bbf4faa 完整438/438、隔离恢复副本启动和接续复制；独立可核验的完整 CI 是 d653991。后续缓存提示源码已在远端，但没有完整 CI。",
+      "state": "本机报告与远端运行证据分别核对",
       "gap": "用户原 profile、实际 DPI、已绑定外部对话交互、BrakeSync 项目数据及独立 AI 接手未实测。本轮未打包，也未以同机应用代替负责人验收。",
       "evidence": [
+        "self-77bd-local-report",
+        "self-current-d653-full-ci",
+        "self-77bd-reviewed-head",
         "self-main-status",
         "self-main-research",
         "self-r123-errors",
@@ -1285,10 +1311,13 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "本地研发在授权内合并 main、构建、完整测试、实际运行并记录。独立候选文档和源代码已有固定 SHA，尚未验证不同真实主体之间的交接。",
-      "state": "合同已允许选择环境，真实跨身份往返待核",
+      "understanding": "同一主线的共享认识必须采用实际可回读 main 历史；本机结果可报告但不能成为未经推送的共享比较基准。真实跨身份交接仍待核。",
+      "state": "共享基准已识别，真实跨身份往返待核",
       "gap": "真实身份的两次往返、退回、冲突与接替，以及无需旧聊天的独立接手。",
       "evidence": [
+        "self-77bd-reviewed-head",
+        "self-77bd-ci-failure",
+        "self-77bd-local-report",
         "self-r121-source",
         "self-r119-management",
         "self-r118-management",
@@ -1312,10 +1341,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "固定引用按登记身份、正文路径和版本关联。实际Desktop搜索将同一研究记录的INDEX.md与STATUS.md引用分别显示，重启和同步最新项目快照后仍指向旧固定原件；远端main的多引用搜索修复在fa候选中，本机完整432测试通过。",
-      "state": "来源身份与原件缺失边界修复并完整回归，独立恢复待核",
+      "understanding": "历史原件125个精确范围已通过 d653991 的完整验证。当前共享认识曾引用不可回读本机候选，实际读取失败须明确限制，不把来源变化解释成完整差异。",
+      "state": "固定历史通过；当前认识依据修复候选待验证",
       "gap": "另一执行者按更新后的入口独立恢复并正确判断共享认识变化，仍待实测。",
       "evidence": [
+        "self-current-d653-full-ci",
+        "self-77bd-ci-failure",
+        "self-77bd-reviewed-head",
         "self-main-status",
         "self-main-research",
         "self-r118-view",
@@ -1351,10 +1383,14 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "fa59845本机精确Windows构建及432/432测试通过。SSH回读发现远端main已推进到5e31fd8，含W06/W08多原件搜索新修复，尚未并入本地候选。",
-      "state": "fa59845精确验证通过；远端5e31fd8待安全合并并全量验证",
+      "understanding": "d653991 完整远端 Windows CI 438/438、运行和打包成功；77bd8e9 知识检查123/124失败，runtime未执行。本机 bbf4faa 报告不能替代远端候选证据。",
+      "state": "最新完整远端通过 d653991；77bd8e9 失败",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
+        "self-current-d653-full-ci",
+        "self-77bd-ci-failure",
+        "self-77bd-local-report",
+        "self-77bd-reviewed-head",
         "self-current-5ca-candidate",
         "self-main-status",
         "self-main-research",
@@ -1394,19 +1430,30 @@
   ],
   "actions": [
     {
-      "id": "self-merge-5e-and-verify",
-      "title": "SSH核对5e31fd8后安全合并并验证最新main",
+      "id": "self-verify-shared-basis-20261221",
+      "title": "核对共享依据修复及完整 Windows 验证",
       "topic": "validation",
-      "reason": "fa59845本机Windows完整构建与432/432测试、Desktop隔离使用检查已完成。SSH fetch发现main已前进到5e31fd8，变更KnowledgeSearch、knowledge-search及其测试，并补充研究记录。保留本机已有提交和文档改动，将两个W06/W08改进在同一main上复核后完整构建测试，再启动最新候选。",
+      "reason": "77bd8e9 远端知识检查失败，本机 bbf4faa 未能作为远端比较依据。保留本机报告，核对当前共享原件及实际比较异常提示，按确切候选完成 CI。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
-        "self-current-fa-candidate",
-        "self-current-5e-remote"
+        "self-77bd-ci-failure",
+        "self-77bd-reviewed-head",
+        "self-current-d653-full-ci"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "发现共享认识引用未同步的本机候选",
+      "detail": "固定77bd8e9独立回读，CI 50888426218 的知识消费者在 git merge-base 阶段失败；远端未能读取 bbf4faa 对象。最新完整通过 d653991（438/438）。本机报告保留，当前共享认识以实际回读的 main 作为基准；候选修复不预称通过。",
+      "evidence": [
+        "self-77bd-reviewed-head",
+        "self-77bd-ci-failure",
+        "self-current-d653-full-ci",
+        "self-77bd-local-report"
+      ]
+    },
     {
       "title": "fa候选完整验证与Desktop同步/双引用跨重启实测",
       "detail": "fa59845在Windows x64完整构建和432/432测试通过，原锁文件哈希不变。隔离Desktop正常重启后，通过软件将Project-AI-Sys同步到main 9c141c6并实际打开最新project/INDEX.md。旧保存研究记录仍以两条独立结果指向project/INDEX.md和project/STATUS.md的固定版本与位置。原用户profile和BrakeSync仓库未作为本轮写入目标。实测来自同一执行者，评分维持23/32（严格22），28分门槛未达到。",
@@ -1558,8 +1605,11 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Project-AI-Sys main 合并候选 fa59845 完整构建及432/432自动测试通过，Desktop隔离副本重启、同步最新main索引和双原件引用复核成功。现行评分23/32（严格22），用户原环境和独立主体证据待核。",
+      "description": "当前综合认识分离共享 main 与未能远端回读的本机验证报告，按原八维23/32（严格22）保留既有评分及真实独立性缺口。",
       "sources": [
+        "self-77bd-reviewed-head",
+        "self-77bd-ci-failure",
+        "self-77bd-local-report",
         "self-main-status",
         "self-main-research",
         "self-w09-review-guard",
@@ -1608,8 +1658,12 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Desktop 0.15候选 fa59845 在Windows x64精确完整构建与432/432测试通过。隔离资料副本同步至9c141c6并实际读取最新project/INDEX.md，固定Git字节已核验。重启后研究记录的INDEX.md与STATUS.md引用分别保持原版本和位置。候选仍未正式接受，未使用原用户profile。",
+      "description": "最新独立完整远端验证 d653991，438/438、实际运行和打包检查通过；77bd8e9 当前知识检查失败、未完整运行。另有本机 bbf4faa 438/438 及隔离恢复报告，候选本身未能远端回读，不是正式接受。",
       "sources": [
+        "self-current-d653-full-ci",
+        "self-77bd-ci-failure",
+        "self-77bd-local-report",
+        "self-77bd-reviewed-head",
         "self-main-status",
         "self-main-research",
         "self-r123-errors",

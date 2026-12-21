@@ -218,8 +218,10 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
                 const limited=invalid||diff.files.length>=300||rows.length>80;
                 viewBasisChanges={base:basis.sha,head:managementSha,files:rows.slice(0,80),limited};
                 if(!limited&&rows.length===1&&rows[0].path===file&&['added','modified'].includes(rows[0].status)&&!rows[0].previous)viewProjectionOnly={base:basis.sha,head:managementSha,path:file};
-            }
-        }catch{/* Optional comparison cannot establish equivalence on failure. */}
+            }else errors.push('认识依据差异未核对：固定依据 '+basis.sha+' 与当前 '+managementSha+' 未取得可确认的同一祖先比较；不能据此确认差异范围。');
+        }catch(e){
+            errors.push('认识依据差异未核对：固定依据 '+basis.sha+' 与当前 '+managementSha+' 的比较读取失败；保留原认识，不推定依据存在、缺失或等价。'+(String(e).includes('GitHub HTTP 404')?' 请核对原提交是否已共享及访问权限。':''));
+        }
     }
     const files=treeResult.value?.files,filesTruncated=treeResult.value?.truncated;
     const actual=new Set((files||[]).map(f=>f.path));
