@@ -3,25 +3,45 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T12:07:51.196Z",
+  "asOf": "2026-12-21T12:58:19.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "当前 Desktop 0.15 代码候选 65ecae3 在 Windows x64 完整构建通过，428/428 项测试通过。源码版在既有隔离资料副本中加载 Project-AI-Sys 的 104 条管理记录，并真实扫描关联的 main 工作树，检索结果 8 项且明确报告覆盖不完整。依赖锁未变，原用户 profile 未用作运行目录，未打包。评分保持 22/32（严格 21），真实跨身份和用户原环境证据仍缺。",
+  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。新增知识来源身份与登记路径联合校验，正确匹配的项目索引在隔离 Desktop 实际加载并标记固定 Git 字节已核验。证据属同一执行者本机自测，不含原用户 profile、真实跨身份或正式接受。评分维持 22/32（严格21）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "077773ced2fb93081f7b927c36e5313f55f59d72"
+      "sha": "a0821f6ce4244e3b57052bca7cb13219740cd89c"
     }
   ],
   "sources": [
     {
+      "id": "self-current-5bd-source",
+      "title": "5bd41e5 知识记录键与固定来源路径联合约束",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5bd41e550fcb274f1d8cd8e478635b23b4377d35/desktop/src/shared/search-records.ts"
+    },
+    {
+      "id": "self-current-5bd-consumers",
+      "title": "5bd41e5 Desktop 两个知识消费者传入项目索引基线",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/tree/5bd41e550fcb274f1d8cd8e478635b23b4377d35/desktop/src/renderer"
+    },
+    {
+      "id": "self-current-5bd-tests",
+      "title": "5bd41e5 知识搜索正确路径与错误路径回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5bd41e550fcb274f1d8cd8e478635b23b4377d35/desktop/tests/knowledge-search.test.ts"
+    },
+    {
+      "id": "self-current-5bd-candidate",
+      "title": "5bd41e5 精确源码候选及完整本机验证记录",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5bd41e550fcb274f1d8cd8e478635b23b4377d35"
+    },
+    {
       "id": "self-main-status",
-      "title": "65ecae3 本机 Windows 验证、Desktop 实测与边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/077773ced2fb93081f7b927c36e5313f55f59d72/project/STATUS.md"
+      "title": "5bd41e5 本机完整验证、Desktop 知识索引实测及边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a0821f6ce4244e3b57052bca7cb13219740cd89c/project/STATUS.md"
     },
     {
       "id": "self-main-research",
-      "title": "65ecae3 系统自测、知识覆盖判断与评分依据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/077773ced2fb93081f7b927c36e5313f55f59d72/project/research/system-reassessment.md"
+      "title": "5bd41e5 知识来源身份与路径修复及评分边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a0821f6ce4244e3b57052bca7cb13219740cd89c/project/research/system-reassessment.md"
     },
     {
       "id": "self-r123-errors",
@@ -1073,7 +1093,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "使用当前 main 自身进行 Windows 全量构建、428/428 测试及隔离 Desktop 实测。已观察到当前工程的扫描范围、部分失败和上下文提示。原用户场景、独立 AI 及真实主体往返未测，因此保持 22/32（严格21）。",
+      "understanding": "本机从真实反例修复知识引用身份与正文路径错配，精确 5bd41e5 构建及 429/429 测试通过。隔离 Desktop 仅实证正确来源读取，分数继续按外部独立证据计。",
       "state": "按已选方案 B 推进，未进入集中验收",
       "gap": "用户原环境的实际接受、另一执行者不看旧对话的独立接续、跨 AI 真实返工及时间成本对照仍未取得。",
       "evidence": [
@@ -1091,7 +1111,10 @@
         "self-r63-history",
         "self-candidate-65-search",
         "self-candidate-65-shared",
-        "self-candidate-65-test"
+        "self-candidate-65-test",
+        "self-current-5bd-source",
+        "self-current-5bd-tests",
+        "self-current-5bd-candidate"
       ]
     },
     {
@@ -1102,8 +1125,8 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Desktop 0.15 使用既有资料的隔离副本实际启动，显示 Project-AI-Sys 与管理记录修订 104。在隔离 profile 内关联现有 65ecae3 main 工作树，工程搜索实际扫描 313 文件和 47 目录，返回 8 项并显示 3 项排除、15 项非文本、0 项不可读取及覆盖不完整。研究上下文带有当前查询和限制说明。",
-      "state": "本机源码候选完整验证和隔离 UI 自测通过，原用户环境待核",
+      "understanding": "Desktop 0.15 代码候选 5bd41e5 完整构建与 429/429 测试通过。源码版在真实资料隔离副本加载 Project-AI-Sys 的 project/INDEX.md，正确匹配的固定来源字节状态和管理记录、认识视图链接可见。错路径由 17 项知识专项回归覆盖。",
+      "state": "5bd41e5 源码候选完整验证及隔离 UI 只读检查通过，原用户环境待核",
       "gap": "用户原 profile、实际 DPI、已绑定外部对话交互、BrakeSync 项目数据及独立 AI 接手未实测。本轮未打包，也未以同机应用代替负责人验收。",
       "evidence": [
         "self-main-status",
@@ -1124,7 +1147,9 @@
         "self-r63-history",
         "self-candidate-65-search",
         "self-candidate-65-shared",
-        "self-candidate-65-test"
+        "self-candidate-65-test",
+        "self-current-5bd-consumers",
+        "self-current-5bd-tests"
       ]
     },
     {
@@ -1158,8 +1183,8 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "真实 Desktop 搜索暴露 313 文件范围中 3 项排除与 15 项非文本。新消费者逻辑把结构化限制、请求失败、进行中状态、查询切换及结果展示上限带入研究上下文；实际隔离 UI 明确不把未命中视为不存在。独立执行者复核仍缺。",
-      "state": "已记录本轮发现与回归证据，独立恢复待核",
+      "understanding": "导入知识固定引用现要求仓库、记录键类型、登记路径、固定版本和必要字段共同匹配。错配保留为待核对搜索线索。17 项回归覆盖映射边界，Desktop 实际读取确认正确匹配路径；独立执行者复核仍缺。",
+      "state": "来源身份错配修复并通过 17 项专项回归，独立恢复待核",
       "gap": "另一执行者按更新后的入口独立恢复并正确判断共享认识变化，仍待实测。",
       "evidence": [
         "self-main-status",
@@ -1177,7 +1202,9 @@
         "self-candidate-65-search",
         "self-candidate-65-shared",
         "self-candidate-65-test",
-        "self-candidate-65-embedded"
+        "self-candidate-65-embedded",
+        "self-current-5bd-source",
+        "self-current-5bd-tests"
       ]
     },
     {
@@ -1188,8 +1215,8 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "精确代码候选 65ecae3 在 Windows x64 完整构建通过，428/428 项测试通过。源码 Desktop 使用固定隔离 profile 实际运行，项目及管理记录正常加载，并完成关联工作树的真实搜索与上下文检查。",
-      "state": "本机源码候选完整验证和隔离 UI 自测通过，用户环境及正式接受待核",
+      "understanding": "精确代码候选 5bd41e5 在 Windows x64 完整构建通过，429/429 项测试通过。源码 Desktop 使用固定隔离 profile 实际打开项目索引并核对固定来源状态。",
+      "state": "源码候选完整验证和隔离 UI 检查通过，用户环境及正式接受待核",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
         "self-main-status",
@@ -1211,7 +1238,9 @@
         "self-r63-verify",
         "self-r63-history",
         "self-candidate-65-search",
-        "self-candidate-65-test"
+        "self-candidate-65-test",
+        "self-current-5bd-candidate",
+        "self-current-5bd-tests"
       ]
     }
   ],
@@ -1220,7 +1249,7 @@
       "id": "self-use-main",
       "title": "独立回读已推送 main 并复核知识接续",
       "topic": "knowledge",
-      "reason": "65ecae3 完整构建、428/428 测试及隔离 Desktop 工程检索自测通过。下一步在普通快进推送后，从独立干净检出核对精确 main SHA、接续状态、知识入口及本轮本机验证记录。保留 22/32，只有真实独立证据满足评分锚点时才更新。",
+      "reason": "5bd41e5 完整构建、429/429 测试和隔离 Desktop 项目索引实测通过。下一步安全回写后，从独立干净检出核对 main 精确 SHA、接续状态及知识入口。保持 22/32，只有真实独立证据满足评分锚点时才更新。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
@@ -1228,11 +1257,25 @@
         "self-main-research",
         "self-candidate-65-search",
         "self-candidate-65-shared",
-        "self-candidate-65-test"
+        "self-candidate-65-test",
+        "self-current-5bd-candidate",
+        "self-current-5bd-tests"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "修复知识固定引用的记录身份与正文路径错配",
+      "detail": "精确 5bd41e5 完成 Windows x64 完整构建和 429/429 自动测试。17 项知识专项回归覆盖正确匹配、同仓错路径、错键型、缺基线、错仓及版本等反例。源码 Desktop 在真实资料隔离副本打开本项目 project/INDEX.md，固定原件状态可见。未使用原用户 profile、未写入业务仓库或打包。",
+      "evidence": [
+        "self-main-status",
+        "self-main-research",
+        "self-current-5bd-source",
+        "self-current-5bd-consumers",
+        "self-current-5bd-tests",
+        "self-current-5bd-candidate"
+      ]
+    },
     {
       "title": "65ecae3 本机完整验证与真实 Desktop 工程检索",
       "detail": "Windows x64 完整构建、428/428 测试通过，原依赖锁不变。源码版 Desktop 使用既有资料的隔离副本加载本项目，在隔离 profile 中关联现有 main 工作树；实际扫描 313 文件、47 目录并返回 8 项，明确保留排除、非文本范围与覆盖不完整说明。没有使用原用户 profile、打包或写入业务仓库。",
@@ -1319,7 +1362,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Desktop 0.15 代码候选 65ecae3 在 Windows x64 完整构建、428/428 自动测试和隔离 Desktop 工程搜索通过。实际 UI 保留范围缺口；评分仍 22/32（严格21），用户环境和不同主体的真实接续未取得。",
+      "description": "Desktop 0.15 代码候选 5bd41e5 在 Windows x64 完整构建、429/429 自动测试和隔离 Desktop 项目知识索引读取通过。修复固定引用与登记路径错配。用户环境、另一执行者及真实多身份证据仍缺，评分 22/32（严格21）。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1338,7 +1381,10 @@
         "self-candidate-65-search",
         "self-candidate-65-shared",
         "self-candidate-65-test",
-        "self-candidate-65-embedded"
+        "self-candidate-65-embedded",
+        "self-current-5bd-source",
+        "self-current-5bd-tests",
+        "self-current-5bd-candidate"
       ]
     },
     {
@@ -1356,7 +1402,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Desktop 0.15 代码候选 65ecae3 完整构建和 428/428 测试通过。源码版在既有真实资料的隔离副本启动并加载 Project-AI-Sys；关联 main 工作树后真实搜索 313 文件，8 项命中且明确提示范围不完整。未打包、未用原用户 profile、未正式接受。",
+      "description": "Desktop 0.15 代码候选 5bd41e5 完整构建、429/429 测试通过。源码版在既有真实资料的隔离副本启动，实际打开 Project-AI-Sys 的 project/INDEX.md 并显示固定原件状态。错路径由专项回归覆盖。未打包、未用原用户 profile、未正式接受。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1379,7 +1425,11 @@
         "self-candidate-65-search",
         "self-candidate-65-shared",
         "self-candidate-65-test",
-        "self-candidate-65-embedded"
+        "self-candidate-65-embedded",
+        "self-current-5bd-source",
+        "self-current-5bd-consumers",
+        "self-current-5bd-tests",
+        "self-current-5bd-candidate"
       ]
     }
   ]
