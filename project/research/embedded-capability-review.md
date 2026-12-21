@@ -194,3 +194,71 @@ range boundaries: 4/4
 **反例判断。** 普通线性跨界输出连续两字节，符合规范。段内回绕时规范第二字节应在 0x12340，但 objcopy 输出一条从 0x2233F 开始的连续数据记录，第二字节按连续解释在 0x22340；4GiB 回绕亦输出一条从 0xFFFFFFFF 开始的连续记录，不显式表达地址0的第二字节。两者转换均成功退出。观察仅限该工具版本和样本，不断言所有下游 S-record 阅读器行为，也不是目标实测。另实际转换含 `:0400000500000001F6` 的样本，随后 `:020010001234A8` 的数据仍以 04 设定的 0x10000 为基址，输出 S2060100101234A2 与终止入口 S804000001FA；05 不改变数据基址。复用时必须先确认项目允许的文件变体、是否接受重复相同字节、冲突覆盖、缺口及擦除区域；检查整个解码后的地址集合及实际 Flash 扇区再决定能否进入设备操作。本实验只验证选定边界，不是完整解析器（未测试坏字符、EOF 后数据、混合变体、重叠等），不直接移植到客户工程。
 
 **接续证据与限制。** 本轮确实沿 Git 固定版本回读专业入口，依据公开规范得出新反例并执行真实第三方工具；更新 FIRMWARE §5.1 和本文以便复用。没有另一模型盲测或本轮 Windows Desktop 阅读操作。已独立回读 [CI 50809824307 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307/job/156804915279)，430/430、0失败/跳过及真实远端固定原件工作流；[50816381664](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50816381664) 为知识检查成功、runtime 跳过；本轮基线 [50820699617](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50820699617) 查时 runtime 构建、全测、桌面 Git 流程、依赖审计步骤成功，整体尚运行。另一个执行者的 STATUS 记录 23/32（严格22）及本机隔离运行，本轮不冒认为自己的独立证据，也不因本专业实验数量提分。原用户环境、另一模型独立研发、真实身份往返及成本质量对照仍缺；正式管理、授权、发布和其他项目不变。
+
+
+## 10. Sparse image digest consumer
+
+2026-12-21｜W06/W08 专业原件复用；固定 main [0bfcb107](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0bfcb1079bd4bf0fa0aabce5808fc0ce0b30b945)。独立回读 AGENTS、STATUS、INDEX、W01–W12 实施合同、C4 当前约束、104 条管理记录（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、embedded-engineering SKILL → FIRMWARE §5.1 → 本文 §9。上轮地址回绕研究仍未解决不同表示之间哈希的对象身份。本轮采用公开规范和真实转换工具，验证稀疏固件的基址、填充与摘要合同；不使用客户工程、密钥或设备。
+
+**原件。** 实际回读 [GNU Binutils 2.44 objcopy](https://sourceware.org/binutils/docs-2.44/binutils/objcopy.html) 的 binary、gap-fill、pad-to 说明，分别确认最低复制段 LMA 作为 BIN 起点、段间填充、末段扩展。[RFC 9124（2022-01，Informational）§3.10](https://www.rfc-editor.org/rfc/rfc9124.html#section-3.10)、[§3.13](https://www.rfc-editor.org/rfc/rfc9124.html#section-3.13)、[§4.3.6](https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.6)、[§4.3.15](https://www.rfc-editor.org/rfc/rfc9124.html#section-4.3.15) 分别提供存储位置、摘要、位置认证、固定区域完整覆盖的设计参考。固定版本 HTML 原件实际阅读，未归档外部字节或哈希；不将 IoT 的信息模型冒充汽车客户合同。
+
+**对象与实际问题。** 生成两个合法 Intel HEX，数据分别位于 0x10010/0x10014 与 0x20010/0x20014（每个首段两字节、尾段一字节，间隔两个字节）。两者均以最低数据地址为起点导出，默认 BIN 完全相同，不是 SHA-256 碰撞，而是输入相同且已丢地址。对第一个样本改变段间填充值或填充末尾会改变摘要；pad-to 只扩展末段，不补齐分区基址 0x10000 到首段 0x10010 的16字节。另模拟 24 字节固定分区，短摘要不覆盖未写尾部的陈旧字节；全区摘要可检测该差异。这里只用假定擦除值 FF 的字节模型，不假定目标设备擦除语义，也不是实际验签绕过。
+
+**Host 实际实验。** Linux 临时目录、GNU objcopy (GNU Binutils for Debian) 2.44、Python 3.13.5。运行 python check.py，源码末尾换行，SHA-256 1207a87ff7d686b94a78d781f54a45047400dfda47b0e26dec497f76549958a6：
+
+~~~python
+from pathlib import Path
+from subprocess import run
+from hashlib import sha256
+
+def rec(addr,typ,data):
+    b=bytes([len(data)])+addr.to_bytes(2,'big')+bytes([typ])+data
+    return ':'+(b+bytes([-sum(b)%256])).hex().upper()
+
+def make(name,upper,blocks):
+    lines=[rec(0,4,upper.to_bytes(2,'big'))]
+    lines += [rec(addr,0,data) for addr,data in blocks]
+    lines += [rec(0,1,b'')]
+    Path(name+'.hex').write_text('\n'.join(lines)+'\n')
+
+def convert(name,mode,*opts):
+    out=Path(name+'-'+mode+'.bin')
+    run(['objcopy','-I','ihex','-O','binary',*opts,name+'.hex',str(out)],check=True)
+    return out.read_bytes()
+
+blocks=[(0x10,b'\x12\x34'),(0x14,b'\x56')]
+make('a',1,blocks); make('b',2,blocks)
+a=convert('a','zero'); b=convert('b','zero')
+ff=convert('a','ff','--gap-fill','0xff')
+padded=convert('a','pad','--gap-fill','0xff','--pad-to','0x10018')
+assert a==b==bytes.fromhex('1234000056')
+assert ff==bytes.fromhex('1234ffff56')
+assert padded==bytes.fromhex('1234ffff56ffffff')
+for name,data in [('a',a),('b',b),('ff',ff),('pad',padded)]:
+    print(name,len(data),data.hex(),sha256(data).hexdigest())
+# A 24-byte modeled partition with leading erased space; bytes beyond
+# the short payload may contain stale data if not actually erased.
+full=b'\xff'*16+padded
+stale=full[:-1]+b'\x00'
+assert len(full)==24 and full[16:21]==ff
+assert sha256(full[16:21]).digest()==sha256(stale[16:21]).digest()
+assert sha256(full).digest()!=sha256(stale).digest()
+print('full',len(full),sha256(full).hexdigest())
+print('stale',len(stale),sha256(stale).hexdigest())
+~~~
+
+实际 stdout，退出码0：
+
+~~~text
+a 5 1234000056 35c3858ba78e163553695a05a05047381b15d76994385f08dd536f3eb27a7bd4
+b 5 1234000056 35c3858ba78e163553695a05a05047381b15d76994385f08dd536f3eb27a7bd4
+ff 5 1234ffff56 82eeca0caaed9fa78bded2f2f8d58fe9fc49337ff7c672bb4d48fb99d43c6e08
+pad 8 1234ffff56ffffff eaab34cfafd55c13eba558dc60bffaf530c60183d7df5c0ad4541343c5435a55
+full 24 779ab19edbd68e3ed8f5fa6747fa2658931f350a6accf47f0bd02bb08948a919
+stale 24 98fd2925289b02655a9c25d3dc70cfe814c29e9d6e823e4c22e9c839061d25bb
+~~~
+
+**接续合同。** 签名对象必须明确地址映射、长度、空洞、尾部、排序及最终验证字节流；固定地址由受信配置约束或由认证元数据绑定，签名仅证明约定输入的真实性，并不自动证明最终安装位置正确。将签名工具输出、传输字节、Boot 实际 SHA 输入和必要的 Flash 读回逐项对照。流式哈希若只见传输字节，不自动覆盖跳过、擦除失败或额外区域；实际产品必须先核对既有要求与许可，不擅自改变任何签名范围、验签时机或擦除操作。建议未来消费者重跑上述样本并明确拒绝或处理各类映射差异，再用真实产品的已批准测试向量验证，不把本例的假定分区写入实际 ECU。
+
+**系统证据及局限。** 独立回读 [基线 Windows CI 50832293949 原始 runtime 日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50832293949/job/156882527964)，432/432、0失败/跳过，完整构建、真实 Desktop Git 流程、审计、归档检查成功；[前序知识 CI 50822264912](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50822264912) 成功、runtime skipped。基线另一执行者的 W06/W08 多原件反证检索修复与本次专业成果互补，未运行本轮 Desktop 阅读/引用操作，也未进行另一模型盲测、目标板验证或真实多主体身份往返。此为同一任务系列重新取证并完成真实工具实验，非完全盲测。原八维沿用仓库23/32（严格22）且本轮不新增评分。正式管理、权限、发布及其他项目不变。
+

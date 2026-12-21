@@ -232,3 +232,28 @@ test('saved non-code research distinguishes original excerpts from title and loc
  assert.equal(searchOriginal(observed)?.route,route);
  assert.match(researchContext('历史研究','复核',[observed],{scope}),/摘录原件：档案标题/);
 });
+
+test('a saved research note exposes independent corroborating and contrary originals rather than only its first citation',()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),scope={repo:'owner/repo',engines:[]};
+ const route=(sha:string,path:string)=>'source:file:'+sha+':'+encodeURIComponent(path);
+ const first={route:route(a,'history/first.html'),revision:a,title:'原件甲',location:'#one',quote:'同一制度在此材料中存在'};
+ const second={route:route(b,'history/second.html'),revision:b,title:'原件乙',location:'#two',quote:'同一制度在此材料中不存在'};
+ const sameTitleOtherVersion={...first,route:route(b,'history/first.html'),revision:b,quote:'同一制度在修订本中受到限制'};
+ const w=emptyWorkspace('p');
+ w.items=[{...newItem('knowledge'),id:'note',title:'同一制度',body:'同一制度的派生结论',updated:'2026-12-21T00:00:00.000Z',references:[first,second,sameTitleOtherVersion]}];
+ const rows=recordEntries(w,undefined,scope.repo);
+ const full=findEntries(rows,'同一制度');
+ assert.equal(full.total,3);
+ assert.deepEqual(full.hits.map(searchOriginal),[first,second,sameTitleOtherVersion]);
+ assert.deepEqual(researchReferences(full.hits),[first,second,sameTitleOtherVersion]);
+ const context=researchContext('历史研究','对比相反证据',full.hits,{scope});
+ for(const r of [first,second,sameTitleOtherVersion]){
+  assert.ok(context.includes(r.quote));assert.ok(context.includes(r.location));assert.ok(context.includes(r.revision));
+ }
+ const limited=findEntries(rows,'同一制度',1);
+ assert.equal(limited.total,3);assert.equal(limited.hits.length,1);
+ const duplicated={...rows[0],fields:[...rows[0].fields,{label:'引用原文',text:first.quote,evidence:first}]};
+ assert.equal(findEntries([duplicated],'同一制度').total,3);
+ const lead=findEntries(rows,'原件乙').hits[0];
+ assert.equal(lead.reference,undefined);assert.equal(lead.evidence?.route,second.route);
+});
