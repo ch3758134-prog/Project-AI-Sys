@@ -20,9 +20,11 @@
 |---|---|
 | 没有本仓副本 | 在合适的工作根目录选择未占用子目录，使用 `git clone --branch main https://github.com/ch3758134-prog/Project-AI-Sys.git`，以本机已有凭据访问。若默认目录被占用，在命令末尾显式指定新的空闲目录。核对真实远端、分支和 SHA |
 | 已有副本 | 用 `git rev-parse --show-toplevel`、`git status --porcelain=v1 --branch --untracked-files=all`、远端 URL 和推送目标确认身份与改动。确认 origin 指向本仓再 `git fetch origin main`，记录 FETCH_HEAD 并与远端 main 对照。不得把凭据写入日志 |
-| 干净 main | 用 `git rev-list --left-right --count HEAD...FETCH_HEAD` 判断本地独有与远端独有提交。两边均为 0 则直接继续。只落后才 `git merge --ff-only FETCH_HEAD` 并复核 HEAD。仅在本地领先时先审未推送提交的内容和归属，不能顺带发布他人改动 |
+| 干净 main | 用 `git rev-list --left-right --count HEAD...FETCH_HEAD` 判断本地独有与远端独有提交。两边均为 0 则直接继续。只落后才 `git merge --ff-only --no-overwrite-ignore --no-autostash FETCH_HEAD` 并复核 HEAD。仅在本地领先时先审未推送提交的内容和归属，不能顺带发布他人改动 |
 | 有改动、分叉、其他分支、来源不符或不明 | 原目录保留，禁止自动 reset、clean、stash、覆盖或切换。对同仓先比较差异和未推送成果。需干净基线时在未占用的同级目录另行克隆 main，原目录记录为待核。可继续独立工作，有重叠先解决归属再整合。只用一处作为共享写入端 |
 | 网络、访问或推送受限 | 以本机已核实版本继续不依赖新授权的工作，保留本地提交并标明未同步。重连先查远端实际结果。网页和本地桌面的管理刷新均不自动改变工作树 |
+
+**W09/W12 独立反例（2026-12-21）**：普通 `git status --porcelain=v1 --branch --untracked-files=all` 不显示被忽略的文件。Git 2.47.3 隔离临时仓实测：远端新增原先被忽略的同名路径，两个本地副本均只显示落后 1 个提交、左右差异 `0 1`。原 `git merge --ff-only FETCH_HEAD` 返回 0 并将模拟私有本地内容覆盖为远端内容；加 `--no-overwrite-ignore --no-autostash` 后返回 1、HEAD 不变、原内容保留；无同名本地文件的对照组正常快进。依据 [Git 2.54.0 merge 手册](https://git-scm.com/docs/git-merge/2.54.0.html) 的 overwrite-ignore 选项。首次对齐必须保护被忽略的本地配置/资料；发生冲突停在原目录，不按 Git 提示自动移动或删除，改用独立干净副本或由实际归属决定。fetch 后核实固定目标；合并前再查工作树和 HEAD。该实测验证 Git 命令及接手步骤，不代表用户电脑、Desktop 工程更新逻辑或真实多身份操作已验证，不改变评分、授权或接受状态。后续 Desktop 实际更新入口应以同一反例复核，不以普通 dirty 检查代替。
 
 ### 用系统自己的研发验证系统
 
