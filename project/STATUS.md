@@ -2,6 +2,20 @@
 
 ## 当前接续（2026-12-21）
 
+**确切主线与远端运行验证。** 当前 main 是 a22c559d926ee0f170ba652b965d21048bd5c95c。[GitHub Windows runtime CI 50903549931](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50903549931) 精确检出该提交，按受控锁执行 clean install、Electron 安装核验、完整构建和全部测试；438/438通过、0失败、0跳过。实际 Desktop Git 工作流、依赖审计和隔离 Windows 归档检查通过；scope 作业通过，knowledge 作业跳过。完整作业日志可回读于[Windows runtime job](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50903549931/job/157130074883)。
+
+**本机完整验证。** 对现有干净检出中的同一 SHA 执行 npm run verify:candidate -- a22c559d926ee0f170ba652b965d21048bd5c95c。Windows x64、Node v24.14.1，环境、npm、构建前置、完整构建和全部测试通过；438/438、0失败、0跳过，sourceVerified=true。未安装或升级依赖。锁 SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。完整日志、summary 和锁副本位于 D:\08_DevCache\Project-AI-Sys Local Evidence\a22c559-20261221-133926。
+
+**项目自身的证据接续回归。** 更新当前状态与 PROJECT_VIEW 后，首次本机全量测试为437/438。workspace.test.ts:206 的真实自身项目检查要求当前状态提供可区分的 CI run 标识；新段落有作业链接，但版本列表还保留旧 run 号码格式，导致最新证据提取为空。按测试既有契约补齐“最新完整成功：[CI run](run URL)”身份后，全量重跑438/438，0失败、0跳过。两次完整日志分别保留为 projection-regression.log 与 projection-regression-rerun.log；未放宽或跳过测试，也未改业务源码。
+
+**Desktop 自身使用与持久化。** 新候选以隔离恢复副本 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf 启动。窗口标题的真实数据目录正确，Project-AI-Sys 项目、104条管理修订、已有工程关联加载。新加的主线工程关联为 D:\08_DevCache\Project-AI-Sys Desktop main-d017af0。通过 UI 关闭并冷启动后，该关联仍在，界面报告 main a22c559d92 且无本地修改；项目记录及历史仍显示。原固定用户数据目录和 BrakeSync 仓库未打开或改写。首次 Electron 下载遇网络失败，随后复用已有 checkout 中完全同版 v45.6.1 Electron runtime 并用 ELECTRON_OVERRIDE_DIST_PATH 启动，没有改源码、锁文件或 node_modules；失败与复用启动日志均已保留在上方本机证据目录。
+
+**评分与边界。** 八维评分仍为23/32，严格知识口径22/32，尚未达到28分集中查看门槛。同一执行者的隔离目录自测不提升分数。仍缺原用户 profile 的实际使用、负责人 DPI 和全页面/弹窗验收、另一执行者不看旧聊天的独立接续、真实授权主体往返，以及跨任务质量/时间/成本对照。C4正式接受和发布授权均未记录。
+
+**下一步。** 将这次精确 CI 和本机持久化证据同步到当前认识投影，并在 Desktop 中刷新回读；随后优先处理可在本机证明的实际工作闭环，保留外部主体与用户现场验收的边界。评分只按原八维证据调整。
+
+## 前序接续记录（d017af0 / d2b1eed，历史）
+
 **独立远端复核（2026-12-21）。** 当前已回读 [d017af0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d017af052a856a118b3ed9f73ad351ccb8d089b8)；[知识CI 50901654079](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901654079/job/157123559190) 完整检出124/124、0失败，69项活动证据中46项本仓库固定对象可读、23项外部引用未由该测试读取，runtime 跳过。此前 [bb5477f 知识CI 50901102098](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901102098/job/157121644761) 因未共享 d2b1eed 对象失败（123/124），本次复验关闭该失败。最近完整 Windows 运行验证仍为 [1dbfa72 CI 50891609104](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104/job/157089141672)：438/438、0失败/跳过，构建、实际 Desktop Git 工作流、审计与归档成功，knowledge 跳过。两提交间仅四个资料/Skill路径变化，不等于 d017af0 自身运行过 Windows。下方本机报告是前序执行者所报，尚无独立本机原始证据，不等于已共享候选。
 
 **主线并发更新及合并。** 初次 fetch 时 main 为 924d2b03488e0e9f51bd113ecb42d1b9294d5e45，本机候选 ea11a630927f6547e51940b473a01f8ca4c9bb83 完整构建及438/438测试通过。写回前远端推进到1dbfa72，新增同一 notice 返回值的显式 string 类型收窄。已正常合并远端 main，并保留其完整断言。合并后的确切候选 `d2b1eed8d8267aee132a1ad9d327175ffed5a2fc` 已重新通过完整 Windows 验证。没有 reset、clean、重新克隆、升级依赖或业务数据修改。
@@ -27,9 +41,10 @@
 **下一步。** 按项目合同从真实缺口继续工作；区分可由本机补齐的产品/测试证据与必须依赖负责人或另一真实授权主体的验收证据。继续提交并正常推送可回读的主线成果，评分只随符合原评价口径的新证据调整。
 ## 核实过的版本
 
-- **当前源码版 Desktop 0.15 验证基准** `5bd41e550fcb274f1d8cd8e478635b23b4377d35`。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及 429/429 项测试通过，0 失败、0 跳过。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。在既有真实资料的隔离副本启动，实际打开本项目 `project/INDEX.md` 并观察到固定原件状态。完整证据在 `D:\08_DevCache\Project-AI-Sys Local Evidence\5bd41e5-20261221`。未使用原用户 profile 或打包。
+- **当前 main Windows runtime** a22c559d926ee0f170ba652b965d21048bd5c95c。GitHub CI 50903549931 和本机完整验证均438/438、0失败/跳过，构建成功；远端实际 Desktop Git 工作流和隔离 Windows 归档成功。本机隔离恢复副本冷启动后，项目、104条管理修订和 a22 工程关联持久化。锁 SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。本机原日志、summary 和锁位于 D:/08_DevCache/Project-AI-Sys Local Evidence/a22c559-20261221-133926。
+- 历史源码基线 Desktop 0.15：5bd41e550fcb274f1d8cd8e478635b23b4377d35。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及429/429项测试通过。在既有真实资料的隔离副本启动，实际打开本项目 project/INDEX.md。完整证据在 D:/08_DevCache/Project-AI-Sys Local Evidence/5bd41e5-20261221。未使用原用户 profile 或打包。
 - R121 受测源码与后续仅更新资料的提交分开核对。回读确切版本，29 个关键文件的 Git 对象逐项匹配，管理、接续及会话路由专项 46/46。用户电脑尚未核对。
-- 最新完整成功：GitHub Windows runtime [1dbfa72](https://github.com/ch3758134-prog/Project-AI-Sys/commit/1dbfa72b7df34b3a2597e8ac0f0d02485870f859) / [CI 50891609104](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104) / [原始作业 157089141672](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104/job/157089141672)。438/438、0失败/跳过，完整构建、实际 Desktop Git 工作流、审计与归档成功；knowledge 跳过。此前 d653991 的完整运行证据保留为历史：[CI 50880510469](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50880510469)。
+- 最新完整成功：[CI 50903549931](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50903549931) Windows runtime。a22c559d 本机与远端均438/438、0失败/跳过；实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过，knowledge 跳过。远端 runtime 作业日志：[157130074883](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50903549931/job/157130074883)。此前1dbfa72保留为历史。
 - 较早完整成功：GitHub Windows CI [精确 main 提交 765307c](https://github.com/ch3758134-prog/Project-AI-Sys/commit/765307c74bfdf3a2c9fef1dfd6dfb4726dea4687) / [CI 50808587711](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50808587711) / [运行作业 156800706987](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50808587711/job/156800706987)。Windows 完整构建和429/429测试通过，0失败、0跳过，实际桌面 Git流程、依赖审计及隔离Windows发行归档检查通过。该提交的业务源码等于 5bd41e5，运行确认可补充本机隔离 UI 证据，但不构成正式接受。
 - 较早远端 main 的自动化运行 [CI 50800508681](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50800508681) 已完成知识检查；该运行的 runtime 作业为 skipped，因此没有替代上面的最新完整 Windows CI。
 - 历史完整验证 [R120](https://github.com/ch3758134-prog/Project-AI-Sys/commit/b1360f229b4b7de5631dc57e613ecf5332ec8240) / [CI 50768314790](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790) 运行作业 [156664590065](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/job/156664590065)。Windows 构建、418/418 项通过、0 失败、0 跳过，实际桌面 Git 操作、依赖审计、打包和归档检查成功。未单独核对 W09 剪贴板。[运行证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/artifacts/17423548256) 与 [Windows 候选包](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/artifacts/17422449587) 有保留期。

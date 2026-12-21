@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T21:24:26Z",
+  "asOf": "2026-12-21T22:06:16Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "d017af0 独立知识CI 124/124 通过、runtime跳过，关闭 bb5477f 未共享候选导致的失败。最近完整 Windows runtime 为1dbfa72，438/438及实际桌面工作流、打包成功，knowledge跳过；本机 d2b1eed 报告不等于共享候选。23/32（严格22），不进入验收。",
+  "summary": "a22c559d 的 GitHub Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计和 Windows 归档通过；knowledge 跳过。本机同一提交完整验证438/438，隔离恢复副本冷启动后既有项目、104条管理修订及工程关联正常。正式接受未记录。评分23/32（严格22），继续按独立证据收敛。",
   "basis": [
     {
       "ref": "main",
-      "sha": "d017af052a856a118b3ed9f73ad351ccb8d089b8"
+      "sha": "a22c559d926ee0f170ba652b965d21048bd5c95c"
     }
   ],
   "sources": [
+    {
+      "id": "self-a22-runtime-ci",
+      "title": "a22c559 Windows runtime CI：438/438、实际 Desktop 工作流及归档通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50903549931"
+    },
     {
       "id": "self-d017af-knowledge-ci",
       "title": "d017af0 远端完整检出知识CI 124/124，runtime跳过",
@@ -1263,10 +1268,11 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
-      "state": "本机报告保留；远端固定原件与独立CI分别核对",
+      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
+      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
       "gap": "原用户环境、独立授权主体及另一执行者不看旧对话的真实接续仍需独立证据。",
       "evidence": [
+        "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
@@ -1313,10 +1319,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
-      "state": "本机报告保留；远端固定原件与独立CI分别核对",
+      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
+      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
       "gap": "未使用原用户profile，未覆盖全页面/弹窗与实际DPI；BrakeSync等其他项目本轮未写入。",
       "evidence": [
+        "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
@@ -1394,7 +1401,7 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "d017af0 完整检出知识CI 124/124，46项活动本仓库固定对象可读、23项外部引用未由该测试读取；125个历史标题精确链接检查通过。共享依据缺失失败已复验关闭，不代表独立模型生产验证。",
-      "state": "本机报告保留；远端固定原件与独立CI分别核对",
+      "state": "d017af0 远端知识CI通过；a22c559 runtime CI 对知识作业标记跳过",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
         "self-1dbfa72-runtime-ci",
@@ -1441,10 +1448,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
-      "state": "本机报告保留；远端固定原件与独立CI分别核对",
+      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
+      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
       "gap": "仍未覆盖原profile、负责人DPI、独立AI接续、真实授权身份往返或正式C4接受。",
       "evidence": [
+        "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
@@ -1494,21 +1502,28 @@
   ],
   "actions": [
     {
-      "id": "self-check-d2b1eed-github-ci-20261221",
-      "title": "复验共享认识原件后的独立消费",
+      "id": "self-a22-desktop-runtime-20261221",
+      "title": "核对 a22 main Windows runtime 与 Desktop 隔离重启",
       "topic": "validation",
-      "reason": "共享固定原件失败已在 d017af0 知识CI复验关闭；保留未共享本机报告边界，下一步验证实际专业生产质量、真实用户和授权主体协作。",
+      "reason": "a22c559 的完整远端 Windows runtime 已完成，438/438、实际 Desktop Git 工作流和归档通过；本机恢复副本冷启动与工程关联持久化也已复核。继续按正式八维处理仍缺的真实用户、独立主体及跨任务质量成本证据，不以同执行者自测加分。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
+        "self-a22-runtime-ci",
         "self-d017af-knowledge-ci",
-        "self-1dbfa72-runtime-ci",
-        "self-bb5477-knowledge-failure",
-        "self-bb5477-local-report"
+        "self-1dbfa72-runtime-ci"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "a22 最新 main 完整 Windows runtime 和本机隔离重启复核",
+      "detail": "远端 CI 50903549931 对 a22c559 执行受控锁 clean install、完整构建、438/438测试、真实 Desktop Git 工作流、依赖审计及 Windows 归档检查，runtime 成功，knowledge跳过。本机相同 SHA 完整构建和438/438通过；隔离恢复 profile 冷启动后工程关联与104条管理历史仍在。评分不变，正式接受未记录。",
+      "evidence": [
+        "self-a22-runtime-ci",
+        "self-d017af-knowledge-ci"
+      ]
+    },
     {
       "title": "远端知识CI复验及当前候选认识同步",
       "detail": "d017af0 知识124/124，runtime跳过；1dbfa72 完整 Windows runtime 438/438，knowledge跳过。当前来源按实际作业区分，旧失败与本机报告保留。",
@@ -1688,7 +1703,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "当前综合认识分离共享 main 与未能远端回读的本机验证报告，按原八维23/32（严格22）保留既有评分及真实独立性缺口。",
+      "description": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
       "sources": [
         "self-77bd-reviewed-head",
         "self-77bd-ci-failure",
@@ -1741,8 +1756,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "最近完整远端 Windows runtime 为1dbfa72，438/438、实际运行及归档成功；d017af0 知识CI 124/124、runtime跳过，关闭 bb5477f 的知识失败。独立本机原日志及正式接受仍未取得。",
+      "description": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
       "sources": [
+        "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
