@@ -6,6 +6,7 @@ import {Reader} from './Reader';
 import type {ImageLoader} from './MarkdownContent';
 import {relativeResource,activeOriginal} from '../shared/document-reading.ts';
 import {assetFormat} from '../shared/asset-format.ts';
+import {errorMessage} from './error-message';
 import {useCallback} from 'react';
 import {CodeView} from './CodeView';
 import {CsvReader} from './CsvReader';
@@ -59,7 +60,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
  useEffect(()=>{let live=true;const changed=lastIdentity.current!==identity;if(changed){setLoaded(undefined);lastIdentity.current=identity;}setIssue(undefined);
   void load(!changed&&retry>0).then(value=>{if(live){setLoaded({identity,value});if('source' in value&&value.proof!=='legacy-cache')onObserved?.({revision:value.revision,path:value.source.path,kind:value.kind,text:value.source.text});}}).catch(e=>{if(live)setIssue({identity,value:String(e)});});return()=>{live=false;};},[identity,retry]);
  if(!asset){
-  const detail=error.replace(/^Error:\s*Error invoking remote method '[^']+':\s*(?:Error:\s*)?/,'').replace(/^Error:\s*/,'');
+  const detail=errorMessage(error);
   const saved=fallback!==undefined&&fallback.length>0;
   return <div className="asset-reader"><div className="asset-version"><strong title={name}>{name.split('/').at(-1)||name}</strong>{tools}<span className="asset-revision">{saved?'已保存正文':error?'原件未取得':'正在读取原件…'}</span>{error&&<button onClick={()=>setRetry(n=>n+1)}>重试</button>}{openOriginal&&<button onClick={openOriginal}>打开原件</button>}</div>
    {error?<details className="asset-read-notice"><summary>{saved?'原件未取得，正在阅读已保存正文':'无法读取原件'} · 查看原因</summary><p>{detail}</p></details>:saved?<div className="asset-read-notice">正在核对原件，已保存正文可正常阅读。</div>:null}

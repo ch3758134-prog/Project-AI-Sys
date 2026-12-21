@@ -3,9 +3,10 @@ import type {Project} from '../shared/types.ts';
 import type {RepositoryCommit} from '../shared/repository.ts';
 import {remoteActivityTargets,isExactCommit} from '../shared/project-activity.ts';
 import type {RemoteActivityTarget} from '../shared/project-activity.ts';
+import {errorMessage} from './error-message';
 
 type Observation={eid?:string;repo?:string;name:string;branch:string;head:string;commits:RepositoryCommit[];error?:string;observedAt?:string};
-const err=(e:unknown)=>String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,'').replace(/^Error: /,'');
+const err=errorMessage;
 export function useProjectActivity(project:Project,active:boolean){
  const engines=project.engines.slice(0,6),targets=remoteActivityTargets(project),remoteTargets=targets.slice(0,6);
  const [mode,setMode]=useState<'local'|'remote'>(()=>engines.length?'local':'remote');

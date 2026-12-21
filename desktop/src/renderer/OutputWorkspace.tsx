@@ -9,6 +9,7 @@ import {projectGitObject,assetFormat} from '../shared/asset-format.ts';
 import type {ProjectView,ViewSource} from '../shared/project-view.ts';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
 import {submissionLabels} from '../shared/result-history.ts';
+import {errorMessage} from './error-message';
 
 export function OutputWorkspace({onEditingChange,project,picture,selection,onSelection,openSource,openVersion,review,openEvidence,go,update,save}:{onEditingChange?:(open:boolean)=>void;project:Project;picture:Picture;selection:{query:string;selected:string};onSelection:(selection:{query:string;selected:string})=>void;openSource:(id:string)=>void;openVersion:(repo:string,sha:string,path?:string)=>void;review:(repo:string,branch:string,sha:string)=>void;openEvidence:(url:string)=>void;go:(route:string)=>void;update:()=>void;save:(command:OutputCommand,expected:ProjectView|null)=>Promise<boolean>}){
  const view=picture.view?.value,outputs=view?.outputs||[];
@@ -20,7 +21,7 @@ export function OutputWorkspace({onEditingChange,project,picture,selection,onSel
  useEffect(()=>{onEditingChange?.(!!draft||saving);return()=>onEditingChange?.(false);},[!!draft,saving,onEditingChange]);
  function dismiss(){if(!saving&&window.confirm('放弃尚未保存的产出编辑？'))setDraft(undefined);}
  function begin(o?:typeof outputs[number]){setEditBase(view??null);setError('');setSourceQuery('');setDraft({kind:'put',id:o?.id,title:o?.title||'',description:o?.description||'',sources:[...(o?.sources||[])],newSources:[]});}
- async function submit(command:OutputCommand){setSaving(true);setError('');try{if(await save(command,command.kind==='put'?editBase:view??null))setDraft(undefined);}catch(e){setError(String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,''));}finally{setSaving(false);}}
+ async function submit(command:OutputCommand){setSaving(true);setError('');try{if(await save(command,command.kind==='put'?editBase:view??null))setDraft(undefined);}catch(e){setError(errorMessage(e));}finally{setSaving(false);}}
  const normalized=query.trim().toLowerCase();
  const sources=new Map((view?.sources||[]).map(s=>[s.id,s]));
  const shown=outputs.filter(o=>[o.title,o.description,...o.sources.map(id=>{const s=sources.get(id);return s?s.title+' '+(s.url||''):'';})].join(' ').toLowerCase().includes(normalized));

@@ -26,10 +26,18 @@ test('private repository authentication is reused within one read session',async
     assert.deepEqual(calls,[null,'Bearer test-token','Bearer test-token','Bearer test-token']);assert.equal(credentials,1);
 });
 test('authentication failure does not fabricate successful data',async()=>{
+    const unauthorized=new GitHubRead('owner/repo',async()=>new Response('unauthorized',{status:401}));
+    await assert.rejects(unauthorized.json('/commits/main'),/GitHub HTTP 401：GitHub 身份验证失败或凭据已过期/);
     const read=new GitHubRead('owner/repo',async()=>new Response('denied',{status:403}),async()=> 'test-token');
-    await assert.rejects(read.json('/commits/main'),/403/);
+    await assert.rejects(read.json('/commits/main'),/GitHub HTTP 403：当前身份无权访问，或 GitHub API 限额已用尽/);
     const missing=new GitHubRead('owner/repo',async()=>new Response('missing',{status:404}));
-    await assert.rejects(missing.json('/commits/main'),/404/);
+    await assert.rejects(missing.json('/contents/docs/INDEX.md?ref=main'),/GitHub HTTP 404：仓库、分支或文件不存在，或当前身份无权访问仓库/);
+    let rateCalls=0;
+    const limited=new GitHubRead('owner/repo',async()=>{rateCalls++;return new Response('limited',{status:429});},async()=> 'test-token');
+    await assert.rejects(limited.json('/commits/main'),/GitHub HTTP 429：GitHub API 请求触发频率限制/);
+    assert.equal(rateCalls,2);
+    const unavailable=new GitHubRead('owner/repo',async()=>new Response('unavailable',{status:503}));
+    await assert.rejects(unavailable.json('/commits/main'),/GitHub HTTP 503：GitHub 服务暂时不可用/);
 });
 test('repository path escape is rejected before network or credential access',async()=>{
     let calls=0;const read=new GitHubRead('owner/repo',async()=>{calls++;return ok();});

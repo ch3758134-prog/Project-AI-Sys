@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {githubFetch,githubStatus} from './github-transport.ts';
+import {githubFetch} from './github-transport.ts';
 /** A read-only repository session. Credentials never leave api.github.com. */
 export class GitHubRead {
     private auth?:Promise<string|undefined>;
@@ -27,7 +27,14 @@ export class GitHubRead {
                 response=await send(token);
             }
         }
-        if(!response.ok)throw Error('GitHub HTTP '+response.status+'；检查网络、仓库访问权限或 API 限额');
+        if(!response.ok){
+            const reason=response.status===404?'仓库、分支或文件不存在，或当前身份无权访问仓库':
+                response.status===401?'GitHub 身份验证失败或凭据已过期':
+                response.status===403?'当前身份无权访问，或 GitHub API 限额已用尽':
+                response.status===429?'GitHub API 请求触发频率限制':
+                response.status>=500?'GitHub 服务暂时不可用':'请求未成功';
+            throw Error('GitHub HTTP '+response.status+'：'+reason);
+        }
         return response.json();
     }
 }

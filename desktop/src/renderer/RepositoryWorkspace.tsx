@@ -6,9 +6,10 @@ import {untrackedDirectory} from '../shared/repository.ts';
 import type {Project,GitState} from '../shared/types.ts';
 import type {RepositoryView,RepositoryHistory,RepositoryDiff,RepositoryDiffTarget,RepositoryAction,RepositoryChange} from '../shared/repository.ts';
 import type {CommitReviewContext,VerificationTarget} from '../shared/commit-review.ts';
+import {errorMessage} from './error-message';
 
 const short=(s:string|null)=>s?.slice(0,10)||'—';
-const message=(e:unknown)=>String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,'').replace(/^Error: /,'');
+const message=errorMessage;
 export function RepositoryWorkspace({project,eid,choose,associate,openFile,openVersion,openRevision,changed,review,continueReview,recordVerification}:{project:Project;eid:string;choose:(id:string)=>void;associate:()=>void;openFile:(id:string,file:string)=>void;openVersion:(repo:string,sha:string)=>void;openRevision:(repo:string,sha:string,file:string)=>void;changed:(p:Project[])=>void;review?:{sha:string;sequence:number};continueReview:(context:CommitReviewContext)=>void;recordVerification?:(eid:string,state:GitState|undefined,error?:string,target?:VerificationTarget)=>void}){
  const engine=project.engines.find(e=>e.id===eid);
  if(!engine)return <div className="v6-content"><h1>Git 版本管理</h1><p>关联已有 Git 工作目录，即可查看任何项目的版本和实际变化。</p><button onClick={associate}>关联本地目录</button></div>;

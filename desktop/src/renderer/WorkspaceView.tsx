@@ -5,6 +5,7 @@ import type {CommitReviewContext,VerificationTarget} from '../shared/commit-revi
 import {tabLabels} from '../shared/reading-presentation.ts';
 import {ProjectActivity,useProjectActivity} from './ProjectActivity';
 import {groupResources} from '../shared/resource-groups.ts';
+import {errorMessage} from './error-message';
 import {contextForWork} from '../shared/domain-scope.ts';
 import {locationFor,sameLocation,appendLocation,parseLocation,sourcePosition,resumeReading,changeReadingRevision,parseDirectoryLocation,readingObjectIdentity} from '../shared/desk-location.ts';
 import type {DeskLocation,ReadingPosition,DirectoryLocation} from '../shared/desk-location.ts';
@@ -268,7 +269,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         setEditor({...newItem('knowledge'),areaId:n?.item?.id||'',topicId:n?.topicId||'',links:i?[i.id]:[],title:('摘录：'+label).slice(0,200),status:'已记录',references:reference?[reference]:undefined,body:reference?'': ['来源：'+label,origin,heading,'引用正文：\n'+quote].filter(Boolean).join('\n\n')});
     }
     function edit(i:Item){if(editor||draft){onError('请先保存或关闭当前编辑内容');return;}setRecordWork('');setKeepReading(false);setError('');setEditor({...i});}
-    async function run(f:()=>Promise<void>){setBusy(true);try{await f();}catch(e){onError(String(e));}finally{setBusy(false);}}
+    async function run(f:()=>Promise<void>){setBusy(true);try{await f();}catch(e){onError(errorMessage(e));}finally{setBusy(false);}}
     async function save(input:ItemInput){
         if(busy)return;setBusy(true);setError('');
         try{
@@ -283,7 +284,7 @@ export function WorkspaceView({project,data,management,managementChanged,changed
     async function transition(i:Item,state:string){if(i.sourceKey)return;if(editor||draft){onError('请先保存或关闭当前编辑内容');return;}if(state==='已完成'&&(i.criteria||i.milestoneId)&&!i.review||state==='等待'&&!i.next||state==='已取消'){setEditor({...i,status:state});setError(state==='等待'?'请填写等待条件':state==='已取消'?'请填写取消原因':'请填写成果检查结果');return;}await run(async()=>changed(await api.saveItem(pid,{...i,status:state})));}
     async function refreshManagement(){if(managementRefreshing.current)return;managementRefreshing.current=true;try{managementChanged(await api.managementRead(pid,true));}catch(e){onError(String(e));}finally{managementRefreshing.current=false;}}
     useEffect(()=>{if(visible)void refreshManagement();},[pid,visible]);
-    async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{await refreshManagement();try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);setSyncFailure(!s);}catch(e){setSyncFailure(true);onError('共享资料读取失败：'+String(e));}}finally{syncingRef.current=false;setSyncing(false);}}
+    async function sync(){if(!project.repo||syncingRef.current)return;syncingRef.current=true;setSyncing(true);try{await refreshManagement();try{const s=await api.snapshot(pid,true);changed(await api.importWorkspace(pid));setSnapshot(s);setSyncFailure(!s);}catch(e){setSyncFailure(true);onError('共享资料读取失败：'+errorMessage(e));}}finally{syncingRef.current=false;setSyncing(false);}}
     async function repairEntry(index:string){
         if(!index||index===project.index)return;
         setRepairError('');

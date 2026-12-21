@@ -3,10 +3,11 @@ import {useEffect,useState} from 'react';
 import {BranchChoice,useBranches} from './ResourcePicker';
 import type {RepositoryHistory,RemoteCommitDetail} from '../shared/repository.ts';
 import type {CommitReviewContext} from '../shared/commit-review.ts';
+import {errorMessage} from './error-message';
 
 const api=window.pais;
 const short=(sha:string)=>sha.slice(0,10);
-const err=(e:unknown)=>String(e).replace(/^Error: Error invoking remote method '[^']+': (?:Error: )?/,'').replace(/^Error: /,'');
+const err=errorMessage;
 const statuses:Record<string,string>={added:'新增',removed:'删除',modified:'修改',renamed:'重命名',copied:'复制',changed:'变化',unchanged:'未变化'};
 
 export function RemoteRepositoryHistory({pid,repo,initialBranch,initialHead,back,openVersion,openFile,continueReview}:{pid:string;repo:string;initialBranch:string;initialHead?:string;back:()=>void;openVersion:(repo:string,sha:string)=>void;openFile:(repo:string,sha:string,file:string)=>void;continueReview:(context:CommitReviewContext)=>void}){
