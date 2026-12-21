@@ -257,3 +257,28 @@ test('a saved research note exposes independent corroborating and contrary origi
  const lead=findEntries(rows,'原件乙').hits[0];
  assert.equal(lead.reference,undefined);assert.equal(lead.evidence?.route,second.route);
 });
+
+
+test('matching a saved note preserves other original discovery leads through merged search and handoff',()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),scope={repo:'owner/repo',engines:[]};
+ const route=(sha:string)=>'source:file:'+sha+':history%2Farchive.html';
+ const first={route:route(a),revision:a,title:'制度档案',location:'#制度',quote:'制度在这份材料中存在'};
+ const second={route:route(b),revision:b,title:'制度档案',location:'#制度',quote:'另一份材料提出相反结论'};
+ const third={...second,route:route(c),revision:c,quote:'修订本需要再次核对'};
+ const w=emptyWorkspace('p');
+ w.items=[{...newItem('knowledge'),id:'note',title:'制度',body:'制度的派生判断',updated:'2026-12-21T00:00:00.000Z',references:[first,second,third]}];
+ const entries=recordEntries(w,undefined,scope.repo);
+ const raw=findEntries(entries,'制度');
+ assert.equal(raw.total,3);assert.equal(findEntries(entries,'制度',1).total,3);
+ const merged=mergeSearchHits([raw.hits,raw.hits]);
+ assert.equal(merged.length,3);
+ assert.deepEqual(researchReferences(merged),[first]);
+ assert.deepEqual(new Set(merged.filter(h=>!h.reference).map(h=>h.evidence?.revision)),new Set([b,c]));
+ const context=researchContext('历史研究','对比不同版本',merged,{scope});
+ assert.match(context,/本次仅命中引用元数据，不是原文摘录/);
+ for(const r of [first,second,third])assert.ok(context.includes(r.revision));
+ assert.ok(!context.includes(second.quote));assert.ok(!context.includes(third.quote));
+ const leads=mergeSearchHits([findEntries(entries,'制度档案').hits]);
+ assert.equal(leads.length,3);assert.deepEqual(researchReferences(leads),[]);
+ assert.ok(leads.every(h=>searchOriginal(h)===undefined));
+});
