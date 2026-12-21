@@ -3,7 +3,7 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T22:06:16Z",
+  "asOf": "2026-12-21T22:24:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
   "summary": "a22c559d 的 GitHub Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计和 Windows 归档通过；knowledge 跳过。本机同一提交完整验证438/438，隔离恢复副本冷启动后既有项目、104条管理修订及工程关联正常。正式接受未记录。评分23/32（严格22），继续按独立证据收敛。",
   "basis": [
@@ -1257,6 +1257,16 @@
       "id": "self-ea11a63-test-candidate",
       "title": "历史本机报告的原候选链接（GitHub 422 未能读取，非独立原件）：ea11a63 Windows完整构建及438项测试受测代码候选",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/ea11a630927f6547e51940b473a01f8ca4c9bb83"
+    },
+    {
+      "id": "self-embedded-firmware-409",
+      "title": "嵌入式固件专业方法：计数器、ADC、HEX、ELF、CRC",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/409ebc04f8a45c50af834afaa7db523f460fca3a/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-409",
+      "title": "嵌入式专业研究原件：公开依据、实验和反例（至§12 CRC）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/409ebc04f8a45c50af834afaa7db523f460fca3a/project/research/embedded-capability-review.md"
     }
   ],
   "topics": [
@@ -1400,10 +1410,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "d017af0 完整检出知识CI 124/124，46项活动本仓库固定对象可读、23项外部引用未由该测试读取；125个历史标题精确链接检查通过。共享依据缺失失败已复验关闭，不代表独立模型生产验证。",
+      "understanding": "现有嵌入式专业方法及研究原件已覆盖计数器、ADC、HEX、镜像摘要、ELF、CRC；2026-12-21从固定原件独立复跑§12 CRC源码，SHA-256及实际输出一致。Host证据不替代目标设备或独立模型盲测。d017af0 完整检出知识CI 124/124，46项活动本仓库固定对象可读、23项外部引用未由该测试读取；125个历史标题精确链接检查通过。共享依据缺失失败已复验关闭，不代表独立模型生产验证。",
       "state": "d017af0 远端知识CI通过；a22c559 runtime CI 对知识作业标记跳过",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-embedded-firmware-409",
+        "self-embedded-research-409",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
@@ -1802,6 +1814,16 @@
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
         "self-latest-knowledge-508163"
+      ]
+    },
+    {
+      "id": "embedded-engineering-evidence",
+      "title": "嵌入式专业研发方法与可复现实验",
+      "description": "已有专业原件至§12，包含公开技术依据、实际Host工具/参考实现、反例及边界。下一位消费者按具体工程问题回读方法和实验，不将通用样例或Host复跑当作客户协议、目标硬件或正式接受。",
+      "sources": [
+        "self-embedded-firmware-409",
+        "self-embedded-research-409",
+        "self-candidate-65-embedded"
       ]
     }
   ]

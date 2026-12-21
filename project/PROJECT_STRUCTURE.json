@@ -67,7 +67,10 @@
       "documents": [
         "core/KNOWLEDGE.md",
         "core/PROJECT_UNDERSTANDING.md",
-        "skills/INDEX.md"
+        "skills/INDEX.md",
+        "skills/embedded-engineering/SKILL.md",
+        "skills/embedded-engineering/FIRMWARE.md",
+        "project/research/embedded-capability-review.md"
       ],
       "workIds": [
         "v1-w02",
