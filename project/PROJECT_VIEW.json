@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T16:21:52.706Z",
+  "asOf": "2026-12-21T16:45:30.775Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "本机候选 fa59845 在 Windows x64 完整构建及432/432测试通过，Desktop隔离副本重启、同步main 9c141c6并读取最新项目索引。SSH回读显示远端main随后推进到5e31fd8，新增保留多原件调查线索的W06/W08修复，目前尚未合并和验证。当前分数23/32（严格22），本机self-test不增加独立主体或用户原环境证据。",
+  "summary": "本机候选 36ae8cc 在 Windows x64 完整构建及433/433测试通过，Desktop使用既有隔离profile重启并加载Project-AI-Sys、BrakeSync、研究记录和固定版本索引。远端main 9cfe9d0的ELF加载/运行地址研究已正常合并。原用户profile、独立执行者接续、真实授权主体往返及跨任务质量/成本对照仍缺。原八维23/32（严格22），未达到28分。",
   "basis": [
     {
       "ref": "main",
-      "sha": "fa5984554d20a9c5cc11361def661f1784f68329"
+      "sha": "36ae8ccded43f10d733be515d18e0a1217d8b9e7"
     }
   ],
   "sources": [
+    {
+      "id": "self-current-9cfe-remote",
+      "title": "9cfe9d0 main ELF加载/运行地址研究与固件技能更新",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/9cfe9d0339beeb7340b2ebca48e9aa6c80e22994"
+    },
+    {
+      "id": "self-current-36ae-candidate",
+      "title": "36ae8cc本机完整Windows验证与隔离Desktop启动候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/36ae8ccded43f10d733be515d18e0a1217d8b9e7"
+    },
     {
       "id": "self-current-5e-remote",
       "title": "SSH核对的最新main提交：W06/W08多原件调查线索保留",

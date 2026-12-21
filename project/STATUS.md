@@ -2,17 +2,15 @@
 
 ## 当前接续（2026-12-21）
 
-**main 接管与合并。** 使用现有源码工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification`。SSH fetch 核对远端 main 已从 `9c141c6bd0d4fda94286aa79975481314d0be8ef` 前进到 `5e31fd826063aeafd6f28c11763beaae0192a8c0`，新增 W06/W08 多原件调查线索修复，修改 `KnowledgeSearch.tsx`、共享搜索、测试和研究记录。本地 `fa5984554d20a9c5cc11361def661f1784f68329` 保留此前4个未推送提交，目前相对远端 ahead 4、behind 1。精确本机验证仍适用于 fa，但该新远端修复尚未整合或验证。
+**main 对齐与候选。** 在现有工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification` 通过 SSH fetch 核对远端 main `9cfe9d0339beeb7340b2ebca48e9aa6c80e22994`，保留本地提交并正常合并，形成受测候选 `36ae8ccded43f10d733be515d18e0a1217d8b9e7`。远端最新专业研究补充 ELF 加载/运行地址及初始化数据镜像语义，更新研究原件与 FIRMWARE 技能。没有 reset、clean 或依赖升级。
 
-**精确 Windows 验证。** 对 fa5984554d20a9c5cc11361def661f1784f68329 执行 `npm run verify:candidate -- fa5984554d20a9c5cc11361def661f1784f68329`。Windows x64、Node 24.14.1，完整构建通过，432/432 测试通过，0 失败、0 跳过。依赖锁 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。验证日志、summary、锁文件与启动记录位于 `D:\08_DevCache\Project-AI-Sys Local Evidence\fa59845-20261221`。
+**精确 Windows 验证。** 在 `desktop` 执行 `npm run verify:candidate -- 36ae8ccded43f10d733be515d18e0a1217d8b9e7`。Windows x64、Node 24.14.1，环境检查、完整构建和完整测试均通过，433/433 通过，0 失败、0 跳过。依赖锁 SHA-256 仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary 和锁文件在 `D:\08_DevCache\Project-AI-Sys Local Evidence\36ae8cc-20261221`。
 
-**Desktop 隔离使用验证。** 使用现有真实项目资料隔离副本 `D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-ee839db-20261221-041800`，正常关闭后用相同固定数据目录重启 fa 候选。窗口标题及 Electron 进程参数显示该隔离目录，未用原用户 profile。实际使用 Desktop 同步 Project-AI-Sys，快照从旧 `1f9190e` 更新至远端 main `9c141c6`。UI 打开最新 `project/INDEX.md`，显示固定 Git 字节已核验。检索隔离研究记录后，仍见两条分别指向旧固定 `project/INDEX.md` 和 `project/STATUS.md` 的引用结果，记录经重启及同步仍在。该观察只覆盖隔离资料和本机执行者，未验证原用户 profile、真实授权参与者或跨身份接替。
+**Desktop 隔离运行。** 正常退出前一候选后，以 `npm run launch -- "--pais-data-dir=D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-ee839db-20261221-041800"` 启动受测构建。实际窗口标题显示该隔离目录，既有 `Project-AI-Sys` 与 `BrakeSync` 项目、资料目录、研究笔记和多个固定版本标签均已加载。打开的固定原件显示 `project/INDEX.md` 与 SHA `1f9190ea`，状态为“固定Git字节已核验”；另一既存项目索引标签显示远端 main 快照 `9cfe9d03`。同一隔离副本经退出重启后仍保留先前记录。未读取或更改用户原 profile、未改 BrakeSync 仓库。此为同一执行者的本机隔离观察。
 
-**远端验证边界。** 远端 `0bfcb10` 对应 Windows 运行 CI 50832293949 完成成功，432/432 通过。远端 `9c141c6` 的 CI 50833996636 为文档/知识范围，runtime skipped。fa 候选尚待回写后的 workflow 结果，当前本机精确 Windows 验证单独成立。
+**评分与差距。** 维持23/32（严格22/32）。本轮没有获得另一执行者冷启动、用户原数据环境、不同真实授权主体的协作往返或跨任务质量/成本对照。仅凭本轮自测不加分，28分门槛尚未达到。
 
-**评分与差距。** 维持23/32（严格22/32）。本轮实测仍由同一执行者完成，不提升独立性和真实用户使用评分。未取得原用户数据目录操作、另一执行者不依赖旧对话的冷启动、不同授权主体的多次往返及跨任务质量/成本对照，因此28分目标尚未达到，也未进入集中验收。
-
-**下一步接续。** 在保留已有 main 提交与本轮三份文档改动的前提下，正常合并 SSH 回读的 `5e31fd826063aeafd6f28c11763beaae0192a8c0`，完整验证合并后的精确候选，并将 Desktop 隔离运行更新至该候选。之后按 W01–W12 实际依赖持续推进；需要负责人或另一授权主体的证据保持未验证。
+**下一步接续。** 当前已将远端 `9cfe9d0` 合入并验证，依仓库正式 W01–W12 合同继续从真实生产链缺口中选择工作，完成实际界面与相邻证据闭环后再评估。独立主体和原用户环境证据继续明确列为未验证，不以隔离 CI 或本机 UI 代替。
 ## 核实过的版本
 
 - **当前源码版 Desktop 0.15 验证基准** `5bd41e550fcb274f1d8cd8e478635b23b4377d35`。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及 429/429 项测试通过，0 失败、0 跳过。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。在既有真实资料的隔离副本启动，实际打开本项目 `project/INDEX.md` 并观察到固定原件状态。完整证据在 `D:\08_DevCache\Project-AI-Sys Local Evidence\5bd41e5-20261221`。未使用原用户 profile 或打包。
