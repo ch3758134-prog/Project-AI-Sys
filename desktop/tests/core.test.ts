@@ -75,3 +75,36 @@ test('candidate symlink is blocked', async (t) => { const { root, base, m } = aw
 test('project association persists and removal does not delete engineering files', async (t) => { const dir = await temp(t), { root } = await repo(t); const store = new Projects(dir); await store.load(); assert.deepEqual(store.list(), []); await store.add('Independent project', '', '', ''); const p = store.list()[0]; assert.equal(p.name, 'Independent project'); await store.associate(p.id, 'Test', root, 'candidate', ''); const e = store.list()[0].engines[0]; assert.equal(e.root, await fs.realpath(root)); const again = new Projects(dir); await again.load(); assert.equal(again.list()[0].engines.length, 1); await assert.rejects(again.associate(p.id, 'Duplicate', root, 'candidate', '')); await again.remove(p.id, e.id); assert.equal(again.list()[0].engines.length, 0); assert.match(await fs.readFile(path.join(root, 'src/main.c'), 'utf8'), /value = 1/); await assert.rejects(verifyRoot(path.join(root, 'src'))); });
 test('assume-unchanged cannot conceal local changes during apply', async (t) => { const { root, base, target, m } = await repo(t); cmd(root, 'update-index', '--assume-unchanged', 'src/main.c'); await fs.writeFile(path.join(root, 'src/main.c'), 'local hidden\n'); await assert.rejects(applyCandidate(m, base, target), /assume-unchanged/); assert.equal(await fs.readFile(path.join(root, 'src/main.c'), 'utf8'), 'local hidden\n'); });
 test('in-progress merge marker blocks apply', async (t) => { const { root, base, target, m } = await repo(t); await fs.writeFile(path.join(root, '.git/MERGE_HEAD'), target + '\n'); await assert.rejects(applyCandidate(m, base, target), /MERGE_HEAD/); assert.equal(cmd(root, 'rev-parse', 'HEAD'), base); });
+
+test('candidate patch paths remain identical to the review under custom diff prefixes', async (t) => {
+    for (const [key, value] of [
+        ['diff.noprefix', 'true'],
+        ['diff.srcPrefix', 'custom/extra/'],
+        ['diff.dstPrefix', 'custom/extra/'],
+        ['diff.mnemonicPrefix', 'true'],
+    ]) {
+        await t.test(key, async sub => {
+            const { root, base, target, m } = await repo(sub);
+            cmd(root, 'config', key, value);
+            await fs.writeFile(path.join(root, '.git/info/exclude'), '/main.c\n');
+            const original = await fs.readFile(path.join(root, 'src/main.c'));
+            await fs.writeFile(path.join(root, 'main.c'), original);
+            assert.equal((await state(m)).dirty, false);
+            const review = await comparison(m, 'candidate');
+            assert.equal(review.canApply, true);
+            assert.deepEqual(review.changes.map(x => x.path).sort(), ['src/gpio.h', 'src/main.c']);
+            const index = await fs.readFile(path.join(root, '.git/index'));
+            const applied = await applyCandidate(m, base, target);
+            assert.equal(applied.head, base);
+            assert.equal(applied.branch, 'formal');
+            assert.equal(applied.dirty, true);
+            assert.deepEqual(await fs.readFile(path.join(root, 'main.c')), original);
+            assert.equal(await fs.readFile(path.join(root, 'src/main.c'), 'utf8'), '/* 中文 */\nint value = 2;\n');
+            assert.equal(await fs.readFile(path.join(root, 'src/gpio.h'), 'utf8'), '/* GPIO */\n');
+            await assert.rejects(fs.lstat(path.join(root, 'gpio.h')), { code: 'ENOENT' });
+            await assert.rejects(fs.lstat(path.join(root, 'extra')), { code: 'ENOENT' });
+            assert.deepEqual(await fs.readFile(path.join(root, '.git/index')), index);
+            assert.equal(cmd(root, 'config', key), value);
+        });
+    }
+});
