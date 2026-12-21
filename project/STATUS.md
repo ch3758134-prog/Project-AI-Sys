@@ -2,6 +2,8 @@
 
 ## 当前接续（2026-12-21）
 
+**独立远端复核（2026-12-21）。** [bb5477f](https://github.com/ch3758134-prog/Project-AI-Sys/commit/bb5477fa725d34a97e10f55e37b4ff35857ac092) 的[知识CI 50901102098](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901102098/job/157121644761) 123/124失败：完整检出不能解析本机 d2b1eed。GitHub 对 d2b1eed 和 ea11a63 均返回422（No commit found）。下方本机报告保留，不代表原件已共享；当前认识依据使用已回读远端 bb5477f。独立 [1dbfa72 CI 50891609104](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104) scope/runtime成功，实际构建、全测、桌面Git工作流及归档均成功，knowledge跳过。候选修复待CI，不放宽原件及祖先断言。
+
 **主线并发更新及合并。** 初次 fetch 时 main 为 924d2b03488e0e9f51bd113ecb42d1b9294d5e45，本机候选 ea11a630927f6547e51940b473a01f8ca4c9bb83 完整构建及438/438测试通过。写回前远端推进到1dbfa72，新增同一 notice 返回值的显式 string 类型收窄。已正常合并远端 main，并保留其完整断言。合并后的确切候选 `d2b1eed8d8267aee132a1ad9d327175ffed5a2fc` 已重新通过完整 Windows 验证。没有 reset、clean、重新克隆、升级依赖或业务数据修改。
 
 **Windows 完整验证。** 对确切合并候选 `d2b1eed8d8267aee132a1ad9d327175ffed5a2fc` 执行 `npm run verify:candidate -- d2b1eed8d8267aee132a1ad9d327175ffed5a2fc`。Windows x64、Node 24.14.1，环境检查、npm 版本、构建前置检查、完整构建及全部测试均通过；438/438，0失败、0跳过。复用已有依赖，未安装或升级。锁文件 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary 和实际锁副本保存在 `D:\08_DevCache\Project-AI-Sys Local Evidence\d2b1eed-20261221`。验证器结果通过，sourceVerified=true、passed=true。

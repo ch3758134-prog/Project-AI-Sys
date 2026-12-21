@@ -5,17 +5,32 @@
   "managementRef": "main",
   "asOf": "2026-12-21T20:16:21Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "确切合并候选 d2b1eed8d8267aee132a1ad9d327175ffed5a2fc 在 Windows x64、Node 24.14.1 完成环境检查、构建前置检查、完整构建及438/438测试，0失败、0跳过。复用现有依赖，锁 SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。隔离恢复资料副本启动并加载 Project-AI-Sys、104条管理修订及工程关联。精确合并提交的 GitHub CI 待核。评分仍23/32（严格22），未到28分集中验收门槛。",
+  "summary": "远端 bb5477f 的知识CI失败：本机 d2b1eed、ea11a63 两个候选均不能通过GitHub读取；保留本机Windows438/438及隔离启动报告，不能称为已共享候选。1dbfa72 的独立Windows CI 50891609104 runtime成功（构建、全测、实际桌面Git流程及打包），knowledge跳过。当前认识以实际远端 bb5477f 为依据；23/32（严格22），不进入验收。",
   "basis": [
     {
       "ref": "main",
-      "sha": "d2b1eed8d8267aee132a1ad9d327175ffed5a2fc"
+      "sha": "bb5477fa725d34a97e10f55e37b4ff35857ac092"
     }
   ],
   "sources": [
     {
+      "id": "self-bb5477-local-report",
+      "title": "bb5477f 中的本机验证报告（非独立读取本机证据）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bb5477fa725d34a97e10f55e37b4ff35857ac092/project/STATUS.md"
+    },
+    {
+      "id": "self-1dbfa72-runtime-ci",
+      "title": "1dbfa72 独立 Windows runtime 全流程成功，knowledge跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104"
+    },
+    {
+      "id": "self-bb5477-knowledge-failure",
+      "title": "bb5477f 知识CI失败：本机提交不可读取",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901102098"
+    },
+    {
       "id": "self-d2b1eed-full-verification",
-      "title": "d2b1eed 合并候选 Windows 完整验证源码",
+      "title": "历史本机报告的原候选链接（GitHub 422 未能读取，非独立原件）：d2b1eed 合并候选 Windows 完整验证源码",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/d2b1eed8d8267aee132a1ad9d327175ffed5a2fc"
     },
     {
@@ -1230,7 +1245,7 @@
     },
     {
       "id": "self-ea11a63-test-candidate",
-      "title": "ea11a63 Windows完整构建及438项测试受测代码候选",
+      "title": "历史本机报告的原候选链接（GitHub 422 未能读取，非独立原件）：ea11a63 Windows完整构建及438项测试受测代码候选",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/ea11a630927f6547e51940b473a01f8ca4c9bb83"
     }
   ],
@@ -1243,13 +1258,14 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "远端1dbfa72的显式string类型检查及完整断言已正常合并。确切候选d2b1eed完成Windows完整构建和438/438测试；隔离恢复资料副本中Project-AI-Sys及104条管理历史正常加载。精确GitHub CI仍待核。",
-      "state": "确切合并候选本机通过，精确 GitHub CI 待回读",
+      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "原用户环境、独立授权主体及另一执行者不看旧对话的真实接续仍需独立证据。",
       "evidence": [
-        "self-d2b1eed-full-verification",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
+        "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
-        "self-ea11a63-test-candidate",
         "self-924d2b-main-failure-visible",
         "self-77bd-reviewed-head",
         "self-77bd-ci-failure",
@@ -1291,13 +1307,14 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Windows候选d2b1eed完成完整构建及438/438测试。恢复后的隔离profile实际启动，窗口标题路径、Project-AI-Sys、104条管理修订和工程关联可见。同步操作正常结束，但发生在最新认识投影回写之前。",
-      "state": "隔离恢复资料实际启动通过，正式用户验收未发生",
+      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "未使用原用户profile，未覆盖全页面/弹窗与实际DPI；BrakeSync等其他项目本轮未写入。",
       "evidence": [
-        "self-d2b1eed-full-verification",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
+        "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
-        "self-ea11a63-test-candidate",
         "self-924d2b-main-failure-visible",
         "self-77bd-local-report",
         "self-current-d653-full-ci",
@@ -1370,12 +1387,13 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "共享固定依据比较失败会明确记录未核对原因，测试覆盖无法确认同一祖先与GitHub HTTP 404的差异。完整研究历史125个标题的精确链接检查仍保持通过。",
-      "state": "本机确切合并候选完整验证通过，固定祖先失败回归已有测试",
+      "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
-        "self-d2b1eed-full-verification",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
+        "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
-        "self-ea11a63-test-candidate",
         "self-924d2b-main-failure-visible",
         "self-current-d653-full-ci",
         "self-77bd-ci-failure",
@@ -1415,13 +1433,14 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "确切候选d2b1eed在Windows x64、Node 24.14.1上通过环境、npm、构建前置检查、完整构建及438/438测试，0失败、0跳过。锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。完整证据保存在本机Project-AI-Sys Local Evidence目录，远端精确CI待核。",
-      "state": "本机全量通过，精确提交远端CI待核",
+      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "仍未覆盖原profile、负责人DPI、独立AI接续、真实授权身份往返或正式C4接受。",
       "evidence": [
-        "self-d2b1eed-full-verification",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
+        "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
-        "self-ea11a63-test-candidate",
         "self-924d2b-main-failure-visible",
         "self-current-d653-full-ci",
         "self-77bd-ci-failure",
@@ -1467,26 +1486,25 @@
   "actions": [
     {
       "id": "self-check-d2b1eed-github-ci-20261221",
-      "title": "核对确切合并候选的 GitHub Windows CI",
+      "title": "复验共享认识原件与实际接续",
       "topic": "validation",
-      "reason": "确切合并候选已在Windows完整构建且438/438通过。继续核对同一提交的远端CI与运行结果，再按真实系统缺口推进；不把本机通过等同于正式接受。",
+      "reason": "bb5477f 知识CI因未共享本机候选失败；以实际远端固定依据复验，保留本机报告，禁止将未共享候选列为当前可读原件。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
-        "self-d2b1eed-full-verification",
-        "self-1dbfa72-independent-test-narrowing",
-        "self-current-d653-full-ci"
+        "self-bb5477-knowledge-failure",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-local-report"
       ]
     }
   ],
   "changes": [
     {
-      "title": "d2b1eed 合并候选 Windows 完整验证与 Desktop 实测",
-      "detail": "远端1dbfa72的显式string类型检查及完整断言已正常合并。确切候选d2b1eed在Windows完整构建和438/438测试通过，隔离恢复资料副本中的Desktop实际启动并加载原有项目、104条管理修订与工程关联。精确提交的GitHub CI仍待核对，评分不变。",
+      "title": "历史本机 d2b1eed 合并候选验证报告",
+      "detail": "本机报告438/438及隔离启动；GitHub未能读取该提交，保留报告不冒充独立验证。",
       "evidence": [
-        "self-d2b1eed-full-verification",
+        "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
-        "self-ea11a63-test-candidate",
         "self-924d2b-main-failure-visible"
       ]
     },
@@ -1706,6 +1724,9 @@
       "title": "Desktop V0.15 实际软件候选",
       "description": "最新独立完整远端验证 d653991，438/438、实际运行和打包检查通过；77bd8e9 当前知识检查失败、未完整运行。另有本机 bbf4faa 438/438 及隔离恢复报告，候选本身未能远端回读，不是正式接受。",
       "sources": [
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
+        "self-bb5477-local-report",
         "self-current-d653-full-ci",
         "self-77bd-ci-failure",
         "self-77bd-local-report",
