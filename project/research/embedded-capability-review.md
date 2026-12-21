@@ -44,3 +44,34 @@
 
 ## 5. 下一项建议
 先评审外部三类 Skill 的实际引用及许可、形成最小能力组合和项目规范接入方式；选择真实项目的第一项非功率工程任务对照验证。暂缓全领域 Skill 批量自研、云端调度、本地管理平台扩张。现阶段不修改 BrakeSync 授权、现行设计、代码或工作台。尚无 A/B 运行、Keil 新工程构建、真实硬件及 Windows 工具整合结果。
+
+## 6. Counter wraparound
+
+2026-12-21｜独立专业消费者研究，适用嵌入式时间服务与受约束循环序号；不是具体 ECU、Bootloader 或 CAN/UDS 协议的批准设计。依据本次固定主线 [FIRMWARE §2](https://github.com/ch3758134-prog/Project-AI-Sys/blob/446fa855fcd5839a5cc82e22a2758321514c58b4/skills/embedded-engineering/FIRMWARE.md)，原先只要求支持回绕、限制比较范围，缺少可执行边界和反例。本轮没有读取任何客户资料或修改其他项目。
+
+**原件核对。** [RFC 1982（1996-08）§3.1–3.2、§4](https://www.rfc-editor.org/rfc/rfc1982.html) 是 DNS 序号算术标准：增量上限为半范围减一，半范围间隔的两值不可比较；整个环不提供全局传递排序。[SEI CERT INT30-C 固定原件](https://github.com/cmu-sei/secure-coding-standards/blob/73a0dc3ae8f18ae2154b4b853ac15813b083b8a0/content/4.sei-cert-c-coding-standard/03.rules/12.integers-int/2.int30-c.md)（blob 4f38e642e6f377a1f5f2588124110e98763ff42d）说明窄整数提升以及必要且明确标注的模运算例外。这两份原件由本轮直接读取。不是项目客户协议，也不是 MISRA 合规证明。
+
+**需求和推导。** 对自由运行 8 位计数器，已知起点、没有复位/停钟或改变模数、真实年龄 0–255 tick 时，模差精确等于年龄，超时阈值可取 1–255 tick，不需要误用半范围限制。实际轮询必须在超时已到且计数未整周之前观察或锁存超时；如果允许超过整周，需额外的周期计数或独立时基。序号排序则不同：`d=(a-b) mod 256`，d=0 相同，1–127 前进，128 歧义，129–255 落后。排序的全局传递性不成立（100 比 0 新、200 比 100 新，但 200 按环比较比 0 旧）。对安全防回滚，不得凭循环序号排序替代经批准的持久化单调版本、安全计数器或认证策略。
+
+**实测与可复现方法。** 本轮在独立 Linux 临时目录用 GCC 14.2.0 (Debian 14.2.0-19)，命令 `cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined check.c -o check && ./check`。以下为实际执行的源码（末尾换行；SHA-256 2a3eacc97154c77ab8d65b638ff2d88053b4333fdf0ebbac5228a431eb5bcea9）：
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <assert.h>
+#include <limits.h>
+static int elapsed8(uint8_t now, uint8_t start, uint8_t duration) { return (uint8_t)(now-start) >= duration; }
+static int newer8(uint8_t a, uint8_t b) { uint8_t d=(uint8_t)(a-b); return d==0?0:d==128?2:d<128?1:-1; }
+static int oracle(unsigned a,unsigned b) { if(a==b)return 0; if(a>b){unsigned d=a-b;return d==128?2:d<128?1:-1;} unsigned d=b-a;return d==128?2:d>128?1:-1; }
+int main(void){unsigned long comparisons=0,elapsed=0; for(unsigned a=0;a<256;a++)for(unsigned b=0;b<256;b++){assert(newer8((uint8_t)a,(uint8_t)b)==oracle(a,b));comparisons++;} for(unsigned start=0;start<256;start++)for(unsigned age=0;age<256;age++)for(unsigned t=1;t<256;t++){uint8_t now=(uint8_t)(start+age);assert(elapsed8(now,(uint8_t)start,(uint8_t)t)==(age>=t));elapsed++;} uint8_t start=250, now=5, duration=10; printf("INT_MAX=%d now-start=%d corrected=%u raw_timeout=%d corrected_timeout=%d\n",INT_MAX,now-start,(unsigned)(uint8_t)(now-start),now-start>=duration,elapsed8(now,start,duration)); assert(!((now-start)>=duration));assert(elapsed8(now,start,duration));assert(newer8(0,128)==2&&newer8(128,0)==2);assert(newer8(0,255)==1);assert(newer8(100,0)==1&&newer8(200,100)==1&&newer8(200,0)==-1);assert(!elapsed8(250,250,10));printf("same observed counter at real age=0 and 256: %d (cannot distinguish full wrap)\n",elapsed8(250,250,10));printf("comparison=%lu elapsed=%lu\n",comparisons,elapsed);}
+```
+
+原始标准输出（命令退出码 0；无 UBSan 报错）：
+
+```text
+INT_MAX=2147483647 now-start=-245 corrected=11 raw_timeout=0 corrected_timeout=1
+same observed counter at real age=0 and 256: 0 (cannot distinguish full wrap)
+comparison=65536 elapsed=16711680
+```
+
+**接续与边界。** 65536 个有序输入对与按原件公式独立写出的比较 oracle 一致；16711680 个起点/年龄/阈值组合符合有限窗口内的普通经过量 oracle。相同计数在真实年龄 0 和 256 时不可区分是观测反例，不是实际硬件运行。以上是 Host 纯逻辑验证而非目标板、编译器、运行时或汽车安全验收。下一位实施者应先从实际产品手册/协议确认计数位宽、频率、复位/溢出和采样约束，再复用对应规则及向量；若不满足前提，应设计另外的时间/序号方案。本次把可执行的简明约束回填既有 FIRMWARE 参考入口，未改变授权、正式管理记录或任何项目固定引用。未执行另一模型的独立 A/B 消费、Windows Desktop UI 或实际 MCU 验证；原八维仍 22/32（严格 21），不因 Host 穷举数量加分。
