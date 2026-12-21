@@ -75,3 +75,30 @@ comparison=65536 elapsed=16711680
 ```
 
 **接续与边界。** 65536 个有序输入对与按原件公式独立写出的比较 oracle 一致；16711680 个起点/年龄/阈值组合符合有限窗口内的普通经过量 oracle。相同计数在真实年龄 0 和 256 时不可区分是观测反例，不是实际硬件运行。以上是 Host 纯逻辑验证而非目标板、编译器、运行时或汽车安全验收。下一位实施者应先从实际产品手册/协议确认计数位宽、频率、复位/溢出和采样约束，再复用对应规则及向量；若不满足前提，应设计另外的时间/序号方案。本次把可执行的简明约束回填既有 FIRMWARE 参考入口，未改变授权、正式管理记录或任何项目固定引用。未执行另一模型的独立 A/B 消费、Windows Desktop UI 或实际 MCU 验证；原八维仍 22/32（严格 21），不因 Host 穷举数量加分。
+
+## 7. SysTick reload consumer
+
+2026-12-21｜W06/W08 专业知识实际接续；本轮从固定 main [38850db8](https://github.com/ch3758134-prog/Project-AI-Sys/commit/38850db8cb9d5473aabd1323fb49b6be3229106b) 读取 AGENTS、STATUS、INDEX、W01–W12 实施计划、正式管理记录（104 项）、embedded-engineering SKILL → FIRMWARE §2.1 → 本文 §6。已有 §6 的位宽模差只在真实模数与方向匹配时适用；选择公开器件手册检验知识在不同计数器上的迁移。此次为同一任务系列的重新取证及新实验，不是独立模型盲测或另一真实授权主体。
+
+**对象和原件。** Microchip SmartFusion 2 Microcontroller Subsystem，Cortex-M3 reference material 在线文档 en-US-1：[§2.7.3](https://onlinedocs.microchip.com/oxy/GUID-199548F4-607C-436B-80C7-E4F280C1CAD2-en-US-1/GUID-F4316B9F-F9A2-4154-8334-A04813E6EB97.html)、[§2.7.3.2.1](https://onlinedocs.microchip.com/oxy/GUID-199548F4-607C-436B-80C7-E4F280C1CAD2-en-US-1/GUID-661A0C23-E5DA-4798-AE25-22AF0C456632.html)、[§2.7.3.3](https://onlinedocs.microchip.com/oxy/GUID-199548F4-607C-436B-80C7-E4F280C1CAD2-en-US-1/GUID-66E71B09-5F38-483E-835A-59C9DA65A71B.html) 已实际回读；24 位递减、零后下一拍重装、周期 LOAD+1、调试暂停及写 VAL 清标志。另以 [SAM C21 SysTick configuration](https://developerhelp.microchip.com/xwiki/bin/view/products/mcu-mpu/32bit-mcu/sam/samc21-mcu-overview/processor-overview/systick/configuration/) 的公开说明交叉核对 COUNTFLAG 的读清与到零条件；其具体时钟选择不外推。另读取 [SAM3X8ERT DS60001614B (2020) §11.22，pp.138–140](https://ww1.microchip.com/downloads/en/DeviceDoc/SAM3X8ERT_Datasheet_DS60001614B.pdf#page=139) 的索引文本，PDF 页面截图请求失败，未获得原 PDF 图像；SmartFusion 2 §2.7.3.1 直接打开也遇到维护页面。上述 HTML 是带版本路径的公开原件，不是已归档的本地 PDF 或不可变内容哈希；实际产品选择仍须核对目标手册、勘误和配置。
+
+**任务及推导。** 给定已进入稳定循环的 SysTick、固定 1<=LOAD<=0xffffff、两次 VAL 均在 0..LOAD、真实经过量小于 LOAD+1 个计数时钟，求经过 tick；不求未知硬件的真实时间。以 P=LOAD+1，递减序列 start,start-1,...,0,LOAD,...；若 start>=now 则差为 start-now，否则为 start+P-now。最大中间值低于 2^25，uint32_t 足够。LOAD=99、start=2、now=98 的正确结果为4；套用寄存器 24 位掩码却为16777120。LOAD=0 不在循环合同中。COUNTFLAG 是粘滞事件标志而非溢出累计器；没有读清时，100 与200 tick 后相同 VAL 与 flag，不能区分。停钟、写 VAL、改变 LOAD、并发读清、跨周期及初始装载另行处理。轮询超时必须在阈值已到且年龄未达 P 时观察或锁存；无此前提需独立可靠时基或经目标验证的累计策略。
+
+**实际 Host 验证。** GCC 14.2.0 (Debian 14.2.0-19)，Linux 临时目录，`cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined check.c -o check && ./check`。参考 oracle 逐 tick 模拟寄存器重装，不复用差值公式；穷举 LOAD=1..128 的所有 start/age，另测最大 LOAD、零边界与多周期不可辨识。源码（末尾换行，SHA-256 cbb3e9d008807aed6626a8e54960ba04266b12b3d4ac01584356a33d9da4e1dd）：
+
+```c
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+static uint32_t elapsed(uint32_t start,uint32_t now,uint32_t load){assert(load>=1 && load<=UINT32_C(0xffffff) && start<=load && now<=load);return start>=now?start-now:start+(load+1u)-now;}
+static uint32_t tick(uint32_t val,uint32_t load){return val==0?load:val-1u;}
+int main(void){unsigned long cases=0;for(uint32_t load=1;load<=128;load++){for(uint32_t start=0;start<=load;start++){uint32_t now=start;for(uint32_t age=0;age<=load;age++){assert(elapsed(start,now,load)==age);now=tick(now,load);cases++;}assert(now==start);}}assert(elapsed(2,98,99)==4);assert(((2u-98u)&UINT32_C(0xffffff))!=4);assert(elapsed(2,UINT32_C(0xfffffe),UINT32_C(0xffffff))==4);assert(elapsed(0,99,99)==1);assert(elapsed(99,0,99)==99);uint32_t v=2;unsigned flag=0;for(unsigned t=0;t<100;t++){if(v==1)flag=1;v=tick(v,99);}assert(v==2&&flag==1);for(unsigned t=0;t<100;t++){if(v==1)flag=1;v=tick(v,99);}assert(v==2&&flag==1);printf("cases=%lu elapsed(2,98,99)=%u wrong_mask=%u; same VAL and COUNTFLAG after 100 and 200 ticks\\n",cases,elapsed(2,98,99),(2u-98u)&UINT32_C(0xffffff));}
+```
+
+实测退出码0，无 UBSan 报错，原始标准输出：
+
+```text
+cases=723904 elapsed(2,98,99)=4 wrong_mask=16777120; same VAL and COUNTFLAG after 100 and 200 ticks
+```
+
+**成果和差距。** 已实际沿 Skill 的有效链接消费旧结论，再从厂商原件识别递减与非二次幂周期反例，形成新代码判断和可复核证据，回填既有 FIRMWARE 入口；不是目标 MCU/真实寄存器实测，也未运行 Windows Desktop 阅读器或独立模型 A/B。最新基线 CI [50799218478](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50799218478) 检查时 runtime 构建、全测、真实桌面工作流、审计及打包步骤成功但作业整体仍进行中；未预支结论。原八维保留22/32（严格21），未改正式记录、授权或发布，不以穷举数量增加评分。
