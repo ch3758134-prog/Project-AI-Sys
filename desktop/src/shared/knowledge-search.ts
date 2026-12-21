@@ -23,7 +23,14 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
   // Preserve each matching original, including a contrary source in the same saved note.
   // A matching title or derivative body cannot replace the cited evidence.
   const originals=matched.filter(x=>x.field.label==='引用原文'&&x.field.evidence);
-  const picked=originals.length?originals:[matched.find(x=>x.field.label==='正文'&&x.field.evidence)||matched[0]].filter(x=>!!x);
+  // A title/location hit is a lead, not a quotation. Keep leads for other
+  // sources even when a real quotation or derivative body also matches.
+  const sourceKey=(e:SearchEvidence)=>JSON.stringify([e.route,e.revision,e.location]);
+  const quoted=new Set(originals.map(x=>sourceKey(x.field.evidence!)));
+  const leads=matched.filter(x=>x.field.evidence&&(x.field.label==='引用名称'||x.field.label==='引用位置')&&!quoted.has(sourceKey(x.field.evidence)));
+  const body=matched.find(x=>x.field.label==='正文'&&x.field.evidence);
+  const picked=originals.length?[...originals,...leads]:body?[body,...leads]:leads.length?leads:matched.slice(0,1);
+  const seenLeads=new Set<string>();
   const seen=new Set<string>();
   for(const {field,match:{at,length}} of picked){
    const text=field.text;
@@ -32,6 +39,7 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
    const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
    const reference=(field.label==='引用原文'||field.label==='正文')&&evidence&&text.slice(start,end).trim()?{...evidence,quote:text.slice(start,end).slice(0,4000)}:undefined;
    if(reference){const key=JSON.stringify([reference.route,reference.revision,reference.location,reference.quote]);if(seen.has(key))continue;seen.add(key);}
+   else if(evidence&&(field.label==='引用名称'||field.label==='引用位置')){const key=sourceKey(evidence);if(seenLeads.has(key))continue;seenLeads.add(key);}
    hits.push({...rest,match:field.label,evidence,reference,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
   }
  }
@@ -65,7 +73,7 @@ export function fixedResearchSource(route:string,revision:string|undefined,scope
 export function mergeSearchHits(groups:readonly (readonly SearchHit[])[]):SearchHit[]{
  const seen=new Set<string>(),rows:SearchHit[]=[];
  for(const h of groups.flat()){
-  const key=h.reference?JSON.stringify(['reference',h.reference.route,h.reference.revision,h.reference.location,h.reference.quote]):JSON.stringify([h.route,h.revision,h.location,h.match,h.snippet]);
+  const key=h.reference?JSON.stringify(['reference',h.reference.route,h.reference.revision,h.reference.location,h.reference.quote]):JSON.stringify([h.route,h.revision,h.location,h.match,h.snippet,h.evidence?.route,h.evidence?.revision,h.evidence?.location]);
   if(seen.has(key))continue;seen.add(key);rows.push(h);
  }
  return rows.sort((a,b)=>a.score-b.score||Number(!!b.reference)-Number(!!a.reference)||a.title.localeCompare(b.title,'zh-CN')||a.route.localeCompare(b.route));
