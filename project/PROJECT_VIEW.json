@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T13:20:00.000Z",
+  "asOf": "2026-12-21T13:26:00.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 0.15 代码验证基准 5bd41e5 在 Windows x64 完整构建通过，429/429 项自动测试通过。修复知识来源记录身份与正文路径错配，隔离 Desktop 实际加载固定来源项目索引。核实远端 50800508681 仅知识检查通过且 runtime 跳过。整体认知与优先判断基于来源冲突识别、阻断优先修复及下游回归提升至3/4，总分23/32（严格22）。外部用户、独立 AI 和真实多身份证据仍缺。",
+  "summary": "Desktop 0.15 代码验证基准5bd41e5在Windows完整构建通过，429/429自动测试通过。修复知识来源记录身份与正文路径错配，隔离Desktop实际加载固定来源项目索引。远端精确提交765307c的完整Windows CI 50808587711也通过429/429与实际桌面Git流程。整体认知与优先判断升至3/4，总分23/32（严格22）。真实用户、独立AI和多身份证据仍缺。",
   "basis": [
     {
       "ref": "main",
-      "sha": "c24ef7a33fd4292ebd7d034815da41c0def7dbb7"
+      "sha": "7521c480e069ba44a7e1cfc761a3e4ecb7b80a3d"
     }
   ],
   "sources": [
+    {
+      "id": "self-full-windows-765-ci",
+      "title": "765307c GitHub完整Windows CI，429/429及实际桌面运行通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50808587711"
+    },
     {
       "id": "self-c4-score-review",
       "title": "C4 28分门槛与现行23分自评",
@@ -45,13 +50,13 @@
     },
     {
       "id": "self-main-status",
-      "title": "5bd41e5 本机验证、Desktop 实测、远端回读与评分边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c24ef7a33fd4292ebd7d034815da41c0def7dbb7/project/STATUS.md"
+      "title": "5bd41e5本机验证、Desktop实测和最新远端完整CI",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7521c480e069ba44a7e1cfc761a3e4ecb7b80a3d/project/STATUS.md"
     },
     {
       "id": "self-main-research",
-      "title": "5bd41e5 来源身份修复及整体认知评分依据",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c24ef7a33fd4292ebd7d034815da41c0def7dbb7/project/research/system-reassessment.md"
+      "title": "来源身份修复、整体认知评分与远端CI边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7521c480e069ba44a7e1cfc761a3e4ecb7b80a3d/project/research/system-reassessment.md"
     },
     {
       "id": "self-r123-errors",
@@ -1126,7 +1131,8 @@
         "self-current-5bd-tests",
         "self-current-5bd-candidate",
         "self-remote-latest-knowledge",
-        "self-c4-score-review"
+        "self-c4-score-review",
+        "self-full-windows-765-ci"
       ]
     },
     {
@@ -1227,7 +1233,7 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "精确候选5bd41e5在Windows完整构建和429/429测试通过。隔离Desktop实际打开项目索引。后续远端CI50800508681只执行知识检查且runtime跳过，与本机验证分开记录。整体认知评分23/32（严格22）。",
+      "understanding": "精确候选5bd41e5在本机完整构建和429/429测试通过。隔离Desktop实际打开项目索引。远端main的765307c后续完整Windows CI 50808587711也通过429/429、真实桌面Git流程及打包检查。评分23/32（严格22）。",
       "state": "源码候选完整验证和隔离 UI 检查通过，用户环境及正式接受待核",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
@@ -1254,7 +1260,8 @@
         "self-current-5bd-candidate",
         "self-current-5bd-tests",
         "self-remote-latest-knowledge",
-        "self-c4-score-review"
+        "self-c4-score-review",
+        "self-full-windows-765-ci"
       ]
     }
   ],
@@ -1275,7 +1282,8 @@
         "self-current-5bd-candidate",
         "self-current-5bd-tests",
         "self-c4-score-review",
-        "self-remote-latest-knowledge"
+        "self-remote-latest-knowledge",
+        "self-full-windows-765-ci"
       ]
     }
   ],
@@ -1290,7 +1298,8 @@
         "self-current-5bd-tests",
         "self-current-5bd-candidate",
         "self-remote-latest-knowledge",
-        "self-c4-score-review"
+        "self-c4-score-review",
+        "self-full-windows-765-ci"
       ]
     },
     {
@@ -1392,7 +1401,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Windows完整构建、429/429自动测试及隔离Desktop项目索引读取通过。修复知识来源记录身份与正文路径错配。整体认知与优先判断基于发现冲突、优先修复与下游核验提升至3/4，总分23/32（严格22）。用户环境、另一执行者及真实多身份往返仍待证。",
+      "description": "Windows完整构建、429/429自动测试及隔离Desktop项目索引读取通过。精确远端提交765307c的GitHub Windows CI也通过429/429和实际桌面Git流程。修复知识来源记录身份与正文路径错配。整体认知与优先判断提升至3/4，总分23/32（严格22）。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1415,7 +1424,8 @@
         "self-current-5bd-source",
         "self-current-5bd-tests",
         "self-current-5bd-candidate",
-        "self-c4-score-review"
+        "self-c4-score-review",
+        "self-full-windows-765-ci"
       ]
     },
     {
@@ -1460,7 +1470,8 @@
         "self-current-5bd-source",
         "self-current-5bd-consumers",
         "self-current-5bd-tests",
-        "self-current-5bd-candidate"
+        "self-current-5bd-candidate",
+        "self-full-windows-765-ci"
       ]
     }
   ]
