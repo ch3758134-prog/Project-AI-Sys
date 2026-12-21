@@ -433,7 +433,14 @@ test('actual preserved research heading identities resolve to full fixed origina
  const original=git('show',originalCommit+':project/research/system-reassessment.md');
  const heading=(source:string)=>[...source.matchAll(/^(#{2,6}) (.+)$/gm)];
  const oldHeadings=heading(original),newHeadings=heading(current),url='https://github.com/ch3758134-prog/Project-AI-Sys/blob/'+originalCommit+'/project/research/system-reassessment.md';
- assert.ok(oldHeadings.length>100);assert.ok(current.length<original.length*.5);
+ assert.ok(oldHeadings.length>100);assert.ok(current.length<original.length*.5,`Live research entry grew to ${current.length} chars; fixed original ${original.length}. Compact current judgments and pin the previous complete entry without dropping historical headings.`);
+ // The compacted entry must point back to the actual complete preceding preamble, not a movable branch or an incomplete range.
+ const archive=current.match(/\*\*上一完整接续原件\*\*：\[[^\]]+\]\(https:\/\/github\.com\/ch3758134-prog\/Project-AI-Sys\/blob\/([a-f0-9]{40})\/project\/research\/system-reassessment\.md\?plain=1#L1-L(\d+)\)/);
+ assert.ok(archive,'Missing fixed previous complete research entry');
+ const archived=git('show',archive[1]+':project/research/system-reassessment.md');
+ const firstArchivedHeading=heading(archived)[0];assert.ok(firstArchivedHeading);
+ assert.equal(Number(archive[2]),archived.slice(0,firstArchivedHeading.index).split('\n').length-1);
+ assert.ok(archived.length>0);
  assert.deepEqual(newHeadings.map(m=>m[0]),oldHeadings.map(m=>m[0]));
  for(const m of oldHeadings){
   const line=original.slice(0,m.index).split(String.fromCharCode(10)).length;
