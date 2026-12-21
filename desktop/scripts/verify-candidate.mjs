@@ -8,8 +8,19 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2);
+if(args.length===1&&args[0]==='--shared-knowledge'){
+ try{
+  const {preflightSelfKnowledge}=await import('../src/main/local-git-asset.ts');
+  const result=await preflightSelfKnowledge(fileURLToPath(new URL('../../',import.meta.url)));
+  console.log(JSON.stringify(result,null,2));
+  if(result.failures.length)process.exitCode=1;
+  else console.log('Shared Git history preflight passed; other sources and actual validation remain separate.');
+ }catch(e){console.error('Shared knowledge not verified: '+String(e));process.exitCode=1;}
+ process.exit(process.exitCode||0);
+}
 if(args.includes('--help')){
  console.log('node scripts/verify-candidate.mjs <40-character candidate SHA> [--prepare]');
+ console.log('node --experimental-strip-types scripts/verify-candidate.mjs --shared-knowledge');
  process.exit(0);
 }
 const expected=args[0],prepare=args.includes('--prepare');

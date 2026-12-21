@@ -1,6 +1,11 @@
 import {git,verifyRoot,originRepo} from './git.ts';
 import {validateRelative} from './files.ts';
 import type {Project} from '../shared/types.ts';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {basisKey,parseProjectView} from '../shared/project-view.ts';
+import type {ProjectView} from '../shared/project-view.ts';
+import {projectGitObject} from '../shared/asset-format.ts';
 
 async function* matchingRoots(p:Project,repo:string,sha:string){
  for(const e of p.engines){
@@ -61,4 +66,71 @@ export async function localCommitLocation(p:Project,repo:string,sha:string):Prom
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('需要确切提交');
  for await(const {id} of matchingRoots(p,repo,sha))return id;
  return undefined;
+}
+
+/** A local object is not necessarily reachable from the observed shared branch.
+ * Read-only preflight; never fetch, push, switch branches or rewrite the projection. */
+export async function checkSharedKnowledgeAt(root:string,view:ProjectView,sharedHead:string){
+ if(!/^[a-f0-9]{40}$/.test(sharedHead))throw Error('Expected exact shared HEAD');
+ const run=async (...args:string[])=>(await git(root,['--no-replace-objects',...args])).toString('utf8').trim();
+ if(await run('rev-parse','--is-shallow-repository')!=='false')throw Error('Shared knowledge requires full history');
+ if(await run('rev-parse','--verify',sharedHead+'^{commit}')!==sharedHead)throw Error('Shared HEAD is not present locally; fetch and recheck');
+ const failures:string[]=[], ancestors=new Map<string,boolean>();
+ async function reachable(sha:string){
+  if(!ancestors.has(sha)){
+   try{await run('merge-base','--is-ancestor',sha,sharedHead);ancestors.set(sha,true);}
+   catch{ancestors.set(sha,false);}
+  }
+  return ancestors.get(sha)===true;
+ }
+ const basis=view.basis.find(b=>basisKey(b,view.repo)===view.managementRef);
+ if(!basis||!await reachable(basis.sha))failures.push('basis: not verified in shared history '+(basis?.sha||'(missing)'));
+ const active=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources),...view.actions.flatMap(a=>a.evidence),...view.changes.flatMap(c=>c.evidence)]);
+ const rows=new Map(view.sources.map(s=>[s.id,s]));
+ let checked=0,notChecked=0;
+ for(const id of active){
+  const source=rows.get(id);
+  if(!source){failures.push(id+': missing source');continue;}
+  const original=source.url?projectGitObject(source.url,{repo:view.repo,engines:[]}):null;
+  if(!original){
+   // Own Git links are either fixed and well-formed or an explicit failure.
+   // CI URLs, external originals and local items require other verification.
+   const url=source.url?new URL(source.url):null;
+   const parts=url?.pathname.split('/').slice(1)||[];
+   if(url?.hostname==='github.com'&&parts.slice(0,2).join('/').toLowerCase()===view.repo.toLowerCase()&&['blob','tree','commit'].includes(parts[2])){
+    failures.push(id+': own Git evidence must be a valid fixed original');
+   }else notChecked++;
+   continue;
+  }
+  if(!await reachable(original.sha)){failures.push(id+': not verified in shared history '+original.sha);continue;}
+  try{
+   if(original.kind!=='commit'){
+    const type=await run('cat-file','-t',original.path?original.sha+':'+original.path:original.sha+'^{tree}');
+    if(type!==(original.kind==='file'?'blob':'tree'))throw Error('wrong object kind');
+   }
+   checked++;
+  }catch{failures.push(id+': original path or object kind not verified '+original.sha+':'+original.path);}
+ }
+ return {sharedHead,active:active.size,checked,notChecked,failures};
+}
+
+/** Actual self-project CLI consumer: query live origin, not a stale tracking ref.
+ * The working projection is checked before commit; a later ref/file change requires a new check. */
+export async function preflightSelfKnowledge(root:string){
+ root=await verifyRoot(root);
+ const repo='ch3758134-prog/Project-AI-Sys',ref='main';
+ const urls=(await git(root,['remote','get-url','--all','origin'])).toString('utf8').trim().split(/\r?\n/);
+ if(urls.length!==1||originRepo(urls[0]).toLowerCase()!==repo.toLowerCase())throw Error('Expected the actual Project-AI-Sys origin');
+ const observe=async ()=>{
+  const value=(await git(root,['ls-remote','--exit-code','origin','refs/heads/main'])).toString('utf8').trim();
+  const match=/^([a-f0-9]{40})\trefs\/heads\/main$/.exec(value);
+  if(!match)throw Error('Could not observe exact shared main');
+  return match[1];
+ };
+ const file=path.join(root,'project','PROJECT_VIEW.json'),head=await observe();
+ const raw=await readFile(file,'utf8');
+ const view=parseProjectView(JSON.parse(raw),{name:'Project-AI-Sys',repo,managementRef:ref});
+ const result=await checkSharedKnowledgeAt(root,view,head);
+ if(await observe()!==head||await readFile(file,'utf8')!==raw)throw Error('Shared HEAD or working projection changed; recheck before writing');
+ return result;
 }

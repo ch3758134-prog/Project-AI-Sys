@@ -21,6 +21,7 @@ import {fileURLToPath} from 'node:url';
 import type {Project} from '../src/shared/types.ts';
 import type { RemoteSnapshot } from '../src/shared/types.ts';
 import {projectGitObject} from '../src/shared/asset-format.ts';
+import {checkSharedKnowledgeAt} from '../src/main/local-git-asset.ts';
 async function fixture(t: { after(f: () => Promise<void>): void }) {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pais-workspace-'));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));
@@ -284,6 +285,12 @@ test('checked-out self project recovers real management, understanding, sources 
  }
  console.log('PAIS_SELF_ACTIVE_EVIDENCE_COVERAGE '+JSON.stringify({head,active:activeIds.size,ownFixedChecked,activeExternal,activeHistoryUnavailable,shallow}));
  assert.equal(ownFixedChecked+activeExternal+activeHistoryUnavailable,activeIds.size);
+ if(!shallow){
+  const preflight=await checkSharedKnowledgeAt(fileURLToPath(root),view,head);
+  assert.deepEqual(preflight.failures,[],'Current own originals must belong to the checked-out shared history');
+  assert.equal(preflight.checked,ownFixedChecked);
+  assert.equal(preflight.notChecked,activeExternal);
+ }
 
  // Independent Git comparison against the real recognition basis and actual first-read evidence.
  const basis=view.basis.find(b=>!b.repo&&b.ref===source.ref);
