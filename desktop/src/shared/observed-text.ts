@@ -46,14 +46,21 @@ export function searchObserved(index:ObservedIndex,query:string,limit=400):{hits
  const q=query.trim();if(!q)return {hits:[],total:0};
  const hits:SearchHit[]=[];let total=0,limited=false;
  for(const row of index.rows){
-  let match=originalTextMatch(row.text,q),count=0;
+  let match=originalTextMatch(row.text,q),count=0,inspected=0,previousEnd=0,previousLocation='';
   if(!match)continue;total++;
-  // Keep distinct locations, with a bounded per-original excerpt budget.
-  while(match&&count<3&&hits.length<limit){
+  // A nearby match can be in another source line or HTML section even when
+  // the preceding excerpt already contains its text. Preserve its own locator.
+  // Bound candidate inspections as well as output for dense repeated terms.
+  while(match&&count<3&&hits.length<limit&&inspected<64){
    const {at,length}=match,line=row.text.slice(0,at).split(/\r\n|\r|\n/).length,start=Math.max(0,at-85),end=Math.min(row.text.length,at+length+140);
    const location=row.kind==='pdf'?'PDF 第 '+row.page+' 页':row.kind==='html'?htmlOriginalLocation(row.text,at,row.path,line):row.path+' : '+line;
+   inspected++;
+   if(location===previousLocation&&at+length<=previousEnd){
+    match=originalTextMatch(row.text,q,at+length);continue;
+   }
    hits.push({route:row.route,title:row.title,revision:row.revision,kind:row.kind==='pdf'?'已读 PDF 文字':'已读原件正文',location,match:row.kind==='html'?'HTML 原文':'原件文本',reference:{route:row.route,revision:row.revision,location:(location||'').slice(0,1000),title:row.title.slice(0,200),quote:row.text.slice(start,end).slice(0,4000)},snippet:(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':''),score:3});
-   count++;match=originalTextMatch(row.text,q,Math.max(end,at+length));
+   count++;previousEnd=end;previousLocation=location;
+   match=originalTextMatch(row.text,q,at+length);
   }
   if(match)limited=true;
  }

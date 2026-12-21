@@ -88,3 +88,27 @@ test('known partial observed originals never produce an apparently exhaustive se
  const missing=searchObserved(short,'A TERM BEYOND THE CUT');
  assert.equal(missing.hits.length,0);assert.equal(missing.limited,true);
 });
+
+test('nearby contrary evidence on separate lines or HTML anchors keeps its own locator',()=>{
+ const text='GPIO allowed\nGPIO prohibited\nGPIO conditional';
+ const found=searchObserved(observeText(emptyObserved,{...a,text}),'GPIO');
+ assert.deepEqual(found.hits.map(h=>h.location),['main.c : 1','main.c : 2','main.c : 3']);
+ assert.ok(found.hits.every(h=>text.includes(h.reference!.quote)));
+ assert.equal(found.limited,undefined);
+ const html='<section id="allow"><p>GPIO allowed</p></section><section id="deny"><p>GPIO prohibited</p></section>';
+ const index=observeText(emptyObserved,{...a,kind:'html',path:'history.html',text:html});
+ const matches=searchObserved(index,'GPIO');
+ assert.deepEqual(matches.hits.map(h=>h.reference?.location),['#allow','#deny']);
+ assert.equal(matches.limited,undefined);
+ assert.equal(searchObserved(index,'GPIO',1).limited,true);
+});
+test('nearby repetitions at the same locator coalesce but a dense scan is explicitly limited',()=>{
+ const text='GPIO GPIO GPIO\nGPIO prohibited';
+ const found=searchObserved(observeText(emptyObserved,{...a,text}),'GPIO');
+ assert.deepEqual(found.hits.map(h=>h.location),['main.c : 1','main.c : 2']);
+ assert.equal(found.limited,undefined);
+ const dense=observeText(emptyObserved,{...a,text:'x'.repeat(80)+'\nX later'});
+ const result=searchObserved(dense,'x');
+ assert.equal(result.limited,true);
+ assert.ok(result.hits.length<=3);
+});
