@@ -262,3 +262,105 @@ stale 24 98fd2925289b02655a9c25d3dc70cfe814c29e9d6e823e4c22e9c839061d25bb
 
 **系统证据及局限。** 独立回读 [基线 Windows CI 50832293949 原始 runtime 日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50832293949/job/156882527964)，432/432、0失败/跳过，完整构建、真实 Desktop Git 流程、审计、归档检查成功；[前序知识 CI 50822264912](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50822264912) 成功、runtime skipped。基线另一执行者的 W06/W08 多原件反证检索修复与本次专业成果互补，未运行本轮 Desktop 阅读/引用操作，也未进行另一模型盲测、目标板验证或真实多主体身份往返。此为同一任务系列重新取证并完成真实工具实验，非完全盲测。原八维沿用仓库23/32（严格22）且本轮不新增评分。正式管理、权限、发布及其他项目不变。
 
+## 11. ELF load and run address consumer
+
+2026-12-21｜W06/W08 专业成果接续。固定 main [5e31fd82](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5e31fd826063aeafd6f28c11763beaae0192a8c0)，重新回读 AGENTS、STATUS、INDEX、W01–W12 实施合同、C4、正式管理记录（104条，blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、embedded-engineering SKILL、FIRMWARE §5.2 与本文 §10。上轮的 BIN 基址与摘要约束不能单独回答 ELF 内 RAM 初始化数据为何属于 Flash 镜像、BSS 为什么不属于同类加载内容。本轮不接触真实产品源码、密钥或硬件；以真实 GNU 工具生成可检验的独立专业反例。
+
+**原件。** 独立回读 [GNU ld 2.44 §3.6.8.2 Output Section LMA](https://sourceware.org/binutils/docs-2.44/ld/Output-Section-LMA.html) 关于 AT/AT>、ROM 到 RAM 初始化复制与 BSS 清零的说明；[GNU objcopy 2.44](https://sourceware.org/binutils/docs-2.44/binutils/objcopy.html) 关于 binary、最低复制段加载地址及 only-section；另读 [ELF gABI Program Loading §7.1–7.2](https://gabi.xinuos.com/elf/08-pheader.html) 对 PT_LOAD、p_filesz、p_memsz 和 p_paddr 的定义（gABI 网页非固定版本）。外部 HTML 实际读取，未归档原始字节或哈希。区分 GNU 链接器的特定 LMA 约定与 ELF 通用物理地址字段；不假定任意 ELF 都可按 p_paddr 烧录。
+
+**Host 实验。** Linux x86-64，GNU Binutils for Debian 2.44（ld、objcopy），Python 3.13.5。在空临时目录创建下列两个文件（LF，均含末尾换行；汇编内容仅为数据测试载体，不运行此 ELF）。
+
+sample.s（151 bytes，SHA-256 b8c405c86725e00c2b6e67539723183113d5459557684e7555f5873f0ea5c604）：
+
+~~~asm
+.section .text,"ax",@progbits
+.global _start
+_start:
+.byte 0x12,0x34
+.section .data,"aw",@progbits
+.byte 0x56,0x78
+.section .bss,"aw",@nobits
+.space 8
+~~~
+
+layout.ld（139 bytes，SHA-256 6914f0ecd162743d8fad463b3dfe1d6e87e828bf58f865ccda12d92fa5d94d6e）：
+
+~~~ld
+ENTRY(_start)
+SECTIONS {
+  .text 0x10000 : { *(.text) }
+  .data 0x20000 : AT(0x10010) { *(.data) }
+  .bss 0x20002 (NOLOAD) : { *(.bss) }
+}
+~~~
+
+实际成功的命令：
+
+~~~sh
+as -o sample.o sample.s
+ld -T layout.ld -Map=sample.map -o sample.elf sample.o
+objdump -h sample.elf
+readelf -lW sample.elf
+objcopy -O ihex sample.elf sample.hex
+objcopy -O binary --gap-fill 0xff sample.elf sample.bin
+objcopy -O binary -j .text sample.elf text.bin
+objcopy -O binary --gap-fill 0xff -j .text -j .data sample.elf selected.bin
+~~~
+
+实际 objdump/readelf 输出的关键字段（地址为十六进制）：
+
+| 节 | Size | VMA | LMA | flags |
+|---|---:|---:|---:|---|
+| .text | 2 | 10000 | 10000 | CONTENTS, ALLOC, LOAD, READONLY, CODE |
+| .data | 2 | 20000 | 10010 | CONTENTS, ALLOC, LOAD, DATA |
+| .bss | 8 | 20002 | 10012 | ALLOC |
+
+第二个 PT_LOAD：VirtAddr=0x20000、PhysAddr=0x10010、FileSiz=2、MemSiz=0xA、包含 .data 与 .bss。第一个 PT_LOAD 的 FileSiz 与 MemSiz 均为2。实际生成 HEX：
+
+~~~text
+:020000021000EC
+:020000001234B8
+:02001000567820
+:0400000310000000E9
+:00000001FF
+~~~
+
+实际运行下列断言（逐条 HEX 记录检查校验和及长度，再恢复样本地址；不是通用 HEX 解析器）：
+
+~~~python
+from pathlib import Path
+from hashlib import sha256
+full=Path('sample.bin').read_bytes()
+text=Path('text.bin').read_bytes()
+selected=Path('selected.bin').read_bytes()
+assert full==selected==bytes.fromhex('1234')+b'\xff'*14+bytes.fromhex('5678')
+assert text==bytes.fromhex('1234')
+m={};base=0
+for line in Path('sample.hex').read_text().splitlines():
+    b=bytes.fromhex(line[1:]);assert sum(b)%256==0 and len(b)==b[0]+5
+    a=int.from_bytes(b[1:3],'big');t=b[3];p=b[4:-1]
+    if t==2:base=int.from_bytes(p,'big')<<4
+    elif t==4:base=int.from_bytes(p,'big')<<16
+    elif t==0:
+        for i,v in enumerate(p):m[base+a+i]=v
+assert m=={0x10000:0x12,0x10001:0x34,0x10010:0x56,0x10011:0x78}
+for n in ['sample.s','layout.ld','sample.bin','text.bin','selected.bin']:
+    b=Path(n).read_bytes();print(n,len(b),sha256(b).hexdigest(),b.hex() if n.endswith('.bin') else '')
+print('HEX',m)
+~~~
+
+实际 stdout 的二进制及地址检查，退出码0：
+
+~~~text
+sample.bin 18 b26121c819fde80d05cb7897adc99f1c4523a46fc2bb72042b0c39d81ebcf5d3 1234ffffffffffffffffffffffffffff5678
+text.bin 2 3a103a4e5729ad68c02a678ae39accfbc0ae208096437401b7ceab63cca0622f 1234
+selected.bin 18 b26121c819fde80d05cb7897adc99f1c4523a46fc2bb72042b0c39d81ebcf5d3 1234ffffffffffffffffffffffffffff5678
+HEX {65536: 18, 65537: 52, 65552: 86, 65553: 120}
+~~~
+
+首轮工具实验已生成 ELF/HEX/BIN，但展示命令 xxd 不存在，shell 返回127；第二轮在新临时目录使用 Python 展示、校验及断言，全部实际成功。未将首轮失败冒充成功。
+
+**结论与反例。** 按 .data 的 VMA 0x20000 判断会把实际 Flash 加载数据错认为 RAM 区域数据；实际 HEX 将其写到 LMA 0x10010。第二 PT_LOAD 的内存长度为10字节，实际文件内容只有2字节，BSS 的8字节并未进入烧录 HEX/BIN。仅选 .text 的转换也成功退出，但漏掉两个初始化数据字节；其短 BIN 摘要不能作为完整加载镜像摘要。实际产品必须核对 MAP、ELF、最终 HEX 的地址集合、签名选段与启动复制/清零路径；目标分区、工具的 p_paddr/LMA 解释、NOLOAD 的其他用法及实际目标 ABI 均不得由此 Host 样例推定。未验证真实 MCU 启动或任何产品的签名实现。
+
+**系统接续与限制。** 本轮通过固定 Git 原件从 Skill 定位 §10，再把此前地址化摘要知识用于新 ELF 工具实验，并更新 FIRMWARE §5.3 指向本原件；不是另一个模型的独立盲测，也未执行 Desktop UI 搜索、引用或用户真实环境。独立回读 [本轮基线 Windows runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50844348719/job/156924698190)，433/433，0失败、0跳过，构建、实际 Desktop Git 工作流、审计及归档各步骤成功；[50833996636](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50833996636) 仅知识检查成功，runtime skipped。当前仓库自评23/32（严格22）；本轮不增加评分、不将同系列专业验证或他人的本机操作计为另一模型、用户或真实身份的实测。原用户资料、独立模型跨任务成本质量对照、实际多身份协作及本轮 Desktop 消费者验证仍缺。正式管理、授权、发布和其他项目不变。
+
