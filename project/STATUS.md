@@ -4,15 +4,17 @@
 
 **main 对齐与合并。** 使用已有源码工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification`。SSH 获取的远端 main 包含 `d4b9ddb4711477393b0c859fb05226f242f7d79d` 与 `b0bad6b3fde79f06465bc6c6b365f104708d810e`。远端修复了可选项目原件的404判定，本地 `02a3445ca3ffc00ed1269a05292194135b2ffc5b` 修复了导入引用记录键与固定文件路径错配。两项变化在 `391aa477ed743df18ddde519fe08a79a6473e152` 正常合并，没有 reset、clean、强推、依赖安装或锁变更。
 
-**精确版本完整验证。** 对 `391aa477ed743df18ddde519fe08a79a6473e152` 执行 `npm run verify:candidate -- 391aa477ed743df18ddde519fe08a79a6473e152`。Windows x64、Node 24.14.1、npm 11.12.1 的完整构建通过，430/430 项测试通过，0失败、0跳过。受控 package-lock SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary、锁文件和 runner 输出在 `D:\08_DevCache\Project-AI-Sys Local Evidence\391aa47-20261221`。
+**精确版本完整验证。** 对本机合并候选 391aa477ed743df18ddde519fe08a79a6473e152 执行 npm run verify:candidate，Windows x64、Node 24.14.1、npm 11.12.1 的完整构建通过，430/430 项测试通过，0失败、0跳过。该候选的仅文档后继 5ca05e346da7a7be7e33314c88426894e54df1bc 也执行了精确候选完整验证，430/430通过。受控 package-lock SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。391aa47 与 5ca05e3 的完整日志、summary、锁文件和 runner 输出分别在 D:\08_DevCache\Project-AI-Sys Local Evidence\391aa47-20261221 与 D:\08_DevCache\Project-AI-Sys Local Evidence\5ca05e3-20261221。
 
-**Desktop 隔离运行。** 使用现有 Desktop runtime 和既有真实资料的隔离副本，按 `npm run launch -- "--pais-data-dir=D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-f84ca83-20261221-014355"` 启动。窗口标题、Electron 实际路径和参数显示一致的数据目录。Project-AI-Sys `project/INDEX.md` 正常打开，目录、正文、`PROJECT_VIEW.json` 与管理记录链接可见，固定来源状态显示“固定Git字节已核验”。软件保持运行。未使用原用户 profile、未向业务仓库写入、未在本机打包。运行观察记录在 `D:\08_DevCache\Project-AI-Sys Local Evidence\391aa47-20261221\runtime-observation.md`。
+**Desktop 隔离运行。** 现有 Desktop 源码候选 5ca05e3 在既有真实资料的隔离副本中运行，启动参数使用 npm run launch -- "--pais-data-dir=D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-f84ca83-20261221-014355"。实际窗口标题、Electron 路径和进程参数均显示该隔离目录。Project-AI-Sys 的 project/INDEX.md 正常显示，固定来源状态为“固定Git字节已核验”。运行记录见 D:\08_DevCache\Project-AI-Sys Local Evidence\5ca05e3-20261221\runtime-observation.md。未使用原用户 profile、未向业务仓库写入、未打包。
 
-**远端 CI 与版本边界。** 最新完整远端 Windows CI 为 [50809824307](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307)，它测试远端提交 `d4b9ddb`，runtime 成功，430/430通过，并完成实际 Desktop Git 流程、依赖审计和隔离归档检查。其后远端 `b0bad6b` 的 [50811040478](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50811040478) 只完成知识检查，runtime 被跳过。最新完整CI不等同本机合并候选 `391aa47`，本机的精确候选已有独立 430/430 证据。
+**远端 CI、回写与版本边界。** 最新完整成功：GitHub Windows CI 精确提交 d4b9ddb4711477393b0c859fb05226f242f7d79d，runtime成功、430/430通过，实际Desktop Git流程、依赖审计与隔离归档检查均通过，[CI 50809824307](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307)。其后 b0bad6b 的知识检查通过、runtime跳过。本轮推送的 5ca05e3 触发 [CI 50816381664](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50816381664)，知识检查通过，runtime按变更范围跳过。普通HTTPS推送后，SSH回读确认当时 main 与本机完整SHA一致，8个关键源码、测试、状态及研究文件的 Git blob SHA 一致。精确本机候选及其文档后继均完成430/430全量测试，不把本机结果算作远端Windows CI。
+**隔离资料与历史只读核验。** 在既有隔离 profile 中，实际窗口同时保留项目知识索引和系统研究的固定版本标签。用原始缓存字节与本地固定 Git 对象比对，67464935 的 project/INDEX.md 为6517字节且逐字节一致，077773c 的 project/research/system-reassessment.md 为49895字节且逐字节一致。再调用现有 RecordHistory.read 实际读取该 profile 的12条记录历史，12/12通过结构与摘要校验；其中11条指向 Project-AI-Sys 固定 Git 文件的历史正文，11/11与对应提交的原始 blob 字节一致，剩余1条是 Issue URL，不属于 Git 文件引用。原用户 profile 和其他项目未作为写入目标。
 
-**评分复评。** 原八维为23/32，严格口径为22/32。“整体认知与优先判断”从2/4调整为3/4，依据来源记录键与固定路径冲突修复、远端可选文件缺失证据的范围判断，以及 17 项来源回归、430/430全量测试、Desktop实际知识索引和完整CI运行类型核对。上述研发与验证由同一执行者完成，不增加独立AI、用户实际工作或跨身份维度。真实用户profile、另一AI冷启动、双授权主体往返及跨任务成本质量对照未取得，28分门槛未达到，也未进行正式接受。
+**评分复评。** 原八维为23/32，严格口径为22/32。来源记录键与固定路径冲突修复、缺失文件判断以及这轮真实 profile 副本的历史字节回读，均由同一执行者完成。未获得真实用户原环境实际操作、独立AI冷启动、双授权主体往返或跨任务成本质量对照，28分门槛未达到，也未进行集中验收。
 
-**下一步接续。** 按 W06/W08 的实际资料与固定引用合同，只读检查隔离副本中已有来源身份、Git路径及历史版本回读。只对可复现缺陷实施源码修改，并用现有资料验证，不修改原用户profile。其他真实主体证据继续保留为未完成。
+**下一步接续。** 使用隔离 profile 实测从最新 main 同步自身项目资料，再重新打开当前索引与一条历史记录，核对同步后正文、固定版本和历史仍可读。若出现可复现差异，按实际消费者定位修复并复验。继续把用户原环境、独立接续和真实授权主体证据与单机自测分开。
+
 ## 核实过的版本
 
 - **当前源码版 Desktop 0.15 验证基准** `5bd41e550fcb274f1d8cd8e478635b23b4377d35`。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及 429/429 项测试通过，0 失败、0 跳过。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。在既有真实资料的隔离副本启动，实际打开本项目 `project/INDEX.md` 并观察到固定原件状态。完整证据在 `D:\08_DevCache\Project-AI-Sys Local Evidence\5bd41e5-20261221`。未使用原用户 profile 或打包。

@@ -3,16 +3,36 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T13:42:00.000Z",
+  "asOf": "2026-12-21T14:12:13.000Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "合并候选391aa47在Windows x64完整构建和430/430测试通过，来源路径冲突与可选原件404判断修复同时纳入。源码Desktop使用真实项目资料隔离副本，实际加载project/INDEX.md及固定Git原件状态。远端d4b9ddb完整Windows CI 50809824307通过430/430，后续b0bad6b知识CI 50811040478的runtime跳过。整体认知与优先判断3/4，总分23/32（严格22）。",
+  "summary": "Desktop 0.15 候选 5ca05e3 在 Windows x64 完整构建和 430/430 测试通过。来源键与固定文件路径冲突及可选原件404判定均已有修复。隔离资料副本中的项目索引实际读取、固定Git字节核对和12条历史记录验证通过。候选已推送并经SSH确认，8个关键对象完全一致。最新完整远端Windows CI仍为d4b9ddb的430/430，后续知识检查50816381664通过且runtime跳过。评分23/32（严格22），独立接续和真实用户证据仍缺。",
   "basis": [
     {
       "ref": "main",
-      "sha": "5207295925356f99d1dd86d2ade8c79061ba697e"
+      "sha": "5ca05e346da7a7be7e33314c88426894e54df1bc"
     }
   ],
   "sources": [
+    {
+      "id": "self-latest-knowledge-508163",
+      "title": "5ca05e3后续知识检查通过，runtime按变更范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50816381664"
+    },
+    {
+      "id": "self-current-5ca-candidate",
+      "title": "5ca05e3精确Windows完整构建与430/430验证候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5ca05e346da7a7be7e33314c88426894e54df1bc"
+    },
+    {
+      "id": "self-current-5ca-tests",
+      "title": "5ca05e3登记来源冲突回归测试",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5ca05e346da7a7be7e33314c88426894e54df1bc/desktop/tests/knowledge-search.test.ts"
+    },
+    {
+      "id": "self-current-5ca-source",
+      "title": "5ca05e3固定知识来源身份与路径约束源码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5ca05e346da7a7be7e33314c88426894e54df1bc/desktop/src/shared/search-records.ts"
+    },
     {
       "id": "self-current-391-source",
       "title": "391aa47可选原件404需完整固定Git树佐证",
@@ -75,13 +95,13 @@
     },
     {
       "id": "self-main-status",
-      "title": "391aa47本机完整验证、Desktop实测和远端CI边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5207295925356f99d1dd86d2ade8c79061ba697e/project/STATUS.md"
+      "title": "5ca05e3本机完整验证、Desktop实测和远端CI边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5ca05e346da7a7be7e33314c88426894e54df1bc/project/STATUS.md"
     },
     {
       "id": "self-main-research",
-      "title": "391aa47来源身份、可选原件和评分复评",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5207295925356f99d1dd86d2ade8c79061ba697e/project/research/system-reassessment.md"
+      "title": "5ca05e3固定来源和隔离历史字节复核",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5ca05e346da7a7be7e33314c88426894e54df1bc/project/research/system-reassessment.md"
     },
     {
       "id": "self-r123-errors",
@@ -1170,8 +1190,8 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Desktop 0.15 合并候选391aa47完整构建、430/430通过。实际软件使用真实项目资料隔离副本启动，显示project/INDEX.md、正文与固定Git字节状态。原用户profile未用于运行。",
-      "state": "391aa47本机完整候选通过，隔离资料副本实际加载；原用户环境待核",
+      "understanding": "Desktop 0.15候选5ca05e3在Windows完整构建、430/430测试通过，并在既有项目资料隔离副本实际显示project/INDEX.md及固定Git字节状态。隔离缓存与历史记录逐字节核验通过。用户原profile未用于运行。",
+      "state": "5ca05e3本机430/430全量验证并在既有隔离资料副本启动，用户原profile待核",
       "gap": "用户原 profile、实际 DPI、已绑定外部对话交互、BrakeSync 项目数据及独立 AI 接手未实测。本轮未打包，也未以同机应用代替负责人验收。",
       "evidence": [
         "self-main-status",
@@ -1265,10 +1285,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "精确本机合并候选391aa47在Windows完整构建通过，430/430测试通过。源码Desktop在隔离真实资料副本实际显示本项目索引。远端d4b9ddb的50809824307通过430/430和实际Desktop Git流程，之后b0bad6b的50811040478知识作业通过但runtime跳过。",
-      "state": "合并候选完整本机验证和实际Desktop启动通过，正式接受待核",
+      "understanding": "精确本机候选5ca05e3完成完整构建及430/430测试。SSH回读确认候选推送结果。远端d4b9ddb完整Windows CI 50809824307通过430/430，后续50816381664仅知识检查通过且runtime跳过。",
+      "state": "本机候选430/430通过，SSH回读一致；最新远端完整Windows CI仍为d4b9ddb",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
+        "self-current-5ca-candidate",
         "self-main-status",
         "self-main-research",
         "self-r123-errors",
@@ -1328,6 +1349,19 @@
     }
   ],
   "changes": [
+    {
+      "title": "5ca候选回写、远端CI范围和隔离历史字节复核",
+      "detail": "精确候选5ca05e3已推送并经SSH回读确认，8个关键Git对象一致。本机精确构建与430/430测试通过，源码Desktop显示project/INDEX.md。隔离profile的12条记录历史校验通过，11条固定文件正文与确切Git blob逐字节一致。完整远端Windows CI仍为d4b9ddb的430/430，50816381664只通过知识检查且runtime跳过。评分不变，尚无原用户环境或独立主体证据。",
+      "evidence": [
+        "self-main-status",
+        "self-main-research",
+        "self-current-5ca-source",
+        "self-current-5ca-tests",
+        "self-current-5ca-candidate",
+        "self-full-windows-d4-ci",
+        "self-latest-knowledge-508163"
+      ]
+    },
     {
       "title": "合并知识引用身份与固定树缺失证据修复",
       "detail": "本机发现记录键与Git路径错配会错引来源，远端修复404缺失判断需同一固定提交的完整树。将两项代码并入391aa47。Windows x64完整构建及430/430测试通过。隔离Desktop实际加载项目索引。远端d4b9ddb完整Windows CI 430/430通过，b0bad6b后续仅知识检查通过而runtime跳过。评分23/32（严格22），外部独立性与原用户环境尚未验证。",
@@ -1456,7 +1490,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "合并候选391aa47在Windows完整构建及430/430测试通过。来源键与文件路径冲突、可选原件404需要完整固定树确认两类问题已覆盖。实际隔离Desktop项目索引读取通过。整体认知与优先判断3/4，总分23/32（严格22）。",
+      "description": "Desktop 0.15候选5ca05e3在Windows完整构建及430/430测试通过。来源身份和路径冲突、可选原件404边界已有修复。隔离资料副本的固定原件和历史正文逐字节核对通过。整体认知与优先判断3/4，总分23/32（严格22）。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1483,7 +1517,12 @@
         "self-full-windows-765-ci",
         "self-current-391-source",
         "self-current-391-tests",
-        "self-current-391-candidate"
+        "self-current-391-candidate",
+        "self-current-5ca-source",
+        "self-current-5ca-tests",
+        "self-current-5ca-candidate",
+        "self-full-windows-d4-ci",
+        "self-latest-knowledge-508163"
       ]
     },
     {
@@ -1501,7 +1540,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Desktop 0.15合并候选391aa47完整构建及430/430通过。源码版在既有项目资料隔离副本打开Project-AI-Sys的project/INDEX.md并显示固定原件状态。没有使用原用户profile。",
+      "description": "Desktop 0.15候选5ca05e3精确构建及430/430测试通过。源码版在既有项目资料隔离副本打开Project-AI-Sys的project/INDEX.md，固定版本缓存字节和12条历史记录均与来源证明相符。远端最新知识检查通过但runtime跳过，最新完整远端Windows CI仍为d4b9ddb。没有使用原用户profile。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1532,7 +1571,12 @@
         "self-full-windows-765-ci",
         "self-current-391-source",
         "self-current-391-tests",
-        "self-current-391-candidate"
+        "self-current-391-candidate",
+        "self-current-5ca-source",
+        "self-current-5ca-tests",
+        "self-current-5ca-candidate",
+        "self-full-windows-d4-ci",
+        "self-latest-knowledge-508163"
       ]
     }
   ]
