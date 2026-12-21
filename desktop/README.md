@@ -75,11 +75,11 @@ V0.13.1 实机反馈：固定数据目录及已有 BrakeSync 可见；项目总�
 
 ---
 
-# Desktop R117 — 本地 Harness 会话接续候选（CI待核）
+# Desktop R117 — 本地 Harness 会话接续（GitHub CI通过；本机实测待核）
 
 R116正式授权本项目可按工作合同使用网页AI或本地Harness。R117在现有研发组织中增加网页 ChatGPT 与本地Harness两类会话目标：旧ChatGPT URL可继续读取和打开；本地目标保存 Harness 标识与 session ID，在本机 userData/private-chats 中持久化。工作续接、提交复核、对象讨论、研究和验证反馈会把本地 session ID 与当前项目/GitHub上下文复制到剪贴板；用户在对应Harness中恢复会话、核对上下文后发送。桌面不启动ACP进程、不读取Harness会话文件、不上传session ID或私有笔记、不新增模型/API凭证。
 
-此版本为源码候选；R117 TypeScript、完整测试、Windows运行及实际 DeepSeek Harness 恢复均待真实验证。旧数据的迁移与新路由回归覆盖在 `tests/chat-routing.test.ts`。旧V0.10测试证据只说明旧网页绑定逻辑，不代表R117已验证或当前本地会话能自动恢复。
+R117 固定提交 `bd26183fcf935d00316b61c5078138c7612d7236` 已通过完整 Windows CI 50720099206：417/417 测试，源码构建、真实桌面 Git 工作流、审计和 Windows x64 ZIP 构建/内容检查均成功。制品：[Windows ZIP](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50720099206/artifacts/17403972374)，[桌面运行证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50720099206/artifacts/17403184405)。本机 DeepSeek Harness 会话列表/恢复与用户验收仍待实测；CI通过不等于本地模型已经接通。旧数据迁移及路由回归在 `tests/chat-routing.test.ts`。
 
 ---
 

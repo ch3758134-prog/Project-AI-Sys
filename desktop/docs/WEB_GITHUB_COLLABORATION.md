@@ -7,7 +7,7 @@ Desktop 是人的日常管理与阅读入口；网页 ChatGPT 是讨论、研究
 继承 [B1](PRODUCT_BUSINESS_DESIGN.md)、[网页接入](../../adapters/chatgpt-web.md)、[GitHub 治理](../../github/GOVERNANCE.md)、[工作调度](../../orchestration/WORK.md)、[专项协作](../../orchestration/COLLABORATION.md)、[恢复](../../context/RECOVERY.md)、[本地执行](../../orchestration/ENVIRONMENT.md)。现有机制已提供入口、Issue 权威状态、固定框架 ref、Worker/epoch/revision、成果通道与回执；不得另建独立台账。旧协议中的“普通 Issue 评论未实证”是历史能力限制，当前连接器虽列出评论/Issue 写入方法，仍需在授权试验项目对实际普通 Issue 验证。未进行该试验。
 本轮实际读回本仓库 B1、AGENTS、以上协议、项目模板、需求基线与 Skills 目录。现有 Desktop V0.5 的读取与本地记录不等于真实共享写回已实现。管理数据更新与工程源码更新始终分开。
 
-R116–R117 更新：负责人后来明确要求 Project-AI-Sys 自身可在 ChatGPT 网页之外使用 DeepSeek/local Harness，正式合同已允许网页AI或本地Harness在各自有权范围内研究、实现与验证。R117桌面候选支持本地provider/session ID引用和手工会话接续；上述旧方案中“网页AI研发、本地Codex只验证”的描述保留为历史设计前提，不再作为本项目当前研发授权。其他项目的固定权限不随本说明变化。
+R116–R117 更新：负责人后来明确要求 Project-AI-Sys 自身可在 ChatGPT 网页之外使用 DeepSeek/local Harness，正式合同已允许网页AI或本地Harness在各自有权范围内研究、实现与验证。R117桌面会话目标支持本地provider/session ID引用和手工会话接续，完整Windows CI（50720099206，417/417）已通过；真实本机Harness恢复尚未实测。上述旧方案中“网页AI研发、本地Codex只验证”的描述保留为历史设计前提，不再作为本项目当前研发授权。其他项目的固定权限不随本说明变化。
 
 ## 2. 一个项目如何接入（用户侧简单，AI 侧完整）
 用户在 Desktop 关联已有项目仓库或本地目录，也可在 ChatGPT 网页端请求建立/接管项目；AI 依据真实工程和已有资料建立或修复项目入口。新接入读取现存规则、有效设计、分支、工作、文件和实际构建入口，不为迁移而复制仓库、改现有源码、重写历史或自动变更正式分支。

@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T03:10:57.566Z",
+  "asOf": "2026-12-21T03:22:24Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，17项正式工作，76项历史事件；R115完整Windows源码/应用/审计验证成功，R116本轮知识核对发现项目认识漏记R115成功CI，已定位并修订。R116明确本系统授权可跨网页AI与本地Harness；R117桌面本地会话引用候选已实现，CI与真实DeepSeek接管待核。原八维22/32（严格21），28分验收门槛不变；原用户profile、双向授权、跨模型独立专业产出与净成本仍未实测。",
+  "summary": "唯一main，17项正式工作，76项历史事件；R117桌面对话目标与本地Harness会话引用已通过完整Windows CI（417/417测试、源码构建、真实桌面Git工作流、审计及发布ZIP检查）。R116自检CI的知识索引失败已如实保留。真实DeepSeek会话恢复、跨模型独立专业产出与净成本仍未实测；原八维22/32（严格21），28分验收门槛不变。",
   "basis": [
     {
       "ref": "main",
-      "sha": "31a8f8135ec65f86584a825b43b04d8f023d150d"
+      "sha": "bd26183fcf935d00316b61c5078138c7612d7236"
     }
   ],
   "sources": [
+    {
+      "id": "self-r117-ci",
+      "title": "R117 完整 Windows CI：417/417，桌面工作流及发布归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50720099206"
+    },
     {
       "id": "research",
       "title": "系统再研究、方案 B 及四批实际实施证据",
@@ -1131,8 +1136,9 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R116确认本项目的AI环境可按合同解耦；R117跨AI会话引用进入桌面源码候选。R115完整Windows验证通过，R116知识记录自检失败已定位，正式接受未发生。",
+      "description": "R116确认本项目的AI环境可按合同解耦；R117本地Harness会话引用已通过完整Windows CI（417/417），但真实DeepSeek恢复、跨模型生产与净成本尚未实测。R116知识记录自检失败如实保留，正式接受未发生。",
       "sources": [
+        "self-r117-ci",
         "self-r115-ci",
         "self-r116-ci",
         "self-r104-history",
@@ -1157,8 +1163,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R115完整Windows源码与实际桌面工作流、审计、制品检查成功；R117本地Harness会话引用候选待CI及真实使用；用户原profile尚未验收。",
+      "description": "R117桌面会话路由候选通过完整Windows CI：417/417测试、构建、真实桌面Git工作流、审计及Windows ZIP检查成功；真实DeepSeek Harness恢复与用户原profile验收仍待实测。",
       "sources": [
+        "self-r117-ci",
         "self-r115-ci",
         "self-r103-ci",
         "self-r102-ci",
