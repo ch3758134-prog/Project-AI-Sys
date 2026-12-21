@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
-import {researchReferences} from '../src/shared/knowledge-search.ts';
+import {researchReferences,searchOriginal} from '../src/shared/knowledge-search.ts';
 import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage,engineeringScanIncomplete,sessionVerifiedReading,inquiryReadingHint} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
@@ -202,4 +202,33 @@ test('imported knowledge with inconsistent source identity remains discoverable 
  const missingScope=findEntries(recordEntries(w,undefined,'owner/repo'),'独特研究依据').hits.find(h=>h.route==='item:fixed')!;
  assert.equal(missingScope.reference,undefined);
  assert.equal(missingScope.match,'登记正文（原件待核对）');
+});
+
+test('saved non-code research distinguishes original excerpts from title and location leads during reuse',()=>{
+ const sha='a'.repeat(40),route='source:file:'+sha+':history%2Fchapter.html',scope={repo:'owner/repo',engines:[]};
+ const evidence={route,revision:sha,title:'档案标题',location:'#chapter-two'};
+ const w=emptyWorkspace('p');
+ w.items=[{...newItem('knowledge'),id:'note',title:'历史研究判断',body:'派生解释',updated:'2026-12-21T00:00:00.000Z',references:[{...evidence,quote:'史料中的独特叙述'}]}];
+ const rows=recordEntries(w,undefined,scope.repo);
+ const original=findEntries(rows,'独特叙述').hits[0];
+ assert.equal(original.route,'item:note');
+ assert.equal(searchOriginal(original)?.route,route);
+ assert.equal(searchOriginal(original)?.revision,sha);
+ assert.equal(searchOriginal(original)?.location,'#chapter-two');
+ const originalContext=researchContext('历史研究','复核',[original],{scope});
+ assert.match(originalContext,/摘录原件：档案标题/);
+ assert.match(originalContext,/摘录原件固定链接/);
+ assert.match(originalContext,/#chapter-two/);
+ for(const q of ['档案标题','chapter-two']){
+  const lead=findEntries(rows,q).hits[0];
+  assert.ok(lead.evidence);
+  assert.equal(searchOriginal(lead),undefined);
+  assert.deepEqual(researchReferences([lead]),[]);
+  const context=researchContext('历史研究','寻找材料',[lead],{scope});
+  assert.match(context,/本次仅命中引用元数据，不是原文摘录/);
+  assert.doesNotMatch(context,/摘录原件：|摘录原件固定链接/);
+ }
+ const observed={...original,evidence:undefined,route,kind:'已读原件正文'};
+ assert.equal(searchOriginal(observed)?.route,route);
+ assert.match(researchContext('历史研究','复核',[observed],{scope}),/摘录原件：档案标题/);
 });
