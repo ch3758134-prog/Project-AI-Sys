@@ -171,18 +171,19 @@ export async function applyCandidate(m: Engineering, base: string, target: strin
     const c = await comparison(m, 'candidate');
     if (!c.canApply || c.base !== base || c.target !== target)
         throw new Error('候选或本地状态已变化，重新检查：' + c.reason);
-    const patch = await git(m.root, ['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', '--no-renames', base, target, '--']);
+    // 预览路径以仓库根为准；补丁前缀不得受个人 diff 配置影响，否则 apply 可能改写未审查的同名路径。
+    const patch = await git(m.root, ['diff', '--binary', '--full-index', '--no-ext-diff', '--no-textconv', '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', base, target, '--']);
     const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'pais-patch-'));
     const p = path.join(temp, 'candidate.patch');
     try {
         await fs.writeFile(p, patch, { flag: 'wx' });
-        await git(m.root, ['apply', '--check', '--whitespace=nowarn', p]);
+        await git(m.root, ['apply', '--check', '-p1', '--whitespace=nowarn', p]);
         const again = await state(m);
         if (again.dirty || again.head !== base || again.candidate !== target || again.branch === 'HEAD')
             throw new Error('确认期间版本变化');
         // 忽略文件、索引标志或 Git 操作可在普通 status 不变时发生变化。
         await inspectCandidateApplication(m, base, target);
-        await git(m.root, ['apply', '--whitespace=nowarn', p]);
+        await git(m.root, ['apply', '-p1', '--whitespace=nowarn', p]);
         const after = await state(m);
         if (after.head !== base)
             throw new Error('外部 Git 操作改变了 HEAD，请检查本地状态');
