@@ -2,6 +2,8 @@
 
 ## 当前接续（2026-12-21）
 
+**最新独立远端复核（2026-12-21）。** main [`924d2b0`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/924d2b03488e0e9f51bd113ecb42d1b9294d5e45) 的 [Windows runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50890518327/job/157085412010) 显示全测438/438，但完整构建因 github-read.test.ts:113 TS2345 失败，实际运行、归档及知识作业未执行。已修复测试对 find 返回值的显式类型收窄，保留原全部断言。独立 Host 最小编译复现（TS5.8.3、Node22.16、@types/node25.1；非锁定 Windows 环境）修前退出2、修后0；运行断言2个正例及4个反例符合预期。新候选尚待完整CI，前序77bd8e9知识失败尚无完整复验，旧本机报告不作共享验证。评分不变。
+
 **独立远端复核（2026-12-21）。** 远端 main `77bd8e9` 的 [CI 50888426218](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50888426218) 知识检查123/124失败，runtime未执行：共享认识以本机 `bbf4faa` 为 main 比较依据，完整检出无法解析此提交；GitHub固定提交读取也返回404。下列本机候选、运行及证据路径为既有本机报告，不表示独立远端已复核或本机成果丢失。共享认识基准须采用实际可回读的 main；后续缓存提示源码变化尚待完整远端验证。不放宽固定祖先测试。
 
 **主线与候选。** 继续使用现有工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification` 的 `main`。SSH同步远端 `d653991d8b96adb179d5cd8a28f2a9b573f0eced` 的历史原件链接修复，普通合并后的完整候选为 `bbf4faa1a1282afd5e47924794f8c1265957da2e`。保留W12缓存提示及恢复实测。没有 reset、clean、重克隆或依赖变更。
