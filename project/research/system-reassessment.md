@@ -2,6 +2,8 @@
 
 **当前综合认识（2026-12-21）。** 本项目是通用人机协同专业生产体系，也是自身的真实验证对象；本地 Codex 默认连续研发，GitHub main 共享和恢复，网页或其他获准 Harness 非必经步骤。遵循方案 B、[现行实施合同](../design/V1_IMPLEMENTATION_PLAN.md)、[状态](../STATUS.md)及[C4 实际证据边界](../verification/C4_CONVERGENCE_ACCEPTANCE.md)。正式授权与接受以管理记录为准；本研究不授予新权限。
 
+**2026-12-21 · W06/W07 历史原件精确阅读。** 固定 `2cda879b57cec068c0839cead11a4159c9dbf860` 回读原件 `e29b5174`，125个标题及范围核对；旧125条 Markdown 行链接缺少 [GitHub 要求的原文显示参数](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet#linking-to-markdown)，补 `?plain=1`，最后范围止于实际正文839行。AI 连接器已实读首节及末节，新旧首节返回同文；按同级/上级标题界限逐项检查完整范围，不放宽压缩门槛。前序 Windows CI 50879001262 原日志438/438通过；本轮真实浏览器/桌面跳转与新候选CI未执行，不计新增评分。
+
 **2026-12-21 · W04/W05 决定原提案与处理结论共同接续。** 固定 main `c09e2787c63767b805d803726b6db600a5cf1408` 回读 AGENTS、STATUS、INDEX、PROJECT_VIEW、104条管理事件（ab7b616e96294264e82e061647ce4299ab9ca8dc）及原八维；前序 CI [50867788535](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50867788535) 失败，修复后 [50869376467](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50869376467) 完整 runtime 成功。本项目真实环境解耦决定的原提案明确不证明模型等价、不授予其他项目权限，处理结论仅保留工作合同与串行写入；实际 WorkspaceView 使用 portableRecoveryText，原接续只呈处理结论，丢失原提案独有依据。保持事件处理顺序，逐项分别展示处理和原提案（原提案上限1500字符，截断明确，退回提案仅作反证，历史决定不称现行）；新增实际项目原件与合成退回/历史回归，不改正式记录、状态投影、权限或其他项目。23/32（严格22）不加分；用户原截图/profile/DPI、另一模型独立生产、真实多身份及成本质量对照仍未取得，新增候选待CI。
 
 **本轮独立消费者发现：现行研究原件重新膨胀并导致真实 Windows CI 失败。** 固定 main [a849b00](https://github.com/ch3758134-prog/Project-AI-Sys/commit/a849b00f76b1f394f3e0181f2887513c02ccd55a)，独立读取 AGENTS、STATUS、INDEX、W01–W12、C4、嵌入式 Skill/CRC 研究原件及正式管理 blob ab7b616e96294264e82e061647ce4299ab9ca8dc。[真实失败日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50867788535/job/157006482182)显示构建成功、436/437项测试通过，workspace.test.ts:436 的原有历史压缩条件 current.length < original.length*.5 失败；实际桌面与归档步骤未运行。独立连接器读取原文为 42484 个 JS 字符、85083 个历史原文字符；按 Windows CRLF 检出模拟后现行长度为 43080，超过原历史 Git 文本的一半。不是目标工作流或历史丢失的证据：125个原章节标题及原有固定行引用逐项匹配。问题是反复向入口附加轮次全文，重新制造冷启动阅读负担；不放宽原压缩测试或删除历史。依据 [GitHub 固定文件版本](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files) 和 [Markdown 原文行定位](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet)，把此前完整接续段固定到其真实 Git 原件，并保留现行优先判断及原八维表。新增回归检查归档指向确切历史前言与原章节边界；Windows 完整 CI 尚待复验。
@@ -33,500 +35,500 @@
 
 ## 当前综合判断（研究候选，持续修正）
 
-[当时的完整章节 · 5–18行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L5-L18)
+[当时的完整章节 · 5–18行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L5-L18)
 
 ## 1. 可追溯的自我审查
 
-[当时的完整章节 · 19–28行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L19-L28)
+[当时的完整章节 · 19–28行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L19-L28)
 
 ## 2. 知识为何能够成为生产能力
 
-[当时的完整章节 · 29–42行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L29-L42)
+[当时的完整章节 · 29–42行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L29-L42)
 
 ## 3. 人机职责与信息表示的假设
 
-[当时的完整章节 · 43–48行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L43-L48)
+[当时的完整章节 · 43–48行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L43-L48)
 
 ## 4. 可复用性检查与下一步研究
 
-[当时的完整章节 · 49–60行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L49-L60)
+[当时的完整章节 · 49–60行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L49-L60)
 
 ## 5. 首次实际应用及回读（2026-12-11 UTC）
 
-[当时的完整章节 · 61–67行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L61-L67)
+[当时的完整章节 · 61–67行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L61-L67)
 
 ## 6. 第二次实际迭代：使用体系、检验体系、修订体系（2026-12-11 UTC）
 
-[当时的完整章节 · 68–102行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L68-L102)
+[当时的完整章节 · 68–102行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L68-L102)
 
 ### 6.1 实际接续与发现
 
-[当时的完整章节 · 70–78行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L70-L78)
+[当时的完整章节 · 70–78行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L70-L78)
 
 ### 6.2 外部研究与对立假设
 
-[当时的完整章节 · 79–94行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L79-L94)
+[当时的完整章节 · 79–94行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L79-L94)
 
 ### 6.3 研究场景反证与下一步
 
-[当时的完整章节 · 95–102行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L95-L102)
+[当时的完整章节 · 95–102行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L95-L102)
 
 ## 7. 第三轮：主动发现工作及价值判断（2026-12-11 UTC）
 
-[当时的完整章节 · 103–135行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L103-L135)
+[当时的完整章节 · 103–135行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L103-L135)
 
 ### 当前问题与事实
 
-[当时的完整章节 · 105–108行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L105-L108)
+[当时的完整章节 · 105–108行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L105-L108)
 
 ### 外部依据与推导
 
-[当时的完整章节 · 109–117行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L109-L117)
+[当时的完整章节 · 109–117行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L109-L117)
 
 ### 本轮实际选择与行动（非独立对照实验）
 
-[当时的完整章节 · 118–129行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L118-L129)
+[当时的完整章节 · 118–129行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L118-L129)
 
 ### 对产品方向的具体影响（候选）
 
-[当时的完整章节 · 130–135行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L130-L135)
+[当时的完整章节 · 130–135行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L130-L135)
 
 ## 8. 负责人澄清：框架维护者与使用者的分离（2026-12-11 UTC）
 
-[当时的完整章节 · 136–139行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L136-L139)
+[当时的完整章节 · 136–139行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L136-L139)
 
 ## 9. 第四轮：从实际工作连接反向推导产品（2026-12-11 UTC）
 
-[当时的完整章节 · 140–178行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L140-L178)
+[当时的完整章节 · 140–178行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L140-L178)
 
 ### 实际使用与证据
 
-[当时的完整章节 · 142–152行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L142-L152)
+[当时的完整章节 · 142–152行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L142-L152)
 
 ### 关键判断：连接实际对象而不是连接管理页面
 
-[当时的完整章节 · 153–167行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L153-L167)
+[当时的完整章节 · 153–167行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L153-L167)
 
 ### 产品反向取舍与下一步验证
 
-[当时的完整章节 · 168–178行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L168-L178)
+[当时的完整章节 · 168–178行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L168-L178)
 
 ## 10. 第五轮：综合产品定义与自身实际使用（2026-12-11 UTC）
 
-[当时的完整章节 · 179–226行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L179-L226)
+[当时的完整章节 · 179–226行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L179-L226)
 
 ### 10.1 真实现状与反证
 
-[当时的完整章节 · 181–190行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L181-L190)
+[当时的完整章节 · 181–190行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L181-L190)
 
 ### 10.2 产品定义候选（供共同讨论）
 
-[当时的完整章节 · 191–205行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L191-L205)
+[当时的完整章节 · 191–205行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L191-L205)
 
 ### 10.3 集中产品取舍（候选，不改变已批准架构/合同）
 
-[当时的完整章节 · 206–218行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L206-L218)
+[当时的完整章节 · 206–218行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L206-L218)
 
 ### 10.4 本轮实践：使用现有真实成果投影
 
-[当时的完整章节 · 219–226行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L219-L226)
+[当时的完整章节 · 219–226行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L219-L226)
 
 ## 11. 第六轮：实际解析验证、产品布局与改造方案（2026-12-11 UTC）
 
-[当时的完整章节 · 227–262行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L227-L262)
+[当时的完整章节 · 227–262行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L227-L262)
 
 ### 11.1 实际验证，而非自评
 
-[当时的完整章节 · 229–239行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L229-L239)
+[当时的完整章节 · 229–239行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L229-L239)
 
 ### 11.2 一份具体的产品组织方案（待采纳，不是已实现 UI）
 
-[当时的完整章节 · 240–251行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L240-L251)
+[当时的完整章节 · 240–251行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L240-L251)
 
 ### 11.3 实施映射与检验（不是新工作包）
 
-[当时的完整章节 · 252–262行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L252-L262)
+[当时的完整章节 · 252–262行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L252-L262)
 
 ## 12. 方案 B 已明确选择，恢复实际实施（2026-12-11 UTC）
 
-[当时的完整章节 · 263–265行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L263-L265)
+[当时的完整章节 · 263–265行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L263-L265)
 
 ## 13. 方案 B 第一批真实实施与验证（2026-12-11 UTC）
 
-[当时的完整章节 · 266–277行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L266-L277)
+[当时的完整章节 · 266–277行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L266-L277)
 
 ## 14. 方案 B 第二批：专业工具与实际对象连续性（2026-12-11 UTC）
 
-[当时的完整章节 · 278–287行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L278-L287)
+[当时的完整章节 · 278–287行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L278-L287)
 
 ## 15. 方案 B 第三批：成果审查、实际验证与反馈（2026-12-11 UTC）
 
-[当时的完整章节 · 288–299行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L288-L299)
+[当时的完整章节 · 288–299行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L288-L299)
 
 ## 16. 方案 B 第四批：空间使用、编辑保护与恢复（2026-12-11 UTC）
 
-[当时的完整章节 · 300–336行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L300-L336)
+[当时的完整章节 · 300–336行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L300-L336)
 
 ### 2026-12-16：四批集成真实验证与交付门槛
 
-[当时的完整章节 · 314–317行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L314-L317)
+[当时的完整章节 · 314–317行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L314-L317)
 
 ### 安全升级验证
 
-[当时的完整章节 · 318–321行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L318-L321)
+[当时的完整章节 · 318–321行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L318-L321)
 
 ### 受控构建链双审计清零
 
-[当时的完整章节 · 322–324行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L322-L324)
+[当时的完整章节 · 322–324行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L322-L324)
 
 ### 综合候选交付：从自身研发反馈到实际证据
 
-[当时的完整章节 · 325–328行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L325-L328)
+[当时的完整章节 · 325–328行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L325-L328)
 
 ### 自身真实使用反馈：来源分裂与无效组织（2026-12-16 UTC）
 
-[当时的完整章节 · 329–336行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L329-L336)
+[当时的完整章节 · 329–336行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L329-L336)
 
 ## 17. 自身连续系统再认识：初始基线与第一轮入口实验（2026-12-16 UTC）
 
-[当时的完整章节 · 337–346行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L337-L346)
+[当时的完整章节 · 337–346行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L337-L346)
 
 ### 第一轮实际回读与自评
 
-[当时的完整章节 · 344–346行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L344-L346)
+[当时的完整章节 · 344–346行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L344-L346)
 
 ## 18. 第二轮：让框架运行协议服从真实活动，而非固定读档流程
 
-[当时的完整章节 · 347–351行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L347-L351)
+[当时的完整章节 · 347–351行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L347-L351)
 
 ## 19. 第三轮：以真实项目贯通认识、正式管理、源码和验证
 
-[当时的完整章节 · 352–357行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L352-L357)
+[当时的完整章节 · 352–357行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L352-L357)
 
 ## 20. 第四轮：跨项目真实只读反例与框架适配性
 
-[当时的完整章节 · 358–362行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L358-L362)
+[当时的完整章节 · 358–362行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L358-L362)
 
 ## 21. 第五轮：工作对象、必要依赖和整体认知的按需展开
 
-[当时的完整章节 · 363–367行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L363-L367)
+[当时的完整章节 · 363–367行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L363-L367)
 
 ## 22. 第六轮：来源状态、事实边界及可恢复性
 
-[当时的完整章节 · 368–371行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L368-L371)
+[当时的完整章节 · 368–371行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L368-L371)
 
 ## 23. 第七轮：整个项目认识如何进入实际活动
 
-[当时的完整章节 · 372–375行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L372-L375)
+[当时的完整章节 · 372–375行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L372-L375)
 
 ## 24. 第八轮：专业研究不是管理任务的附属品
 
-[当时的完整章节 · 376–379行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L376-L379)
+[当时的完整章节 · 376–379行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L376-L379)
 
 ## 25. 第九轮：用自身真实原件检验完整链路
 
-[当时的完整章节 · 380–383行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L380-L383)
+[当时的完整章节 · 380–383行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L380-L383)
 
 ## 26. 第十轮：历史接受不是当前有效成果
 
-[当时的完整章节 · 384–391行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L384-L391)
+[当时的完整章节 · 384–391行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L384-L391)
 
 ### 当前整体诊断及连续推进条件
 
-[当时的完整章节 · 388–391行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L388-L391)
+[当时的完整章节 · 388–391行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L388-L391)
 
 ## 27. 第十一轮：知识复用必须保留原件的确切身份
 
-[当时的完整章节 · 392–395行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L392-L395)
+[当时的完整章节 · 392–395行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L392-L395)
 
 ## 28. 第十二轮：发现真实工作，不制造管理活动
 
-[当时的完整章节 · 396–399行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L396-L399)
+[当时的完整章节 · 396–399行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L396-L399)
 
 ## 29. 第十三轮：部分成功与并发同步需要一致的来源边界
 
-[当时的完整章节 · 400–403行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L400-L403)
+[当时的完整章节 · 400–403行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L400-L403)
 
 ## 30. 第十四轮：成果状态由实际生命周期和依赖共同决定
 
-[当时的完整章节 · 404–407行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L404-L407)
+[当时的完整章节 · 404–407行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L404-L407)
 
 ## 31. 第十五轮：实际桌面生产链与工具链反例
 
-[当时的完整章节 · 408–412行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L408-L412)
+[当时的完整章节 · 408–412行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L408-L412)
 
 ## 32. 第十六轮：公共能力方法本身的整体收敛
 
-[当时的完整章节 · 413–423行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L413-L423)
+[当时的完整章节 · 413–423行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L413-L423)
 
 ### 最新整体结论（覆盖第26节末尾的历史验证观测）
 
-[当时的完整章节 · 417–420行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L417-L420)
+[当时的完整章节 · 417–420行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L417-L420)
 
 ### 第十五至十六轮后续实证和纠错
 
-[当时的完整章节 · 421–423行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L421-L423)
+[当时的完整章节 · 421–423行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L421-L423)
 
 ## 33. 第十七轮：项目数据身份及完整隔离恢复
 
-[当时的完整章节 · 424–433行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L424-L433)
+[当时的完整章节 · 424–433行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L424-L433)
 
 ### 当前核对结论
 
-[当时的完整章节 · 427–430行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L427-L430)
+[当时的完整章节 · 427–430行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L427-L430)
 
 ### 第17轮后续实际验证（覆盖上方早期观察）
 
-[当时的完整章节 · 431–433行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L431-L433)
+[当时的完整章节 · 431–433行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L431-L433)
 
 ## 34. 第18轮：完整工作合同与实际依赖
 
-[当时的完整章节 · 434–437行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L434-L437)
+[当时的完整章节 · 434–437行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L434-L437)
 
 ## 35. 第19轮：研究原件检索与证据选择
 
-[当时的完整章节 · 438–441行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L438-L441)
+[当时的完整章节 · 438–441行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L438-L441)
 
 ## 36. 第20轮：实际仓库入口与读取成本
 
-[当时的完整章节 · 442–445行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L442-L445)
+[当时的完整章节 · 442–445行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L442-L445)
 
 ## 37. 第21轮：主要产出与研究问题贯通检索
 
-[当时的完整章节 · 446–449行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L446-L449)
+[当时的完整章节 · 446–449行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L446-L449)
 
 ## 38. 第22轮：公共方法与真实项目模式一致
 
-[当时的完整章节 · 450–453行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L450-L453)
+[当时的完整章节 · 450–453行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L450-L453)
 
 ## 39. 第23轮：普通项目实际工作面与结果路径
 
-[当时的完整章节 · 454–457行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L454-L457)
+[当时的完整章节 · 454–457行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L454-L457)
 
 ## 40. 第24轮：大规模项目的接续与依赖计算
 
-[当时的完整章节 · 458–470行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L458-L470)
+[当时的完整章节 · 458–470行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L458-L470)
 
 ### 当前整体认识与后续反证
 
-[当时的完整章节 · 462–465行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L462-L465)
+[当时的完整章节 · 462–465行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L462-L465)
 
 ### 第21–23轮最终验证与自身接续材料实测
 
-[当时的完整章节 · 466–470行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L466-L470)
+[当时的完整章节 · 466–470行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L466-L470)
 
 ## 41. 第25–30轮：实际使用、独立证据与集中复核
 
-[当时的完整章节 · 471–509行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L471-L509)
+[当时的完整章节 · 471–509行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L471-L509)
 
 ### 41.1 独立使用与复用证据（外部项目匿名化）
 
-[当时的完整章节 · 484–492行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L484-L492)
+[当时的完整章节 · 484–492行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L484-L492)
 
 ### 41.2 按原八维尺度的集中自诊断 V1.29（非验收率）
 
-[当时的完整章节 · 493–509行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L493-L509)
+[当时的完整章节 · 493–509行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L493-L509)
 
 ## 42. 实际桌面体验反证：撤回25分查看门槛（2026-12-16 UTC）
 
-[当时的完整章节 · 510–524行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L510-L524)
+[当时的完整章节 · 510–524行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L510-L524)
 
 ## 43. 负责人澄清：自我演进为主，桌面同步受益
 
-[当时的完整章节 · 525–533行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L525-L533)
+[当时的完整章节 · 525–533行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L525-L533)
 
 ## 44. 第31–34轮：从真实入口断链到自主治理闭环
 
-[当时的完整章节 · 534–548行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L534-L548)
+[当时的完整章节 · 534–548行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L534-L548)
 
 ## 45. 第35–37轮：扩大适用范围与实际管理消费
 
-[当时的完整章节 · 549–559行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L549-L559)
+[当时的完整章节 · 549–559行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L549-L559)
 
 ## 46. 第38–39轮：失效知识的使用约束与共同消费
 
-[当时的完整章节 · 560–573行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L560-L573)
+[当时的完整章节 · 560–573行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L560-L573)
 
 ### 第40轮：知识更新的自触发循环
 
-[当时的完整章节 · 567–573行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L567-L573)
+[当时的完整章节 · 567–573行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L567-L573)
 
 ## 47. 第41轮：接续与成果的来源身份必须贯通
 
-[当时的完整章节 · 574–578行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L574-L578)
+[当时的完整章节 · 574–578行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L574-L578)
 
 ## 48. 第42轮：实际自身知识消费与更新闭环
 
-[当时的完整章节 · 579–583行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L579-L583)
+[当时的完整章节 · 579–583行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L579-L583)
 
 ## 49. 第43轮：从知识积累转向实际消费效率
 
-[当时的完整章节 · 584–588行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L584-L588)
+[当时的完整章节 · 584–588行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L584-L588)
 
 ## 50. 第44轮：实际专业接续与长认识反例
 
-[当时的完整章节 · 589–595行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L589-L595)
+[当时的完整章节 · 589–595行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L589-L595)
 
 ## 51. 第45轮：真实原件定位及框架版本选择
 
-[当时的完整章节 · 596–602行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L596-L602)
+[当时的完整章节 · 596–602行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L596-L602)
 
 ## 52. 第46轮：验证输入闭包与维护成本
 
-[当时的完整章节 · 603–607行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L603-L607)
+[当时的完整章节 · 603–607行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L603-L607)
 
 ## 53. 第47轮：长期演进中的确切历史定位
 
-[当时的完整章节 · 608–612行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L608-L612)
+[当时的完整章节 · 608–612行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L608-L612)
 
 ## 54. 第48轮：指定工作接续的实际关联范围
 
-[当时的完整章节 · 613–619行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L613-L619)
+[当时的完整章节 · 613–619行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L613-L619)
 
 ## 55. 第49轮：真实依赖根因与接续证据闭环
 
-[当时的完整章节 · 620–626行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L620-L626)
+[当时的完整章节 · 620–626行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L620-L626)
 
 ## 56. 第50轮：从真实交付根因检验自主推进
 
-[当时的完整章节 · 627–631行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L627-L631)
+[当时的完整章节 · 627–631行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L627-L631)
 
 ## 57. 第51轮：共享权威原件完整性
 
-[当时的完整章节 · 632–636行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L632-L636)
+[当时的完整章节 · 632–636行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L632-L636)
 
 ## 58. 第52轮：现行知识入口收敛
 
-[当时的完整章节 · 637–641行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L637-L641)
+[当时的完整章节 · 637–641行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L637-L641)
 
 ## 59. 第53轮：共享协作失败后的真实资料恢复
 
-[当时的完整章节 · 642–648行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L642-L648)
+[当时的完整章节 · 642–648行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L642-L648)
 
 ## 60. 第54轮：共享产出与正式权威同一证据原则
 
-[当时的完整章节 · 649–653行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L649-L653)
+[当时的完整章节 · 649–653行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L649-L653)
 
 ## 61. 第55轮：真实产出首次登记与项目身份
 
-[当时的完整章节 · 654–658行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L654-L658)
+[当时的完整章节 · 654–658行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L654-L658)
 
 ## 62. 第56轮：专业研究原件复用而非派生替代
 
-[当时的完整章节 · 659–665行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L659-L665)
+[当时的完整章节 · 659–665行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L659-L665)
 
 ## 63. 第57轮：真实专业证据复核与消费闭环
 
-[当时的完整章节 · 666–676行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L666-L676)
+[当时的完整章节 · 666–676行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L666-L676)
 
 ## 64. 第58轮：专业返工理由在实际接续中持续
 
-[当时的完整章节 · 677–681行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L677-L681)
+[当时的完整章节 · 677–681行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L677-L681)
 
 ## 65. 第59轮：专业成果版本与检查决定闭环
 
-[当时的完整章节 · 682–686行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L682-L686)
+[当时的完整章节 · 682–686行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L682-L686)
 
 ## 66. 第60轮：真实合同上的完整返工往返验证
 
-[当时的完整章节 · 687–691行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L687-L691)
+[当时的完整章节 · 687–691行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L687-L691)
 
 ## 67. 第61轮：从实际版本差异定位专业复核
 
-[当时的完整章节 · 692–696行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L692-L696)
+[当时的完整章节 · 692–696行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L692-L696)
 
 ## 68. 第62轮：固定比较在真实责任接续中的使用
 
-[当时的完整章节 · 697–701行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L697-L701)
+[当时的完整章节 · 697–701行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L697-L701)
 
 ## 69. 第63轮：现行综合认识与历史来源收敛
 
-[当时的完整章节 · 702–710行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L702-L710)
+[当时的完整章节 · 702–710行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L702-L710)
 
 ## 70. 第64轮：实际文件身份与增量接续
 
-[当时的完整章节 · 711–717行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L711-L717)
+[当时的完整章节 · 711–717行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L711-L717)
 
 ## 71. 第66轮：首读优先级不是变化影响覆盖全集
 
-[当时的完整章节 · 718–722行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L718-L722)
+[当时的完整章节 · 718–722行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L718-L722)
 
 ## 72. 第68轮：实际旧项目重复登记与安全修正
 
-[当时的完整章节 · 723–727行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L723-L727)
+[当时的完整章节 · 723–727行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L723-L727)
 
 ## 73. 第70轮：实际多领域工程资料验证后位证据漏报
 
-[当时的完整章节 · 728–732行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L728-L732)
+[当时的完整章节 · 728–732行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L728-L732)
 
 ## 74. 第77轮：真实 Windows 交互反例驱动可见错误与数据安全
 
-[当时的完整章节 · 733–737行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L733-L737)
+[当时的完整章节 · 733–737行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L733-L737)
 
 ## 74. 第71轮：真实旧登记重复防护的验收断链
 
-[当时的完整章节 · 738–742行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L738-L742)
+[当时的完整章节 · 738–742行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L738-L742)
 
 ## 75. 第82轮：从多次失败的Windows验收反推验证可诊断性
 
-[当时的完整章节 · 743–747行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L743-L747)
+[当时的完整章节 · 743–747行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L743-L747)
 
 ## 76. 第83轮：验收脚本自身成为受测版本的一部分
 
-[当时的完整章节 · 748–752行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L748-L752)
+[当时的完整章节 · 748–752行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L748-L752)
 
 ## 77. 第84轮：真实Windows窄窗口截屏驱动消费端修复
 
-[当时的完整章节 · 753–757行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L753-L757)
+[当时的完整章节 · 753–757行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L753-L757)
 
 ## 78. 第85轮：真实可视布局与内部滚动尺寸分离
 
-[当时的完整章节 · 758–762行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L758-L762)
+[当时的完整章节 · 758–762行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L758-L762)
 
 ## 79. 第86轮：自身认知过期反证与实际知识一致性
 
-[当时的完整章节 · 763–769行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L763-L769)
+[当时的完整章节 · 763–769行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L763-L769)
 
 ## 80. 第88轮：窗口可操作控件与展开容器的真实边界
 
-[当时的完整章节 · 770–774行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L770-L774)
+[当时的完整章节 · 770–774行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L770-L774)
 
 ## 81. 第89轮：当前活动证据与历史资料全量边界
 
-[当时的完整章节 · 775–779行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L775-L779)
+[当时的完整章节 · 775–779行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L775-L779)
 
 ## 84. 第93轮：真实专业原件与系统当前认识同步
 
-[当时的完整章节 · 780–788行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L780-L788)
+[当时的完整章节 · 780–788行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L780-L788)
 
 ## 86. 第95轮：实际Windows原件旧缓存在线恢复验收
 
-[当时的完整章节 · 789–798行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L789-L798)
+[当时的完整章节 · 789–798行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L789-L798)
 
 ## 88. 第97轮：异步专业原件与当前身份的一致性
 
-[当时的完整章节 · 799–803行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L799-L803)
+[当时的完整章节 · 799–803行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L799-L803)
 
 ## 89. 第98轮：冲突来源历史阅读与错误身份隔离
 
-[当时的完整章节 · 804–808行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L804-L808)
+[当时的完整章节 · 804–808行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L804-L808)
 
 ## 90. 第99轮：真实非代码研究原件、章节定位与跨项目复用
 
-[当时的完整章节 · 809–819行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L809-L819)
+[当时的完整章节 · 809–819行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L809-L819)
 
 ## 87. R99完整公开非代码实测与R100章节证据边界
 
-[当时的完整章节 · 820–826行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L820-L826)
+[当时的完整章节 · 820–826行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L820-L826)
 
 ## 88. R101：专业研究引文返回真实HTML源行，而不是假装章节定位
 
-[当时的完整章节 · 827–831行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L827-L831)
+[当时的完整章节 · 827–831行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L827-L831)
 
 ## R102. 真实Windows应用中的无锚点研究引用回访
 
-[当时的完整章节 · 832–836行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L832-L836)
+[当时的完整章节 · 832–836行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L832-L836)
 
 ## R103. 真实Windows既有登记修复窗口的操作可见性
 
-[当时的完整章节 · 837–840行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md#L837-L840)
+[当时的完整章节 · 837–839行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L837-L839)

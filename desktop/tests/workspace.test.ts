@@ -448,9 +448,13 @@ test('actual preserved research heading identities resolve to full fixed origina
  assert.equal(Number(archive[2]),archived.slice(0,firstArchivedHeading.index).split('\n').length-1);
  assert.ok(archived.length>0);
  assert.deepEqual(newHeadings.map(m=>m[0]),oldHeadings.map(m=>m[0]));
- for(const m of oldHeadings){
-  const line=original.slice(0,m.index).split(String.fromCharCode(10)).length;
-  assert.ok(current.includes(url+'#L'+line+'-L'),'Lost exact previous chapter source '+m[0]);
+ for(const [i,m] of oldHeadings.entries()){
+  const lineAt=(index:number)=>original.slice(0,index).split('\n').length;
+  const first=lineAt(m.index);
+  const next=oldHeadings.slice(i+1).find(n=>n[1].length<=m[1].length);
+  const last=next?lineAt(next.index)-1:original.split('\n').length;
+  const section=current.slice(newHeadings[i].index,newHeadings[i+1]?.index??current.length);
+  assert.ok(section.includes(`[当时的完整章节 · ${first}–${last}行](${url}?plain=1#L${first}-L${last})`),'Missing exact plain Markdown source range '+m[0]);
  }
  console.log('PAIS_SELF_HISTORY_EVIDENCE '+JSON.stringify({shallow:false,originalChars:original.length,liveChars:current.length,originalHeadings:oldHeadings.length,allLinksFixed:true}));
 });
