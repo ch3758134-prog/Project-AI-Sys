@@ -3,16 +3,31 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T22:24:26Z",
+  "asOf": "2026-12-21T22:55:17Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "a22c559d 的 GitHub Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计和 Windows 归档通过；knowledge 跳过。本机同一提交完整验证438/438，隔离恢复副本冷启动后既有项目、104条管理修订及工程关联正常。正式接受未记录。评分23/32（严格22），继续按独立证据收敛。",
+  "summary": "409ebc0 的 GitHub Windows runtime CI 439/439通过，构建、实际 Desktop Git 工作流及隔离 Windows 归档通过；baa1cd9 后续知识CI 124/124通过，runtime跳过。本机typecheck、build及全量测试439/439通过。针对最新main baa1cd9的实时共享知识预检为76项活动引用、49项本仓库固定原件可核验、27项其他来源未由该预检读取，失败0项。Desktop隔离恢复副本实际启动并加载Project-AI-Sys及104条管理修订。production audit 0项，full audit有12项high开发依赖记录。正式接受未发生，评分23/32（严格22）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "a22c559d926ee0f170ba652b965d21048bd5c95c"
+      "sha": "baa1cd9a8de3641a267d5a06b939f4f223b09691"
     }
   ],
   "sources": [
+    {
+      "id": "self-409-runtime-ci",
+      "title": "409ebc0 Windows runtime CI：439/439、实际 Desktop Git 工作流及隔离 Windows 归档通过；knowledge跳过，production audit 0、full audit 12 high dev-only",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50913120402"
+    },
+    {
+      "id": "self-baa1-knowledge-ci",
+      "title": "baa1cd9 最新专业知识消费者 CI：124/124通过，runtime跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50914792197"
+    },
+    {
+      "id": "self-409-shared-preflight",
+      "title": "409ebc0 共享知识实时 main 预检实现与测试",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/409ebc04f8a45c50af834afaa7db523f460fca3a"
+    },
     {
       "id": "self-a22-runtime-ci",
       "title": "a22c559 Windows runtime CI：438/438、实际 Desktop 工作流及归档通过",
@@ -1278,10 +1293,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
-      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
+      "understanding": "409ebc0的Windows runtime CI 439/439通过，桌面Git工作流和隔离归档成功。baa1cd9后续知识消费者CI 124/124通过。本机同一运行源码完整typecheck、build、test 439/439，隔离桌面加载既有Project-AI-Sys与104条管理修订。",
+      "state": "共享认识和专业方法入口继续按实际消费者复核；原用户现场、独立执行者及真实多身份协作未核实。",
       "gap": "原用户环境、独立授权主体及另一执行者不看旧对话的真实接续仍需独立证据。",
       "evidence": [
+        "self-409-runtime-ci",
+        "self-baa1-knowledge-ci",
         "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
@@ -1329,10 +1346,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
-      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
+      "understanding": "main 409ebc0的完整构建和439/439测试通过，真实Electron Desktop在隔离恢复profile中启动，窗口数据目录正确，Project-AI-Sys、104条修订和固定工程路径可见。",
+      "state": "本机启动复用了完全同版Electron 45.6.1运行文件；当前main知识投影尚待Desktop同步实测；原用户profile、负责人DPI、全页面与弹窗验收仍待完成。",
       "gap": "未使用原用户profile，未覆盖全页面/弹窗与实际DPI；BrakeSync等其他项目本轮未写入。",
       "evidence": [
+        "self-409-runtime-ci",
+        "self-baa1-knowledge-ci",
         "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
@@ -1410,12 +1429,15 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "现有嵌入式专业方法及研究原件已覆盖计数器、ADC、HEX、镜像摘要、ELF、CRC；2026-12-21从固定原件独立复跑§12 CRC源码，SHA-256及实际输出一致。Host证据不替代目标设备或独立模型盲测。d017af0 完整检出知识CI 124/124，46项活动本仓库固定对象可读、23项外部引用未由该测试读取；125个历史标题精确链接检查通过。共享依据缺失失败已复验关闭，不代表独立模型生产验证。",
-      "state": "d017af0 远端知识CI通过；a22c559 runtime CI 对知识作业标记跳过",
+      "understanding": "已登记的嵌入式专业方法与研究原件覆盖计数器、ADC、HEX、ELF及CRC；baa1cd9将其接入真实项目结构与产出，知识CI 124/124通过。409新增的只读共享知识预检在最新main baa1cd9本机实测，活动76项、固定本仓库原件49项核验、其他来源27项未由预检读取、失败0项。Host CRC结果不替代目标设备；CI不替代另一执行者盲接续。",
+      "state": "最新main知识CI 124/124通过，runtime按范围跳过；共享Git预检在当前main实测通过，外部来源仍需各自核验。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-baa1-knowledge-ci",
+        "self-409-shared-preflight",
         "self-embedded-firmware-409",
         "self-embedded-research-409",
+        "self-409-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
@@ -1460,10 +1482,12 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
-      "state": "a22c559 精确远端 CI 与本机隔离冷启动均通过；正式接受仍待完成",
+      "understanding": "409ebc0远端Windows runtime CI 439/439及本机完整typecheck/build/test均通过；baa1cd9知识CI 124/124通过且runtime跳过；production audit 0项，full dependency audit有12项high dev-only记录。实时main知识预检为76项活动引用、49项本仓库固定原件核验、27项其他来源未由该预检读取。",
+      "state": "最新完整runtime与最新knowledge证据分别核对，未混为同一作业；C4未接受，开发工具依赖安全收敛仍未完成。",
       "gap": "仍未覆盖原profile、负责人DPI、独立AI接续、真实授权身份往返或正式C4接受。",
       "evidence": [
+        "self-409-runtime-ci",
+        "self-baa1-knowledge-ci",
         "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
@@ -1715,8 +1739,13 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
+      "description": "main 409ebc0 的完整 Windows runtime CI 439/439通过；后续baa1cd9知识消费者CI 124/124通过，runtime跳过。本机typecheck、build、439/439测试及隔离profile桌面启动通过。针对最新main baa1cd9的共享知识预检为76项活动引用，其中49项本仓库固定原件核验、27项其他来源未由预检读取，失败0项。生产依赖审计0项，开发依赖审计12项high。原八维23/32（严格22），C4接受和正式发布未发生。",
       "sources": [
+        "self-409-runtime-ci",
+        "self-baa1-knowledge-ci",
+        "self-409-shared-preflight",
+        "self-embedded-firmware-409",
+        "self-embedded-research-409",
         "self-77bd-reviewed-head",
         "self-77bd-ci-failure",
         "self-77bd-local-report",
@@ -1768,8 +1797,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main a22c559d 的远端 Windows runtime CI 438/438，构建、完整测试、实际 Desktop Git 工作流、依赖审计及隔离 Windows 归档通过；knowledge 检查跳过。本机同一提交完整验证438/438，恢复副本冷启动后保留 Project-AI-Sys、104条管理修订和 a22c559d 工程关联。正式接受未记录；评分23/32（严格22）。",
+      "description": "main 409ebc0 的完整 Windows runtime CI 439/439通过；后续baa1cd9知识消费者CI 124/124通过，runtime跳过。本机typecheck、build、439/439测试及隔离profile桌面启动通过。针对最新main baa1cd9的共享知识预检为76项活动引用，其中49项本仓库固定原件核验、27项其他来源未由预检读取，失败0项。生产依赖审计0项，开发依赖审计12项high。原八维23/32（严格22），C4接受和正式发布未发生。",
       "sources": [
+        "self-409-runtime-ci",
+        "self-baa1-knowledge-ci",
+        "self-409-shared-preflight",
         "self-a22-runtime-ci",
         "self-1dbfa72-runtime-ci",
         "self-d017af-knowledge-ci",
