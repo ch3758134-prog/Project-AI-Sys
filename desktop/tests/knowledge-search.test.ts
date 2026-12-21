@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
 import {researchReferences} from '../src/shared/knowledge-search.ts';
-import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage,sessionVerifiedReading,inquiryReadingHint} from '../src/shared/knowledge-search.ts';
+import {findEntries,researchContext,researchRole,researchDraft,researchFeedbackText,fixedResearchSource,mergeSearchHits,researchCoverage,engineeringScanIncomplete,sessionVerifiedReading,inquiryReadingHint} from '../src/shared/knowledge-search.ts';
 const entries=[{route:'item:a',title:'初始化设计',kind:'笔记',fields:[{label:'正文',text:'x'.repeat(300)+'GPIO 初始化'}],revision:'2026-01-01T00:00:00.000Z'},{route:'item:b',title:'GPIO',kind:'资料',fields:[]}];
 test('rank exact titles and preserve actual matching field context and total',()=>{
  const r=findEntries(entries,' gpio ',1);assert.equal(r.total,2);assert.equal(r.hits[0].route,'item:b');
@@ -147,4 +147,19 @@ test('current verified original survives an alias and bounded index eviction, bu
  assert.equal(sessionVerifiedReading({...current,sha:other},verified,'same-project',scope),undefined);
  assert.equal(sessionVerifiedReading({...current,path:'docs/other.html'},verified,'same-project',scope),undefined);
  assert.equal(inquiryReadingHint({...reading!,repo:'other/repo'},scope,0,[]),undefined);
+});
+
+
+test('partial multi-engine scans, transport failures and the combined display cap stay explicit in the copied research scope',()=>{
+ const clean={unreadable:0,excluded:0,unsupported:0,limits:[] as string[]};
+ assert.equal(engineeringScanIncomplete(clean),false);
+ assert.equal(engineeringScanIncomplete(undefined),true); // rejected call, including an opaque 403 or offline error
+ for(const limited of [{...clean,unreadable:1},{...clean,excluded:1},{...clean,unsupported:1},{...clean,limits:['result cap']}])assert.equal(engineeringScanIncomplete(limited),true);
+ const base={metadataTotal:0,metadataShown:0,observedIncomplete:false,observedFailed:false,engineeringRoots:2,engineeringScanned:false,engineeringIncomplete:false};
+ const pending=researchCoverage({...base,engineeringPending:true,visibleTotal:600,visibleShown:400});
+ assert.match(pending.join('\n'),/尚未完成/);assert.doesNotMatch(pending.join('\n'),/未执行工程正文扫描/);assert.match(pending.join('\n'),/400\/600/);
+ const failed=researchCoverage({...base,engineeringScanned:true,engineeringIncomplete:engineeringScanIncomplete(undefined)});
+ assert.match(failed.join('\n'),/不得把未命中当作完整排除证据/);
+ const message=researchContext('项目','核对缺失依据',[],{coverage:pending,coverageQuery:'第二个检索词（全部类型）'});
+ assert.match(message,/当前检索范围：第二个检索词/);assert.match(message,/已选片段可以来自此前检索/);assert.match(message,/尚未完成/);assert.match(message,/400\/600/);
 });
