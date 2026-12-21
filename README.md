@@ -2,7 +2,7 @@
 
 **本仓库自身研发：** 唯一 `main` 是实际源码及项目管理来源，[项目知识入口](project/INDEX.md)、[实际状态](project/STATUS.md)。用自身真实开发和使用检验并迭代框架，不强制分工及多分支。
 
-通用人机协同项目研究、设计、决策、管理与持续推进体系。
+**[自主迭代和本地桌面怎么用](project/design/V1_CONVERGENCE_PLAN.md)**　一个对话即可继续。本地 Harness 也能从仓库接手。项目资料与工作流不要求绑定聊天或安装供应商专用插件。
 
 状态：V1.0 收敛候选持续在 main 研发；此前已有独立 Windows 构建、全量测试及运行证据，具体受测版本和未验收范围见 [C4 集中验收](project/verification/C4_CONVERGENCE_ACCEPTANCE.md) 与 [当前状态](project/STATUS.md)。负责人正式接受、真实共享及原数据验证仍待完成。
 

@@ -3,16 +3,41 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T03:22:24Z",
+  "asOf": "2026-12-21T09:01:06.194Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一main，17项正式工作，76项历史事件；R117桌面对话目标与本地Harness会话引用已通过完整Windows CI（417/417测试、源码构建、真实桌面Git工作流、审计及发布ZIP检查）。R116自检CI的知识索引失败已如实保留。真实DeepSeek会话恢复、跨模型独立专业产出与净成本仍未实测；原八维22/32（严格21），28分验收门槛不变。",
+  "summary": "本地桌面、网页和本地 Harness 从同一项目接手。当前先打通无绑定复制与工作详情，再贯通候选、实测与返工。R118 已通过完整 Windows CI，417/417。R119 校正工作约束、接手方案与证据显示，尚未改动桌面程序。17 项正式工作，78 条事件，八维 22/32（严格 21），28 分集中查看。",
   "basis": [
     {
       "ref": "main",
-      "sha": "bd26183fcf935d00316b61c5078138c7612d7236"
+      "sha": "124e2947fe0fc32572773f49bb0efdb103eaea4a"
     }
   ],
   "sources": [
+    {
+      "id": "self-r118-ci",
+      "title": "R118 Windows 完整验证，417 项通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50721343350"
+    },
+    {
+      "id": "self-r118-management",
+      "title": "R118 管理记录原件，含 R116 环境决定及当时 W09 旧要求",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/124e2947fe0fc32572773f49bb0efdb103eaea4a/project/PROJECT_MANAGEMENT.json"
+    },
+    {
+      "id": "self-r118-route",
+      "title": "R118 本机与网页接续、复制和打开实现",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/124e2947fe0fc32572773f49bb0efdb103eaea4a/desktop/src/renderer/WorkspaceView.tsx"
+    },
+    {
+      "id": "self-r118-context",
+      "title": "R118 项目约束、工作原件与决定的接续顺序",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/124e2947fe0fc32572773f49bb0efdb103eaea4a/desktop/src/shared/recovery-text.ts"
+    },
+    {
+      "id": "self-r118-view",
+      "title": "R118 总览及各领域当时的不同判断",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/124e2947fe0fc32572773f49bb0efdb103eaea4a/project/PROJECT_VIEW.json"
+    },
     {
       "id": "self-r117-ci",
       "title": "R117 完整 Windows CI：417/417，桌面工作流及发布归档成功",
@@ -973,10 +998,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "自主专业原件研究、源码/客户端改造、Windows真实验证与来源一致性反证形成系统闭环；R115完整Windows验证通过，跨模型专业独立生产仍未实测。",
-      "state": "持续研发，未达到28分验收门槛",
-      "gap": "原用户实际工作链、AI独立专业生产质量与净成本尚缺充分实际对照。",
+      "understanding": "用本项目自身研发检验单一对话、不同执行环境与本机使用的连续性。首要问题是从当前项目直接进入同一项工作。",
+      "state": "按已选方案 B 推进，未进入集中验收",
+      "gap": "跨模型独立专业产出、使用负担和实际净成本待核。",
       "evidence": [
+        "self-r118-management",
+        "self-r118-ci",
         "self-r95-ci",
         "self-r95-code",
         "self-r93-ci",
@@ -992,10 +1019,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "R115完整Windows源码及桌面Git工作流、审计和制品检查成功；R117增加本地Harness会话引用与跨环境接续入口，当前候选CI待核，用户真实profile尚未验收。",
-      "state": "R103实际两尺寸界面验证通过",
-      "gap": "用户原登记、个人资料、实际显示比例和操作成本尚未独立复验。",
+      "understanding": "已有项目、资料与工程入口，可保存本地会话引用。无绑定复制已有部分路径。下一步分清通用复制与原会话恢复，串联版本、反馈和历史。",
+      "state": "R118 Windows 完整验证通过，用户环境待核",
+      "gap": "实际旧登记和数据副本、显示比例、无绑定及跨环境独立接续待核。",
       "evidence": [
+        "self-r118-ci",
+        "self-r118-route",
         "self-r103-ci",
         "self-r102-ci",
         "self-r95-ci",
@@ -1013,10 +1042,12 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "R116负责人授权本项目可按正式合同选择网页AI或本地Harness；R117用本机provider/session ID续接并以GitHub提交和合同维持项目连续性，未实现自动ACP启动或跨身份实测。",
-      "state": "已验证隔离实际机制",
-      "gap": "真人与AI授权两次真实往返、对话换代及用户可实际管理性未验。",
+      "understanding": "获准维护者可在网页或本地 Harness 工作。W09 对应场所限制已按 R116 决定校正。只获验证委派时仍限原范围。会话关联按需使用。",
+      "state": "合同已允许选择环境，真实跨身份往返待核",
+      "gap": "真实身份的两次往返、退回、冲突与接替，以及无需旧聊天的独立接手。",
       "evidence": [
+        "self-r118-management",
+        "self-r118-context",
         "self-r95-ci",
         "self-r60-ci",
         "self-r59",
@@ -1032,10 +1063,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "系统当前研究保留125个历史章节标题与固定原文定位；R116 CI发现现行认识漏列R115已成功的Windows CI，现补入有效证据并明确区分后续失败记录。",
-      "state": "现行理解已收敛，真实端到端读取成本待核",
-      "gap": "新远端原件多一次GitHub元数据请求；跨项目独立会话专业复用与整体净成本未验证。",
+      "understanding": "R118 同一投影的摘要和领域文字对验证进展的记载不同。短接续需同时保证工作合同、有效决定与最新证据可定位。",
+      "state": "已校正总览与领域判断的不同步",
+      "gap": "同一版本的重复表述仍会漂移，需从实际桌面和交接材料交叉核对。",
       "evidence": [
+        "self-r118-view",
+        "self-r118-context",
         "self-r104-history",
         "self-r102-source",
         "self-r99-ci",
@@ -1054,10 +1087,12 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R115 完整Windows源码、自动测试、桌面Git工作流、审计及制品检查成功。R116主线知识核对CI有1项状态证据一致性失败（R115成功CI未出现在当前PROJECT_VIEW的活跃证据中），runtime job因此跳过；不是桌面代码验证成功。R117跨环境会话引用候选尚待CI。",
-      "state": "R115完整Windows通过；R116知识自检失败并已定位；R117候选待核",
-      "gap": "真实DeepSeek Harness恢复与独立任务、用户原profile、双身份授权、专业净成本及正式接受未验。",
+      "understanding": "R118 构建、417/417、桌面 Git 操作、依赖审计和独立包检查通过。保留 R116 知识核对失败记录，后续资料检查另计。",
+      "state": "R118 已通过完整 Windows 验证，现场和产品接受待核",
+      "gap": "用户原数据、实际缩放、真实模型和授权主体、正式接受均待核。",
       "evidence": [
+        "self-r118-ci",
+        "self-r117-ci",
         "self-r115-ci",
         "self-r116-ci",
         "self-r103-ci",
@@ -1075,12 +1110,14 @@
   "actions": [
     {
       "id": "self-use-main",
-      "title": "以自身真实研发开展自我迭代",
+      "title": "用本项目 W09 完成一次无绑定接续",
       "topic": "product",
-      "reason": "继续≥28/32旧标准，优先在真实隔离工作流程验证专业原件回访与独立AI生产复用；必要时修复现有管理/实际操作缺陷，不擅自签署接受或修改外部固定框架。",
+      "reason": "同一工作要能核对目标、决定和实测版本，复制给任意 AI 时不携带本机会话标识。然后连续处理候选、退回及复核。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-r118-route",
+        "self-r118-context",
         "self-r101-ci",
         "self-r95-ci",
         "self-r93-ci",
@@ -1090,6 +1127,15 @@
     }
   ],
   "changes": [
+    {
+      "title": "当前接续与本机使用",
+      "detail": "R118 完整验证成功。将无绑定复制、授权识别、版本与实测回填放到同一工作路径。",
+      "evidence": [
+        "self-r118-ci",
+        "self-r118-management",
+        "self-r118-route"
+      ]
+    },
     {
       "title": "专业原件固定Git证明与历史恢复",
       "detail": "R95在Windows源码和打包程序实际402/402成功，证明固定原件读写、模拟旧版缓存保留、在线复验原字节、再次脱网可信读取。",
@@ -1136,8 +1182,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R116确认本项目的AI环境可按合同解耦；R117本地Harness会话引用已通过完整Windows CI（417/417），但真实DeepSeek恢复、跨模型生产与净成本尚未实测。R116知识记录自检失败如实保留，正式接受未发生。",
+      "description": "单对话持续工作，GitHub 记录共享事实，本地桌面承担项目操作。R118 核验和状态冲突已纳入下一阶段安排。",
       "sources": [
+        "self-r118-ci",
+        "self-r118-view",
         "self-r117-ci",
         "self-r115-ci",
         "self-r116-ci",
@@ -1163,8 +1211,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R117桌面会话路由候选通过完整Windows CI：417/417测试、构建、真实桌面Git工作流、审计及Windows ZIP检查成功；真实DeepSeek Harness恢复与用户原profile验收仍待实测。",
+      "description": "R118 Windows CI 已通过 417/417、桌面 Git 工作流和 Windows 包检查。原用户环境、真实模型独立使用和正式接受待核。",
       "sources": [
+        "self-r118-ci",
+        "self-r118-route",
         "self-r117-ci",
         "self-r115-ci",
         "self-r103-ci",

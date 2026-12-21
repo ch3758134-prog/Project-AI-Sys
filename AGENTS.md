@@ -2,6 +2,11 @@
 
 本仓库既是通用人机协同研发体系，也是该体系的实际研发项目。当前唯一研发与管理来源为 `main`；确切 commit 固定证据。负责人决定 self-main-only-20261216：无实际分工或隔离需求不另开分支。仅获授权的框架维护 AI 迭代公共体系；其他项目保留获准固定版本。
 
+## 在当前对话连续迭代
+
+负责人说“继续”或切换模型后，先核实 [当前状态首节](project/STATUS.md) 与 [执行方案首节](project/design/V1_CONVERGENCE_PLAN.md)。从第一个仍未解决的问题动手，并核对桌面实际路径。做完一项就处理下一项，不把切模型当作重新立项。默认只用当前对话，不主动开聊、分出子会话或新建分支。仓库文本和 Git 足以开始，客户端插件、聊天绑定和工作台运行均可选。
+本仓已有环境决定 `ai-environment-neutrality-20261220`，仅替代早期定义中对研发场所的固定限制。当前受权维护者可在网页或本地 Harness 工作。仅受托验证的 Codex 仍遵守验证边界。执行环境、会话关联和评分都不会增加授权。交接时只保留一个共享写入者。
+
 ## 自身项目：快速接续
 1. 核对 main 的真实 HEAD，读取 [当前状态](project/STATUS.md) 与 [项目知识索引](project/INDEX.md) 首节；核对实际 HEAD 与最新相关验证结果，历史从固定版本按需读。先建立整体目的、组成、实际进展、重要差距及本次目标。
 2. 根据实际问题选择原件：正式目标/授权/接受看 [管理记录](project/PROJECT_MANAGEMENT.json)；整体认识看 [PROJECT_VIEW.json](project/PROJECT_VIEW.json)（非权威状态）；软件看实际源码、[Desktop 入口](desktop/README.md)；研究方法及历次自评看 [系统再研究](project/research/system-reassessment.md) 首段当前综合判断；之后历史标题仅指向固定完整原件。不要默认全量重读历史。

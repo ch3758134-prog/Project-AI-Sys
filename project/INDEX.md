@@ -1,6 +1,7 @@
 # Project-AI-Sys 自身项目知识入口
 
 ## 当前有效入口（先读本节）
+- [自主迭代与 Windows 桌面实施方案](design/V1_CONVERGENCE_PLAN.md) 供当前对话换模型或本地独立接手。按状态首节选当前工作，做完继续。
 - [AGENTS.md](../AGENTS.md)：自身接续、治理与条件加载；唯一 main。
 - [STATUS.md](STATUS.md)：唯一当前接续摘要、最新已核对验证及真实差距；历史从固定原件按需查。
 - [PROJECT_VIEW.json](PROJECT_VIEW.json)：当前综合认识、专业领域与主要产出；不是授权或接受。旧全量认识及历史来源从现行投影内固定历史原件取得。

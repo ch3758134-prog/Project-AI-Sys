@@ -1248,6 +1248,38 @@
         "approved": true,
         "note": "负责人要求研究系统对不同 AI 的独立性并在研究后开始迭代；据此批准 Project-AI-Sys 自身研发可按工作合同选择网页或本地 AI 环境。实际行动仍逐项核对项目、责任、基线、写入范围和成果通道；同一权威事实串行写入。"
       }
+    },
+    {
+      "id": "work-environment-revise-v1-w09-20261221",
+      "at": "2026-12-21T09:00:36.755Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "reviseWork",
+        "id": "v1-w09",
+        "requirements": "现有 Engineering、files/git、Projects/engines、bridge fetch/apply/open、CodeView。实际关联工程目录、工具链和项目入口；远端目标/候选 SHA、已接受版本、本地 HEAD、dirty/untracked、实际受测版本分开。安全获取/更新明确版本，原工作树不静默覆盖、无强制 reset/clean/stash；打开实际 IDE/目录/已有受权构建入口，验证日志与对应工作/版本关联。按已生效的 ai-environment-neutrality-20261220，获准维护者可以在网页或本地 Harness 研发。仅受托验证时只执行获准的构建、测试、启动与反馈。不强制 CI/Forge/Publish、不自动执行未知命令或设备动作。交付：候选准备、版本审查、打开工程、回执和失败跟进闭环；验收：获准隔离工程的脏工作区保护、准确候选获取及本地失败/通过回执；非工程项目无多余入口。\n实施合同：project/design/V1_IMPLEMENTATION_PLAN.md # v1-w09；不得把源码存在当成验收。",
+        "expected": "准确候选/本地工程/工具入口、版本审查与构建实测回执",
+        "completion": "真实获准隔离工程安全准备、dirty保护、精确版本和工具/日志，失败跟进；不自动操作设备。",
+        "dependsOn": [],
+        "note": "按已生效的环境决定校正 W09 沿用的早期场所限制。原责任人、写入范围、前置关系、交付物与完成条件沿用。"
+      }
+    },
+    {
+      "id": "work-environment-restore-v1-w09-20261221",
+      "at": "2026-12-21T09:00:36.755Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "v1-w09",
+        "responsible": "PAIS-MGR",
+        "boundary": "按已批准 self-main-only-20261216 及方案 B，由 PAIS-MGR 在本项目唯一 main 内研究、设计、实现、验证并维护知识；桌面按实际影响同步落实。保留用户资料和其他项目固定版本；本地 Codex 仅获取、构建、测试、启动与反馈。重大设计、共享协议变化、正式接受及发布仍按原治理确认。",
+        "start": true
+      }
     }
   ]
 }
