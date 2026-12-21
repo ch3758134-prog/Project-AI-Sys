@@ -202,12 +202,15 @@ test('checked-out self project recovers real management, understanding, sources 
  const root=new URL('../../',import.meta.url),read=(name:string)=>fs.readFile(new URL(name,root),'utf8');
  const [journalText,viewText,structureText,index,status]=await Promise.all(['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','project/PROJECT_STRUCTURE.json','project/INDEX.md','project/STATUS.md'].map(read));
  // Current human-facing understanding must carry the same latest verified Windows result as the status index.
- const latestMatch=status.match(/最新完整成功：[^\n]*\[CI (\d+)\]\(https:\/\/github\.com\/[^)]+\/actions\/runs\/\d+\)/);
+ const latestMatch=status.match(/最新完整成功：[^\n]*?\[CI (\d+)\]\(https:\/\/github\.com\/ch3758134-prog\/Project-AI-Sys\/actions\/runs\/(\d+)\)/);
  assert.ok(latestMatch,'Missing a distinct, verified latest full Windows CI identity');
+ assert.equal(latestMatch[1],latestMatch[2],'Latest full CI label and actual run differ');
  const latestCI='https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/'+latestMatch[1];
  const viewForStatus=JSON.parse(viewText) as {sources:{id:string;url?:string}[];topics:{id:string;evidence:string[]}[];outputs?:{id:string;sources:string[]}[]};
- const activeEvidence=new Set([...(viewForStatus.topics.find(x=>x.id==='validation')?.evidence||[]),...(viewForStatus.outputs||[]).find(x=>x.id==='desktop-candidate')?.sources||[]]);
- assert.ok(viewForStatus.sources.some(x=>x.url===latestCI&&activeEvidence.has(x.id)),'Current understanding omitted the latest actually verified Windows CI');
+ const latestSource=(id:string|undefined)=>viewForStatus.sources.find(x=>x.id===id)?.url;
+ // Historical membership alone is insufficient: both current consumers must prioritize the same full runtime evidence.
+ assert.equal(latestSource(viewForStatus.topics.find(x=>x.id==='validation')?.evidence[0]),latestCI,'Validation first-read evidence differs from latest verified full Windows CI');
+ assert.equal(latestSource((viewForStatus.outputs||[]).find(x=>x.id==='desktop-candidate')?.sources[0]),latestCI,'Desktop candidate first-read evidence differs from latest verified full Windows CI');
  const journal=parseJournal(JSON.parse(journalText)),source=journal.source!;
  assert.ok(source&&source.ref==='main');
  const project:Project={id:'self',name:journal.name,repo:source.repo,managementRef:source.ref,index:'project/INDEX.md',engines:[],remoteEngines:[],receipts:[]};

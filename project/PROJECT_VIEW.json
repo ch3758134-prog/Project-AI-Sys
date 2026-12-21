@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T20:16:21Z",
+  "asOf": "2026-12-21T21:24:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "远端 bb5477f 的知识CI失败：本机 d2b1eed、ea11a63 两个候选均不能通过GitHub读取；保留本机Windows438/438及隔离启动报告，不能称为已共享候选。1dbfa72 的独立Windows CI 50891609104 runtime成功（构建、全测、实际桌面Git流程及打包），knowledge跳过。当前认识以实际远端 bb5477f 为依据；23/32（严格22），不进入验收。",
+  "summary": "d017af0 独立知识CI 124/124 通过、runtime跳过，关闭 bb5477f 未共享候选导致的失败。最近完整 Windows runtime 为1dbfa72，438/438及实际桌面工作流、打包成功，knowledge跳过；本机 d2b1eed 报告不等于共享候选。23/32（严格22），不进入验收。",
   "basis": [
     {
       "ref": "main",
-      "sha": "bb5477fa725d34a97e10f55e37b4ff35857ac092"
+      "sha": "d017af052a856a118b3ed9f73ad351ccb8d089b8"
     }
   ],
   "sources": [
+    {
+      "id": "self-d017af-knowledge-ci",
+      "title": "d017af0 远端完整检出知识CI 124/124，runtime跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901654079"
+    },
     {
       "id": "self-bb5477-local-report",
       "title": "bb5477f 中的本机验证报告（非独立读取本机证据）",
@@ -1258,11 +1263,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
       "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "原用户环境、独立授权主体及另一执行者不看旧对话的真实接续仍需独立证据。",
       "evidence": [
         "self-1dbfa72-runtime-ci",
+        "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
         "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
@@ -1307,11 +1313,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
       "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "未使用原用户profile，未覆盖全页面/弹窗与实际DPI；BrakeSync等其他项目本轮未写入。",
       "evidence": [
         "self-1dbfa72-runtime-ci",
+        "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
         "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
@@ -1386,11 +1393,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "共享固定依据比较失败会明确记录未核对原因，测试覆盖无法确认同一祖先与GitHub HTTP 404的差异。完整研究历史125个标题的精确链接检查仍保持通过。",
+      "understanding": "d017af0 完整检出知识CI 124/124，46项活动本仓库固定对象可读、23项外部引用未由该测试读取；125个历史标题精确链接检查通过。共享依据缺失失败已复验关闭，不代表独立模型生产验证。",
       "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
         "self-1dbfa72-runtime-ci",
+        "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
         "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
@@ -1433,11 +1441,12 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "本机报告称合并候选通过438/438及隔离启动；GitHub 无法读取该候选，不能作为独立共享证据。1dbfa72 Windows runtime独立通过，bb5477f知识CI失败，待修复后复验。",
+      "understanding": "1dbfa72 独立 Windows runtime 438/438、真实桌面工作流及归档通过，knowledge跳过；d017af0 远端知识CI 124/124，runtime跳过，关闭 bb5477f 失败。本机合并候选报告未独立读取原件，不作为已共享验证。",
       "state": "本机报告保留；远端固定原件与独立CI分别核对",
       "gap": "仍未覆盖原profile、负责人DPI、独立AI接续、真实授权身份往返或正式C4接受。",
       "evidence": [
         "self-1dbfa72-runtime-ci",
+        "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
         "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
@@ -1486,19 +1495,29 @@
   "actions": [
     {
       "id": "self-check-d2b1eed-github-ci-20261221",
-      "title": "复验共享认识原件与实际接续",
+      "title": "复验共享认识原件后的独立消费",
       "topic": "validation",
-      "reason": "bb5477f 知识CI因未共享本机候选失败；以实际远端固定依据复验，保留本机报告，禁止将未共享候选列为当前可读原件。",
+      "reason": "共享固定原件失败已在 d017af0 知识CI复验关闭；保留未共享本机报告边界，下一步验证实际专业生产质量、真实用户和授权主体协作。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
-        "self-bb5477-knowledge-failure",
+        "self-d017af-knowledge-ci",
         "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure",
         "self-bb5477-local-report"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "远端知识CI复验及当前候选认识同步",
+      "detail": "d017af0 知识124/124，runtime跳过；1dbfa72 完整 Windows runtime 438/438，knowledge跳过。当前来源按实际作业区分，旧失败与本机报告保留。",
+      "evidence": [
+        "self-d017af-knowledge-ci",
+        "self-1dbfa72-runtime-ci",
+        "self-bb5477-knowledge-failure"
+      ]
+    },
     {
       "title": "历史本机 d2b1eed 合并候选验证报告",
       "detail": "本机报告438/438及隔离启动；GitHub未能读取该提交，保留报告不冒充独立验证。",
@@ -1722,9 +1741,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "最新独立完整远端验证 d653991，438/438、实际运行和打包检查通过；77bd8e9 当前知识检查失败、未完整运行。另有本机 bbf4faa 438/438 及隔离恢复报告，候选本身未能远端回读，不是正式接受。",
+      "description": "最近完整远端 Windows runtime 为1dbfa72，438/438、实际运行及归档成功；d017af0 知识CI 124/124、runtime跳过，关闭 bb5477f 的知识失败。独立本机原日志及正式接受仍未取得。",
       "sources": [
         "self-1dbfa72-runtime-ci",
+        "self-d017af-knowledge-ci",
         "self-bb5477-knowledge-failure",
         "self-bb5477-local-report",
         "self-current-d653-full-ci",
