@@ -20,14 +20,20 @@ export function findEntries(entries:readonly SearchEntry[],query:string,limit=20
   const title=entry.title.toLocaleLowerCase();
   const candidates:SearchEntry['fields']=[{label:'名称',text:entry.title},...fields];
   const matched=candidates.flatMap(field=>{const match=field.text?originalTextMatch(field.text,query.trim()):undefined;return match?[{field,match}]:[];});
-  // If a title or note also matches, preserve the actual cited original rather than replacing it with metadata or derivative prose.
-  const picked=matched.find(x=>x.field.label==='引用原文'&&x.field.evidence)||matched.find(x=>x.field.label==='正文'&&x.field.evidence)||matched[0];
-  if(!picked)continue;
-  const {field,match:{at,length}}=picked,text=field.text;
-  if(!text)continue;
-  const start=Math.max(0,at-85),end=Math.min(text.length,at+length+140);
-  const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
-  hits.push({...rest,match:field.label,evidence,reference:(field.label==='引用原文'||field.label==='正文')&&evidence&&text.slice(start,end).trim()?{...evidence,quote:text.slice(start,end).slice(0,4000)}:undefined,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
+  // Preserve each matching original, including a contrary source in the same saved note.
+  // A matching title or derivative body cannot replace the cited evidence.
+  const originals=matched.filter(x=>x.field.label==='引用原文'&&x.field.evidence);
+  const picked=originals.length?originals:[matched.find(x=>x.field.label==='正文'&&x.field.evidence)||matched[0]].filter(x=>!!x);
+  const seen=new Set<string>();
+  for(const {field,match:{at,length}} of picked){
+   const text=field.text;
+   if(!text)continue;
+   const start=Math.max(0,at-85),end=Math.min(text.length,at+length+140);
+   const evidence=field.evidence&&field.label==='正文'?{...field.evidence,location:'正文 : '+(text.slice(0,at).split(/\r\n|\r|\n/).length)}:field.evidence;
+   const reference=(field.label==='引用原文'||field.label==='正文')&&evidence&&text.slice(start,end).trim()?{...evidence,quote:text.slice(start,end).slice(0,4000)}:undefined;
+   if(reference){const key=JSON.stringify([reference.route,reference.revision,reference.location,reference.quote]);if(seen.has(key))continue;seen.add(key);}
+   hits.push({...rest,match:field.label,evidence,reference,snippet:(start?'…':'')+text.slice(start,end)+(end<text.length?'…':''),score:title===q?0:title.startsWith(q)?1:title.includes(q)?2:3});
+  }
  }
  hits.sort((a,b)=>a.score-b.score||a.title.localeCompare(b.title,'zh-CN')||a.route.localeCompare(b.route));
  return {hits:hits.slice(0,limit),total:hits.length};
