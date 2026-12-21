@@ -102,3 +102,34 @@ cases=723904 elapsed(2,98,99)=4 wrong_mask=16777120; same VAL and COUNTFLAG afte
 ```
 
 **成果和差距。** 已实际沿 Skill 的有效链接消费旧结论，再从厂商原件识别递减与非二次幂周期反例，形成新代码判断和可复核证据，回填既有 FIRMWARE 入口；不是目标 MCU/真实寄存器实测，也未运行 Windows Desktop 阅读器或独立模型 A/B。最新基线 CI [50799218478](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50799218478) 检查时 runtime 构建、全测、真实桌面工作流、审计及打包步骤成功但作业整体仍进行中；未预支结论。原八维保留22/32（严格21），未改正式记录、授权或发布，不以穷举数量增加评分。
+
+## 8. Bipolar ADC serial consumer
+
+2026-12-21｜W06/W08 专业知识复用研究。基线 [d4b9ddb4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d4b9ddb4711477393b0c859fb05226f242f7d79d)；本轮重新读取 AGENTS、STATUS、INDEX、W01–W12 实施合同、104 条管理记录、嵌入式 Skill 及 FIRMWARE、本文 §6–7。此前计数回绕研究强调位宽、编码和实际语义；这里将该方法用于另一类真实硬件的串行采样。只使用公开资料，不读取客户私有工程或更改其他项目。
+
+**原件。** ADI 官方 [LTC1854/LTC1855/LTC1856 数据手册（产品页日期 2014-12-09）](https://www.analog.com/media/en/technical-documentation/data-sheets/185456fa.pdf)，文件标识 185456fa，24 页。本轮实际查看 PDF 印刷页 15–19 的页面图像及正文；p15 双极性传递曲线和校准，p16–17 串行输出格式和时序，p18–19 通道配置与转换归属。p2–3 的规格文本区分 MUX 输入 ±10 V 与直接 ADC 输入 ±2.048 V；本例仅适用于标准 MUX 路径、标称基准及理想传递。原 PDF URL 与页码可回查，本轮没有下载字节归档或验证其哈希。
+
+**任务与推导。** LTC1854 是 12 位双极性 ADC，不是因为 SPI 读了 16 位就变成 16 位。按手册的 16 时钟传输模式，12 位补码在高位，末四位为零。假设接收端已按 SDO 顺序构造正确的 uint16_t word（不假定 DMA 内存字节序），先取 u=word>>4，再按 u>=2048 时减 4096 转为有符号码 k。k 范围 -2048..2047；标准 MUX 的标称 ±10 V 理想步长为 20/4096 V，电压码中心 V=k*20/4096。0x8000→-2048→-10 V；0xFFF0→-1→约 -4.883 mV；0x0010→1→约 +4.883 mV；0x7FF0→2047→9.9951171875 V。误把 0xFFF0 高12位当无符号时会得到约 +19.995 V。若已经由驱动完成右对齐/符号扩展或 CAN 再量化，则不能重复移位或直接套这个系数。理想量化步长不是实测精度；基准、前端增益、偏移、噪声、饱和与传感器标定另验。若 V=g*k+h 且 P=A*V+B，则合并得到 P=(A*g)*k+(A*h+B)，与其他独立采集通道的实际编码不可混用。
+
+**采样归属反例。** p18 时序表明同一次串行交换发送下一次转换配置，同时读出上一次转换结果。已完成通道0的转换时，发送通道1配置的交换返回通道0，不能标成通道1。下一交换才返回完成的通道1转换。首个未确认有效的结果应舍弃或标无效；睡眠/唤醒、BUSY、CONVST、RD、采集时序和故障恢复应按目标驱动及手册验证。这里是根据原件的时序推导，不是已执行的 SPI 或采样板实验。
+
+**实际 Host 实验。** Linux 临时目录，GCC 14.2.0 (Debian 14.2.0-19)。运行 `cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined check.c -o check && ./check`。以下源码（末尾换行；SHA-256 c187a0583ccd8932521baef942dd60fc25435828afc69e493227e9aa7a2617a6）：
+ 
+```c
+#include <stdint.h>
+#include <assert.h>
+#include <stdio.h>
+static int32_t decode(uint16_t word){uint32_t u=(uint32_t)word>>4;return u>=2048u?(int32_t)u-4096:(int32_t)u;}
+int main(void){unsigned n=0; for(int32_t k=-2048;k<=2047;k++){uint16_t w=(uint16_t)((uint32_t)(k<0?k+4096:k)*16u);assert(decode(w)==k);assert((w&15u)==0);n++;}assert(decode(0x8000)==-2048);assert(decode(0xfff0)==-1);assert(decode(0x7ff0)==2047);assert(decode(0x0010)==1);assert(decode(0x0000)==0);printf("codes=%u; FFF0=%ld; 8000=%ld; 7FF0=%ld; 0010=%ld\n",n,(long)decode(0xfff0),(long)decode(0x8000),(long)decode(0x7ff0),(long)decode(0x0010));printf("LSB=%.9f V; +FS code center=%.9f V; unsigned FFF0 wrong=%.9f V\n",20.0/4096.0,2047.0*20.0/4096.0,4095.0*20.0/4096.0);}
+```
+
+原始 stdout，退出码 0、无 UBSan 报错：
+
+```text
+codes=4096; FFF0=-1; 8000=-2048; 7FF0=2047; 0010=1
+LSB=0.004882812 V; +FS code center=9.995117188 V; unsigned FFF0 wrong=19.995117188 V
+```
+
+所有 4096 个合法码由有符号整数的编码映射构造，再与解码比较；这验证位运算与符号算术，不证明真实 ADC 传递精度、通道时序或采集卡映射。示例 decode 的前置条件是已按约定取得合法的 16 位传输字，未提供通用坏帧检测。可进一步用非零填充位作为该模式下的异常线索，而不能仅凭零填充证明数据有效。
+
+**接续与证据边界。** 已实际由 INDEX → Skill → FIRMWARE → 固定知识及公开 PDF 形成新结论；回填同一 FIRMWARE 入口供未来消费者查阅。不需要新增管理台账。当前 main 的 CI [50809824307](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307) 查询时 runtime 仍在运行；另回读 [50799218478 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50799218478/job/156768877116) 显示429/429、0失败/跳过，依赖审计退出码0，不等于本轮验证。STATUS 内本地隔离 Windows 运行由另一执行者记录，本轮未接触其本机或用户原 profile。此次是同一任务系列重新取证并新做 Host 实验，不是独立模型盲测或独立真实身份；未实测 Desktop 原件读取、目标 MCU、实车或跨任务时间成本。原八维历史22/32（严格21）不提分，不变更正式管理事件、授权、发布或其他项目的固定引用。
