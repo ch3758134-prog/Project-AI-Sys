@@ -13,6 +13,19 @@ test('original conversation addresses only, including project-scoped chats',()=>
  assert.equal(chatUrl(b+'?x=1#anchor'),b);
  for(const invalid of ['https://chatgpt.com/','https://chatgpt.com/share/aaaaaaaa','https://chatgpt.com/g/g-p-project','https://chatgpt.com.evil.example/c/aaaaaaaa','https://fake@chatgpt.com/c/aaaaaaaa','http://chatgpt.com/c/aaaaaaaa'])assert.throws(()=>chatUrl(invalid));
 });
+test('legacy ChatGPT bindings migrate to web targets and local Harness sessions survive as private references',()=>{
+ const legacy=JSON.parse(JSON.stringify(first()));delete legacy.roles[0].current.target;
+ const migrated=parseChats(legacy);assert.deepEqual(migrated.roles[0].current?.target,{kind:'web',provider:'chatgpt',url:a});
+ const localTarget={kind:'local' as const,provider:'DeepSeek-Harness',sessionId:'session-123'};
+ let j=apply(first(),{kind:'replace',id:'MGR',target:localTarget,note:'切换本地 Harness',handoff:'以 GitHub 主线和正式合同接续'});
+ assert.deepEqual(j.roles[0].current?.target,{kind:'local',provider:'deepseek-harness',sessionId:'session-123'});
+ assert.equal(j.roles[0].current?.url,undefined);
+ assert.throws(()=>apply(j,{kind:'bind',id:'FW',title:'固件',target:{kind:'local',provider:'deepseek-harness',sessionId:'session-123'},note:''}),/同一个会话/);
+ j=apply(j,{kind:'bind',id:'FW',title:'固件',target:{kind:'local',provider:'codex',sessionId:'session-123'},note:''});
+ assert.equal(routedChat(j,'FW')?.target.kind,'local');assert.deepEqual(parseChats(JSON.parse(JSON.stringify(j))),j);
+ assert.throws(()=>apply(first(),{kind:'bind',id:'FW',title:'固件',target:{kind:'local',provider:'DeepSeek Harness',sessionId:'session-123'},note:''}),/Harness 标识/);
+ assert.throws(()=>apply(first(),{kind:'bind',id:'FW',title:'固件',target:{kind:'local',provider:'deepseek-harness',sessionId:'session-123\nmalicious'},note:''}),/控制字符/);
+});
 test('role-specific routing never falls back to another chat',()=>{
  const j=apply(first(),{kind:'bind',id:'FW',title:'固件',url:b,note:''});
  assert.equal(routedChat(j)?.url,a);assert.equal(routedChat(j,'FW')?.url,b);assert.equal(routedChat(j,'APP'),undefined);
@@ -30,5 +43,5 @@ test('role identity survives renaming and unbound roles remain unbound',()=>{
 });
 test('private store persists across restart, isolates projects and rejects stale writes',async t=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-chat-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));const store=new ChatStore(dir);
- const j=await store.change('p',0,{kind:'bind',id:'MGR',title:'管理',url:a,note:'',manager:true});const reopened=new ChatStore(dir);assert.deepEqual(await reopened.read('p'),j);assert.deepEqual(await reopened.read('q'),emptyChats());await assert.rejects(reopened.change('p',0,{kind:'manager',id:'MGR'}),/已变化/);await assert.rejects(reopened.read('../outside'),/身份/);
+ const j=await store.change('p',0,{kind:'bind',id:'MGR',title:'管理',url:a,note:'',manager:true});const reopened=new ChatStore(dir);assert.deepEqual(await reopened.read('p'),j);assert.deepEqual(await reopened.read('q'),emptyChats());await assert.rejects(reopened.change('p',0,{kind:'manager',id:'MGR'}),/已变化/);const local=await reopened.change('p',1,{kind:'replace',id:'MGR',target:{kind:'local',provider:'deepseek-harness',sessionId:'persistent-session'},note:'本机接续',handoff:'GitHub main 作为项目权威'});const persisted=await new ChatStore(dir).read('p');assert.deepEqual(persisted.roles[0].current?.target,{kind:'local',provider:'deepseek-harness',sessionId:'persistent-session'});assert.equal(local.roles[0].current?.url,undefined);await assert.rejects(reopened.read('../outside'),/身份/);
 });

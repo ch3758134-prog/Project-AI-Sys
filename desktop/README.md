@@ -75,6 +75,14 @@ V0.13.1 实机反馈：固定数据目录及已有 BrakeSync 可见；项目总�
 
 ---
 
+# Desktop R117 — 本地 Harness 会话接续候选（CI待核）
+
+R116正式授权本项目可按工作合同使用网页AI或本地Harness。R117在现有研发组织中增加网页 ChatGPT 与本地Harness两类会话目标：旧ChatGPT URL可继续读取和打开；本地目标保存 Harness 标识与 session ID，在本机 userData/private-chats 中持久化。工作续接、提交复核、对象讨论、研究和验证反馈会把本地 session ID 与当前项目/GitHub上下文复制到剪贴板；用户在对应Harness中恢复会话、核对上下文后发送。桌面不启动ACP进程、不读取Harness会话文件、不上传session ID或私有笔记、不新增模型/API凭证。
+
+此版本为源码候选；R117 TypeScript、完整测试、Windows运行及实际 DeepSeek Harness 恢复均待真实验证。旧数据的迁移与新路由回归覆盖在 `tests/chat-routing.test.ts`。旧V0.10测试证据只说明旧网页绑定逻辑，不代表R117已验证或当前本地会话能自动恢复。
+
+---
+
 # Desktop V0.10 — 研发组织及原对话接续候选
 
 保持 V0.9 M2 项目管理权威与已接入项目不变。本轮新增研发组织页面、按责任绑定实际 ChatGPT 对话、明确总管理入口、换代历史及探索分支；未绑定时进入组织页，删除原空白网页 fallback。链接默认只保存在本机 userData/private-chats，原单链接可明确导入，不上传 GitHub。工作详情可直接打开对应原对话，复制接续信息是独立操作；系统浏览器负责现有登录。总览改为目标路线、组织、待检查、推进工作及已接受成果，验收条件折叠，原始记录折叠。无新依赖，不改共享管理数据格式。详见 [设计](docs/CONVERSATION_ROUTING.md)。

@@ -1,12 +1,13 @@
 # 当前研发状态
 
 ## 当前接续（2026-12-20）
-唯一 main；17项正式工作；74项历史事件及 R116 两项决定，共76项；5领域3产出不变。AI自主研究、真实专业生产、可靠验证和自我演进为核心，Desktop按实际影响修改。原八维 **22/32**（知识复用严格21），用户要求≥28分后集中验收，当前不进入验收、不发布。完整当前认识与历史导航：[系统再研究](research/system-reassessment.md)。
+唯一 main；17项正式工作；76项管理事件；5领域3产出不变。AI自主研究、真实专业生产、可靠验证和自我演进为核心，Desktop按实际影响修改。原八维 **22/32**（知识复用严格21），用户要求≥28分后集中验收，当前不进入验收、不发布。完整当前认识与历史导航：[系统再研究](research/system-reassessment.md)。
 
-**本轮判断（R116 首轮迭代）**：R115 完整 CI 成功；R116 已由负责人确认并记入正式管理的环境解耦方向，更新了总入口、任务环境合同与桌面适配器说明，源码尚未修改。当前未完成 DeepSeek Harness 本机接管或成本对照；八维维持22/32（严格21），未达验收。下一步是实现本地会话接续并用实际任务核验。详见[现行专项研究](research/system-reassessment.md)。
+**本轮判断（R116–R117）**：R116 已正式批准 Project-AI-Sys 可按工作合同选择网页 AI 或本地 Harness；R117 在桌面私有会话库增加本地会话引用与跨环境接续路径，保留旧 ChatGPT URL 数据。R116 自检 CI 50717104727 的 knowledge job 119/120，因 PROJECT_VIEW 未引用 R115 最新成功 Windows CI 而失败，runtime 跳过；该证据缺口已在本轮修订，不能把 R116 算作软件验证。R117 新源码候选的 CI 与本机 DeepSeek 实测待核。评分仍22/32（严格21），28分门槛不变。详见[现行专项研究](research/system-reassessment.md)。
 
 **已核对的最新独立完整证据**
 - 最新完整成功：[R115](https://github.com/ch3758134-prog/Project-AI-Sys/commit/f8bd3c95073e3801332fb2ec0b09dae69ba489a6) / [CI 50442342766](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50442342766) runtime job 155641425355：安装、构建、全量测试、实际桌面 Git 工作流、审计、Windows制品检查均成功；未取得精确测试计数，不沿用前轮。
+- R116 环境授权与合同方向已入 main；其 CI 50717104727 的 scope job 成功，knowledge job 报119/120并失败，唯一断言为 PROJECT_VIEW 未列R115最新完整成功CI 50442342766，Windows runtime job被跳过。已确认是现行认识索引滞后，不把该运行计为软件通过，也不隐藏失败记录。
 - 历史完整成功：[R103软件候选](https://github.com/ch3758134-prog/Project-AI-Sys/commit/e370eee111a7663ca823277ab676521421849e3c) / [CI 50008545395](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50008545395)：**410/410测试，零失败/跳过、双依赖审计0**；Windows源码和独立打包程序均完成专业原件回读、旧项目登记冲突核验。1024和720宽的保存按钮确实可见、表单独立滚动；实际截图已核对。
 - [R103状态修复专项 CI 50008614182](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50008614182)：已通过，不等同完整Windows；前一R103状态文字误替换已实际修正，错误提交保留可追溯。
 - [R102真实HTML回访 CI 50007417662](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50007417662)及R101 CI50006471088均410/410完整成功；固定公开历史研究原件、隔离成果、脱网、无章节ID行号回访都通过。R99初次失败及后续修正保留。
@@ -19,5 +20,7 @@
 - R115：R114 CI50199533909 实际416/416、Windows源码构建成功，但GUI零命中研究断言超时；日志确认已生成固定原件调查入口，仓库名规范化为小写，而独立脚本仍要求混合大小写URL。仅修正预期仓库名，SHA、路径、无摘录及无选择断言保持原样；R115 新候选完整 CI 已通过（见上），不提高评分。
 
 **当前尚缺的实证**：用户原实际旧登记/profile/DPI及独立使用结果、真实两身份授权的双向工作链、另一独立AI冷启动完成专业成果、跨任务实际净时间和人力成本；不能由CI与模拟替代。避免反复询问用户已给资料，不要求逐轮本地构建，保持用户已有工程和原数据不变。
+
+**R117 当前候选**：桌面对话关联支持 ChatGPT 网页目标及本地 Harness provider/session ID；旧记录迁移，session ID 只写入桌面本机私有 store；续接材料对本地目标包含会话 ID，保留GitHub源码、正式合同和结果版本作为跨环境权威。尚未由 GitHub CI 或真实 DeepSeek Harness 环境验证，R117 结果不得提前记为通过。
 
 **继续实施**：以真实知识、专业成果、实现、UI消费、独立验证和认识修订为一次完整闭环；按W01–W12与实际结果选择问题，及时校正分数，但不调低28的原评分门槛。旧状态原文：[R103固定版本](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/STATUS.md)，所有历史论证见上述固定原文链接；[正式管理](PROJECT_MANAGEMENT.json)与[C4缺口](verification/C4_CONVERGENCE_ACCEPTANCE.md)仍有效。
