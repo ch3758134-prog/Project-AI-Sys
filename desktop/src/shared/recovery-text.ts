@@ -52,9 +52,9 @@ export function recoveryText(s:State|undefined,c:Context):string{
    if(scope&&active.every(w=>w.boundary===scope))lines.push((historical?'历史快照中的':'记录中')+'进行中工作共用的分配边界（须逐项核实）：'+cut(scope));
   }
   // Show the selected assignment and resolutions before the definition. Text alone cannot settle conflicts.
-  const resolved=s.decisions.filter(d=>d.state!=='pending');
+  const resolved=s.decisions.filter(d=>d.state!=='pending').reverse().sort((a,b)=>(b.resolutionEvent?.order??0)-(a.resolutionEvent?.order??0));
   if(resolved.length)lines.push('已处理的项目决定（按明确适用范围与工作分配、项目定义合读）：',
-   ...resolved.slice(-10).reverse().map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+'；'+cut(d.resolution||'',1500)),
+   ...resolved.slice(0,10).map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+(d.resolutionEvent?'；处理事件：'+d.resolutionEvent.id:'')+'；'+cut(d.resolution||'',1500)),
    ...(resolved.length>10?['另有 '+(resolved.length-10)+' 项已处理决定，请回读管理原件。']:[]));
   if(s.definition)lines.push('项目定义原文（部分内容可能经明确决定调整，冲突未核清时先做不受影响的工作）：',
    '项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),
@@ -78,7 +78,7 @@ export function recoveryText(s:State|undefined,c:Context):string{
   if(invalidated.length)lines.push('原接受已失效、需要复核（不自动重开或扩大授权）：',...invalidated.slice(0,20).map(w=>w.id+' · '+w.title+'；'+acceptanceIssues(s,w).map(x=>x.title+'：'+x.reason).join('；')));
   const done=scoped.filter(w=>w.submission&&workValid(s,w)&&(!focused||w.id===focused.id||focused.dependsOn.includes(w.id))).slice(-10);
   if(done.length)lines.push('在所观察记录中有效接受的工作：',...done.map(w=>w.id+' · '+w.title+' · '+w.submission!.version+' · '+w.submission!.reference));
-  const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push('未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)));
+  const decisions=s.decisions.filter(d=>d.state==='pending');if(decisions.length)lines.push(historical?'历史未决事项（须核对现行状态）：':'未决事项：',...decisions.slice(0,20).map(d=>d.id+' · '+d.title+'：'+cut(d.note,1000)),...(decisions.length>20?['另有 '+(decisions.length-20)+' 项未决事项，请回读管理原件。']:[]));
  }
  if(c.previous)lines.push('上一代本地交接原文（仅历史参考，不代表当前授权）：'+cut(c.previous,compact?600:2000));
  lines.push('开始工作前确认实际变化；自主研究获准范围内的问题，保存真实成果及有效认识；重大变化按项目决定机制处理。');

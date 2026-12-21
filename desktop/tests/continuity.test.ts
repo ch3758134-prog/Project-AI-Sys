@@ -265,3 +265,28 @@ test('version history retains the actual review, return and acceptance decisions
  j=act(j,{kind:'transition',id:'w',action:'reopen',note:'前置环境发生变化'},'manager','MGR','reopen-v2');j=act(j,{kind:'reviseWork',id:'w',requirements:'新合同',expected:'新成果',completion:'新条件',dependsOn:[],note:'新的范围'},'manager','MGR');j=act(j,{kind:'transition',id:'w',action:'cancel',note:'新合同取消'},'manager','MGR','cancel-new-contract');
  rows=resultHistory(j,replay(j));assert.deepEqual(rows.map(r=>[r.id,r.status,r.reviews.map(e=>e.id)]),[['v2','historical',['accept-v2','reopen-v2']],['v1','historical',['check-v1','return-v1']]]);assert.ok(rows.every(r=>r.reviews.every(e=>e.id!=='cancel-new-contract')));
 });
+
+
+test('cold continuation orders resolved decisions by actual journal resolution, not proposal age or clock',()=>{
+ let j=act(setup(true),{kind:'decision',title:'最早提出的关键限制',note:'等待负责人'},'manager','MGR','old');
+ for(let i=0;i<11;i++){
+  j=act(j,{kind:'decision',title:'普通决定'+i,note:'调查'},'manager','MGR','d-'+i);
+  j=act(j,{kind:'resolve',id:'d-'+i,approved:true,note:'普通处理'+i},'owner','负责人','r-'+i);
+ }
+ j=act(j,{kind:'resolve',id:'old',approved:false,note:'最新处理：不得扩大现行范围'},'owner','负责人','last-resolution');
+ const s=replay(j),before=JSON.stringify(j),ctx={project:'项目',entry:'管理入口',role:'FW',manager:false,workId:'w',observation:'available' as const};
+ for(const packet of [recoveryText(s,ctx),portableRecoveryText(s,ctx),portableRecoveryText(s,{...ctx,workId:undefined,role:'MGR',manager:true,compact:true})]){
+  assert.match(packet,/最早提出的关键限制 · 退回；处理事件：last-resolution；最新处理：不得扩大现行范围/);
+  assert.ok(packet.indexOf('最新处理：不得扩大现行范围')<packet.indexOf('普通处理10'));
+  assert.doesNotMatch(packet,/普通处理0(?:\n|$)/);assert.match(packet,/另有 2 项已处理决定/);
+ }
+ assert.equal(s.decisions[0].id,'old');assert.equal(s.decisions[0].resolutionEvent?.id,'last-resolution');assert.equal(JSON.stringify(j),before);
+});
+
+test('continuation names omitted pending decisions and marks stale pending state as historical',()=>{
+ let j=setup();for(let i=0;i<22;i++)j=act(j,{kind:'decision',title:'待决定'+i,note:'待确认'},'manager','MGR','pending-'+i);
+ const s=replay(j),ctx={project:'项目',entry:'入口',role:'MGR',manager:true,compact:true};
+ const current=portableRecoveryText(s,{...ctx,observation:'available'});
+ assert.match(current,/未决事项：/);assert.match(current,/另有 2 项未决事项/);assert.doesNotMatch(current,/待决定21/);
+ const historical=portableRecoveryText(s,{...ctx,observation:'failed'});assert.match(historical,/历史未决事项（须核对现行状态）/);assert.match(historical,/另有 2 项未决事项/);
+});
