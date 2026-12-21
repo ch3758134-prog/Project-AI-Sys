@@ -88,3 +88,33 @@ test('untracked nested repository is visible but never staged as an accidental g
  assert.equal((await run('ls-files','--stage')).toString().trim().split('\t').at(-1),'actual.md');
  assert.equal(await fs.readFile(path.join(nested,'note.md'),'utf8'),'nested');
 });
+
+test('native switch and fast-forward protect ignored local data even with a clean status',async t=>{
+ const {root,run}=await fixture(t);
+ await run('config','core.autocrlf','false');
+ await run('remote','add','origin','https://github.com/example/research.git');
+ const config=path.join(root,'local.cfg');
+ await fs.writeFile(path.join(root,'base.md'),'base\n');
+ await run('add','--','base.md');await run('commit','-m','base');
+ const base=(await repositoryView(root)).head!;
+ await run('switch','-c','incoming');
+ await fs.writeFile(config,'remote content\n');
+ await run('add','--','local.cfg');await run('commit','-m','track config');
+ const target=(await repositoryView(root)).head!;
+ await run('switch','trunk');
+ await run('update-ref','refs/remotes/origin/trunk',target);
+ await fs.writeFile(path.join(root,'.git','info','exclude'),'local.cfg\n');
+ await fs.writeFile(config,'private local content\n');
+ const v=await repositoryView(root);assert.equal(v.changes.length,0);
+ const index=await fs.readFile(path.join(root,'.git','index'));
+ for(const action of [{kind:'switch',name:'incoming',target},{kind:'fastForward',name:'trunk',target}] as const){
+  await assert.rejects(executeRepositoryAction(root,repositoryExpectation(await repositoryView(root)),action,'example/research'));
+  assert.equal(await fs.readFile(config,'utf8'),'private local content\n');
+  const after=await repositoryView(root);assert.equal(after.head,base);assert.equal(after.branch,'trunk');
+  assert.deepEqual(await fs.readFile(path.join(root,'.git','index')),index);
+ }
+ // Only the temporary synthetic fixture is removed to verify the no-collision control.
+ await fs.unlink(config);
+ const after=await executeRepositoryAction(root,repositoryExpectation(await repositoryView(root)),{kind:'fastForward',name:'trunk',target},'example/research');
+ assert.equal(after.head,target);assert.equal(await fs.readFile(config,'utf8'),'remote content\n');
+});
