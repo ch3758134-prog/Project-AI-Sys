@@ -163,3 +163,30 @@ test('partial multi-engine scans, transport failures and the combined display ca
  const message=researchContext('项目','核对缺失依据',[],{coverage:pending,coverageQuery:'第二个检索词（全部类型）'});
  assert.match(message,/当前检索范围：第二个检索词/);assert.match(message,/已选片段可以来自此前检索/);assert.match(message,/尚未完成/);assert.match(message,/400\/600/);
 });
+
+test('imported knowledge with inconsistent source identity remains discoverable but cannot become a local original',()=>{
+ const w=emptyWorkspace('p'),a='a'.repeat(40),b='b'.repeat(40),updated='2026-12-21T00:00:00.000Z';
+ const base={...newItem('knowledge'),title:'旧观察',body:'独特研究依据',updated,sourceKey:'owner/repo:index',source:'https://github.com/owner/repo/blob/'+a+'/docs/INDEX.md',version:a};
+ w.items=[
+  {...base,id:'fixed'},
+  {...base,id:'wrong-version',version:b},
+  {...base,id:'moving',source:'https://github.com/owner/repo/blob/main/docs/INDEX.md'},
+  {...base,id:'wrong-repo',source:'https://github.com/other/repo/blob/'+a+'/docs/INDEX.md'},
+  {...base,id:'wrong-key',sourceKey:'other/repo:index'},
+  {...base,id:'missing-source',source:undefined},
+  {...base,id:'missing-key',sourceKey:undefined},
+  {...base,id:'local',source:undefined,sourceKey:undefined,version:''},
+ ];
+ const hits=findEntries(recordEntries(w,undefined,'owner/repo'),'独特研究依据').hits;
+ assert.equal(hits.length,w.items.length);
+ const refs=researchReferences(hits);
+ assert.deepEqual(new Set(refs.map(r=>r.route)),new Set(['item:local','source:file:'+a+':docs%2FINDEX.md']));
+ for(const id of ['wrong-version','moving','wrong-repo','wrong-key','missing-source','missing-key']){
+  const hit=hits.find(h=>h.route==='item:'+id)!;
+  assert.equal(hit.reference,undefined);
+  assert.equal(hit.match,'登记正文（原件待核对）');
+  assert.match(researchContext('项目','核对依据',[hit]),/原件待核对/);
+ }
+ const foreign=findEntries(recordEntries(w,undefined,'other/repo'),'独特研究依据').hits;
+ assert.deepEqual(researchReferences(foreign).map(r=>r.route),['item:local']);
+});
