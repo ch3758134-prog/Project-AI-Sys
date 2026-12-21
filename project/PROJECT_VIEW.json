@@ -3,16 +3,31 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T09:24:18.413Z",
+  "asOf": "2026-12-21T09:30:58.243Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "本地 Codex 可从 GitHub main 直接接手、持续研发和回写，网页按需使用。首先用本项目 W09 核对桌面接续和本机工程版本，再从干净副本复原任务。R121 已修正 13 项分工，保留 17 项工作和 104 条事件。原八维 22/32（严格 21），28 分集中查看。",
+  "summary": "本地 Codex 从 GitHub main 接手并持续研发，网页按需使用。R121 已用本仓 W09 验证 Windows 工作复制与版本回读。先核实本机工程、工作树、运行版本和受测版本，再完成一次实际修改与独立恢复。17 项工作、104 条事件。原八维 22/32（严格 21），28 分集中查看。",
   "basis": [
     {
       "ref": "main",
-      "sha": "b1360f229b4b7de5631dc57e613ecf5332ec8240"
+      "sha": "de7963376ee93e44ad08945bb1edc9087a450af1"
     }
   ],
   "sources": [
+    {
+      "id": "self-r121-source",
+      "title": "R121 正式工作与现行分配",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/de7963376ee93e44ad08945bb1edc9087a450af1/project/PROJECT_MANAGEMENT.json"
+    },
+    {
+      "id": "self-r121-check",
+      "title": "R121 实际 W09 桌面及剪贴板检查",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/de7963376ee93e44ad08945bb1edc9087a450af1/.github/verification/smoke.mjs"
+    },
+    {
+      "id": "self-r121-ci",
+      "title": "R121 Windows 完整验证，419 项通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50769452727"
+    },
     {
       "id": "self-r120-ci",
       "title": "R120 Windows 完整验证，418 项通过",
@@ -1036,9 +1051,11 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "工作详情默认复制，可另选打开原对话或恢复本机会话。下一步核对本机工程、实际运行版本和验证依据。",
-      "state": "R120 Windows 完整验证通过，用户环境待核",
-      "gap": "实际旧登记和数据副本、显示比例、无绑定及跨环境独立接续待核。",
+      "state": "R121 Windows 完整验证通过，用户环境待核",
+      "gap": "本机旧登记及资料副本、实际缩放、已绑定会话下的交互、独立跨环境接手尚未验证。",
       "evidence": [
+        "self-r121-ci",
+        "self-r121-check",
         "self-r120-ci",
         "self-r118-ci",
         "self-r120-copy",
@@ -1064,6 +1081,7 @@
       "state": "合同已允许选择环境，真实跨身份往返待核",
       "gap": "真实身份的两次往返、退回、冲突与接替，以及无需旧聊天的独立接手。",
       "evidence": [
+        "self-r121-source",
         "self-r119-management",
         "self-r118-management",
         "self-r118-context",
@@ -1106,10 +1124,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "R120 构建、418/418、桌面 Git 操作、依赖审计和独立包检查通过。未单独核对 W09 剪贴板。后续资料检查另计。",
-      "state": "R120 已通过完整 Windows 验证，现场和产品接受待核",
+      "understanding": "R121 构建、419/419、桌面 Git 操作、依赖审计和独立包检查通过。已在隔离 Windows 的源码版和打包版核对本仓 W09 工作、授权与实际提交的剪贴板内容。后续资料检查另计。",
+      "state": "R121 已通过完整 Windows 验证，现场和产品接受待核",
       "gap": "用户原数据、实际缩放、真实模型和授权主体、正式接受均待核。",
       "evidence": [
+        "self-r121-ci",
         "self-r120-ci",
         "self-r118-ci",
         "self-r117-ci",
@@ -1130,12 +1149,14 @@
   "actions": [
     {
       "id": "self-use-main",
-      "title": "从本机对齐 main 并用 W09 走完研发、回写与恢复",
+      "title": "本机对齐 main，用 W09 贯通实际工程和受测版本",
       "topic": "product",
-      "reason": "检查版本差异、实际运行版本和验证依据，修复需要人反复转述的环节，再用干净副本复查。",
+      "reason": "区分本机工作树、运行版本和最后受测提交，核实旧证据缺口，完成一项真实改进后从独立副本复查。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-r121-source",
+        "self-r121-ci",
         "self-r119-management",
         "self-r120-copy",
         "self-r118-route",
@@ -1151,8 +1172,10 @@
   "changes": [
     {
       "title": "用本系统实际接管验证分工",
-      "detail": "重放 R119 发现 13 项实际分配仍限于验证。R121 追加校正并分开普通复制和会话恢复。现场接手待核。",
+      "detail": "R121 保留原始记录并更新 13 项现行分工。W09 的真实 Windows 工作详情和普通复制已核对，后续用本机开发和恢复验证。",
       "evidence": [
+        "self-r121-ci",
+        "self-r121-source",
         "self-r120-copy",
         "self-r119-management",
         "self-r118-context",
@@ -1234,8 +1257,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "R120 隔离 Windows 通过 418/418、桌面 Git 工作流和打包验证。未单独核对 W09 剪贴板。用户原环境及正式接受待核。",
+      "description": "R121 隔离 Windows 通过 419/419、桌面 Git 工作流和打包验证。已在隔离 Windows 的源码版和打包版核对本仓 W09 工作、授权与实际提交的剪贴板内容。用户原环境及正式接受待核。",
       "sources": [
+        "self-r121-ci",
+        "self-r121-check",
         "self-r120-ci",
         "self-r118-ci",
         "self-r118-route",
