@@ -3,16 +3,41 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T14:12:13.000Z",
+  "asOf": "2026-12-21T16:21:52.706Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 0.15 候选 5ca05e3 在 Windows x64 完整构建和 430/430 测试通过。来源键与固定文件路径冲突及可选原件404判定均已有修复。隔离资料副本中的项目索引实际读取、固定Git字节核对和12条历史记录验证通过。候选已推送并经SSH确认，8个关键对象完全一致。最新完整远端Windows CI仍为d4b9ddb的430/430，后续知识检查50816381664通过且runtime跳过。评分23/32（严格22），独立接续和真实用户证据仍缺。",
+  "summary": "本机候选 fa59845 在 Windows x64 完整构建及432/432测试通过，Desktop隔离副本重启、同步main 9c141c6并读取最新项目索引。SSH回读显示远端main随后推进到5e31fd8，新增保留多原件调查线索的W06/W08修复，目前尚未合并和验证。当前分数23/32（严格22），本机self-test不增加独立主体或用户原环境证据。",
   "basis": [
     {
       "ref": "main",
-      "sha": "5ca05e346da7a7be7e33314c88426894e54df1bc"
+      "sha": "fa5984554d20a9c5cc11361def661f1784f68329"
     }
   ],
   "sources": [
+    {
+      "id": "self-current-5e-remote",
+      "title": "SSH核对的最新main提交：W06/W08多原件调查线索保留",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5e31fd826063aeafd6f28c11763beaae0192a8c0"
+    },
+    {
+      "id": "self-current-9c-remote",
+      "title": "9c141c6 main 固件稀疏镜像研究",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/9c141c6bd0d4fda94286aa79975481314d0be8ef"
+    },
+    {
+      "id": "self-current-0bf-windows-ci",
+      "title": "0bfcb10 Windows CI：432/432及桌面工作流成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50832293949"
+    },
+    {
+      "id": "self-current-0bf-citation-fix",
+      "title": "0bfcb10 保存研究的多原件引用搜索修复",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/0bfcb1079bd4bf0fa0aabce5808fc0ce0b30b945"
+    },
+    {
+      "id": "self-current-fa-candidate",
+      "title": "fa59845 本机合并候选代码版本",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/fa5984554d20a9c5cc11361def661f1784f68329"
+    },
     {
       "id": "self-latest-knowledge-508163",
       "title": "5ca05e3后续知识检查通过，runtime按变更范围跳过",
@@ -1153,7 +1178,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "本机发现并修复知识记录键与固定路径错配，合并远端可选原件404确认修复。精确合并候选430/430通过并在隔离Desktop加载真实项目索引。整体认知与优先判断3/4，总分23/32（严格22），真实独立主体证据仍待取得。",
+      "understanding": "本机合并候选 fa59845 包含 W06/W08 保存研究多原件搜索修复及远端固件稀疏镜像研究，完整构建和432/432测试通过。Desktop隔离副本重启后同步至9c141c6并打开最新知识索引，历史双引用经重启保持分离。评分维持23/32（严格22），独立用户和授权主体证据仍待取得。",
       "state": "按已选方案 B 推进，未进入集中验收",
       "gap": "用户原环境的实际接受、另一执行者不看旧对话的独立接续、跨 AI 真实返工及时间成本对照仍未取得。",
       "evidence": [
@@ -1179,7 +1204,11 @@
         "self-c4-score-review",
         "self-full-windows-765-ci",
         "self-current-391-source",
-        "self-current-391-tests"
+        "self-current-391-tests",
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
       ]
     },
     {
@@ -1190,8 +1219,8 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Desktop 0.15候选5ca05e3在Windows完整构建、430/430测试通过，并在既有项目资料隔离副本实际显示project/INDEX.md及固定Git字节状态。隔离缓存与历史记录逐字节核验通过。用户原profile未用于运行。",
-      "state": "5ca05e3本机430/430全量验证并在既有隔离资料副本启动，用户原profile待核",
+      "understanding": "fa59845 在 Windows x64 完整构建及432/432测试通过。现有隔离资料副本重启后同步到GitHub main 9c141c6，实际读取最新project/INDEX.md并显示固定Git字节已核验；已保存研究记录中的INDEX.md与STATUS.md两条引用在重启及同步后仍分开呈现。原用户profile未用。",
+      "state": "fa59845本机432/432全量验证，Desktop隔离副本重启、同步至9c141c6并复核双原件引用",
       "gap": "用户原 profile、实际 DPI、已绑定外部对话交互、BrakeSync 项目数据及独立 AI 接手未实测。本轮未打包，也未以同机应用代替负责人验收。",
       "evidence": [
         "self-main-status",
@@ -1216,7 +1245,11 @@
         "self-current-5bd-consumers",
         "self-current-5bd-tests",
         "self-current-391-candidate",
-        "self-current-391-tests"
+        "self-current-391-tests",
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
       ]
     },
     {
@@ -1239,7 +1272,11 @@
         "self-r60-ci",
         "self-r59",
         "self-r63-management",
-        "self-r63-history"
+        "self-r63-history",
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
       ]
     },
     {
@@ -1250,7 +1287,7 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "固定引用需同时匹配仓库、记录键、登记路径、版本和必要字段。不完整或失败的固定树不能把单个404变成缺失结论。两类冲突修复合并，430项自动测试通过，Desktop正确来源路径实际读取。",
+      "understanding": "固定引用按登记身份、正文路径和版本关联。实际Desktop搜索将同一研究记录的INDEX.md与STATUS.md引用分别显示，重启和同步最新项目快照后仍指向旧固定原件；远端main的多引用搜索修复在fa候选中，本机完整432测试通过。",
       "state": "来源身份与原件缺失边界修复并完整回归，独立恢复待核",
       "gap": "另一执行者按更新后的入口独立恢复并正确判断共享认识变化，仍待实测。",
       "evidence": [
@@ -1274,7 +1311,11 @@
         "self-current-5bd-tests",
         "self-current-391-source",
         "self-current-391-tests",
-        "self-full-windows-d4-ci"
+        "self-full-windows-d4-ci",
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
       ]
     },
     {
@@ -1285,8 +1326,8 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "精确本机候选5ca05e3完成完整构建及430/430测试。SSH回读确认候选推送结果。远端d4b9ddb完整Windows CI 50809824307通过430/430，后续50816381664仅知识检查通过且runtime跳过。",
-      "state": "本机候选430/430通过，SSH回读一致；最新远端完整Windows CI仍为d4b9ddb",
+      "understanding": "fa59845本机精确Windows构建及432/432测试通过。SSH回读发现远端main已推进到5e31fd8，含W06/W08多原件搜索新修复，尚未并入本地候选。",
+      "state": "fa59845精确验证通过；远端5e31fd8待安全合并并全量验证",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
         "self-current-5ca-candidate",
@@ -1318,37 +1359,39 @@
         "self-current-391-candidate",
         "self-current-391-tests",
         "self-full-windows-d4-ci",
-        "self-remote-latest-b0bad"
+        "self-remote-latest-b0bad",
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
       ]
     }
   ],
   "actions": [
     {
-      "id": "self-use-main",
-      "title": "按 W06/W08 合同审查隔离资料的来源与历史回读",
-      "topic": "knowledge",
-      "reason": "391aa47合并候选、430/430测试和隔离Desktop实际读取完成。下一轮在既有资料隔离副本只读核对固定来源身份、路径和历史版本/离线读回。仅对可复现缺陷实施改进，不修改原用户profile或其他业务仓。真实用户、独立AI与双授权主体证据仍缺。",
+      "id": "self-merge-5e-and-verify",
+      "title": "SSH核对5e31fd8后安全合并并验证最新main",
+      "topic": "validation",
+      "reason": "fa59845本机Windows完整构建与432/432测试、Desktop隔离使用检查已完成。SSH fetch发现main已前进到5e31fd8，变更KnowledgeSearch、knowledge-search及其测试，并补充研究记录。保留本机已有提交和文档改动，将两个W06/W08改进在同一main上复核后完整构建测试，再启动最新候选。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
-        "self-main-status",
-        "self-main-research",
-        "self-candidate-65-search",
-        "self-candidate-65-shared",
-        "self-candidate-65-test",
-        "self-current-5bd-candidate",
-        "self-current-5bd-tests",
-        "self-c4-score-review",
-        "self-remote-latest-knowledge",
-        "self-full-windows-765-ci",
-        "self-current-391-candidate",
-        "self-current-391-tests",
-        "self-full-windows-d4-ci",
-        "self-remote-latest-b0bad"
+        "self-current-fa-candidate",
+        "self-current-5e-remote"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "fa候选完整验证与Desktop同步/双引用跨重启实测",
+      "detail": "fa59845在Windows x64完整构建和432/432测试通过，原锁文件哈希不变。隔离Desktop正常重启后，通过软件将Project-AI-Sys同步到main 9c141c6并实际打开最新project/INDEX.md。旧保存研究记录仍以两条独立结果指向project/INDEX.md和project/STATUS.md的固定版本与位置。原用户profile和BrakeSync仓库未作为本轮写入目标。实测来自同一执行者，评分维持23/32（严格22），28分门槛未达到。",
+      "evidence": [
+        "self-current-fa-candidate",
+        "self-current-0bf-citation-fix",
+        "self-current-0bf-windows-ci",
+        "self-current-9c-remote"
+      ]
+    },
     {
       "title": "5ca候选回写、远端CI范围和隔离历史字节复核",
       "detail": "精确候选5ca05e3已推送并经SSH回读确认，8个关键Git对象一致。本机精确构建与430/430测试通过，源码Desktop显示project/INDEX.md。隔离profile的12条记录历史校验通过，11条固定文件正文与确切Git blob逐字节一致。完整远端Windows CI仍为d4b9ddb的430/430，50816381664只通过知识检查且runtime跳过。评分不变，尚无原用户环境或独立主体证据。",
@@ -1490,7 +1533,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Desktop 0.15候选5ca05e3在Windows完整构建及430/430测试通过。来源身份和路径冲突、可选原件404边界已有修复。隔离资料副本的固定原件和历史正文逐字节核对通过。整体认知与优先判断3/4，总分23/32（严格22）。",
+      "description": "Project-AI-Sys main 合并候选 fa59845 完整构建及432/432自动测试通过，Desktop隔离副本重启、同步最新main索引和双原件引用复核成功。现行评分23/32（严格22），用户原环境和独立主体证据待核。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1540,7 +1583,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Desktop 0.15候选5ca05e3精确构建及430/430测试通过。源码版在既有项目资料隔离副本打开Project-AI-Sys的project/INDEX.md，固定版本缓存字节和12条历史记录均与来源证明相符。远端最新知识检查通过但runtime跳过，最新完整远端Windows CI仍为d4b9ddb。没有使用原用户profile。",
+      "description": "Desktop 0.15候选 fa59845 在Windows x64精确完整构建与432/432测试通过。隔离资料副本同步至9c141c6并实际读取最新project/INDEX.md，固定Git字节已核验。重启后研究记录的INDEX.md与STATUS.md引用分别保持原版本和位置。候选仍未正式接受，未使用原用户profile。",
       "sources": [
         "self-main-status",
         "self-main-research",
