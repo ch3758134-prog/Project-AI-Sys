@@ -75,3 +75,41 @@ test('shared knowledge preflight rejects local-only objects even when cat-file c
  await assert.rejects(checkSharedKnowledgeAt(root,view,'0'.repeat(40)));
  assert.equal(await run('rev-parse','HEAD'),local);assert.equal(await fs.readFile(path.join(root,'README.md'),'utf8'),'local only');
 });
+
+test('shared knowledge preflight requires exact commit identity and regular Git original modes',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-shared-modes-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const run=async (...args:string[])=>(await git(root,args)).toString('utf8').trim();
+ await run('init','-b','main');await run('config','user.name','Tester');await run('config','user.email','tester@example.invalid');await run('config','commit.gpgsign','false');await run('config','tag.gpgSign','false');
+ await run('remote','add','origin','https://github.com/owner/research.git');
+ await fs.mkdir(path.join(root,'docs'));await fs.writeFile(path.join(root,'docs','README.md'),'original');
+ await run('add','docs/README.md');
+ const blob=await run('hash-object','-w','docs/README.md');
+ // Create the actual Git symlink mode without requiring OS symlink permissions on Windows.
+ await run('update-index','--add','--cacheinfo','120000,'+blob+',alias.md');
+ await run('update-index','--add','--cacheinfo','100755,'+blob+',script.sh');
+ await run('commit','-m','originals');const head=await run('rev-parse','HEAD');
+ await run('tag','-a','annotated','-m','label');const tag=await run('rev-parse','annotated');
+ assert.notEqual(tag,head);assert.equal(await run('cat-file','-t',head+':alias.md'),'blob');
+ const repo='owner/research',url='https://github.com/'+repo;
+ const view:ProjectView={schema:'project-ai-sys/project-view/1',project:'test',repo,managementRef:'main',asOf:'2026-12-21T00:00:00Z',goal:'goal',summary:'summary',
+  basis:[{repo,ref:'main',sha:head}],sources:[
+   {id:'regular',title:'regular',url:url+'/blob/'+head+'/docs/README.md'},
+   {id:'executable',title:'executable',url:url+'/blob/'+head+'/script.sh'},
+   {id:'directory',title:'directory',url:url+'/tree/'+head+'/docs'},
+   {id:'root',title:'root',url:url+'/tree/'+head},
+   {id:'commit',title:'commit',url:url+'/commit/'+head},
+   {id:'alias',title:'alias',url:url+'/blob/'+head+'/alias.md'},
+   {id:'tag',title:'tag',url:url+'/commit/'+tag},
+   {id:'tag-file',title:'tag file',url:url+'/blob/'+tag+'/docs/README.md'},
+   {id:'wrong-kind',title:'wrong kind',url:url+'/tree/'+head+'/script.sh'}],
+  topics:[{id:'research',title:'research',goal:'goal',related:[],understanding:'test',state:'test',gap:'',evidence:['regular','executable','directory','root','commit']}],actions:[],changes:[],outputs:[]};
+ assert.deepEqual(await checkSharedKnowledgeAt(root,view,head),{sharedHead:head,active:5,checked:5,notChecked:0,failures:[]});
+ view.outputs=[{id:'out',title:'out',description:'result',sources:['alias','tag','tag-file','wrong-kind']}];
+ const report=await checkSharedKnowledgeAt(root,view,head);
+ assert.equal(report.checked,5);assert.equal(report.failures.length,4);
+ for(const id of ['alias','tag','tag-file','wrong-kind'])assert.ok(report.failures.some(s=>s.startsWith(id+':')),id);
+ view.basis[0].sha=tag;assert.ok((await checkSharedKnowledgeAt(root,view,head)).failures.some(s=>s.startsWith('basis:')));
+ const p={...project,engines:[{id:'e',name:'Research',repo,root,entry:'',candidateBranch:''}]};
+ assert.equal(await localCommittedAsset(p,repo,head,'alias.md',100),undefined);
+ assert.equal((await localCommittedAsset(p,repo,head,'docs/README.md',100))?.toString(),'original');
+});

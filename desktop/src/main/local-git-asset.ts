@@ -78,7 +78,11 @@ export async function checkSharedKnowledgeAt(root:string,view:ProjectView,shared
  const failures:string[]=[], ancestors=new Map<string,boolean>();
  async function reachable(sha:string){
   if(!ancestors.has(sha)){
-   try{await run('merge-base','--is-ancestor',sha,sharedHead);ancestors.set(sha,true);}
+   try{
+    // merge-base peels annotated tags: a fixed commit URL must name a commit itself.
+    if(await run('rev-parse','--verify',sha+'^{commit}')!==sha)throw Error('not an exact commit');
+    await run('merge-base','--is-ancestor',sha,sharedHead);ancestors.set(sha,true);
+   }
    catch{ancestors.set(sha,false);}
   }
   return ancestors.get(sha)===true;
@@ -105,8 +109,14 @@ export async function checkSharedKnowledgeAt(root:string,view:ProjectView,shared
   if(!await reachable(original.sha)){failures.push(id+': not verified in shared history '+original.sha);continue;}
   try{
    if(original.kind!=='commit'){
-    const type=await run('cat-file','-t',original.path?original.sha+':'+original.path:original.sha+'^{tree}');
-    if(type!==(original.kind==='file'?'blob':'tree'))throw Error('wrong object kind');
+    // A symlink is also a blob; require the same regular-file modes as localCommittedAsset.
+    // git() already enables literal pathspecs. Keep the NUL terminator and exact path.
+    if(original.path){
+     const entry=(await git(root,['--no-replace-objects','ls-tree','-z',original.sha,'--',original.path])).toString('utf8');
+     const match=/^(100644|100755|040000) (blob|tree) ([a-f0-9]{40})\t([^\0]+)\0$/.exec(entry);
+     if(!match||match[4]!==original.path||(original.kind==='file'?match[1]==='040000'||match[2]!=='blob':match[1]!=='040000'||match[2]!=='tree'))throw Error('wrong tree entry mode or path');
+     if(await run('cat-file','-t',match[3])!==match[2])throw Error('wrong object kind');
+    }else if(original.kind!=='directory'||await run('cat-file','-t',original.sha+'^{tree}')!=='tree')throw Error('wrong root tree');
    }
    checked++;
   }catch{failures.push(id+': original path or object kind not verified '+original.sha+':'+original.path);}
