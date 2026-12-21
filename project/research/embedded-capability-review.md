@@ -364,3 +364,63 @@ HEX {65536: 18, 65537: 52, 65552: 86, 65553: 120}
 
 **系统接续与限制。** 本轮通过固定 Git 原件从 Skill 定位 §10，再把此前地址化摘要知识用于新 ELF 工具实验，并更新 FIRMWARE §5.3 指向本原件；不是另一个模型的独立盲测，也未执行 Desktop UI 搜索、引用或用户真实环境。独立回读 [本轮基线 Windows runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50844348719/job/156924698190)，433/433，0失败、0跳过，构建、实际 Desktop Git 工作流、审计及归档各步骤成功；[50833996636](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50833996636) 仅知识检查成功，runtime skipped。当前仓库自评23/32（严格22）；本轮不增加评分、不将同系列专业验证或他人的本机操作计为另一模型、用户或真实身份的实测。原用户资料、独立模型跨任务成本质量对照、实际多身份协作及本轮 Desktop 消费者验证仍缺。正式管理、授权、发布和其他项目不变。
 
+## 12. CRC streaming consumer
+
+2026-12-21｜W06/W08 专业知识复用。固定 main [93131044](https://github.com/ch3758134-prog/Project-AI-Sys/commit/93131044d4621c384ee0478177e382a7eba0ff42)，读取 AGENTS、STATUS、INDEX、W01–W12 实施合同、C4 当前约束、正式管理记录（104 条，blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、embedded-engineering SKILL、FIRMWARE 与本文 §10–11。此前已区分烧录镜像字节流与摘要对象，本次解决分块 CRC 的状态表示及接口语义；不访问产品私有资料、密钥或设备。
+
+**公开原件与判断。** [AUTOSAR CP R23-11 Specification of CRC Routines，文档16，2023-11-23](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CRCLibrary.pdf#page=29)，§8.3 SWS_Crc_00014/00041、Example 8.3（印刷页31）、§8.3.3.1（页36），正文及页29、31、36图像均实际读取。首次计算与继续计算的区别在于恢复内部状态，调用方传前次公开返回值而非再次反射/异或。规范样例 01..08 一次计算及两次计算结果相同。[RFC 1952 §2.1、§8](https://www.rfc-editor.org/rfc/rfc1952.html) 提供另一公开接口和 gzip 字节序参考；[CRC RevEng catalogue](https://reveng.sourceforge.io/crc-catalogue/all.htm#crc.cat.crc-32-mpeg-2) 用于交叉核对 MPEG-2 参数（非原始正式 MPEG 标准）。公开规范固定版本链接可复查，未保存其原始字节与哈希；不复制受限规范正文，不宣称合规。
+
+**真实 Host 实验。** Linux 隔离临时目录，Python 3.13.5、zlib 1.3.1；手写逐位运算与独立库比较。下列 check.py 使用 LF、末尾换行，SHA-256 2aff43ff5735f99081400cde6c8824e079aa1cb9397ea3663dd60c89d3d35be5；实际运行 python check.py，退出码0。
+
+~~~python
+import zlib, gzip, sys
+M=0xffffffff
+
+def raw(data, state, reflected):
+    for b in data:
+        state ^= b if reflected else b << 24
+        for _ in range(8):
+            if reflected:
+                state = (state >> 1) ^ (0xedb88320 if state & 1 else 0)
+            else:
+                state = ((state << 1) & M) ^ (0x04c11db7 if state & 0x80000000 else 0)
+    return state
+
+def public(data, previous=0, first=False):
+    return raw(data, M if first else previous ^ M, True) ^ M
+
+v=bytes(range(1,9)); a,b=v[:4],v[4:]
+p=public(a,first=True)
+assert p==0xb63cfbcd and public(b,p)==0x3fca88c5==zlib.crc32(v)
+wrong=raw(b,p,True)^M
+reset=public(b,p,first=True)
+assert wrong!=zlib.crc32(v) and reset!=zlib.crc32(v)
+print(f'prefix={p:08X} raw={p^M:08X} final={public(b,p):08X} wrong_raw={wrong:08X} reset={reset:08X}')
+check=b'123456789'
+assert public(check,first=True)==0xcbf43926 and raw(check,M,False)==0x0376e6e7
+print(f'check ISO={public(check,first=True):08X} MPEG2={raw(check,M,False):08X}')
+n=0
+for data in (v,check,bytes(range(256)),b'\x00\xff\x80\x01'):
+    for i in range(1,len(data)):
+        assert public(data[i:],public(data[:i],first=True))==zlib.crc32(data)
+        n+=1
+print('nonempty split comparisons',n)
+trailer=gzip.compress(v,mtime=0)[-8:]
+assert trailer==bytes.fromhex('c588ca3f08000000')
+print('gzip trailer',trailer.hex())
+print('Python',sys.version.split()[0],'zlib',zlib.ZLIB_RUNTIME_VERSION)
+~~~
+
+实际 stdout：
+
+~~~text
+prefix=B63CFBCD raw=49C30432 final=3FCA88C5 wrong_raw=E171A826 reset=538D4D69
+check ISO=CBF43926 MPEG2=0376E6E7
+nonempty split comparisons 273
+gzip trailer c588ca3f08000000
+Python 3.13.5 zlib 1.3.1
+~~~
+
+**反例与接续。** 公开返回值 B63CFBCD 不能直接作为本例右移实现的内部寄存器初值；需恢复为 49C30432，若使用左移反射输入实现则对应位反转后的 4C20C392。错误地继续 raw 或每块重新初始化均产生与规范样例不同的值。两种 CRC 共用生成多项式但反射与最终异或不同；gzip 实际输出的 CRC 字段字节序也独立于算法反射。未来工程消费者先核对协议参数、字节覆盖、API 的首次/继续语义、实际硬件输入宽度及字节顺序，再以同一原始字节流逐块与独立参考、目标实现比较。不建议把本例代码直接移植到产品；它只实现两种特定模式，不是完整 CRC 库、AUTOSAR 实现或目标硬件证明。
+
+**系统验证与限制。** 独立回读 [Windows CI 50856290411 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50856290411/job/156966307930)，确切 93131044，435/435、0失败/跳过；完整构建、真实 Desktop Git 工作流、审计和归档检查步骤成功；[前序知识 CI 50846096606](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50846096606) 知识检查成功、runtime skipped。本轮独立读取固定 Skill 与公开原件、运行真实独立库比较；未执行 Desktop 专业引用操作、另一模型盲测、真实用户 profile、多身份协作或目标 MCU CRC 外设验证。另一执行者隔离 UI 证据不计作本轮实测。原八维沿用仓库23/32（严格22），不按用例数量提高评分，不改变正式管理、授权、发布或其他项目。
