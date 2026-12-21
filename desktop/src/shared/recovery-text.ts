@@ -53,8 +53,8 @@ export function recoveryText(s:State|undefined,c:Context):string{
   }
   // Show the selected assignment and resolutions before the definition. Text alone cannot settle conflicts.
   const resolved=s.decisions.filter(d=>d.state!=='pending').reverse().sort((a,b)=>(b.resolutionEvent?.order??0)-(a.resolutionEvent?.order??0));
-  if(resolved.length)lines.push('已处理的项目决定（按明确适用范围与工作分配、项目定义合读）：',
-   ...resolved.slice(0,10).map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+(d.resolutionEvent?'；处理事件：'+d.resolutionEvent.id:'')+'；'+cut(d.resolution||'',1500)),
+  if(resolved.length)lines.push(historical?'历史已处理决定（当前效力未核对；提案不代表授权）：':'已处理的项目决定（按明确适用范围与工作分配、项目定义合读；提案原文仅用于理解适用范围及反证，不单独授予权限）：',
+   ...resolved.slice(0,10).map(d=>d.id+' · '+d.title+' · '+(d.state==='approved'?'同意':'退回')+(d.resolutionEvent?'；处理事件：'+d.resolutionEvent.id:'')+'；'+cut(d.resolution||'',1500)+'\n'+(d.state==='approved'?'原提案依据（须与处理结论合读，不是独立授权）：':'被退回的原提案（仅历史反证，不可作为授权）：')+cut(d.note,1500)),
    ...(resolved.length>10?['另有 '+(resolved.length-10)+' 项已处理决定，请回读管理原件。']:[]));
   if(s.definition)lines.push('项目定义原文（部分内容可能经明确决定调整，冲突未核清时先做不受影响的工作）：',
    '项目目的：'+cut(s.definition.purpose),'范围：'+cut(s.definition.scope),'整体成功条件：'+cut(s.definition.success),

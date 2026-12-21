@@ -290,3 +290,18 @@ test('continuation names omitted pending decisions and marks stale pending state
  assert.match(current,/未决事项：/);assert.match(current,/另有 2 项未决事项/);assert.doesNotMatch(current,/待决定21/);
  const historical=portableRecoveryText(s,{...ctx,observation:'failed'});assert.match(historical,/历史未决事项（须核对现行状态）/);assert.match(historical,/另有 2 项未决事项/);
 });
+
+
+test('AI handoff retains the proposal scope separately from the actual resolution, including rejected alternatives',()=>{
+ let j=act(setup(true),{kind:'decision',title:'环境无关',note:'仅允许本项目，不能认定不同模型等价'},'manager','MGR','neutral');
+ j=act(j,{kind:'resolve',id:'neutral',approved:true,note:'同意按工作合同选择环境'},'owner','负责人','approved-neutral');
+ j=act(j,{kind:'decision',title:'备选方案',note:'未经批准的跨仓写入方案'},'manager','MGR','alternative');
+ j=act(j,{kind:'resolve',id:'alternative',approved:false,note:'禁止跨仓写入'},'owner','负责人','rejected-alternative');
+ const s=replay(j),before=JSON.stringify(j),ctx={project:'项目',entry:'入口',role:'MGR',manager:true,compact:true,observation:'available' as const};
+ for(const packet of [portableRecoveryText(s,ctx),portableRecoveryText(s,{...ctx,role:'FW',manager:false,workId:'w'})]){
+  assert.match(packet,/处理事件：approved-neutral；同意按工作合同选择环境\n原提案依据（须与处理结论合读，不是独立授权）：仅允许本项目，不能认定不同模型等价/);
+  assert.match(packet,/处理事件：rejected-alternative；禁止跨仓写入\n被退回的原提案（仅历史反证，不可作为授权）：未经批准的跨仓写入方案/);
+ }
+ const historical=portableRecoveryText(s,{...ctx,observation:'failed'});assert.match(historical,/历史已处理决定（当前效力未核对；提案不代表授权）/);assert.doesNotMatch(historical,/已处理的项目决定（按明确适用范围/);
+ assert.equal(JSON.stringify(j),before);
+});

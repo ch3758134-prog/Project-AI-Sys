@@ -254,6 +254,12 @@ test('checked-out self project recovers real management, understanding, sources 
  const allBrief=recoveryText(state,recoveryOptions)+'\n'+general;
  const specific=context+'\n'+pictureContext(picture,'',true,work.id,true);
  assert.ok(allBrief.length<allFull.length);assert.ok(context.includes(work.requirements));assert.ok(context.includes(work.completion));
+ // Real self-project decisions contain scope and counterevidence in the proposal, not only in the resolution.
+ for(const d of state.decisions.filter(d=>d.state!=='pending').sort((a,b)=>(b.resolutionEvent?.order??0)-(a.resolutionEvent?.order??0)).slice(0,10)){
+  const excerpt=d.note.slice(0,1500);
+  assert.ok(allBrief.includes(excerpt),'Missing original decision basis '+d.id);
+  assert.ok(context.includes(excerpt),'Missing original decision basis in focused work '+d.id);
+ }
  // Verify the actual current first-read evidence, not only a sample source label.
  const selected=new Set([...view.topics.flatMap(d=>d.evidence.slice(0,2)),...(view.outputs||[]).flatMap(o=>o.sources.slice(0,2))]);
  const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
