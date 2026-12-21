@@ -7,6 +7,8 @@ import {spawn,execFileSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createRequire} from 'node:module';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+const ciReadToken=process.env.PAIS_CI_READ_TOKEN;
+delete process.env.PAIS_CI_READ_TOKEN;
 const root=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]),expected=process.argv[4];
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
 if(git('rev-parse','HEAD')!==expected)throw Error('Wrong candidate checkout');
@@ -14,12 +16,26 @@ await fs.mkdir(out,{recursive:true});
 const profile=await fs.mkdtemp(path.join(os.tmpdir(),'pais-runtime-'));
 await fs.mkdir(path.join(profile,'workspace'));
 const repo='ch3758134-prog/Project-AI-Sys';
+// Use only the existing read-only Actions credential for this repository's Contents API.
+// Remove it before launching Electron or other child processes; never send it to external repos.
+const {githubFetch}=await import(pathToFileURL(path.join(root,'desktop/src/main/github-transport.ts')).href);
+async function ownGitHubRead(input,init){
+ const url=new URL(typeof input==='string'?input:input instanceof URL?input.href:input.url);
+ const headers=new Headers(init?.headers);
+ if(ciReadToken&&url.origin==='https://api.github.com'&&url.pathname.startsWith('/repos/'+repo+'/contents/'))headers.set('Authorization','Bearer '+ciReadToken);
+ const response=await githubFetch(input,{...init,headers});
+ if(response.status===403||response.status===429){
+  const limits=Object.fromEntries(['x-ratelimit-remaining','x-ratelimit-reset','retry-after'].map(key=>[key,response.headers.get(key)]).filter(([,value])=>value!==null&&/^\d+$/.test(value)));
+  console.warn('PAIS_GITHUB_ACCESS '+JSON.stringify({status:response.status,authenticated:headers.has('Authorization'),...limits}));
+ }
+ return response;
+}
 // A real, read-only GitHub observation from the independent Windows runner.
 // Fixed SHA is mandatory; changing branch HEADs cannot be treated as the tested candidate.
 const confirmed=[];
 for(const original of ['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','AGENTS.md']){
  const endpoint='https://api.github.com/repos/'+repo+'/contents/'+original+'?ref='+expected;
- const response=await fetch(endpoint,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
+ const response=await ownGitHubRead(endpoint,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
  if(!response.ok)throw Error('Actual GitHub fixed read failed '+original+': HTTP '+response.status);
  const remote=await response.json();
  if(remote.type!=='file'||remote.encoding!=='base64'||typeof remote.content!=='string'||remote.size>2000000)throw Error('GitHub fixed result invalid: '+original);
@@ -35,7 +51,7 @@ console.log('PAIS_REAL_REMOTE_READ '+JSON.stringify({candidate:expected,verified
 // Exercise the real production professional reader against the same fixed public Git bytes,
 // not only a hand-written Contents API comparison or a mock transport.
 const {AssetReader}=await import(pathToFileURL(path.join(root,'desktop/src/main/asset-read.ts')).href);
-const originalCache=path.join(profile,'fixed-originals'),reader=new AssetReader(originalCache);
+const originalCache=path.join(profile,'fixed-originals'),reader=new AssetReader(originalCache,ownGitHubRead);
 const actualAsset=await reader.remote(repo,expected,'AGENTS.md');
 if(actualAsset.proof!=='verified'||!('source' in actualAsset)||actualAsset.revision!==expected||!actualAsset.source.text.includes('Project-AI-Sys'))throw Error('Production original reader did not verify the fixed Git blob');
 const offlineAsset=await new AssetReader(originalCache,async()=>{throw Error('verified cache must not perform network reads');}).remote(repo,expected,'AGENTS.md');
@@ -58,7 +74,7 @@ const externalRepo='ch3758134-prog/AutoTest',externalSha='980309c0a3e1642c09d07a
 const {createHash}=await import('node:crypto');
 const externalReads=[];
 async function fixedExternal(name){
- const response=await fetch('https://api.github.com/repos/'+externalRepo+'/contents/'+externalDir+name+'?ref='+externalSha,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
+ const response=await ownGitHubRead('https://api.github.com/repos/'+externalRepo+'/contents/'+externalDir+name+'?ref='+externalSha,{headers:{'Accept':'application/vnd.github+json','User-Agent':'pais-windows-verification','X-GitHub-Api-Version':'2022-11-28'},signal:AbortSignal.timeout(18000)});
  if(!response.ok)throw Error('External fixed public read failed '+name+': '+response.status);
  const value=await response.json(),bytes=Buffer.from(String(value.content||''),'base64');
  const digest=createHash('sha1').update('blob '+bytes.length).update(Buffer.from([0])).update(bytes).digest('hex');
@@ -94,7 +110,7 @@ console.log('PAIS_REAL_EXTERNAL_CONTINUATION '+JSON.stringify({fixedCommit:exter
 const studyRepo='ch3758134-prog/aca',studySha='b94dd06e595de705db9e5e5e50dbdf475b6d3021';
 const studyRulePath='research/indonesia-1965/AGENTS.md';
 const studyDocPath='research/indonesia-1965/briefs/readable-history/indonesia-left-history-continuous-1830-2026.html';
-const studyReader=new AssetReader(path.join(profile,'isolated-public-study-cache'));
+const studyReader=new AssetReader(path.join(profile,'isolated-public-study-cache'),ownGitHubRead);
 const studyRule=await studyReader.remote(studyRepo,studySha,studyRulePath);
 const published=await studyReader.remote(studyRepo,studySha,studyDocPath);
 if(studyRule.proof!=='verified'||!('source' in studyRule)||!studyRule.source.text.includes('项目工作规则')||published.proof!=='verified'||published.kind!=='html'||!('source' in published))throw Error('Actual public non-code knowledge and HTML originals cannot be verified');
