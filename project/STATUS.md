@@ -2,15 +2,21 @@
 
 ## 当前接续（2026-12-21）
 
-**main 对齐与候选。** 在现有工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification` 通过 SSH fetch 核对远端 main `9cfe9d0339beeb7340b2ebca48e9aa6c80e22994`，保留本地提交并正常合并，形成受测候选 `36ae8ccded43f10d733be515d18e0a1217d8b9e7`。远端最新专业研究补充 ELF 加载/运行地址及初始化数据镜像语义，更新研究原件与 FIRMWARE 技能。没有 reset、clean 或依赖升级。
+**主线与候选。** 继续使用现有工作树 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification` 的 `main`。SSH同步远端 `d653991d8b96adb179d5cd8a28f2a9b573f0eced` 的历史原件链接修复，普通合并后的完整候选为 `bbf4faa1a1282afd5e47924794f8c1265957da2e`。保留W12缓存提示及恢复实测。没有 reset、clean、重克隆或依赖变更。
 
-**精确 Windows 验证。** 在 `desktop` 执行 `npm run verify:candidate -- 36ae8ccded43f10d733be515d18e0a1217d8b9e7`。Windows x64、Node 24.14.1，环境检查、完整构建和完整测试均通过，433/433 通过，0 失败、0 跳过。依赖锁 SHA-256 仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary 和锁文件在 `D:\08_DevCache\Project-AI-Sys Local Evidence\36ae8cc-20261221`。
+**Windows 完整验证。** 在 `desktop` 对精确候选 `bbf4faa1a1282afd5e47924794f8c1265957da2e` 执行 `npm run verify:candidate -- bbf4faa1a1282afd5e47924794f8c1265957da2e`。Windows x64、Node 24.14.1，环境、构建前置检查和完整构建通过，438/438测试通过，0失败、0跳过。复用已有依赖，没有安装或升级。锁文件 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。证据在 `D:\08_DevCache\Project-AI-Sys Local Evidence\bbf4faa-20261221\candidate-run`，包含完整控制台日志、验证器日志、summary和锁文件。W04/W05及实际研究原件范围专项为55/55。
 
-**Desktop 隔离运行。** 正常退出前一候选后，以 `npm run launch -- "--pais-data-dir=D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-ee839db-20261221-041800"` 启动受测构建。实际窗口标题显示该隔离目录，既有 `Project-AI-Sys` 与 `BrakeSync` 项目、资料目录、研究笔记和多个固定版本标签均已加载。打开的固定原件显示 `project/INDEX.md` 与 SHA `1f9190ea`，状态为“固定Git字节已核验”；另一既存项目索引标签显示远端 main 快照 `9cfe9d03`。同一隔离副本经退出重启后仍保留先前记录。未读取或更改用户原 profile、未改 BrakeSync 仓库。此为同一执行者的本机隔离观察。
+**W04/W05 决议依据与 Desktop 实际启动。** 接续分别呈现处理结论、原提案范围和反证。退回提案仅标为历史反证，历史决定不冒充现行授权。55项专项覆盖合成批准/退回案例和当前Project-AI-Sys真实管理记录，确认提案依据进入总览接续及指定工作的上下文。对独立恢复副本 `D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf` 执行 `npm run launch -- "--pais-data-dir=..."`，窗口标题核对数据目录。实际界面显示Project-AI-Sys、104条管理修订、现有工程路径及本地 `main` `bbf4faa1`，复制项目接续操作出现成功提示。旧共享摘要仍明确标为来源已变化，本轮未刷新BrakeSync或写入其他仓库。软件保持运行。
 
-**评分与差距。** 维持23/32（严格22/32）。本轮没有获得另一执行者冷启动、用户原数据环境、不同真实授权主体的协作往返或跨任务质量/成本对照。仅凭本轮自测不加分，28分门槛尚未达到。
+**W12 缓存容量提示与备份恢复实测。** 在既有隔离 profile `D:\08_DevCache\Project-AI-Sys C4 Isolated Runs\self-main-ee839db-20261221-041800` 实际打开“项目数据”，UI 显示14.2 MB、69个资料文件，其中项目管理记录993.4 KB/9文件、历史正文168.6 KB/21文件、历史原件13.0 MB/39文件。Desktop 说明固定版本原件和文档缓存随阅读增长、当前不自动清理，并提醒备份会包含缓存。应用生成 `D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0`，再恢复到新副本 `D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf`。清单69个文件、14,843,043字节，逐项与恢复副本核对，文件长度及 SHA-256 均69/69匹配。当时使用候选762e233冷启动恢复副本，Project-AI-Sys既有项目、104条管理历史、研发工作、工程路径和本地 `main` `762e2330` 均可见。保存的项目摘要来自旧候选391aa47，UI提示来源版本已变化；BrakeSync缓存记录日期为2026/12/8并显示刷新失败，本轮未刷新或写入BrakeSync。原用户profile未打开或修改。损坏清单、目标无权限、磁盘不足、清理/归档及长历史容量仍未验证。
 
-**下一步接续。** 当前已将远端 `9cfe9d0` 合入并验证，依仓库正式 W01–W12 合同继续从真实生产链缺口中选择工作，完成实际界面与相邻证据闭环后再评估。独立主体和原用户环境证据继续明确列为未验证，不以隔离 CI 或本机 UI 代替。
+**W07 PDF 实际阅读。** 官方 [Infineon TriCore TC1.6.2 指令集手册](https://www.infineon.com/assets/row/public/documents/10/44/infineon-aurix-architecture-vol2-usermanual-en.pdf) 共482页，PDF SHA-256 `66F42CACF28DBB8F80FC2E1A2EBF20597574C027598C26A380159C473AD0853E`。通过 Desktop 文件选择器导入既有隔离资料副本，实际检查正文渲染、页50输入跳转、目录书签跳转、全文搜索 `advanced_overflow` 的命中与页21定位、单页/连续阅读和缩放。正常关闭并以相同隔离数据目录重启后，PDF 标签、正文及482页计数恢复。最新本机构建已使用同一隔离目录重新启动，项目管理历史104条及 Project-AI-Sys 项目可见，并保持运行。
+
+**W10 实际窗口尺寸检查。** 使用 Windows 窗口 API 将真实 Electron 窗口分别设为1280×720、1440×900和1600×900，检查项目管理历史页及PDF阅读页。管理页的项目导航、104条历史提示、筛选器、记录列表与继续滚动区域可见；PDF 页码、阅读模式、目录、全文搜索等控制和正文可见。截图及 SHA-256 清单位于 `D:\08_DevCache\Project-AI-Sys Local Evidence\desktop-pdf-20261221`。检查后恢复为最大化窗口。此次只覆盖这两个实际页面，不代表全部页面、弹窗和实际DPI完整走查。
+
+**评分与边界。** 评分仍为23/32（严格22/32），未到28分门槛。同一执行者的隔离 UI 自测不提升独立接续、真实身份协作或用户体验分。原用户资料目录未打开或修改，BrakeSync 等其他仓库未写入。本轮没有验证原用户 profile、不同真实授权主体往返、跨任务质量/成本对照、其他 PDF 类型、所有页面/弹窗或实际DPI；这些边界继续保留，不把本机隔离验证写成正式接受。
+
+**下一步。** 按项目合同从真实缺口继续工作；区分可由本机补齐的产品/测试证据与必须依赖负责人或另一真实授权主体的验收证据。继续提交并正常推送可回读的主线成果，评分只随符合原评价口径的新证据调整。
 ## 核实过的版本
 
 - **当前源码版 Desktop 0.15 验证基准** `5bd41e550fcb274f1d8cd8e478635b23b4377d35`。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及 429/429 项测试通过，0 失败、0 跳过。锁 SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。在既有真实资料的隔离副本启动，实际打开本项目 `project/INDEX.md` 并观察到固定原件状态。完整证据在 `D:\08_DevCache\Project-AI-Sys Local Evidence\5bd41e5-20261221`。未使用原用户 profile 或打包。
