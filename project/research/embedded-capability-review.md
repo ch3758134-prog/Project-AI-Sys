@@ -133,3 +133,64 @@ LSB=0.004882812 V; +FS code center=9.995117188 V; unsigned FFF0 wrong=19.9951171
 所有 4096 个合法码由有符号整数的编码映射构造，再与解码比较；这验证位运算与符号算术，不证明真实 ADC 传递精度、通道时序或采集卡映射。示例 decode 的前置条件是已按约定取得合法的 16 位传输字，未提供通用坏帧检测。可进一步用非零填充位作为该模式下的异常线索，而不能仅凭零填充证明数据有效。
 
 **接续与证据边界。** 已实际由 INDEX → Skill → FIRMWARE → 固定知识及公开 PDF 形成新结论；回填同一 FIRMWARE 入口供未来消费者查阅。不需要新增管理台账。当前 main 的 CI [50809824307](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307) 查询时 runtime 仍在运行；另回读 [50799218478 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50799218478/job/156768877116) 显示429/429、0失败/跳过，依赖审计退出码0，不等于本轮验证。STATUS 内本地隔离 Windows 运行由另一执行者记录，本轮未接触其本机或用户原 profile。此次是同一任务系列重新取证并新做 Host 实验，不是独立模型盲测或独立真实身份；未实测 Desktop 原件读取、目标 MCU、实车或跨任务时间成本。原八维历史22/32（严格21）不提分，不变更正式管理事件、授权、发布或其他项目的固定引用。
+
+## 9. Intel HEX address consumer
+
+2026-12-21｜W06/W08 专业原件消费。本次固定 [main be390794](https://github.com/ch3758134-prog/Project-AI-Sys/commit/be390794b10bcdec5a613ade913db2939f5b51e6)，重新读取 AGENTS、STATUS、INDEX、W01–W12 实施合同、104 条正式管理记录、embedded-engineering SKILL → FIRMWARE §5，以及本文 §6–8。已知计数器回绕规则不能迁移为烧录地址回绕许可；已有 §5 仅概述地址扩展和范围。本轮选用真实公开文件格式规范与已安装的通用转换器检验该风险，不读取客户资料、不操作硬件或其他项目。
+
+**原件与推导。** [Intel Hexadecimal Object File Format Specification, Revision A, 1988-01-06](https://www.mikrocontroller.net/attachment/17545/intelhex.pdf)，Intel 原文的公开第三方镜像（11 页）；实际阅读正文及第6、7、9页图像。交叉核对 [TASKING Arm Documentation v8.0r1, Intel Hex Record Format](https://www.tasking.com/documentation/arm/reference/objfmt_hex.html)（2025版权标识）；该工具链文档的输出以线性记录为主，02/03 标为不使用，不能推定其它工具链同样。原 PDF 未归档或校验字节哈希。04 类型给出高16位，数据字节地址为 (upper*65536+offset+i) mod 2^32；02 类型给出段地址，数据字节地址为 upper*16+((offset+i) mod 65536)。05 是执行入口元数据，不是数据记录，也不证明目标跳转有效。各行长度和8位记录校验和合法并不约束实际写入区域，也不提供真实性。
+
+**实验任务。** 使用 3 个仅含两字节无业务含义数据的合法校验和文件，比较规范逐字节地址与真实 GNU objcopy 2.44 的 Intel HEX → Motorola S-record 输出。另测普通连续 APP 分区的一种保守导入约束：拒绝格式允许但目标不应接受的段内/4GiB 回绕；允许未超出32位空间的正常64KiB线性跨界，然后独立核对整个半开区间。不是规定所有 HEX 阅读器都必须采用此产品策略；如目标允许非连续映射，应有已批准的明确映射和专门验证。不得因为工具成功返回而省略目标验证。
+
+**实际 Host 复现。** Linux 临时目录，Python 3.13.5、GNU Binutils for Debian 2.44；执行 `python check.py`（源码末尾换行，SHA-256 44fcdaf6dcd4bc3c8743e4bf9be1053af8bdb6cfdc1d12114756172af945607c）。无 Flash 或实际 ECU 操作。
+
+```python
+from pathlib import Path
+from subprocess import run
+cases = [
+ ('linear',':020000040001F9', [0x1ffff,0x20000], 'S20601FFFF1234B4',True),
+ ('segment',':020000021234B6',[0x2233f,0x12340], 'S20602233F12344F',False),
+ ('wrap',':02000004FFFFFC',[0xffffffff,0], 'S307FFFFFFFF1234B6',False),
+]
+for name,ext,expected,srec,accept in cases:
+    lines=[ext,':02FFFF001234BA',':00000001FF']
+    records=[bytes.fromhex(x[1:]) for x in lines]
+    assert all(len(r)==r[0]+5 and sum(r)%256==0 for r in records)
+    r,d,_=records
+    upper=int.from_bytes(r[4:6],'big'); offset=int.from_bytes(d[1:3],'big'); n=d[0]
+    if r[3]==4:
+        base=upper<<16
+        addresses=[(base+offset+i)%2**32 for i in range(n)]
+        allowed=base+offset+n<=2**32
+    else:
+        assert r[3]==2
+        base=upper<<4
+        addresses=[base+(offset+i)%2**16 for i in range(n)]
+        allowed=offset+n<=2**16
+    assert addresses==expected and allowed==accept
+    Path(name+'.hex').write_text('\n'.join(lines)+'\n')
+    run(['objcopy','-I','ihex','-O','srec',name+'.hex',name+'.srec'],check=True)
+    assert srec in Path(name+'.srec').read_text().splitlines()
+    print(name, ','.join(f'{a:08X}' for a in addresses), 'no-wrap-policy='+str(allowed), srec)
+# Ordinary half-open APP range: validate complete span, not first byte.
+def inside(start,n,lo,hi):
+    return n>0 and lo<=start<hi and n<=hi-start
+assert inside(0x1ffff,2,0x10000,0x20001)
+assert not inside(0x1ffff,2,0x10000,0x20000)
+assert not inside(0xffffffff,2,0xffff0000,2**32)
+assert inside(0xffffffff,1,0xffff0000,2**32)
+print('range boundaries: 4/4')
+```
+
+原始输出，退出码 0：
+
+```text
+linear 0001FFFF,00020000 no-wrap-policy=True S20601FFFF1234B4
+segment 0002233F,00012340 no-wrap-policy=False S20602233F12344F
+wrap FFFFFFFF,00000000 no-wrap-policy=False S307FFFFFFFF1234B6
+range boundaries: 4/4
+```
+
+**反例判断。** 普通线性跨界输出连续两字节，符合规范。段内回绕时规范第二字节应在 0x12340，但 objcopy 输出一条从 0x2233F 开始的连续数据记录，第二字节按连续解释在 0x22340；4GiB 回绕亦输出一条从 0xFFFFFFFF 开始的连续记录，不显式表达地址0的第二字节。两者转换均成功退出。观察仅限该工具版本和样本，不断言所有下游 S-record 阅读器行为，也不是目标实测。另实际转换含 `:0400000500000001F6` 的样本，随后 `:020010001234A8` 的数据仍以 04 设定的 0x10000 为基址，输出 S2060100101234A2 与终止入口 S804000001FA；05 不改变数据基址。复用时必须先确认项目允许的文件变体、是否接受重复相同字节、冲突覆盖、缺口及擦除区域；检查整个解码后的地址集合及实际 Flash 扇区再决定能否进入设备操作。本实验只验证选定边界，不是完整解析器（未测试坏字符、EOF 后数据、混合变体、重叠等），不直接移植到客户工程。
+
+**接续证据与限制。** 本轮确实沿 Git 固定版本回读专业入口，依据公开规范得出新反例并执行真实第三方工具；更新 FIRMWARE §5.1 和本文以便复用。没有另一模型盲测或本轮 Windows Desktop 阅读操作。已独立回读 [CI 50809824307 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50809824307/job/156804915279)，430/430、0失败/跳过及真实远端固定原件工作流；[50816381664](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50816381664) 为知识检查成功、runtime 跳过；本轮基线 [50820699617](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50820699617) 查时 runtime 构建、全测、桌面 Git 流程、依赖审计步骤成功，整体尚运行。另一个执行者的 STATUS 记录 23/32（严格22）及本机隔离运行，本轮不冒认为自己的独立证据，也不因本专业实验数量提分。原用户环境、另一模型独立研发、真实身份往返及成本质量对照仍缺；正式管理、授权、发布和其他项目不变。
