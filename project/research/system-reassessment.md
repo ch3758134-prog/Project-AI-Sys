@@ -1,12 +1,14 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**2026-12-21 · 本地接续与 Desktop 实测。** 按仓库当前 main 入口识别到 `D:\08_DevCache\Project-AI-Sys Desktop` 是已安装运行目录，源码工作树在 `C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification`。main 在本地实施期间又到达 `9fd3798`、`38ba38f`，先对照两侧路径，再以正常合并保留全部提交；没有 reset、clean 或覆盖忽略文件。R123 补充 GitHub 401/403/404/429/服务错误的具体界面说明，并统一移除错误文字中的 Electron IPC 包装。最终合并候选 `9caafbd075a67fdbdd99fe4fe4e56f73235e9ffb` 在 Windows x64、Node 24.14.1 / npm 11.12.1 完成受控构建和 427/427 测试，锁文件 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。最终 summary 与完整日志在 `D:\08_DevCache\Project-AI-Sys Local Evidence\9caafbd-20261221`。
+**2026-12-21 · R123、本机 main 与 Desktop 复核。** 现有干净 main 工作树在 C:\Users\ming\AppData\Local\Temp\Project-AI-Sys-Desktop-8c73b781-verification，已核实 SSH 只读 HEAD、HTTPS fetch 和 origin/main 均为 976255b2282a7963aad1c5a34bda8f65ca405b9b。R123 错误说明改进和 W09/W12 本地补丁路径复核均在本候选中。Windows x64、Node 24.14.1 / npm 11.12.1 的受控构建完整通过，427/427 测试通过，锁 SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。日志、summary、锁文件在 D:\08_DevCache\Project-AI-Sys Local Evidence\976255b-20261221。
 
-**实际界面与来源反证。** 使用既有原资料的独立 profile 副本启动当前源码，工作台加载 Project-AI-Sys 和已有 104 条管理记录。旧知识入口 `docs/INDEX.md` 在 GitHub 返回 404，当前真实入口 `project/INDEX.md` 返回 200。通过 Desktop 现有项目设置修正并确认已保存，随后界面同步不再出现该 404。原用户数据目录未用作运行目录，BrakeSync 项目或仓库未被修改。总览仍标记“来源待核对”，这与分支变化后的保守观察相符，当前未把已有缓存或一次同步冒充为完整来源验收。
+**实际界面与来源判断。** 同版 Electron 从现有源码目录以固定隔离数据目录运行，窗口标题与进程参数一致，工作台显示 Project-AI-Sys、修订 104 和真实项目内容。同步到的认识和结构均可用，读取错误为 0。原有错误索引 docs/INDEX.md 曾确认为 404，并通过现有项目设置修正为 project/INDEX.md，后续读取成功。另一反例来自认识时效：Desktop 实际显示当前认识仍基于 de7963376ee93e44ad08945bb1edc9087a450af1，当前 main 与之相比有 18 个变化路径，含项目认识自身。界面明确标注来源待复核及与主题证据路径相交；这与证据规则一致，不足以推断认识失效或接受。
 
-**运行边界与评分。** 当前源码依赖下 Electron 45.6.1 的包目录起初没有 `dist/electron.exe` 和 `path.txt`，第一次 `npm run launch` 触发下载。通过已安装的同版 runtime 核实后，将 73 个运行文件及匹配的 `path.txt` 放进忽略的 `desktop/node_modules/electron`，不改源码和 package-lock；随后 `npm run verify:candidate` 对 `ce5d024` 完整构建、427/427 测试通过，`npm run launch -- "--pais-data-dir=..."` 也成功，窗口、进程参数和隔离 profile 均核实。未打包。原八维保持 **22/32**（严格 21），这轮仍是同一执行者在隔离 profile 的验证，没有新增另一执行者、原用户 profile 或跨身份证据。项目认识仍显示“来源待核对”，保留为后续调查项。
+**产品判断与边界。** Electron 45.6.1 依赖目录原先缺少运行文件，复用同版本机 runtime 放入忽略的 node_modules/electron 后实际启动成功，没有改源码或 package-lock。当前 UI 已有“复制认识更新要求”及固定比较路径，可按现行知识规则重整投影并保留历史。现有证据支持更新 STATUS 和 PROJECT_VIEW，不支持把版本提示改成已验证或自动更改正式管理记录。原用户目录未用作运行目录，未打包或写入其他业务仓库。原八维仍为 22/32（严格 21）。原用户数据实际验收、真实跨身份往返及另一执行者独立恢复仍未取得。
 
-**独立恢复反例。** 将 `ce5d024` 推送并从 GitHub 回读后，空目录克隆也精确取得了该 SHA，能找到 R123、锁哈希、427 项验证、profile 路径和剩余证据。实际读回发现 STATUS 仍写着“待推送/待回读”，会把下一位执行者带回已完成步骤。已将此反例及修正后的精确 SHA、独立 checkout 路径写回 STATUS；当前这次文字修订仍待推送和第二次干净检出。第一次干净读回已暴露问题，不能冒充最终接续验证。
+**独立恢复反例。** 第一份 GitHub 干净检出精确读到 ce5d024，发现 STATUS 与研究原件仍把已推送写成待推送。修订后第二份干净检出精确读到 976255b2282a7963aad1c5a34bda8f65ca405b9b，又发现当前入口仍将第二次克隆写成待完成。反例说明 Git push/readback 成功不自动保证接续文案一致，独立读回必须检查“下一步”是否已完成。本轮重写现行接续事实与边界，再更新派生认识，避免让下一次接手重复克隆和错误调查。
+
+**下一轮与自评。** 此次使用当前真实 Desktop 界面、受控构建和完整测试观察本系统，评分不因同一执行者的同机回读或构建通过增加。保持原八维 22/32（严格 21）；缺少原用户环境、独立 AI、真实身份往返及长期成本对照。接下来以第一条状态事实的 GitHub 回读为核，再通过 Desktop 同步更新后的认识，检查精确版本变化是否被正确区分为单纯认识投影变化与实际依据变化。代码未发现需要为清除警告而改动的错误。
 
 ---
 
