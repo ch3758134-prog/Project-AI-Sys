@@ -1,5 +1,5 @@
 # 系统再研究：从管理记录到知识生产与实际能力
-**2026-12-21 · main 合并、Windows 自检与 Desktop 真实搜索。** 在已有 main 工作树中先对比 976255b 与更新后的 GitHub main 3365a，普通 merge 汇入 W06/W08 工程检索消费者修复和嵌入式能力研究，形成候选 `65ecae32c5087b0fe0381090ce8cb10983431c40`。复用 Node 24.14.1、npm 11.12.1 和原依赖，受控环境检查及完整构建通过，428/428 项测试通过，0 失败、0 跳过，锁 SHA-256 仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整验证和运行观察位于 `D:\08_DevCache\Project-AI-Sys Local Evidence\65ecae3-20261221`。
+**2026-12-21 · main 合并、Windows 自检与 Desktop 真实搜索。** 在已有 main 工作树中先对比 976255b 与更新后的 GitHub main 3365a，普通 merge 汇入 W06/W08 工程检索消费者修复及嵌入式能力研究，后者区分 elapsed tick 与 serial ordering，并限定为 host evidence，不宣称目标硬件已验证；形成候选 `65ecae32c5087b0fe0381090ce8cb10983431c40`。复用 Node 24.14.1、npm 11.12.1 和原依赖，受控环境检查及完整构建通过，428/428 项测试通过，0 失败、0 跳过，锁 SHA-256 仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整验证和运行观察位于 `D:\08_DevCache\Project-AI-Sys Local Evidence\65ecae3-20261221`。
 
 使用既有 Desktop 源码运行目录和现有 C4 隔离数据副本，窗口标题及启动参数均显示同一个隔离路径。Project-AI-Sys 实际加载 104 条管理记录、17 项工作和 5 个领域。在此隔离副本内通过 Desktop 关联现有源码工作树，测试查询 `engineeringScanIncomplete`，实际扫描 313 文件、47 目录、8 项命中；检索覆盖说明列出排除 3、非文本 15、不可读取 0，并明确标记覆盖不完整。研究上下文保留当前查询范围、既选片段可来自先前查询及“未命中不代表原件不存在”的限制。原用户 profile 未运行，源码工作树与其他项目仓库未写入，BrakeSync 未在本轮检查，未打包。此次验证是同一执行者在隔离 Windows 上的系统自测，不增加独立性评分，原八维继续 22/32（严格21）。
 

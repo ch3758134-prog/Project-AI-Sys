@@ -3,25 +3,25 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T11:33:01.000Z",
+  "asOf": "2026-12-21T12:07:51.196Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "main 976255b 已包含 R123 的 GitHub 错误说明及 W09/W12 候选路径保护。本机 Windows x64 完整构建和 427/427 项测试通过，源码版 Desktop 在隔离副本打开本项目并读取 104 条管理记录。原用户数据未作运行目录。来源认识的 18 个变化路径仍按证据复核，当前自评 22/32（严格 21），没有正式接受或发布。",
+  "summary": "当前 Desktop 0.15 代码候选 65ecae3 在 Windows x64 完整构建通过，428/428 项测试通过。源码版在既有隔离资料副本中加载 Project-AI-Sys 的 104 条管理记录，并真实扫描关联的 main 工作树，检索结果 8 项且明确报告覆盖不完整。依赖锁未变，原用户 profile 未用作运行目录，未打包。评分保持 22/32（严格 21），真实跨身份和用户原环境证据仍缺。",
   "basis": [
     {
       "ref": "main",
-      "sha": "69e0cdefe675740036e9281d53c1bba241d18a72"
+      "sha": "077773ced2fb93081f7b927c36e5313f55f59d72"
     }
   ],
   "sources": [
     {
       "id": "self-main-status",
-      "title": "R123 后的 main 接续、完整本机验证与实测边界",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/69e0cdefe675740036e9281d53c1bba241d18a72/project/STATUS.md"
+      "title": "65ecae3 本机 Windows 验证、Desktop 实测与边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/077773ced2fb93081f7b927c36e5313f55f59d72/project/STATUS.md"
     },
     {
       "id": "self-main-research",
-      "title": "本机 main 接续反例、Desktop 来源变化判断及当前自评",
-      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/69e0cdefe675740036e9281d53c1bba241d18a72/project/research/system-reassessment.md"
+      "title": "65ecae3 系统自测、知识覆盖判断与评分依据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/077773ced2fb93081f7b927c36e5313f55f59d72/project/research/system-reassessment.md"
     },
     {
       "id": "self-r123-errors",
@@ -1042,6 +1042,26 @@
       "id": "self-r116-ci",
       "title": "R116 项目自检 CI（失败记录）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50717104727"
+    },
+    {
+      "id": "self-candidate-65-search",
+      "title": "W06/W08 Desktop 工程检索覆盖状态与研究上下文",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/65ecae32c5087b0fe0381090ce8cb10983431c40/desktop/src/renderer/KnowledgeSearch.tsx"
+    },
+    {
+      "id": "self-candidate-65-shared",
+      "title": "结构化工程检索覆盖判断与当前查询范围",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/65ecae32c5087b0fe0381090ce8cb10983431c40/desktop/src/shared/knowledge-search.ts"
+    },
+    {
+      "id": "self-candidate-65-test",
+      "title": "部分扫描、IPC 失败和 400 项上限的回归测试",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/65ecae32c5087b0fe0381090ce8cb10983431c40/desktop/tests/knowledge-search.test.ts"
+    },
+    {
+      "id": "self-candidate-65-embedded",
+      "title": "嵌入式目标能力边界的固定研究记录",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/65ecae32c5087b0fe0381090ce8cb10983431c40/project/research/embedded-capability-review.md"
     }
   ],
   "topics": [
@@ -1053,7 +1073,7 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "实际使用自身 main 和隔离 Desktop 接续。本地受控完整构建及 427/427 测试通过，进程和数据路径已核对。独立检出暴露状态入口滞后，现已校正；当前项目认识的版本提示仍保留为待复核事实。",
+      "understanding": "使用当前 main 自身进行 Windows 全量构建、428/428 测试及隔离 Desktop 实测。已观察到当前工程的扫描范围、部分失败和上下文提示。原用户场景、独立 AI 及真实主体往返未测，因此保持 22/32（严格21）。",
       "state": "按已选方案 B 推进，未进入集中验收",
       "gap": "用户原环境的实际接受、另一执行者不看旧对话的独立接续、跨 AI 真实返工及时间成本对照仍未取得。",
       "evidence": [
@@ -1068,7 +1088,10 @@
         "self-r95-code",
         "self-r93-ci",
         "self-r63-management",
-        "self-r63-history"
+        "self-r63-history",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test"
       ]
     },
     {
@@ -1079,9 +1102,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "Desktop 0.15 从现有源码运行于独立真实数据副本，显示本项目和修订 104；固定项目入口读取成功，认识与结构可用。来源变化提示保留旧依据并在领域列出相关路径。",
-      "state": "R121 Windows 完整验证通过，用户环境待核",
-      "gap": "用户原 profile、实际 DPI、已绑定外部对话交互及独立 AI 接手未实测。本轮运行未打包，也未以同机应用代替负责人验收。",
+      "understanding": "Desktop 0.15 使用既有资料的隔离副本实际启动，显示 Project-AI-Sys 与管理记录修订 104。在隔离 profile 内关联现有 65ecae3 main 工作树，工程搜索实际扫描 313 文件和 47 目录，返回 8 项并显示 3 项排除、15 项非文本、0 项不可读取及覆盖不完整。研究上下文带有当前查询和限制说明。",
+      "state": "本机源码候选完整验证和隔离 UI 自测通过，原用户环境待核",
+      "gap": "用户原 profile、实际 DPI、已绑定外部对话交互、BrakeSync 项目数据及独立 AI 接手未实测。本轮未打包，也未以同机应用代替负责人验收。",
       "evidence": [
         "self-main-status",
         "self-main-research",
@@ -1098,7 +1121,10 @@
         "self-r94-legacy",
         "self-r95-code",
         "self-r63-verify",
-        "self-r63-history"
+        "self-r63-history",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test"
       ]
     },
     {
@@ -1109,7 +1135,7 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "本地 Codex 承担本仓长任务，在授权内自行实施、验证并回写。网页按需使用。R121 更正已有 13 项分配，另行委派验证才限于验证。",
+      "understanding": "本地研发在授权内合并 main、构建、完整测试、实际运行并记录。独立候选文档和源代码已有固定 SHA，尚未验证不同真实主体之间的交接。",
       "state": "合同已允许选择环境，真实跨身份往返待核",
       "gap": "真实身份的两次往返、退回、冲突与接替，以及无需旧聊天的独立接手。",
       "evidence": [
@@ -1132,8 +1158,8 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "两份独立干净检出实际发现现行状态仍分别写着待推送和待第二次克隆，说明写回成功与接续文本一致是不同证据。本轮已修正 STATUS 与研究首段，按当前 main 基线更新派生项目认识。",
-      "state": "已校正总览与领域判断的不同步",
+      "understanding": "真实 Desktop 搜索暴露 313 文件范围中 3 项排除与 15 项非文本。新消费者逻辑把结构化限制、请求失败、进行中状态、查询切换及结果展示上限带入研究上下文；实际隔离 UI 明确不把未命中视为不存在。独立执行者复核仍缺。",
+      "state": "已记录本轮发现与回归证据，独立恢复待核",
       "gap": "另一执行者按更新后的入口独立恢复并正确判断共享认识变化，仍待实测。",
       "evidence": [
         "self-main-status",
@@ -1147,7 +1173,11 @@
         "self-r95-ci",
         "self-r94-legacy",
         "self-r64-adapter",
-        "self-r63-history"
+        "self-r63-history",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test",
+        "self-candidate-65-embedded"
       ]
     },
     {
@@ -1158,8 +1188,8 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "976255b 的 Windows x64 受控构建与 427/427 自动测试通过。Desktop 源码版实际启动并读取本项目隔离数据，进程、窗口标题和固定数据路径一致，读取错误为 0。",
-      "state": "R121 已通过完整 Windows 验证，现场和产品接受待核",
+      "understanding": "精确代码候选 65ecae3 在 Windows x64 完整构建通过，428/428 项测试通过。源码 Desktop 使用固定隔离 profile 实际运行，项目及管理记录正常加载，并完成关联工作树的真实搜索与上下文检查。",
+      "state": "本机源码候选完整验证和隔离 UI 自测通过，用户环境及正式接受待核",
       "gap": "此证据不覆盖用户原 profile、实际 DPI、另一模型和授权主体、真实跨身份往返、打包或正式 C4 接受。",
       "evidence": [
         "self-main-status",
@@ -1179,38 +1209,41 @@
         "self-r93-ci",
         "self-r95-code",
         "self-r63-verify",
-        "self-r63-history"
+        "self-r63-history",
+        "self-candidate-65-search",
+        "self-candidate-65-test"
       ]
     }
   ],
   "actions": [
     {
       "id": "self-use-main",
-      "title": "实测本机 main、完整验证和 Desktop 数据闭环",
-      "topic": "product",
-      "reason": "R123 及合并后的 main 已完成本机完整构建、全量测试和隔离数据启动。下一步在 Desktop 同步本轮认识投影，核对来源变化只保留真实固定版本证据并区分投影变更；继续保留用户原数据、正式管理记录及另一执行者实测边界。",
+      "title": "独立回读已推送 main 并复核知识接续",
+      "topic": "knowledge",
+      "reason": "65ecae3 完整构建、428/428 测试及隔离 Desktop 工程检索自测通过。下一步在普通快进推送后，从独立干净检出核对精确 main SHA、接续状态、知识入口及本轮本机验证记录。保留 22/32，只有真实独立证据满足评分锚点时才更新。",
       "actor": "研发",
-      "kind": "实施",
+      "kind": "验证",
       "evidence": [
         "self-main-status",
         "self-main-research",
-        "self-w09-review-guard",
-        "self-w09-path-guard",
-        "self-r121-source",
-        "self-r121-ci",
-        "self-r119-management",
-        "self-r120-copy",
-        "self-r118-route",
-        "self-r118-context",
-        "self-r101-ci",
-        "self-r95-ci",
-        "self-r93-ci",
-        "self-r63-management",
-        "self-r63-history"
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "65ecae3 本机完整验证与真实 Desktop 工程检索",
+      "detail": "Windows x64 完整构建、428/428 测试通过，原依赖锁不变。源码版 Desktop 使用既有资料的隔离副本加载本项目，在隔离 profile 中关联现有 main 工作树；实际扫描 313 文件、47 目录并返回 8 项，明确保留排除、非文本范围与覆盖不完整说明。没有使用原用户 profile、打包或写入业务仓库。",
+      "evidence": [
+        "self-main-status",
+        "self-main-research",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test"
+      ]
+    },
     {
       "title": "main 本机完整验证与 Desktop 实际启动",
       "detail": "976255b 在 Windows x64 完整构建，427/427 项通过。源码版 Desktop 使用原资料的隔离副本，实际加载本项目及 104 条管理记录。用户原数据未作为运行目录，未打包或改动正式管理记录。",
@@ -1286,7 +1319,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "按 main 现有授权自主研究、实施和验证，以 GitHub 保存可恢复依据，并用隔离 Desktop 观察真实用户路径。当前完整验证为 976255b，原八维 22/32（严格 21）。",
+      "description": "Desktop 0.15 代码候选 65ecae3 在 Windows x64 完整构建、428/428 自动测试和隔离 Desktop 工程搜索通过。实际 UI 保留范围缺口；评分仍 22/32（严格21），用户环境和不同主体的真实接续未取得。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1301,7 +1334,11 @@
         "self-r95-ci",
         "self-r93-ci",
         "self-r63-history",
-        "research"
+        "research",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test",
+        "self-candidate-65-embedded"
       ]
     },
     {
@@ -1319,7 +1356,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Desktop 0.15 的 976255b 在 Windows x64 完整构建及 427/427 测试通过，源码版隔离副本实际运行并加载本项目。未打包、未用原用户 profile，未正式接受。",
+      "description": "Desktop 0.15 代码候选 65ecae3 完整构建和 428/428 测试通过。源码版在既有真实资料的隔离副本启动并加载 Project-AI-Sys；关联 main 工作树后真实搜索 313 文件，8 项命中且明确提示范围不完整。未打包、未用原用户 profile、未正式接受。",
       "sources": [
         "self-main-status",
         "self-main-research",
@@ -1338,7 +1375,11 @@
         "self-r95-ci",
         "self-r95-code",
         "self-r63-verify",
-        "self-r63-history"
+        "self-r63-history",
+        "self-candidate-65-search",
+        "self-candidate-65-shared",
+        "self-candidate-65-test",
+        "self-candidate-65-embedded"
       ]
     }
   ]
