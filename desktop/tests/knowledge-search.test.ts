@@ -39,7 +39,7 @@ test('actual research output is reusable with fixed citations and blank result s
  test('searching actual stored knowledge produces exact references, not just search metadata',()=>{
  const w=emptyWorkspace('p'),a='a'.repeat(40),updated='2026-12-16T00:00:00.000Z';
  w.items=[{...newItem('knowledge'),id:'local',title:'本地笔记',body:'首行\n实际判断',updated},{...newItem('knowledge'),id:'remote',title:'远端原文',body:'实际依据',updated,sourceKey:'owner/repo:index',source:'https://github.com/owner/repo/blob/'+a+'/docs/INDEX.md',version:a},{...newItem('knowledge'),id:'attachment',title:'附件索引',body:'实际描述',updated,attachment:'C:/private/file.pdf'}];
- const hits=findEntries(recordEntries(w,undefined,'owner/repo'),'实际').hits,refs=researchReferences(hits);
+ const hits=findEntries(recordEntries(w,undefined,'owner/repo','docs/INDEX.md'),'实际').hits,refs=researchReferences(hits);
  assert.equal(refs.length,2);assert.ok(refs.some(r=>r.route==='item:local'&&r.revision===updated&&r.location==='正文 : 2'));assert.ok(refs.some(r=>r.route==='source:file:'+a+':docs%2FINDEX.md'&&r.revision===a));assert.ok(!refs.some(r=>r.route==='item:attachment'));
  });
 
@@ -173,20 +173,33 @@ test('imported knowledge with inconsistent source identity remains discoverable 
   {...base,id:'moving',source:'https://github.com/owner/repo/blob/main/docs/INDEX.md'},
   {...base,id:'wrong-repo',source:'https://github.com/other/repo/blob/'+a+'/docs/INDEX.md'},
   {...base,id:'wrong-key',sourceKey:'other/repo:index'},
+  {...base,id:'wrong-document-path',sourceKey:'owner/repo:document:docs/STATUS.md'},
+  {...base,id:'wrong-index-path',source:'https://github.com/owner/repo/blob/'+a+'/docs/STATUS.md'},
+  {...base,id:'wrong-status-path',sourceKey:'owner/repo:status'},
+  {...base,id:'wrong-readme-path',sourceKey:'owner/repo:readme:main'},
+  {...base,id:'wrong-key-kind',sourceKey:'owner/repo:issue:7'},
+  {...base,id:'valid-document',sourceKey:'owner/repo:document:docs/INDEX.md'},
+  {...base,id:'valid-status',sourceKey:'owner/repo:status',source:'https://github.com/owner/repo/blob/'+a+'/docs/STATUS.md'},
+  {...base,id:'valid-readme',sourceKey:'owner/repo:readme:main',source:'https://github.com/owner/repo/blob/'+a+'/README.md'},
   {...base,id:'missing-source',source:undefined},
   {...base,id:'missing-key',sourceKey:undefined},
   {...base,id:'local',source:undefined,sourceKey:undefined,version:''},
  ];
- const hits=findEntries(recordEntries(w,undefined,'owner/repo'),'独特研究依据').hits;
+ const hits=findEntries(recordEntries(w,undefined,'owner/repo','docs/INDEX.md'),'独特研究依据').hits;
  assert.equal(hits.length,w.items.length);
  const refs=researchReferences(hits);
- assert.deepEqual(new Set(refs.map(r=>r.route)),new Set(['item:local','source:file:'+a+':docs%2FINDEX.md']));
- for(const id of ['wrong-version','moving','wrong-repo','wrong-key','missing-source','missing-key']){
+ assert.deepEqual(new Set(refs.map(r=>r.route)),new Set([
+  'item:local','source:file:'+a+':docs%2FINDEX.md','source:file:'+a+':docs%2FSTATUS.md','source:file:'+a+':README.md',
+ ]));
+ for(const id of ['wrong-version','moving','wrong-repo','wrong-key','wrong-document-path','wrong-index-path','wrong-status-path','wrong-readme-path','wrong-key-kind','missing-source','missing-key']){
   const hit=hits.find(h=>h.route==='item:'+id)!;
   assert.equal(hit.reference,undefined);
   assert.equal(hit.match,'登记正文（原件待核对）');
   assert.match(researchContext('项目','核对依据',[hit]),/原件待核对/);
  }
- const foreign=findEntries(recordEntries(w,undefined,'other/repo'),'独特研究依据').hits;
+ const foreign=findEntries(recordEntries(w,undefined,'other/repo','docs/INDEX.md'),'独特研究依据').hits;
  assert.deepEqual(researchReferences(foreign).map(r=>r.route),['item:local']);
+ const missingScope=findEntries(recordEntries(w,undefined,'owner/repo'),'独特研究依据').hits.find(h=>h.route==='item:fixed')!;
+ assert.equal(missingScope.reference,undefined);
+ assert.equal(missingScope.match,'登记正文（原件待核对）');
 });
