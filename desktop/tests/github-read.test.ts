@@ -143,3 +143,34 @@ test('basis comparison retains bounded actual paths and does not mark a capped l
  const s=await remoteSnapshot(p,read);assert.equal(s.viewProjectionOnly,undefined);assert.deepEqual(s.viewBasisChanges,{base:b,head:a,limited:false,files:[{path:'src/new.ts',status:'renamed',previous:'src/old.ts'},{path:'docs/PROJECT_VIEW.json',status:'modified'}]});
  files=Array.from({length:300},(_,i)=>({filename:'src/file'+i+'.ts',status:'modified',previous_filename:undefined}));const limited=await remoteSnapshot(p,read);assert.equal(limited.viewBasisChanges?.limited,true);assert.equal(limited.viewBasisChanges?.files.length,80);assert.equal(limited.viewProjectionOnly,undefined);
 });
+
+test('optional project originals require complete pinned-tree corroboration before a 404 means absent',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'项目',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const optional=['PROJECT_VIEW.json','PROJECT_PLAN.json','PROJECT_STRUCTURE.json','STATUS.md'];
+ for(const mode of ['absent','present','symlink','truncated','unknown-completeness','tree-failed'] as const){
+  let trees=0;
+  const read=new GitHubRead(p.repo,async input=>{
+   const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];
+   if(route==='/commits/main')return Response.json({sha:a});
+   if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
+   if(route==='/git/trees/'+b){
+    trees++;
+    if(mode==='tree-failed')return new Response('',{status:503});
+    const tree=mode==='present'||mode==='symlink'?optional.map(name=>({path:'docs/'+name,type:'blob',mode:mode==='symlink'?'120000':'100644',size:20})):[];
+    return Response.json({tree,...(mode==='unknown-completeness'?{}:{truncated:mode==='truncated'})});
+   }
+   if(route==='/issues')return Response.json([]);
+   if(route.startsWith('/contents/'))assert.equal(u.searchParams.get('ref'),a);
+   if(route==='/contents/docs/INDEX.md')return Response.json(contents(Buffer.from('# 实际知识入口')));
+   return new Response('',{status:404});
+  });
+  const snapshot=await remoteSnapshot(p,read),expected=mode==='absent'?'absent':'failed';
+  assert.equal(snapshot.viewObservation,expected,mode);
+  assert.equal(snapshot.structureObservation,expected,mode);
+  assert.equal(snapshot.plan?.kind,expected,mode);
+  assert.equal(snapshot.errors.some(x=>x.startsWith('docs/STATUS.md')),mode!=='absent',mode);
+  assert.equal(snapshot.errors.some(x=>x.includes('固定文件树未能确认')),mode!=='absent',mode);
+  assert.equal(snapshot.index,'# 实际知识入口');
+  assert.equal(trees,1,'reuse the existing tree request');
+ }
+});

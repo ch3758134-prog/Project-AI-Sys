@@ -133,33 +133,45 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         return (await document(p.repo, ref, file,read)).text;
     }
     catch (e) {
-        if(!optional||!String(e).includes('GitHub HTTP 404'))errors.push(file + '：' + String(e));
+        if(!optional||!await confirmedAbsent(file,e))errors.push(file + '：' + (optional?observationError(e):String(e)));
         return '';
     } }
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
+    const directory=path.posix.dirname(p.index);
+    const treeObservation=observeTree();
+    // A 404 can hide an existing resource. Only a complete tree of this same
+    // fixed commit can confirm that the optional path is actually absent.
+    async function confirmedAbsent(file:string,error:unknown):Promise<boolean>{
+        if(!String(error).includes('GitHub HTTP 404'))return false;
+        const observed=await treeObservation;
+        return !!observed.value&&!observed.value.truncated&&!observed.value.paths.has(file);
+    }
+    function observationError(error:unknown):string{
+        return String(error)+(String(error).includes('GitHub HTTP 404')?'；固定文件树未能确认该原件缺失，请核对访问权限或来源。':'');
+    }
     async function observeView():Promise<{value?:ProjectView;observation:NonNullable<RemoteSnapshot['viewObservation']>;error?:string}>{
         try{
-            const file=path.posix.join(path.posix.dirname(p.index),'PROJECT_VIEW.json');
+            const file=path.posix.join(directory,'PROJECT_VIEW.json');
             const value=parseProjectView(await jsonDocument(managementSha,file,read),p);
             if(value.sources.some(x=>x.itemId))throw Error('远程认识不得引用本机资料 ID');
             return {value,observation:'available'};
-        }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目认识：'+String(e)};}
+        }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_VIEW.json'),e)?{observation:'absent'}:{observation:'failed',error:'项目认识：'+observationError(e)};}
     }
     async function observePlan():Promise<PlanObservation>{
         try{
             const value=parsePlan(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read));
             if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
             return {kind:'available',value};
-        }catch(e){return String(e).includes('GitHub HTTP 404')?{kind:'absent'}:{kind:'failed',reason:String(e)};}
+        }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_PLAN.json'),e)?{kind:'absent'}:{kind:'failed',reason:observationError(e)};}
     }
     async function observeStructure():Promise<{value?:ProjectStructure;observation:NonNullable<RemoteSnapshot['structureObservation']>;error?:string}>{
         try{
             const value=parseStructure(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read),p.repo,p.managementRef);
             return {value,observation:'available'};
-        }catch(e){return String(e).includes('GitHub HTTP 404')?{observation:'absent'}:{observation:'failed',error:'项目结构：'+String(e)};}
+        }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_STRUCTURE.json'),e)?{observation:'absent'}:{observation:'failed',error:'项目结构：'+observationError(e)};}
     }
     async function observeTree(){
-        try{return {value:await assetTree(p.repo,managementSha,read)};}
+        try{return {value:await repositoryTree(p.repo,managementSha,read)};}
         catch(e){return {error:'仓库文件索引：'+String(e)};}
     }
     let issueCoverage: NonNullable<RemoteSnapshot['issueCoverage']> = 'unknown';
@@ -178,7 +190,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
         } catch(e) {issueCoverage='partial';errors.push('Issue 索引：'+String(e));return rows.length?rows:null;}
     }
     const [viewResult,plan,structureResult,treeResult,index,status,issuesRaw]=await Promise.all([
-        observeView(),observePlan(),observeStructure(),observeTree(),
+        observeView(),observePlan(),observeStructure(),treeObservation,
         p.index?doc(managementSha,p.index):Promise.resolve(''),doc(managementSha,statusPath,true),issuePages()
     ]);
     const projectView=viewResult.value,viewObservation=viewResult.observation,structure=structureResult.value,structureObservation=structureResult.observation;
@@ -311,14 +323,20 @@ export async function issueDiscussion(repo:string, number:number):Promise<IssueD
 }
 
 /** Indexed file tree for an explicit immutable project version. */
-export async function assetTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
+async function repositoryTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean;paths:Set<string>}>{
  if(!shaPattern.test(sha))throw Error('目录需要固定提交');
  const commit=await read.json('/git/commits/'+sha) as {tree?:{sha?:string}};
  const treeSha=commit.tree?.sha;if(!treeSha||!shaPattern.test(treeSha))throw Error('无法确定文件树');
  const tree=await read.json('/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
  if(!Array.isArray(tree.tree))throw Error('目录索引格式无效');
  const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
- return {files,truncated:!!tree.truncated};
+ // Preserve all observed paths internally, including unsupported file types.
+ // A symlink or directory at an optional source path is not proof of absence.
+ return {files,truncated:tree.truncated!==false,paths:new Set(tree.tree.filter(x=>typeof x.path==='string').map(x=>x.path))};
+}
+export async function assetTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
+ const {files,truncated}=await repositoryTree(repo,sha,read);
+ return {files,truncated};
 }
 
 /** Discover actual repository choices, without fetching or changing local Git. */
