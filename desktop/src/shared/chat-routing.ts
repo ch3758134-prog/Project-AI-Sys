@@ -85,3 +85,11 @@ export function changeChats(old:Chats,revision:number,cmd:ChatCommand,versionId:
  next.revision++;return parseChats(next);
 }
 export function routedChat(chats:Chats,role?:string){return chats.roles.find(r=>r.id===(role||chats.manager))?.current;}
+
+/** Portable clipboard text is independent of local chat routing. Open a target only on explicit request. */
+export async function deliverContinuation(text:string,target:ChatTarget|undefined,openBound:boolean,io:{copy:(text:string)=>Promise<unknown>;open:(url:string)=>Promise<unknown>}):Promise<'copied'|'web'|'local'>{
+ await io.copy(text);
+ if(!openBound||!target)return 'copied';
+ if(target.kind==='local')return 'local';
+ await io.open(target.url);return 'web';
+}

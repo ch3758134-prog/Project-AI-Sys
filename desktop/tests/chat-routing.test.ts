@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {chatUrl,emptyChats,changeChats,parseChats,routedChat} from '../src/shared/chat-routing.ts';
+import {chatUrl,emptyChats,changeChats,parseChats,routedChat,deliverContinuation} from '../src/shared/chat-routing.ts';
 import type {Chats,ChatCommand} from '../src/shared/chat-routing.ts';
 import {ChatStore} from '../src/main/chat-store.ts';
 const at='2026-12-07T00:00:00Z',a='https://chatgpt.com/c/aaaaaaaa-1111',b='https://chatgpt.com/g/g-p-project/c/bbbbbbbb-2222',c='https://chatgpt.com/c/cccccccc-3333';
@@ -44,4 +44,16 @@ test('role identity survives renaming and unbound roles remain unbound',()=>{
 test('private store persists across restart, isolates projects and rejects stale writes',async t=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-chat-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));const store=new ChatStore(dir);
  const j=await store.change('p',0,{kind:'bind',id:'MGR',title:'管理',url:a,note:'',manager:true});const reopened=new ChatStore(dir);assert.deepEqual(await reopened.read('p'),j);assert.deepEqual(await reopened.read('q'),emptyChats());await assert.rejects(reopened.change('p',0,{kind:'manager',id:'MGR'}),/已变化/);const local=await reopened.change('p',1,{kind:'replace',id:'MGR',target:{kind:'local',provider:'deepseek-harness',sessionId:'persistent-session'},note:'本机接续',handoff:'GitHub main 作为项目权威'});const persisted=await new ChatStore(dir).read('p');assert.deepEqual(persisted.roles[0].current?.target,{kind:'local',provider:'deepseek-harness',sessionId:'persistent-session'});assert.equal(local.roles[0].current?.url,undefined);await assert.rejects(reopened.read('../outside'),/身份/);
+});
+
+test('portable copy never opens a bound chat or adds a local session ID; explicit open is separate',async()=>{
+ const seen:string[]=[];const io={copy:async(t:string)=>{seen.push('copy:'+t);},open:async(u:string)=>{seen.push('open:'+u);}};
+ const portable='W09 · current source and contract';
+ const web={kind:'web' as const,provider:'chatgpt' as const,url:a},local={kind:'local' as const,provider:'codex',sessionId:'private-session'};
+ for(const target of [undefined,web,local])assert.equal(await deliverContinuation(portable,target,false,io),'copied');
+ assert.deepEqual(seen,[...Array(3)].map(()=> 'copy:'+portable));seen.length=0;
+ assert.equal(await deliverContinuation(portable,web,true,io),'web');assert.deepEqual(seen,['copy:'+portable,'open:'+a]);seen.length=0;
+ assert.equal(await deliverContinuation(portable,local,true,io),'local');assert.deepEqual(seen,['copy:'+portable]);
+ await assert.rejects(deliverContinuation(portable,web,true,{copy:async()=>{throw Error('clipboard failed');},open:io.open}),/clipboard failed/);
+ assert.deepEqual(seen,['copy:'+portable]);
 });
