@@ -19,6 +19,7 @@ const define:Command={kind:'define',purpose:'实际研究',scope:'调查',succes
 const approve=async()=>true;
 class Remote{
  journal?:Journal;
+ authorityPath='docs/PROJECT_MANAGEMENT.json';
  mode:'ok'|'lost-before'|'lost-after'|'denied'='ok';
  offline=false;
  login='owner';
@@ -27,14 +28,15 @@ class Remote{
  transport:ManagementTransport={credential:async()=>this.login?'test-token':undefined,request:async(endpoint,_,body)=>{
   if(this.offline)throw Error('offline');
   if(endpoint==='/user')return Response.json({login:this.login});
-  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
-  if(endpoint.includes('/git/trees/'))return Response.json({tree:[],truncated:false});
+  if(endpoint.includes('/commits/')){const ref=endpoint.split('/').at(-1)!;return Response.json({sha:/^[a-f0-9]{40}$/.test(ref)?ref:'d'.repeat(40),commit:{tree:{sha:'a'.repeat(40)}}});}
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:this.journal?[{path:this.authorityPath,type:'blob',mode:'100644',sha:this.token()}]:[],truncated:false});
   if(body!==undefined){
    const b=body as {sha?:string;content:string};const proposal=JSON.parse(Buffer.from(b.content,'base64').toString()) as Journal;this.puts.push(proposal.entries.at(-1)!.id);
    if(this.mode==='denied')return new Response('',{status:403});
    if(b.sha!==this.token())return new Response('',{status:409});
    if(this.mode==='lost-before'){this.offline=true;throw Error('request lost');}
    this.journal=proposal;
+   this.authorityPath=endpoint.split('/contents/')[1].split('/').map(decodeURIComponent).join('/');
    if(this.mode==='lost-after'){this.offline=true;throw Error('response lost');}
    return Response.json({});
   }
@@ -56,7 +58,7 @@ test('a root Git project does not require an artificial knowledge index to addre
  const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{requests.push(endpoint);return remote.transport.request(endpoint,token,body);}};
  const store=new ManagementStore(dir,transport);
  const missing=await store.read(root,true);assert.equal(missing.state,'missing');
- assert.ok(requests.includes('/repos/a/b/contents/PROJECT_MANAGEMENT.json?ref=management'));
+ assert.ok(requests.includes('/repos/a/b/contents/PROJECT_MANAGEMENT.json?ref='+'d'.repeat(40)));
  assert.equal(requests.some(x=>x.includes('/docs/')),false);
  const a=await store.change(root,0,undefined,define,approve);assert.equal(a.state,'available');assert.equal(a.journal?.entries.length,1);
 });
@@ -70,7 +72,6 @@ test('private management 404 explains that a local GitHub CLI login is unavailab
  assert.match(view.error||'',/未检测到可用的 GitHub CLI 登录/);
  assert.match(view.error||'',/私有仓库会以404隐藏无权访问和资源不存在/);
  assert.deepEqual(requests,[
-  '/repos/a/b/contents/docs/PROJECT_MANAGEMENT.json?ref=management',
   '/repos/a/b/commits/management'
  ]);
 });
@@ -98,7 +99,7 @@ test('a missing registered location cannot establish duplicate formal authority 
  const {dir}=await fixture(t);let writes=0;
  const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,_,body)=>{
   if(body!==undefined){writes++;throw Error('unexpected write');}
-  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
+  if(endpoint.includes('/commits/'))return Response.json({sha:'d'.repeat(40),commit:{tree:{sha:'a'.repeat(40)}}});
   if(endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
   return new Response('',{status:404});
  }};
@@ -113,8 +114,8 @@ test('entry correction checks actual candidate history at a fixed revision and n
  const response=(j:Journal)=>{const b=Buffer.from(JSON.stringify(j));return Response.json({type:'file',encoding:'base64',sha:createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex'),size:b.length,content:b.toString('base64')});};
  const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,_,body)=>{
   if(body!==undefined){writes++;throw Error('unexpected write');}
-  if(endpoint.includes('/commits/'))return Response.json({commit:{tree:{sha:'a'.repeat(40)}}});
-  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
+  if(endpoint.includes('/commits/'))return Response.json({sha:revision,commit:{tree:{sha:'a'.repeat(40)}}});
+  if(endpoint.includes('/git/trees/')){const j=altered?{...current,projectId:'another-project'}:current;const b=Buffer.from(JSON.stringify(j));return Response.json({tree:[{type:'blob',mode:'100644',path:oldExists?'docs/PROJECT_MANAGEMENT.json':'project/PROJECT_MANAGEMENT.json',sha:createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')}],truncated:false});}
   if(endpoint.includes('/docs/'))return oldExists?response(current):new Response('',{status:404});
   if(endpoint.includes('/project/PROJECT_MANAGEMENT.json')){assert.ok(endpoint.endsWith('ref='+revision));return response(altered?{...current,projectId:'another-project'}:current);}
   return new Response('',{status:404});
@@ -173,7 +174,7 @@ test('actual self W05/W08 contracts and fixed originals survive isolated two-cli
  const head=git('rev-parse','HEAD'),ref1='https://github.com/'+project.repo+'/blob/'+head+'/project/design/V1_IMPLEMENTATION_PLAN.md',ref2='https://github.com/'+project.repo+'/blob/'+head+'/project/research/system-reassessment.md';
  // Use real checked-out originals and actual contracts; all added events are isolated test fixtures, never the shared project.
  assert.ok(git('rev-parse',head+':project/design/V1_IMPLEMENTATION_PLAN.md'));assert.ok(git('rev-parse',head+':project/research/system-reassessment.md'));
- remote.journal=structuredClone(journal);
+ remote.journal=structuredClone(journal);remote.authorityPath='project/PROJECT_MANAGEMENT.json';
  const a=new ManagementStore(path.join(dir,'author'),remote.transport),b=new ManagementStore(path.join(dir,'reviewer'),remote.transport);
  let av=await a.read(project,true),bv=await b.read(project,true);
  const mutate=(client:ManagementStore,v:typeof av,command:Command)=>client.change(project,v.journal!.entries.length,v.token,command,approve);
@@ -242,7 +243,7 @@ test('entry correction pins both locations and cannot skip proof of absence at t
   reads.push(endpoint);
   if(endpoint.endsWith('/commits/management'))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
   if(endpoint.endsWith('/commits/'+fixed))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
-  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'},...(oldExists?[{path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'}]:[])],...(unknown?{}:{truncated:false})});
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644',sha:remote.token()},...(oldExists?[{path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'}]:[])],...(unknown?{}:{truncated:false})});
   assert.ok(endpoint.endsWith('ref='+fixed));
   if(endpoint.includes('/docs/'))return new Response('',{status:404});
   return remote.transport.request(endpoint,token);
@@ -293,4 +294,43 @@ test('retry of uncertain creation rechecks alternate authority after confirmatio
  alternative=false;
  assert.equal((await reopened.retry(p,approve)).state,'available');
  assert.deepEqual(remote.puts,[id,id]);
+});
+
+test('successful Contents must belong to the unique regular authority in the same fixed tree',async t=>{
+ const {dir,remote}=await fixture(t),seed=new ManagementStore(dir,remote.transport);
+ const trusted=await seed.change(p,0,undefined,define,approve);
+ const fixed='d'.repeat(40),treeSha='a'.repeat(40);
+ const entry={path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644',sha:trusted.token};
+ const cases:{name:string;tree:unknown;error:RegExp}[]=[
+  {name:'duplicate authority same bytes',tree:{tree:[entry,{...entry,path:'project/PROJECT_MANAGEMENT.json'}],truncated:false},error:/歧义权威/},
+  {name:'symlink target bytes',tree:{tree:[{...entry,mode:'120000'}],truncated:false},error:/固定文件树身份/},
+  {name:'wrong blob',tree:{tree:[{...entry,sha:'f'.repeat(40)}],truncated:false},error:/固定文件树身份/},
+  {name:'missing mode',tree:{tree:[{...entry,mode:undefined}],truncated:false},error:/固定文件树身份/},
+  {name:'missing entry',tree:{tree:[],truncated:false},error:/固定文件树身份/},
+  {name:'parent conflict',tree:{tree:[entry,{path:'docs',type:'blob',mode:'120000'}],truncated:false},error:/固定文件树身份/},
+  {name:'truncated',tree:{tree:[entry],truncated:true},error:/未完整核对/}
+ ];
+ let active:unknown={tree:[entry],truncated:false},puts=0;
+ const reads:string[]=[];
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{
+  if(body!==undefined){puts++;throw Error('unexpected write');}
+  reads.push(endpoint);
+  if(endpoint.endsWith('/commits/management'))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
+  if(endpoint==='/repos/a/b/git/trees/'+treeSha+'?recursive=1')return Response.json(active);
+  assert.equal(endpoint,'/repos/a/b/contents/docs/PROJECT_MANAGEMENT.json?ref='+fixed);
+  return remote.transport.request(endpoint,token);
+ }};
+ const store=new ManagementStore(dir,transport);
+ assert.equal((await store.read(p,true)).state,'available');
+ assert.deepEqual(reads,['/repos/a/b/commits/management','/repos/a/b/contents/docs/PROJECT_MANAGEMENT.json?ref='+fixed,'/repos/a/b/git/trees/'+treeSha+'?recursive=1']);
+ for(const c of cases){
+  active=c.tree;
+  const rejected=await store.read(p,true);
+  assert.equal(rejected.state,'failed',c.name);assert.match(rejected.error||'',c.error);
+  assert.equal(rejected.token,trusted.token);assert.deepEqual(rejected.journal,trusted.journal);
+  await assert.rejects(store.change(p,1,trusted.token,{kind:'lifecycle',target:'active',note:'不能使用歧义权威'},approve),c.error);
+  const fresh=new ManagementStore(path.join(dir,c.name),transport);
+  const freshView=await fresh.read(p,true);assert.equal(freshView.state,'failed');assert.equal(freshView.journal,undefined);
+ }
+ active={tree:[entry],truncated:false};assert.equal((await store.read(p,true)).state,'available');assert.equal(puts,0);
 });
