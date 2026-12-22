@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {DocumentCache} from '../src/main/document-cache.ts';
 import type {Project} from '../src/shared/types.ts';
-import {GitHubRead} from '../src/main/github-read.ts';
+import {GitHubRead,verifiedContentsJson} from '../src/main/github-read.ts';
 const ok=()=>new Response('{"ok":true}');
 const contents=(bytes:Buffer)=>({type:'file',encoding:'base64',sha:createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),size:bytes.length,content:bytes.toString('base64')});
 test('public repositories read without invoking local credential provider',async()=>{
@@ -166,14 +166,14 @@ test('snapshot compares fixed recognition basis and only accepts exact projectio
 test('fixed knowledge consumers reject mismatched Git bytes and malformed structured text, not an absent source',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
  const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'总结',basis:[{ref:'main',sha:a}],sources:[],topics:[],actions:[],changes:[]};
- let mode:'valid'|'wrong-blob'|'invalid-utf8'='valid';
+ let mode:'valid'|'wrong-blob'|'invalid-utf8'|'duplicate-member'='valid';
  const read=new GitHubRead(p.repo,async input=>{
   const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];
   if(route==='/commits/main')return Response.json({sha:a});if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
   if(route==='/git/trees/'+b)return Response.json({tree:[],truncated:false});if(route==='/issues')return Response.json([]);
   if(route.endsWith('INDEX.md')){const v=contents(Buffer.from('真实入口'));return Response.json(mode==='wrong-blob'?{...v,sha:'0'.repeat(40)}:v);}
   if(route.endsWith('PROJECT_VIEW.json')){
-   const bytes=Buffer.from(JSON.stringify(view));if(mode==='invalid-utf8')bytes[bytes.indexOf(Buffer.from('总结'))]=0xff;
+   const bytes=Buffer.from(mode==='duplicate-member'?'{'+'"repo":"wrong/repo",'+JSON.stringify(view).slice(1):JSON.stringify(view));if(mode==='invalid-utf8')bytes[bytes.indexOf(Buffer.from('总结'))]=0xff;
    const v=contents(bytes);return Response.json(mode==='wrong-blob'?{...v,sha:'0'.repeat(40)}:v);
   }
   return new Response('',{status:404});
@@ -182,6 +182,7 @@ test('fixed knowledge consumers reject mismatched Git bytes and malformed struct
  mode='wrong-blob';await assert.rejects(document(p.repo,a,p.index,read),/Git blob SHA/);
  const bad=await remoteSnapshot(p,read);assert.equal(bad.viewObservation,'failed');assert.equal(bad.projectView,undefined);assert.equal(bad.index,'');assert.ok(bad.errors.some(x=>x.includes('Git blob SHA')));
  mode='invalid-utf8';const malformed=await remoteSnapshot(p,read);assert.equal(malformed.viewObservation,'failed');assert.equal(malformed.projectView,undefined);assert.equal(malformed.index,'真实入口');
+ mode='duplicate-member';const ambiguous=await remoteSnapshot(p,read);assert.equal(ambiguous.viewObservation,'failed');assert.equal(ambiguous.projectView,undefined);assert.equal(ambiguous.index,'真实入口');assert.ok(ambiguous.errors.some(x=>x.includes('名称重复')));
 });
 
 
@@ -264,4 +265,16 @@ test('legacy text cache never supplies a pointer as a pinned original or rewrite
  const ordinary={...source,text:'# LFS 说明',size:Buffer.byteLength('# LFS 说明')};
  assert.deepEqual(await cache.read(repo,'c'.repeat(40),relative,async()=>ordinary),ordinary);
  assert.deepEqual(await cache.read(repo,'c'.repeat(40),relative,async()=>{throw Error('unexpected refetch');}),ordinary);
+});
+
+test('verified Git bytes do not establish unique JSON member names',()=>{
+ const parse=(text:string)=>verifiedContentsJson(contents(Buffer.from(text)),1000000,'管理记录').raw;
+ for(const s of ['{"projectId":"wrong","projectId":"real"}','{"projectId":"wrong","\\u0070rojectId":"real"}','{"entries":[{"id":"a","id":"b"}]}','{"😀":0,"\\ud83d\\ude00":1}']) {
+  assert.doesNotThrow(()=>JSON.parse(s));
+  assert.throws(()=>parse(s),/名称重复/);
+ }
+ for(const s of ['{"entries":[{"id":"a"},{"id":"b"}]}','{"a":"{\\\"a\\\":1}","b":"\\\\","nested":{"a":2}}','{"":"","é":1,"e\\u0301":2}']){
+  assert.deepEqual(parse(s),JSON.parse(s));
+ }
+ assert.throws(()=>parse('{"id":}'),SyntaxError);
 });

@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {githubFetch} from './github-transport.ts';
+import {parseUniqueJson} from '../shared/strict-json.ts';
 /** A read-only repository session. Credentials never leave api.github.com. */
 export class GitHubRead {
     private auth?:Promise<string|undefined>;
@@ -77,5 +78,5 @@ export function verifiedContentsBytes(input:unknown,limit:number,label:string):{
 }
 export function verifiedContentsJson(input:unknown,limit:number,label:string):{raw:unknown;token:string}{
  const {bytes,token}=verifiedContentsBytes(input,limit,label);
- return {raw:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),token};
+ return {raw:parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),token};
 }

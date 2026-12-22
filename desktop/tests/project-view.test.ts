@@ -106,6 +106,9 @@ test('standalone preflight uses the actual self projection schema and names an o
  const file=path.join(dir,'proposed.json'),v=JSON.parse(await fs.readFile(projection,'utf8')) as ProjectView;
  const topic=v.topics.find(x=>x.id==='knowledge');assert.ok(topic);
  topic.state='知'.repeat(100);await fs.writeFile(file,JSON.stringify(v));assert.equal(run(file).status,0);
+ const duplicate=JSON.stringify(v).replace('"repo":','"\\u0072epo":"wrong/repo","repo":');
+ assert.equal(JSON.parse(duplicate).repo,v.repo);await fs.writeFile(file,duplicate);
+ const ambiguous=run(file);assert.equal(ambiguous.status,1);assert.match(ambiguous.stderr,/名称重复/);
  topic.state+='识';await fs.writeFile(file,JSON.stringify(v));const rejected=run(file);
  assert.equal(rejected.status,1);assert.match(rejected.stderr,/topics\.knowledge\.state/);
  assert.equal(JSON.parse(await fs.readFile(file,'utf8')).topics.find((x:{id:string})=>x.id==='knowledge').state.length,101);

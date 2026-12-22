@@ -4,6 +4,7 @@ import type {Project} from '../shared/types.ts';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {basisKey,parseProjectView} from '../shared/project-view.ts';
+import {parseUniqueJson} from '../shared/strict-json.ts';
 import type {ProjectView} from '../shared/project-view.ts';
 import {projectGitObject} from '../shared/asset-format.ts';
 
@@ -140,7 +141,7 @@ export async function preflightSelfKnowledge(root:string){
  };
  const file=path.join(root,'project','PROJECT_VIEW.json'),head=await observe();
  const raw=await readFile(file,'utf8');
- const view=parseProjectView(JSON.parse(raw),{name:'Project-AI-Sys',repo,managementRef:ref});
+ const view=parseProjectView(parseUniqueJson(raw),{name:'Project-AI-Sys',repo,managementRef:ref});
  const result=await checkSharedKnowledgeAt(root,view,head);
  if(await observe()!==head||await readFile(file,'utf8')!==raw)throw Error('Shared HEAD or working projection changed; recheck before writing');
  return result;

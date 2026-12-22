@@ -14,8 +14,9 @@ if(args[0]==='--project-view'){
  if(args.length>2){console.error('Supply at most one projection file.');process.exit(2);}
  try{
   const {parseProjectView}=await import('../src/shared/project-view.ts');
+  const {parseUniqueJson}=await import('../src/shared/strict-json.ts');
   const file=args[1]||fileURLToPath(new URL('../../project/PROJECT_VIEW.json',import.meta.url));
-  const view=parseProjectView(JSON.parse(readFileSync(file,'utf8')),{name:'Project-AI-Sys',repo:'ch3758134-prog/Project-AI-Sys',managementRef:'main'});
+  const view=parseProjectView(parseUniqueJson(readFileSync(file,'utf8')),{name:'Project-AI-Sys',repo:'ch3758134-prog/Project-AI-Sys',managementRef:'main'});
   console.log(JSON.stringify({topics:view.topics.length,sources:view.sources.length,actions:view.actions.length,outputs:(view.outputs||[]).length}));
   console.log('Project view schema passed; Git evidence, authorization and actual runtime remain unverified.');
  }catch(e){console.error('Project view schema failed: '+String(e));process.exitCode=1;}

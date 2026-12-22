@@ -6,6 +6,7 @@ import { parseRegistry } from './profile.ts';
 import {formalEntryChoices,projectIndexChoices,conflictingProjectEntry} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
 import { GitHubRead,verifiedContentsBytes } from './github-read.ts';
+import {parseUniqueJson} from '../shared/strict-json.ts';
 import { credential } from './management-store.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
 import { validRepo, validBranch, originRepo, verifyRoot, git } from './git.ts';
@@ -124,7 +125,7 @@ export async function document(repo:string,sha:string,relative:string,read=reade
  return decodeSource(relative,await documentBytes(sha,relative,read));
 }
 async function jsonDocument(sha:string,relative:string,read:GitHubRead){
- return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read)));
+ return parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read)));
 }
 export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
     const managementSha = await head(p.repo, p.managementRef,read);

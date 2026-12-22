@@ -52,3 +52,5 @@ Git LFS 是另一层原件身份：即使普通文件 mode、路径和 Git blob 
 命中领域认识、研究建议理由或主要产出说明等派生文字时，也要提供该对象已登记的首读原件线索，而不要求新执行者先知道来源名称。按登记顺序展开最多三个不同URL，明确其余数量、未核对正文与访问权限、不能保证逐句支持；不增加搜索命中或原文引用数量，不自动导出仅有本机 itemId 的来源。已有研究笔记命中引用名称或位置而未命中原文时，若固定原件的仓库与版本均符合当前项目范围，携带固定链接及原定位，仍只供调查。参见 [GitHub 固定版本链接合同](https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files)。
 
 固定引用元数据若采用旧式隐含仓库的 source:file 路由，须随命中记录携带取得时的管理仓库身份，与当前项目范围一致后才生成调查链接；缺失身份、跨项目重绑定或版本不一致时仅保留原内部定位，不制造链接。
+
+固定 JSON 的字节真实性不等于语义唯一。按 [RFC 8259 §4](https://www.rfc-editor.org/rfc/rfc8259#section-4) 与 [RFC 7493 §2.3](https://www.rfc-editor.org/rfc/rfc7493#section-2.3) 检查同一对象中的重复成员名（解码转义后比较）；通用 JSON 解析器可能只保留末值，schema 检查无法恢复已丢弃的键。共享管理、认识、结构、历史计划等原始 JSON 应在结构校验前拒绝歧义，保留原字节和失败状态，不自动改写历史。实际 Desktop 远端结构化读取、认识独立预检与共享知识预检共用 parseUniqueJson；本规则不宣称实现完整 I-JSON/JCS。不同对象同名、不同 Unicode 序列不应误拒。AI 独立消费者也先查原始成员，不能只看 JSON.parse 的结果。
