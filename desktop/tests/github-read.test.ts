@@ -357,3 +357,24 @@ test('concurrent registry writes cannot silently lose a successful project regis
  assert.deepEqual(reloaded.list().map(x=>x.repo),['owner/first','owner/second']);
  assert.deepEqual(await fs.readdir(root),['projects.json']);
 });
+
+test('entry correction rechecks directory ownership after waiting for an in-flight sync',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-entry-race-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ const store=new Projects(root,async()=>{await gate;throw Error('held sync failure');});
+ await store.load();
+ await store.add('first','owner/repo','main','old/INDEX.md');
+ const first=store.list()[0];
+ const syncFailure=assert.rejects(store.sync(first.id),/held sync failure/);
+ const change=store.setIndex(first.id,'target/INDEX.md','old/INDEX.md');
+ const conflict=assert.rejects(change,/该入口已有其他项目登记/);
+ try{await store.add('second','owner/repo','main','target/README.md');}
+ finally{release();}
+ await Promise.all([syncFailure,conflict]);
+ assert.deepEqual(store.list().map(p=>p.index),['old/INDEX.md','target/README.md']);
+ const reloaded=new Projects(root);await reloaded.load();
+ assert.deepEqual(reloaded.list(),store.list());
+ await store.setIndex(first.id,'other/INDEX.md','old/INDEX.md');
+ assert.deepEqual(store.list().map(p=>p.index),['other/INDEX.md','target/README.md']);
+});

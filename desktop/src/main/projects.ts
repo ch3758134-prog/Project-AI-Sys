@@ -66,7 +66,11 @@ export class Projects {
             await this.pendingSync.get(pid)?.catch(()=>undefined);
             const old=await this.cached(pid);
             if(old&&old.indexPath===undefined){const file=path.join(this.directory,pid+'.snapshot.json'),tmp=file+'.'+randomUUID();try{await fs.writeFile(tmp,JSON.stringify({...old,indexPath:p.index},null,2),{flag:'wx'});await fs.rename(tmp,file);}finally{await fs.rm(tmp,{force:true});}}
-            if(this.project(pid).index!==expected)throw Error('项目来源登记已经变化');
+            const latest=this.project(pid);
+            if(latest.index!==expected)throw Error('项目来源登记已经变化');
+            // Other projects can register this directory while we await the old snapshot.
+            // Recheck against the current registry immediately before the guarded save.
+            if(conflictingProjectEntry(latest,index,this.records))throw Error('该入口已有其他项目登记，请勿重复关联');
             await this.save(this.records.map(x=>x.id===pid?{...x,index}:x));return this.list();
         }finally{this.changingIndex.delete(pid);}
     }
