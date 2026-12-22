@@ -1302,6 +1302,16 @@
       "id": "self-embedded-research-4e00",
       "title": "嵌入式专业研究原件：公开依据、实验和反例（至§13 ADC→CAN）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/4e00e22c04ee825090ae8279e911b6b0f8f845c9/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-embedded-firmware-ea7d",
+      "title": "嵌入式固件专业方法：ADC→CAN二次量化、有效域、保留码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea7d5170a3604df672e45544dea13b6ac225a44f/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-ea7d",
+      "title": "嵌入式专业研究原件至§14：真实GCC发送端、独立精确解码及量化反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea7d5170a3604df672e45544dea13b6ac225a44f/project/research/embedded-capability-review.md"
     }
   ],
   "topics": [
@@ -1450,10 +1460,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已登记嵌入式专业方法与研究原件覆盖计数器、ADC、HEX、ELF及CRC；4e00e22进一步按实际CAN整数表示验证ADC→DBC系数、偏移、端序与符号反例。固定原件已共享，项目导航保留历史。此前baa1cd9知识CI通过；ed85a8b知识CI124/124，49项本仓库固定原件、28项外部来源未由预检读取。Host实验不替代目标设备、DBC工具或另一执行者盲接续。",
+      "understanding": "已登记嵌入式专业方法与研究原件覆盖计数器、ADC、HEX、ELF及CRC；§13验证实际CAN整数域、端序与符号；§14从固定§13示例独立接续，以真实GCC发送端和Python精确有理数解码核实二次量化、舍入、范围、无效码及窄化反例。知识CI 63bb641 124/124通过，runtime跳过；新知识消费者CI尚待复验。Host实验不替代目标设备、真实DBC工具或另一执行者盲接续。",
       "state": "最新main知识CI 124/124通过，runtime按范围跳过；共享Git预检在当前main实测通过，外部来源仍需各自核验。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-embedded-firmware-ea7d",
+        "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",
         "self-embedded-research-4e00",
         "self-baa1-knowledge-ci",
@@ -1876,8 +1888,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "已有专业原件至§13，包含公开技术依据、实际Host工具/参考实现、反例及边界；ADC→CAN研究实际验证五种整数域、两种端序及错误unsigned反例。下一位消费者按工程问题回读方法和实验，不将通用样例或Host复跑当作客户标定、目标硬件或正式接受。",
+      "description": "已有专业原件至§14，包含公开技术依据、实际Host工具/参考实现、反例及边界；§14独立复用§13公式，用GCC实际编译发送端及Python精确解码验证量化和有效域反例。按工程问题回读方法和实验，不把示例、Host复跑当作客户标定、目标硬件或正式接受。",
       "sources": [
+        "self-embedded-firmware-ea7d",
+        "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",
         "self-embedded-research-4e00",
         "self-embedded-firmware-409",
