@@ -918,3 +918,70 @@ future/queued/boundary checks passed
 t=130：仅以变化通知更新时效会误报有效的恒定样本陈旧；t=250：仅以 ID/type 到达更新时效会把缺失的 A 样本误报为新鲜；t=281：A 同值恢复，只有真实样本消费能立即识别；t=380 到达边界失效。实际需求若规定其他阈值/状态恢复/错误传播，应重新验证。不能把本例 100ms 当 ECU/客户实际要求。并发原子发布、接收积压、硬件时钟换算和真实总线另验。
 
 本轮独立复核 main ddc60d812e5ca98b5b03098cf4410884246317ae [Windows runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375)：456/456、0失败/跳过，两次 W09 实际剪贴板检查及运行/归档上传成功；knowledge 按范围跳过。原正式管理104项 blob ab7b616e96294264e82e061647ce4299ab9ca8dc 不改。原八维23/32（严格22）不增加。实际便携消费者只展开领域/产出首两项引用，接续应显式定位本节及固件方法；本轮不是另一模型盲测或原用户环境验收。
+
+
+## 20. Receive queue timestamp and metadata contract（2026-12-22 UTC）
+
+<a id="20-receive-queue-timestamp"></a>
+
+**独立接续与新问题。** 从共享 main 13fefed4064f5400880f9ce4a175662144076e9e 的 §19 继续。上一研究使用确定性模型区分报文到达、变化与目标样本时效；本次检验真实内核接收队列是否能使出队时刻误判旧报文，以及时间戳辅助数据丢失和时钟域混用。参考 [Linux kernel timestamping 文档](https://kernel.org/doc/html/v5.14/networking/timestamping.html#so-timestampns-also-so-timestampns-old-and-so-timestampns-new)（系统时间未必单调，recvmsg 辅助数据；32位旧接口2038边界）。不读取客户协议；本容器 AF_CAN 创建失败（errno 97），故改用实际 IPv4 UDP loopback 验证通用 Linux 接收队列与辅助数据，绝非 CAN 总线/驱动验证。
+
+**实际实验。** GCC 14.2.0，真实本机套接字，SO_TIMESTAMPNS；先发 A/B，暂停250 ms，再发 C/D，随后连续 recvmsg。示例100 ms年龄阈值不是产品参数。D 有意提供零长度辅助数据缓冲区。以下 rx-clock.c（LF、末尾换行）的容器实际 SHA-256 为 2de5666ed30cf29470d243df30e376c4f4e365e833560ae61204606c20875f66。只用于当前64位 Linux ABI、断言开启的单线程实验；不是生产驱动。
+
+~~~c
+#define _GNU_SOURCE
+#include <assert.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+static int64_t ns(struct timespec t){return (int64_t)t.tv_sec*1000000000LL+t.tv_nsec;}
+static int64_t now(clockid_t id){struct timespec t;assert(clock_gettime(id,&t)==0);return ns(t);}
+int main(void){
+    int rx=socket(AF_INET,SOCK_DGRAM,0),tx=socket(AF_INET,SOCK_DGRAM,0),on=1;
+    assert(rx>=0&&tx>=0);
+    assert(setsockopt(rx,SOL_SOCKET,SO_TIMESTAMPNS,&on,sizeof on)==0);
+    struct sockaddr_in a={.sin_family=AF_INET,.sin_addr.s_addr=htonl(INADDR_LOOPBACK)};
+    socklen_t alen=sizeof a;
+    assert(bind(rx,(struct sockaddr*)&a,sizeof a)==0);
+    assert(getsockname(rx,(struct sockaddr*)&a,&alen)==0);
+    for(char c='A';c<='D';c++){
+        assert(sendto(tx,&c,1,0,(struct sockaddr*)&a,alen)==1);
+        if(c=='B'){struct timespec wait={.tv_nsec=250000000};assert(nanosleep(&wait,0)==0);}
+    }
+    for(int i=0;i<4;i++){
+        char b=0;struct iovec io={.iov_base=&b,.iov_len=1};
+        union{struct cmsghdr align;unsigned char buf[CMSG_SPACE(sizeof(struct timespec))];} control;
+        struct msghdr m={.msg_iov=&io,.msg_iovlen=1,.msg_control=control.buf,.msg_controllen=i==3?0:sizeof control.buf};
+        assert(recvmsg(rx,&m,0)==1&&b=='A'+i);
+        int64_t wall=now(CLOCK_REALTIME),mono=now(CLOCK_MONOTONIC),stamp=0;int found=0;
+        for(struct cmsghdr *c=CMSG_FIRSTHDR(&m);c;c=CMSG_NXTHDR(&m,c)){
+            if(c->cmsg_level==SOL_SOCKET&&c->cmsg_type==SCM_TIMESTAMPNS&&c->cmsg_len>=CMSG_LEN(sizeof(struct timespec))){
+                struct timespec t;memcpy(&t,CMSG_DATA(c),sizeof t);stamp=ns(t);found=1;
+            }
+        }
+        int usable=found&&!(m.msg_flags&(MSG_CTRUNC|MSG_TRUNC));
+        int64_t age=usable?wall-stamp:-1;
+        int fresh=usable&&age>=0&&age<=100000000;
+        printf("%c timestamp=%d control_truncated=%d queue_age_ms=%.3f arrival_fresh=%d dequeue_fresh=1 mixed_clock_negative=%d\n",b,found,!!(m.msg_flags&MSG_CTRUNC),(double)age/1000000.0,fresh,usable&&mono-stamp<0);
+        if(i<2)assert(usable&&!fresh&&age>=100000000);
+        if(i==2)assert(usable);
+        if(i==3)assert(!usable&&(m.msg_flags&MSG_CTRUNC));
+    }
+    close(tx);close(rx);
+}
+~~~
+
+~~~sh
+gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined rx-clock.c -o probe
+for i in 1 2 3; do ./probe || exit; done
+~~~
+
+三次实际运行均退出0，未见 sanitizer 诊断。A/B 六条内核接收年龄250.167–250.435 ms，全部过期；C 三条0.094–0.253 ms，均通过示例年龄阈值；D 三条 MSG_CTRUNC=1、无时间戳，全部不可确定年龄。用出队时刻当接收时刻的对照将12/12判新鲜（该对照按定义年龄为0，不是另外一套驱动）；实际辅助时间戳判3条新鲜、6条过期、3条未知。有效时间戳的9条混用 MONOTONIC 与 REALTIME 直接相减均为负数。负数只反映本机不同纪元，不能普遍以负数作为时钟域检测。未改变系统时钟，未测试休眠或硬件时间戳。
+
+**可执行工程方法。** 接收层携带实际 timestamp、clock domain、来源（设备/驱动/接收/出队）、质量与有效性，并与帧身份/载荷、复用信号归属一同传到解码和波形判定。控制数据缺失、MSG_CTRUNC/MSG_TRUNC、未知时钟域或不可核验的时间变换不允许静默以 now 替代真实接收时间；保留数据与年龄未知状态，独立标记采集完整性。实时阈值须由具体协议决定；计算年龄使用同一可靠时钟域，若驱动使用 REALTIME 或设备计数器，明确转换、误差、回绕和时钟跳变处理并实测；本实验 REALTIME 差值仅在未观察到时钟变化的短窗口使用，不证明它可作单调超时。回放时间、波形相对零点、日志墙钟和实时有效性分别建模；队列积压及接收溢出另验。不能从 UDP 结果推断 Windows CAN 驱动的时间戳起点/精度。后续专业执行者应结合目标设备 API 和既有 §18/19 合同，复现积压、缺元数据、重新连接和回放用例。
+
+**证据边界。** 本轮实际复用公共专业方法并新增真实内核实验；非第二模型盲测、真实 CAN、客户工具或目标 MCU 验证。不改其他业务仓库、正式管理或发布。评分维持23/32（严格22）。
