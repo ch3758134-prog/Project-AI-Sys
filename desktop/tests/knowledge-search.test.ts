@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseProjectView} from '../src/shared/project-view.ts';
 import {recordEntries} from '../src/shared/search-records.ts';
 import {newItem,emptyWorkspace} from '../src/shared/workspace.ts';
 import {researchReferences,searchOriginal} from '../src/shared/knowledge-search.ts';
@@ -227,6 +229,8 @@ test('saved non-code research distinguishes original excerpts from title and loc
   const context=researchContext('历史研究','寻找材料',[lead],{scope});
   assert.match(context,/本次仅命中引用元数据，不是原文摘录/);
   assert.doesNotMatch(context,/摘录原件：|摘录原件固定链接/);
+  assert.ok(context.includes('关联原件固定链接（仅定位，未核对正文）：https://github.com/owner/repo/blob/'+sha+'/history/chapter.html'));
+  assert.doesNotMatch(researchContext('其他项目','寻找材料',[lead],{scope:{repo:'else/other',engines:[]}}),/关联原件固定链接/);
  }
  const observed={...original,evidence:undefined,route,kind:'已读原件正文'};
  assert.equal(searchOriginal(observed)?.route,route);
@@ -296,4 +300,52 @@ test('registered source name and URL hits retain distinct complete investigation
  assert.ok(context.includes(first));assert.ok(context.includes(second));assert.match(context,/仅调查线索，未验证正文或访问权限/);assert.doesNotMatch(context,/摘录原件固定链接/);
  assert.deepEqual(findEntries(rows,'私有记录').hits.map(h=>h.registeredUrl),[undefined]);
  assert.doesNotMatch(researchContext('项目','核对依据',hits),/itemId|private/);
+});
+
+test('derivative professional search hits carry bounded distinct registered pointers without promoting them to quotations',()=>{
+ const urls=Array.from({length:4},(_,i)=>'https://github.com/owner/repo/blob/'+String(i+1).repeat(40)+'/docs/result.md#L20-L30');
+ const w=emptyWorkspace('p');
+ w.projectView={origin:'local',value:{schema:'project-ai-sys/project-view/1',project:'项目',repo:'owner/repo',managementRef:'main',asOf:'2026-12-22T00:00:00Z',goal:'项目目标',summary:'已有认识',basis:[{ref:'main',sha:'a'.repeat(40)}],sources:[...urls.map((url,i)=>({id:'source'+i,title:'同名原件',url})),{id:'duplicate',title:'别名',url:urls[0]},{id:'private',title:'私有记录',itemId:'private-item'}],topics:[],actions:[],changes:[],outputs:[{id:'actual',title:'专业成果',description:'派生专业判断',sources:['source0','duplicate','private','source1','source2','source3']}]}};
+ const rows=recordEntries(w,undefined,'owner/repo');
+ const result=findEntries(rows,'派生专业判断');
+ assert.equal(result.total,1);
+ const h=result.hits[0];assert.equal(h.match,'产出说明');
+ assert.equal(h.relatedRegistered?.total,4);
+ assert.deepEqual(h.relatedRegistered?.sources.map(s=>s.url),urls.slice(0,3));
+ assert.equal(h.registeredUrl,undefined);
+ assert.deepEqual(researchReferences([h]),[]);
+ const packet=researchContext('项目','复核派生认识',[h]);
+ for(const url of urls.slice(0,3))assert.ok(packet.includes(url));
+ assert.ok(!packet.includes(urls[3]));
+ assert.match(packet,/其余 1 个登记链接未展开/);
+ assert.match(packet,/不保证支持命中片段/);
+ assert.doesNotMatch(packet,/摘录原件固定链接|私有记录|private-item/);
+ const direct=findEntries(rows,urls[3]).hits[0];
+ assert.equal(direct.registeredUrl,urls[3]);assert.equal(direct.relatedRegistered,undefined);
+ const privateLead=findEntries(rows,'私有记录').hits[0];
+ assert.equal(privateLead.relatedRegistered,undefined);
+});
+
+test('the actual self project supplies first-read originals when a concept or output description matches, not just a source name',()=>{
+ const raw=JSON.parse(readFileSync(new URL('../../project/PROJECT_VIEW.json',import.meta.url),'utf8'));
+ const view=parseProjectView(raw,{name:raw.project,repo:raw.repo,managementRef:raw.managementRef});
+ const w=emptyWorkspace('self');w.projectView={origin:'remote',value:view};
+ const rows=recordEntries(w,undefined,view.repo);
+ const topic=view.topics.find(t=>t.id==='knowledge'),output=view.outputs?.find(o=>o.id==='embedded-engineering-evidence');
+ assert.ok(topic);assert.ok(output);
+ const verify=(route:string,query:string,label:string,ids:readonly string[])=>{
+  const result=findEntries(rows,query);
+  const hit=result.hits.find(h=>h.route===route&&h.match===label);
+  assert.ok(hit,'Actual derivative entry missing: '+route);
+  const expected=[...new Set(ids.flatMap(id=>{const url=view.sources.find(s=>s.id===id)?.url;return url?[url]:[];}))];
+  assert.ok(expected.length>0);
+  assert.equal(hit.relatedRegistered?.total,expected.length);
+  assert.deepEqual(hit.relatedRegistered?.sources.map(s=>s.url),expected.slice(0,3));
+  const context=researchContext(view.project,'复用真实专业方法',[hit]);
+  for(const url of expected.slice(0,3))assert.ok(context.includes(url));
+  assert.deepEqual(researchReferences([hit]),[]);
+  assert.match(context,/不保证支持命中片段/);
+ };
+ verify('topic:'+topic.id,topic.goal,'目标',topic.evidence);
+ verify('output:'+output.id,output.description,'产出说明',output.sources);
 });
