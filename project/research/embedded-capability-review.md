@@ -1258,3 +1258,42 @@ and all(a <= b for a, b in zip(snapshots, snapshots[1:]))
 **实际接续断点（待综合认识维护者处理）。** 本轮读取固定 PROJECT_VIEW（blob `191973f6dba3401e8a368e94a8ab47a053117afd`）。knowledge 已陈述 WSL 批内递增修正，但其 evidence 和 embedded-engineering-evidence.sources 前两项仍是 b7e1e048d572709a270ec2661b712cbc33db65ca 的 Skill / 研究（blob 分别 `8552e531d63b1e4b82bdd4b92e796b876bf8aae3` / `7de56409fbd1977ca3ac26c86a874b2584583dba`，均没有§24）。实际 portablePictureContext 与简明 pictureContext 只展开这两项；本轮逐项读取证实短接续所给的固定原件无法恢复该新判断。既有测试只核对首读原件与已登记 basis（同为 b7e1e04）一致，因此在旧依据内部仍可通过；并不是新判断已被原件支持。§24 和新投影最初同在 [a25a9f8](https://github.com/ch3758134-prog/Project-AI-Sys/commit/a25a9f84bc8239ebc0828ecb09d647658e36d9f4) 写入。实际 [旧依据至 a25a9f8 的比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/b7e1e048d572709a270ec2661b712cbc33db65ca...a25a9f84bc8239ebc0828ecb09d647658e36d9f4) 有8个提交、19个变更路径，包含生产代码；不可为消除提示或使测试通过而直接重设全局 basis。建议按正式认识合同先复核这些实际变化及后续主线差异，再以已共享的本次修订固定原件同步调整专业领域、产出首读顺序和相符的实际认识依据，保留全部历史 source ID，并用真实 W09 剪贴板与专业消费者回归确认新原件到达。此次不擅改其他执行者维护的整体投影或 STATUS；旧首读缺口仍在，不能宣称接续已修复。
 
 **本轮版本证据。** [94f613c 完整 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51121115122/job/157866836482) 独立回读 465/465、0失败/0跳过，构建、两次 W09 剪贴板和隔离 Windows archive 成功；前序 [39b7a90 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51109724561/job/157826745593) 464/464。正式管理104条，blob ab7b616e96294264e82e061647ce4299ab9ca8dc。本轮容器直接 git 访问 GitHub DNS 失败，以连接器固定对象回读；未执行完整 Desktop 或其他模型盲接续，也未在原用户环境、真实 CAN/WSL 或第二真实授权主体复验。原八维23/32（严格22）不增加，不代表 C4 接受或正式发布。
+
+## 25. RSA signature wire-length contract（2026-12-22 UTC）
+
+**独立专业消费。** 固定 main `e41f8d0a42acfe7279d39bab1d18b0194e48e87d`，回读 W06/W08/W12、固件 Skill §5 及已有 §10 稀疏镜像验签边界。此次仅研究公开协议和合成 Host 输入，不接触客户密钥、固件或其他项目。固定公开规范 [RFC 8017 §8.2.2](https://datatracker.ietf.org/doc/html/rfc8017#section-8.2.2)、[§5.2.2](https://datatracker.ietf.org/doc/html/rfc8017#section-5.2.2) 与 [§9.2](https://datatracker.ietf.org/doc/html/rfc8017#section-9.2)：RSASSA-PKCS1-v1_5 验签先检查签名长度等于模数的字节长度 k，再检查整数代表值在合法范围，最后核对完整编码消息。RSA-2048 的 k=256；前导零是签名字节串的一部分，不是可忽略的传输填充。不得将数学整数相等视为线协议输入相等，也不应仅比较解码后的摘要。镜像范围、验签时机及失败策略仍取实际批准需求。
+
+**实际实验。** Linux / Python 3.13.5 / cryptography 46.0.4 / OpenSSL backend 3.5.5，使用两把临时生成的 RSA-2048 测试密钥，分别搜索合成消息至实际签名以零字节开头（索引382、79），各执行以下七项真实库验证：正常256字节通过，去首零255字节、额外首零257字节、消息改变、签名位翻转、256字节整数代表值等于 n、空签名均拒绝（14/14符合预期）。两种长度异常与正常签名转换成整数后相等，证明必须独立保留实际字节长度；不是现有客户 Bootloader 漏洞证据。仅公开第二轮测试公钥、签名和消息，未保留或共享私钥。
+
+**固定向量及复跑方法。** 以下公开合成向量不需要重新生成密钥，不得用作产品信任根。运行需 cryptography；没有设备操作。
+
+~~~python
+import base64, hashlib
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.exceptions import InvalidSignature
+pub = serialization.load_der_public_key(base64.b64decode(
+    "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyncFV9Q5JyDYdrkaLph5wzGQA8jiD8uR4JAcZ7rUNvQzyYQaDxRLbJq2pSsXV+/Jq9Dm/FnuM+c+iApRmRNIeCJFzv8asZ+uWPK63221xyAG0TegO8R6OFBfPl4icERM1iV58ASrjTHAcqf+a8aOemC4jXbvJchklzxtcDVbSVDUQqhF3w7UBBjpPPVc5cz8+8BxEVFoB3p0UllfIxhhDfpD4oVPrtqKV2Dvl9F0xnTX+iOVEZUM89MnwLymb+Wv1A3kpQEZjKUMWatSLLV3z7DuCYVVLZ/+gftHrpjoGx6E2o13Kz+6t7+Rv3NEBy1T86sghfmY4V0zVSsUlRc+QwIDAQAB"))
+sig = base64.b64decode(
+    "AB3ZEYQ21S01ViTzMiz7cLSmSmiXCQPE/HneSOjPFU6jplqUR5pIXJxyENHBknGt/gqZN+kv+08l6D5uPV15zaXQtbtfoh1zTaL40RC977bQ/3TxZLOZVANtqk4J/8/IHCCR0j5uCiIjFe/Ie/mvgE0ayB5MZbWo8M7LxlN6me1sfeIwzjRCFQy+9tBFNG+8v3S9FHIg4jhGMpBsH+VEgBViJrId/kUYTOw8qPFG9it+zg2h2jCcl+9t88pDSaBPIf9qbnCs2pwvjSYJ23mn6Ob5dvQYYRvPPg1mpL7nnaEhccNw3eNRIUWSWkilipkVzgLMQHhhx/sFRymwcxap1Q==")
+msg = b"PAIS public synthetic image 79"
+assert hashlib.sha256(msg).hexdigest() == "cab9d1a5eabf5eb15c53a2aad59adb9b18d1b5ec2f9cf59d7d9a67e87dc52980"
+assert hashlib.sha256(sig).hexdigest() == "f91b5b8680c2b8ee0e77f8e1c0397ac57317eb294618cbe93828468b1eea3920"
+n = pub.public_numbers().n
+k = (n.bit_length()+7)//8
+assert k == 256 and len(sig) == k and sig[0] == 0
+assert int.from_bytes(sig) == int.from_bytes(sig[1:]) == int.from_bytes(b'\0'+sig)
+cases = [(sig,msg,True),(sig[1:],msg,False),(b'\0'+sig,msg,False),
+         (sig,msg+b'!',False),(sig[:-1]+bytes([sig[-1]^1]),msg,False),
+         (n.to_bytes(k,'big'),msg,False),(b'',msg,False)]
+for s,m,expected in cases:
+    try:
+        pub.verify(s,m,padding.PKCS1v15(),hashes.SHA256())
+        result = True
+    except InvalidSignature:
+        result = False
+    assert result == expected
+    print(len(s), result)
+~~~
+
+**消费与限制。** 当前投影的专业首读固定于 87e93bd（含§24，不含本节）；不为新增实验擅自重置全局认识 basis。e41f8d0 的 portablePictureContext 已将实际比较及关联变化路径带入便携接续；下一次同步应提示固件 Skill 和研究原件的变化，从当前固定版本按需读本节，而非把旧版本解释为最新。实际独立回读 87e93bd...e41f8d0 为7个提交、9个净变化路径；[a8f1ed95 完整 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51186665277/job/158095007120) 473/473、0失败/跳过、两次 W09 剪贴板与归档成功；e41f8d0 的 runtime 在核对时已通过构建、全测、实际桌面 Git，归档仍运行。正式104事件原件 ab7b616e 不动。当前研究不是目标 MCU、实际签名工具或另一独立模型的验收；原八维23/32（严格22/32）不变。
