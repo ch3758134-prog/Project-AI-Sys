@@ -336,3 +336,24 @@ test('failed management HEAD identifies the registration and preserves its cache
  assert.equal(success.status,'fulfilled');assert.equal((await store.cached(second.id))?.managementSha,b);
  blocked=false;assert.equal((await store.sync(first.id)).managementSha,b);
 });
+
+test('concurrent registry writes cannot silently lose a successful project registration',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-registry-race-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const store=new Projects(root);
+ await store.load();
+ const results=await Promise.allSettled([
+  store.add('first','owner/first','main','project/INDEX.md'),
+  store.add('second','owner/second','main','project/INDEX.md')
+ ]);
+ assert.equal(results[0].status,'fulfilled');
+ const conflict=results[1];
+ if(conflict.status!=='rejected')throw Error('concurrent registry write must not report false success');
+ assert.match(String(conflict.reason),/本次修改未保存/);
+ assert.deepEqual(store.list().map(x=>x.repo),['owner/first']);
+ assert.deepEqual(JSON.parse(await fs.readFile(path.join(root,'projects.json'),'utf8')),store.list());
+ await store.add('second','owner/second','main','project/INDEX.md');
+ const reloaded=new Projects(root);await reloaded.load();
+ assert.deepEqual(reloaded.list(),store.list());
+ assert.deepEqual(reloaded.list().map(x=>x.repo),['owner/first','owner/second']);
+ assert.deepEqual(await fs.readdir(root),['projects.json']);
+});

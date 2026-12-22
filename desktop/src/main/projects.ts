@@ -22,6 +22,7 @@ export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
     private readonly pendingSync=new Map<string,Promise<RemoteSnapshot>>();
+    private registrySaving=false;
     private readonly changingIndex=new Set<string>();
     private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>;
     constructor(directory: string,readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory;this.readSnapshot=readSnapshot; }
@@ -42,7 +43,18 @@ export class Projects {
         throw new Error('项目不存在'); return p; }
     engineering(pid: string, eid: string): Engineering { const m = this.project(pid).engines.find(x => x.id === eid); if (!m)
         throw new Error('工程未关联'); return m; }
-    private async save(records:Project[]=this.records): Promise<void> { const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp'; try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); } finally { await fs.rm(tmp,{force:true}); } this.records=records; }
+    private async save(records:Project[]=this.records): Promise<void> {
+        // Callers construct a complete replacement from the current in-memory registry.
+        // Atomic rename protects bytes, not overlapping read-modify-write operations.
+        // Reject a second writer before yielding, rather than report a lost edit as saved.
+        if(this.registrySaving)throw Error('项目登记正在写入；本次修改未保存，请重新核对后重试');
+        this.registrySaving=true;
+        try {
+            const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp';
+            try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); this.records=records; }
+            finally { await fs.rm(tmp,{force:true}); }
+        } finally {this.registrySaving=false;}
+    }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
     async setIndex(pid:string,index:string,expected:string):Promise<Project[]>{
