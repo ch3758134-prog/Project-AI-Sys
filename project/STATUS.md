@@ -2,19 +2,17 @@
 
 ## 当前接续（2026-12-21）
 
-**确切主线与完整运行验证。** 当前本地 main、origin/main 与 SSH 查询到的 GitHub main 均为 [5abd6e4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5abd6e403bd95ff945e16a52a32adf1d39176196)。最新完整成功：[CI 50925144117](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117) 以精确 SHA 完成环境检查、受控依赖安装、Electron核验、完整构建、440/440测试、Desktop实际Git工作流、依赖审计与隔离Windows归档；scope与runtime成功，knowledge因路径范围跳过。该次结果属于此精确提交，不与其他提交的专项测试合并计算。
+**主线与精确候选。** SSH 查询及安全快进后，本地 `main`、`origin/main` 与 GitHub `main` 均为 [63bb641](https://github.com/ch3758134-prog/Project-AI-Sys/commit/63bb6419081f3e6476e0cb2b2a5d89e1b32185bc)。对该精确提交执行 `npm run verify:candidate -- 63bb6419081f3e6476e0cb2b2a5d89e1b32185bc`，Windows x64、Node v24.14.1，完整构建与 441/441 测试通过，0失败、0跳过，`sourceVerified=true`。本轮复用既有依赖，没有安装或升级。
 
-**本地复验与可追溯证据。** 对同一精确提交执行 npm run verify:candidate，构建与完整测试通过，440/440、0失败、0跳过，sourceVerified=true。复用了受控依赖及既有 node_modules，没有安装或升级依赖。完整 verification.log、summary.json 与锁文件副本保存在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-5abd6e4-20261221。package-lock.json SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。
+**最新完整成功：** [CI 50925144117](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117) 在精确提交 `5abd6e403bd95ff945e16a52a32adf1d39176196` 上完成440/440、0失败、0跳过及Windows运行流程。该远端CI属于5abd6e4，不能作为63bb641的CI或当前候选证据；63bb641的当前本机证据见上文。
 
-**共享知识预检。** 在 exact main 上执行仓库规定的只读预检，77项活动引用中49项固定本仓库原件可达且类型正确，28项外部来源留在预检范围之外，失败0项。日志位于本地候选证据目录的 shared-knowledge-preflight-docs.log。该预检只证明其列出的 Git原件可达，不替代外部来源和独立执行者验证。
+**可追溯验证证据。** `verification.log`、`summary.json` 及锁文件副本保存在 `D:\08_DevCache\Project-AI-Sys Local Evidence\main-63bb641-20261222`。锁文件 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。仓库规定的只读共享知识预检也在此候选上通过，79项活动引用中51项本仓库固定原件可达且类型正确，28项外部来源不在本预检范围，失败0项。完整预检输出已保存在同一目录。
 
-**Desktop自身使用。** 当前构建已在隔离恢复资料目录 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf 实际启动。窗口加载现有 Project-AI-Sys项目、104条管理修订及 main工程关联，未打开原用户profile或BrakeSync。主线认识投影本轮更新后，需要在运行中的隔离实例再次同步并记录实际显示结果，不将同步前的旧摘要写成通过。
+**Desktop 实际消费。** 以当前构建运行 `npm run launch`，启动参数指向独立 profile `D:\08_DevCache\Project-AI-Sys Local Evidence\main-63bb641-20261222\PAIS-restored-63bb641-20261222`。该副本由既有隔离恢复资料复制，197/197个文件的大小及 SHA-256 清单匹配，原始用户 profile 未打开。窗口标题和参数均指向该副本。同步后界面列出291份资料，显示当前项目知识领域、新增 ADC→CAN 专业来源及3项既有研发工作。旧管理摘要仍显式标记“来源版本已变化 · 2026/12/21”，没有把旧摘要冒充成已刷新状态。工程实际运行时复用项目声明版本相同的 Electron 45.6.1 缓存二进制；当前依赖树内未包含下载后的 `electron.exe`，没有更改源码、依赖或锁文件。
 
-**依赖安全审查。** 当前全量 npm audit 有12条 high 开发依赖记录，生产依赖审计为0项。没有执行自动修复或修改锁文件。隔离测试的 plist 5.x override 与当前 Forge 工具的 default import 不兼容，因此没有把审计数字变好作为升级理由。
+**评分及验收边界。** 原八维自评保持23/32，严格知识口径22/32，未达到28分。当前自行完成的构建、测试、隔离桌面使用与同一执行者检查不增加独立接续、真实多身份协作或负责人使用分。真实原 profile、实际 DPI 全面走查、另一执行者盲接续、不同真实授权主体往返及跨任务质量与时间成本对照仍没有本轮证据。正式接受和发行授权均未发生。
 
-**评分及验收边界。** 原八维自评维持23/32，严格知识口径22/32，仍未达到28分。负责人原profile和实际DPI、所有页面与弹窗、另一执行者的盲接续、不同真实授权主体的往返，以及跨任务质量和时间成本对照仍缺证据。同一执行者的隔离自测、代码改动和CI通过都不替代这些证据。正式接受和发行授权均未发生。
-
-**下一项。** 先在现有运行的隔离 Desktop 复核已回写的最新认识与项目接续内容，再把该实际 UI 结果加入研究和状态记录。继续调查能在本机闭环的缺口，只有符合原评分口径的证据才改变分数。
+**下一项。** 继续以本机可闭环的实际入口检查系统，保持评分锚点和外部证据边界。后续需要独立执行者、负责人真实使用或第二授权主体的证据时，记录为外部依赖，不以自测替代。
 ## 前序接续记录（d017af0 / d2b1eed，历史）
 
 **独立远端复核（2026-12-21）。** 当前已回读 [d017af0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d017af052a856a118b3ed9f73ad351ccb8d089b8)；[知识CI 50901654079](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901654079/job/157123559190) 完整检出124/124、0失败，69项活动证据中46项本仓库固定对象可读、23项外部引用未由该测试读取，runtime 跳过。此前 [bb5477f 知识CI 50901102098](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901102098/job/157121644761) 因未共享 d2b1eed 对象失败（123/124），本次复验关闭该失败。最近完整 Windows 运行验证仍为 [1dbfa72 CI 50891609104](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104/job/157089141672)：438/438、0失败/跳过，构建、实际 Desktop Git 工作流、审计与归档成功，knowledge 跳过。两提交间仅四个资料/Skill路径变化，不等于 d017af0 自身运行过 Windows。下方本机报告是前序执行者所报，尚无独立本机原始证据，不等于已共享候选。
