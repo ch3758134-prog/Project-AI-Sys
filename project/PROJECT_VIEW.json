@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T07:21:30Z",
+  "asOf": "2026-12-22T07:24:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "当前共享认识固定于a89928eb0135202d9aa6808529b206b82cd4ae44。专业研究§17已在Linux GCC实际编译完整公开DBC生成C/H并核对Git blob；精确输入格点的真实pack/unpack及独立字节比较每组417792/417792，枚举与浮点反例已写入固件方法。最新已独立回读的Windows runtime为6fb876a（453/453、0失败/跳过，真实Desktop Git工作流及归档成功，knowledge跳过）。新专业资料候选不继承该CI。STATUS中较早本机验证保留为原时点报告。当前窗口刷新、原用户环境、另一模型盲接续、真实第二身份、跨任务质量成本及正式接受仍缺；原八维23/32（严格22）。",
+  "summary": "当前共享认识固定于19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6。§18独立取得并核对完整公开DBC生成C/H的Git blob，实际GCC编译Linux CAN ABI消费者；10种帧输入中仅合法帧接受，9种拒绝且旧输出不变，区分缓冲区容量、实际长度、帧身份和信号有效性。§17格点与枚举成果保留。60a23bd知识CI 125/125（runtime跳过），最新独立回读完整Windows runtime为6fb876a（453/453、0失败/跳过，实际Desktop Git工作流、剪贴板及归档成功）；新候选不继承其结果。原用户环境、独立模型盲接续、真实第二授权身份、跨任务质量成本及正式接受仍缺。原八维23/32（严格22）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "a89928eb0135202d9aa6808529b206b82cd4ae44"
+      "sha": "19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6"
     }
   ],
   "sources": [
@@ -1392,6 +1392,21 @@
       "id": "self-current-main-a899",
       "title": "§17 共享专业研究及方法固定原件",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/a89928eb0135202d9aa6808529b206b82cd4ae44"
+    },
+    {
+      "id": "self-embedded-firmware-19d6",
+      "title": "嵌入式方法：CAN接收帧身份、实际长度、解码及发布合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-19d6",
+      "title": "专业研究§18：完整生成C/H与Linux CAN帧身份及有效载荷反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-60a-knowledge-ci",
+      "title": "60a23bd 知识CI 125/125（runtime跳过）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50999483805"
     }
   ],
   "topics": [
@@ -1551,10 +1566,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§13–15核对ADC→CAN及真实DBC生成函数；§16实际GCC普通优化和fast-math对照，独立复跑源码SHA-256及两组输出一致，NaN误接受及量化变化可复现。首读原件固定于9e50afdd，而非仅同一路径的旧版本。 §17已独立编译完整固定生成C/H，发现浮点十进制格点错码及枚举物理检查恒真；精确整数输入合同每组417792格点线字节核对通过。首读更新至a89928e，既有原件保留。",
-      "state": "§17专业Host实验实际通过；6fb876a完整runtime 453/453成功，knowledge跳过。当前知识投影消费者待独立CI，真实跨模型工作仍待验证。",
+      "understanding": "§13–17已验证ADC→CAN、生成C、浮点优化、精确格点及枚举；§18独立复读完整公开生成C/H并核对Git blob，实际Linux ABI输入显示容量或实际len解包成功均不足以证明帧有效。先核验身份及长度，再临时解包、信号检查、发布有效样本；失败保留旧值且传播无效。首读固定于19d62fa。",
+      "state": "§18 GCC Host实际执行，合法1/1接受、9/9反例拒绝且旧输出不变；60a23bd knowledge 125/125、6fb876a runtime 453/453成功。新知识候选CI待核，不代表真实CAN设备或跨模型生产。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-embedded-firmware-19d6",
+        "self-embedded-research-19d6",
+        "self-60a-knowledge-ci",
         "self-embedded-firmware-a899",
         "self-embedded-research-a899",
         "self-6fb-runtime-ci",
@@ -1698,6 +1716,15 @@
     }
   ],
   "changes": [
+    {
+      "title": "§18 CAN接收端有效性独立研究",
+      "detail": "由现行专业首读入口复用真实公开原件，区分实际载荷长度、帧身份及信号有效性，完整C/H实际编译验证；专业入口更新，真实设备及独立盲测仍缺。",
+      "evidence": [
+        "self-embedded-firmware-19d6",
+        "self-embedded-research-19d6",
+        "self-60a-knowledge-ci"
+      ]
+    },
     {
       "title": "§17 完整生成C与实际专业接续",
       "detail": "在实际固定公开原件上验证精确输入格点和枚举合同；保留原证据，现行领域及产出首读使用确切新原件。基线runtime已独立回读，新知识投影待CI。",
@@ -2023,8 +2050,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "专业原件至§17：继承§15真实DBC函数及§16编译选项反例；本轮实际编译完整固定生成C/H，按确切十进制格点与枚举合同验证整数映射，普通/fast-math每组417792个有效组合与独立线字节一致。Host实验不替代任意实数舍入、目标设备或正式接受。",
+      "description": "专业研究至§18：保留§17精确格点与枚举合同，独立核对完整生成C/H并实际编译Linux CAN接收消费者；10种输入仅1个合法帧接受、9个反例拒绝且旧输出不变。Host结构体实验非实际SocketCAN设备/总线或目标MCU验证。",
       "sources": [
+        "self-embedded-firmware-19d6",
+        "self-embedded-research-19d6",
         "self-embedded-firmware-a899",
         "self-embedded-research-a899",
         "self-embedded-firmware-9e50",
