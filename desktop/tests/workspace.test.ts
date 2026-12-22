@@ -324,6 +324,15 @@ test('checked-out self project refreshes stale understanding while preserving no
  const professional=view.outputs?.find(o=>o.id==='embedded-engineering-evidence');assert.ok(professional);
  const priority=professional.sources.slice(0,2).map(id=>view.sources.find(s=>s.id===id)?.url||'');
  assert.ok(priority.some(url=>url.endsWith('/skills/embedded-engineering/FIRMWARE.md')));assert.ok(priority.some(url=>url.endsWith('/project/research/embedded-capability-review.md')));
+ // A correct path alone can still point to obsolete methods or experiments.
+ // Compare against the declared recognition basis, not a future moving main.
+ if(basis&&!shallow){
+  for(const url of priority){
+   const fixed=projectGitObject(url,project);
+   assert.ok(fixed?.kind==='file'&&fixed.repo===source.repo.toLowerCase(),'Professional first-read evidence must be a fixed own original');
+   assert.equal(git('rev-parse',fixed.sha+':'+fixed.path),git('rev-parse',basis.sha+':'+fixed.path),'Professional first-read original differs from recognition basis: '+fixed.path);
+  }
+ }
  const knowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(knowledge);
  for(const id of professional.sources.slice(0,2))assert.ok(knowledge.evidence.slice(0,2).includes(id));
  assert.ok(priority.every(url=>general.includes(url)));

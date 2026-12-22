@@ -2,13 +2,15 @@
 
 ## 当前接续（2026-12-22）
 
-**远端与本地候选。** SSH及Git fetch核实共享main基线为2a4219f2d6755f6b551e88dd45ee23831958423f。本地现有工作树安全合入该提交及其之前的536d88f验证器修复，最新完整验证候选为4570269955b7c9769b608a1aa6a45f40ffaf0cba，该次验证前工作树干净。未重置、清理、重克隆或升级依赖。SSH默认身份3105696055有读取权但无该仓库推送权；已核实ch3758134-prog连接器对本仓有push/admin权限，后续回写使用expected-SHA条件更新，不强推。
+**前序本机接管报告（以下三段，保留其原时点）。** SSH及Git fetch核实共享main基线为2a4219f2d6755f6b551e88dd45ee23831958423f。本地现有工作树安全合入该提交及其之前的536d88f验证器修复，最新完整验证候选为4570269955b7c9769b608a1aa6a45f40ffaf0cba，该次验证前工作树干净。未重置、清理、重克隆或升级依赖。SSH默认身份3105696055有读取权但无该仓库推送权；已核实ch3758134-prog连接器对本仓有push/admin权限，后续回写使用expected-SHA条件更新，不强推。
 
 **本机完整候选验证。** 对精确候选4570269955b7c9769b608a1aa6a45f40ffaf0cba运行npm run verify:candidate -- 4570269955b7c9769b608a1aa6a45f40ffaf0cba。Windows x64、Node v24.14.1，环境检查、构建前置、完整build和443/443项全量测试均通过，0失败、0跳过，sourceVerified=true。完整日志、summary和实际锁副本位于D:\08_DevCache\Project-AI-Sys Local Evidence\main-4570269-20261222。依赖锁SHA-256仍为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。验证器新增物理源码目录绑定保护；Windows候选夹具固定LF并断言克隆内容，避免继承用户全局autocrlf后产生假dirty结果。没有改桌面业务运行逻辑。
 
-**共享证据预检与CI范围。** 当前main 2a4219f上的只读共享知识预检返回87项活动引用、57项固定本仓原件已检查、30项其他来源不在本项范围、失败0项。最后一次完整远端Windows runtime仍为CI 50943748266上的a060ca5，442/442、桌面Git工作流、依赖审计及隔离Windows归档通过；后续CI 50944971178只验证a4dff7a的knowledge。2a4219f带来的§15 DBC研究以及4570269候选尚无对应远端CI，本机预检不替代CI。
+**前序共享证据预检与CI范围（历史时点）。** 当前main 2a4219f上的只读共享知识预检返回87项活动引用、57项固定本仓原件已检查、30项其他来源不在本项范围、失败0项。最后一次完整远端Windows runtime仍为CI 50943748266上的a060ca5，442/442、桌面Git工作流、依赖审计及隔离Windows归档通过；后续CI 50944971178只验证a4dff7a的knowledge。2a4219f带来的§15 DBC研究以及4570269候选尚无对应远端CI，本机预检不替代CI。
 
-**最新完整成功：** [CI 50943748266](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50943748266) 在a060ca5上完成完整Windows runtime，442/442测试、桌面Git工作流、依赖审计和隔离归档通过；knowledge按范围跳过。后续a4dff7a knowledge CI不是该候选的runtime复验。
+**最新完整成功：** [CI 50962029200](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50962029200) 对固定 9e50afdd606d3e0bef1acd6980b6c5b91b9dc6d5 完成Windows runtime：443/443、0失败、0跳过，完整构建、实际Desktop Git工作流、依赖审计与隔离Windows归档成功；knowledge按范围跳过。[实际作业日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50962029200/job/157326638881)。[CI 50954680135](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50954680135/job/157302442358) 对2a4219f完成knowledge 124/124（runtime跳过）。本轮独立回读两份原始日志，不把前序本机报告当本轮实测。
+
+**本轮独立专业消费与反例。** 固定9e50afdd的§16 C源码SHA-256 339e7c57d346ecb97ed8d02f1be2eecdeea3b401aee7aa1cadf19223e95dce06。GCC 14.2.0在Linux实际编译复跑，普通优化拒绝NaN且保持raw=99；fast-math接受NaN并返回raw=0，0.3输入分别为2/3码，结果与原研究一致。两个旧§15原件的Git blob均不同于9e50afdd的实际内容，旧路径正确仍可能遗漏新反例；本轮更新首读固定原件，并增加投影basis与首读专业blob一致性回归。该测试候选尚待CI。前序3dc6469远端全测443/443但桌面外部固定原件HTTP 403失败（[日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50954242418/job/157301040476)）；9e50afdd完整runtime复验成功，403确切根因未确定。无独立模型盲测、原用户环境或真实第二授权身份，八维不变。
 
 **Desktop实际界面边界。** 既有35b候选在真实Electron窗口以隔离资料副本启动，197/197文件长度与SHA-256匹配，项目及3项研发工作可见；缓存认识仍是旧投影并显示来源变化。本轮验证了共享认识刷新与本地笔记持久化的项目回归，但没有再次完成当前候选窗口内的同步刷新实测，因此不声称UI刷新闭环通过。原用户profile及其他项目仓库未打开或写入。
 
