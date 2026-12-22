@@ -1149,3 +1149,67 @@ missing_probe=unknown
 后两轮仅 trial 编号不同。三次空读之后均收到受门控的真实数据，六批观测损失与累计快照相符，六个重复快照增量为0，三次缺探针均返回 None（证据不足），没有误填为零或预定丢包数。试验检查的是有意构造的两批小型本地 UDP，不假设所有生产数据都含序号或探针；没有溢出或调度/收发不符合实验合同也会不确定而非通过。未在 WSL 或其他内核运行本脚本；有限观测窗口不能证实无延迟或无损，亦未验证 Windows CAN、真实总线、目标 MCU、UI 或跨层损失。
 
 **实际复用方式。** 设备接收、上位机波形采集及结束判定须区分暂时无数据、观测窗口超时、经独立证据确认的损失与生产端实际结束。没有完成合同不能以一次空读或固定 sleep 作为测试完成；不能将窗口中未取得的数据直接记为永久丢失。保留原始序号、生命周期、时间域、累计快照及未决状态；只有真实协议可提供结束确认时才使用该确认，避免向客户总线擅自发送探针。若没有独立证据，报告未知并按实际测试要求决定是否重测。原八维23/32（严格22）不增。
+
+## 23. ISO-TP STmin unit contract and conflicting primary sources（2026-12-22 UTC）
+
+<a id="23-isotp-stmin-unit-contract"></a>
+
+**独立专业消费问题。** 从本轮固定 main efa4e32f58a0688457aac4fc206021dfff7653f5 的 FIRMWARE §5（诊断需区分传输及服务）接续，选择真实 Linux ISO-TP 接口而非客户协议。独立通过 GitHub 连接器回读 Linux v6.12 固定提交 adc218676eef25575469234709c2d87185ca223a 的 [接口文档第288–309行](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/Documentation/networking/iso15765-2.rst#L288-L309)（blob 0e9d960741783b3d26f8bbb974111acd03be428b）、[UAPI头文件第58–66行](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/can/isotp.h#L58-L66)（blob bd990917f7c430a189ae02e50b9a537d76733cb1）、[发送实际纳秒计算](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/can/isotp.c#L396-L405)、[接收实际纳秒比较](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/can/isotp.c#L557-L566) 及 [setsockopt复制路径](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/can/isotp.c#L1421-L1435)（同一源码 blob 16046931542a57cbf1e35c5d0c402db00cff1bd2）。这些上游blob由连接器报告，未对全文重新哈希。
+
+**原件矛盾及裁定。** 同一版本文档称 CAN_ISOTP_TX_STMIN / CAN_ISOTP_RX_STMIN 的 u32 参数为微秒；UAPI与实际 ktime_add_ns / ktime_to_ns 证明该实现使用纳秒，setsockopt直接复制u32。2026-12-08上游公开[补丁说明](https://lists.openwall.net/netdev/2026/12/08/617)也明确纠正文档单位；本轮网页分别读取的 [6.15 文档](https://docs.kernel.org/6.15/networking/iso15765-2.html) 与 [next 文档](https://docs.kernel.org/next/networking/iso15765-2.html) 展示旧/新单位差别；不据此断言某一发行版已合入该补丁。线上 FC STmin 字节是另一个合同（0x00–0x7F为0–127 ms，0xF1–0xF9为100–900 us），不是这个纳秒整数。强制选项还需对应 FORCE_TXSTMIN / FORCE_RXSTMIN 标志；正常FC协商不能用测试覆盖选项擅自替代。v6.12正常FC发送间隔计算含 frame_txtime，不等同于实测总线间隔；本研究不扩展到CF广播实现或客户配置。
+
+**实际可复现 Host 实验。** Linux 6.18.64 / GCC 14.2.0，实际本地 /usr/include/linux/can/isotp.h 核实两选项同样标注纳秒。以下 stmin_contract.c（LF、末尾换行，SHA-256 04df5ebf2df24e9e91347166a5c2136cceb570a9ad2f26c441eee398a0fc7bce）执行 gcc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined stmin_contract.c -o stmin_contract && ./stmin_contract；独立算术反例，不复制内核协议实现。
+
+~~~c
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <inttypes.h>
+#include <errno.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <linux/can.h>
+#include <linux/can/isotp.h>
+
+/* Host-side conversion only; not a transport stack. */
+static bool us_to_ns(uint64_t us, uint32_t *ns) {
+    if (us > UINT32_MAX / UINT64_C(1000)) return false;
+    *ns = (uint32_t)(us * UINT64_C(1000));
+    return true;
+}
+static bool gap_allowed(uint64_t gap_ns, uint32_t force_ns) {
+    return gap_ns >= force_ns;
+}
+int main(void) {
+    uint32_t ns = 99;
+    assert(us_to_ns(500, &ns) && ns == 500000);
+    printf("500 us: mistaken=%u ns correct=%" PRIu32 " ns\n", 500u, ns);
+    printf("100 us gap: mistaken=%d correct=%d\n", gap_allowed(100000, 500), gap_allowed(100000, ns));
+    assert(gap_allowed(100000, 500) && !gap_allowed(100000, ns));
+    assert(!gap_allowed(499999, ns) && gap_allowed(500000, ns));
+    assert(us_to_ns(4294967, &ns) && ns == UINT32_C(4294967000));
+    assert(!us_to_ns(4294968, &ns) && ns == UINT32_C(4294967000));
+    assert(!us_to_ns(UINT64_MAX, &ns) && ns == UINT32_C(4294967000));
+    printf("largest whole us=4294967; 4294968 and UINT64_MAX rejected\n");
+    printf("TX option=%d RX option=%d flags TX=0x%x RX=0x%x\n", CAN_ISOTP_TX_STMIN, CAN_ISOTP_RX_STMIN, CAN_ISOTP_FORCE_TXSTMIN, CAN_ISOTP_FORCE_RXSTMIN);
+    int fd = socket(PF_CAN, SOCK_DGRAM, CAN_ISOTP);
+    if (fd < 0) printf("CAN_ISOTP socket unavailable: errno=%d\n", errno);
+    else { puts("CAN_ISOTP socket created; no binding or transmission"); close(fd); }
+    return 0;
+}
+~~~
+
+实际退出0，无 sanitizer 诊断：
+
+~~~text
+500 us: mistaken=500 ns correct=500000 ns
+100 us gap: mistaken=1 correct=0
+largest whole us=4294967; 4294968 and UINT64_MAX rejected
+TX option=3 RX option=4 flags TX=0x80 RX=0x100
+CAN_ISOTP socket unavailable: errno=97
+~~~
+
+对于假设500 us的测试阈值，照旧文档直接传500会小1000倍，100 us间隔被错误接受；正确值500000 ns。499999 ns低于正确阈值而500000 ns等于阈值，断言分别拒绝/接受。u32纳秒参数若由整数微秒转换，最大4294967 us；4294968 us及UINT64_MAX先拒绝，保留既有输出，不发生窄化回绕。此为实际Host换算/比较测试，不是内核调度、FC报文时序或设备实测。创建CAN_ISOTP socket实测errno97，不绑定、不发帧；未验证任何真实客户参数、Windows驱动或目标MCU。
+
+**可执行复用。** 诊断工具配置明确区分物理时间单位、线上编码、驱动原生单位、是否启用覆盖、适用方向及接口版本；对有矛盾的手册、头文件、实现优先固定实际目标实现并寻找上游更正，保留冲突及证据，不把新文档直接移植给旧驱动。检查换算前范围、目标u32边界、等于阈值与低于阈值；覆盖选项仅用于明确授权的测试合同，正常诊断遵循实际FC/协议。不从Linux结论推断其他平台或客户要求。本轮已回读 main efa4e32f58a0688457aac4fc206021dfff7653f5 的 [知识CI原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51055855052/job/157639520427) 126/126、runtime跳过及前序 [完整Windows原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375) 456/456、两种归档上传；未运行最新Desktop。独立原件消费不等同于独立模型盲接续、真实第二主体或用户现场。原评分23/32（严格22）不变。
