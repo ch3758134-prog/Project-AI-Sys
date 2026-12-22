@@ -1049,3 +1049,103 @@ trial 1 base 102 buffer 8192 received 9 missing 91 old_snapshot 91 new_snapshots
 **工程应用。** 采集完整性独立于单帧有效性、信号时效及界面实时性。每个接收端点保留独立生命周期、累计快照、增量及证据质量；计数按 uint32 模差仅在同一生命周期、顺序可靠且未跨整周期的条件下使用；重连/重置、乱序、控制数据截断、计数来源不明或超过可判定范围时报告未知，不以零填补。cmsg 为零快照可能缺席，缺席不代表出队时没有损失。不能仅凭累计数定位缺失帧的 ID、值或精确时刻；socket 统计也不是总线上所有丢失的证明。实际驱动、硬件FIFO、应用队列和持久化各层单独查清可观测损失。波形显示可保留实际样本和缺口，判定不得静默用插值补齐并认定真实测试通过；如何标记不完整、重测或允许容差须依产品测试合同。未运行真实 CAN、目标MCU、Windows CAN 驱动或完整波形 UI；未实测计数回绕/重连、时钟跳变或跨层损失。
 
 **接续边界。** 本轮实际回读 7c18d24 的知识 CI [原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51044258982/job/157600062709) 126/126、runtime 跳过；ddc60d8 [完整 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375) 456/456、W09 两次剪贴板验证成功。原用户环境、真实授权主体、独立模型盲测仍无证据，八维23/32（严格22）不变。
+
+
+## 22. Bounded receive observation and inconclusive evidence（2026-12-22 UTC）
+
+<a id="22-bounded-receive-observation"></a>
+
+**真实接续问题。** 从固定共享 main 04ccf7797179909de5b7a0578455c7b380e8b9fe 的 §21 和 [本机跨环境报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/04ccf7797179909de5b7a0578455c7b380e8b9fe/project/STATUS.md) 接续。原脚本立即排空在 WSL 报告收到0，等待10 ms的诊断副本每批收到8；原隔离 Linux 每批9。该报告不是本轮实测。本轮核对 [Linux socket(7)](https://www.man7.org/linux/man-pages/man7/socket.7.html) 与 [Python socket 非阻塞合同](https://docs.python.org/3/library/socket.html#notes-on-socket-timeouts)。一次 EAGAIN 只说明该时刻不能取数据，不是生产结束、队列已完成交付或丢包的证明。固定延时和有限 quiet window 都无法保证生产环境完成；必须有独立序号、后续探针或产品定义的完整性证据，并把证据不足表示为未知。本节保留 §21 的固定实验，另作可移植性诊断，不用新结果覆盖旧数量。
+
+**本轮实际脚本** rx_loss_window.py（LF、末尾换行，SHA-256 0a7a25df3cad60d70e18d7e670fa44d90bb009700f458f8bbb044335c42d63b2），Linux 6.18.64、Python 3.13.5，ABI头文件核实 OPT=40。执行 python rx_loss_window.py；只用标准库、真实本地 UDP socket。250 ms 总预算、20 ms 静默窗口是实验条件，不是产品时间参数。以事件门控延迟发送作为独立 EAGAIN 反例（不是重现 WSL 内核调度），以故意不发送第二探针作为缺证据回归；完整批次仅在唯一序号、旧快照和两个新探针一致时确认损失。
+
+~~~python
+import platform, select, socket, struct, threading, time
+OPT = 40  # Linux SO_RXQ_OVFL, verified in local ABI header
+
+def open_pair():
+    rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    rx.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+    rx.setsockopt(socket.SOL_SOCKET, OPT, 1)
+    rx.bind(('127.0.0.1', 0)); rx.setblocking(False)
+    return rx, tx
+
+def send(rx, tx, n):
+    assert tx.sendto(struct.pack('=I', n), rx.getsockname()) == 4
+
+def recv(rx):
+    b, a, flags, _ = rx.recvmsg(4, 128)
+    assert len(b) == 4 and not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC)
+    counts = [struct.unpack('=I', d)[0] for l,t,d in a if (l,t)==(socket.SOL_SOCKET,OPT)]
+    assert len(counts) <= 1
+    return struct.unpack('=I',b)[0], counts[0] if counts else None
+
+def receive_window(rx, budget=0.25, quiet=0.02):
+    # Wait for first frame, then bounded quiet interval. Not proof of completion.
+    hard = time.monotonic() + budget
+    until = hard; got = []
+    while True:
+        left = min(until, hard) - time.monotonic()
+        if left <= 0 or not select.select([rx], [], [], left)[0]:
+            return got
+        try: got.append(recv(rx))
+        except BlockingIOError: continue
+        until = time.monotonic() + quiet
+
+def check_batch(rx, tx, base, prev, omit_last_probe=False):
+    for n in range(base, base+100): send(rx, tx, n)
+    got = receive_window(rx)
+    for n in ((base+100,) if omit_last_probe else (base+100, base+101)):
+        send(rx, tx, n)
+    probes = receive_window(rx)
+    ids = [n for n,c in got]
+    missing = 100-len(ids)
+    if not (0 < missing < 100 and len(set(ids)) == len(ids)
+            and all(base <= n < base+100 for n in ids)
+            and all(c == (prev if prev else None) for n,c in got)
+            and len(probes) == 2 and [n for n,c in probes] == [base+100,base+101]
+            and all(c == prev+missing for n,c in probes)):
+        return None  # inconclusive: timeout, late delivery or different queue semantics
+    return missing, probes[0][1], probes[1][1]
+
+print('kernel', platform.release(), 'python', platform.python_version())
+for trial in range(3):
+    rx, tx = open_pair()
+    with rx, tx:
+        release = threading.Event()
+        def producer():
+            assert release.wait(1)
+            send(rx, tx, 700)
+        t = threading.Thread(target=producer); t.start()
+        try: recv(rx); raise AssertionError('unexpected early frame')
+        except BlockingIOError: pass
+        release.set(); t.join(1); assert not t.is_alive()
+        got = receive_window(rx)
+        assert got == [(700,None)]
+        print('trial',trial+1,'early=empty later=1')
+    rx, tx = open_pair()
+    with rx, tx:
+        a = check_batch(rx, tx, 0, 0)
+        assert a is not None, 'inconclusive first batch'
+        b = check_batch(rx, tx, 102, a[1])
+        assert b is not None, 'inconclusive second batch'
+        print('batch1',a,'batch2',b,'repeat_deltas',a[2]-a[1],b[2]-b[1])
+    rx, tx = open_pair()
+    with rx, tx:
+        assert check_batch(rx, tx, 0, 0, omit_last_probe=True) is None
+        print('missing_probe=unknown')
+~~~
+
+实际三轮均退出0，输出模式一致：
+
+~~~text
+kernel 6.18.64 python 3.13.5
+trial 1 early=empty later=1
+batch1 (91, 91, 91) batch2 (91, 182, 182) repeat_deltas 0 0
+missing_probe=unknown
+~~~
+
+后两轮仅 trial 编号不同。三次空读之后均收到受门控的真实数据，六批观测损失与累计快照相符，六个重复快照增量为0，三次缺探针均返回 None（证据不足），没有误填为零或预定丢包数。试验检查的是有意构造的两批小型本地 UDP，不假设所有生产数据都含序号或探针；没有溢出或调度/收发不符合实验合同也会不确定而非通过。未在 WSL 或其他内核运行本脚本；有限观测窗口不能证实无延迟或无损，亦未验证 Windows CAN、真实总线、目标 MCU、UI 或跨层损失。
+
+**实际复用方式。** 设备接收、上位机波形采集及结束判定须区分暂时无数据、观测窗口超时、经独立证据确认的损失与生产端实际结束。没有完成合同不能以一次空读或固定 sleep 作为测试完成；不能将窗口中未取得的数据直接记为永久丢失。保留原始序号、生命周期、时间域、累计快照及未决状态；只有真实协议可提供结束确认时才使用该确认，避免向客户总线擅自发送探针。若没有独立证据，报告未知并按实际测试要求决定是否重测。原八维23/32（严格22）不增。

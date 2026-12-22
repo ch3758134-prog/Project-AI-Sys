@@ -26,6 +26,8 @@
 
 **2026-12-22 UTC · W06/W08 真实队列与时间元数据复用。** 独立 main ac19d74；本机固定 rx-clock.c SHA-256 与研究记录一致，在WSL Ubuntu GCC15.2.0完成三轮实际UDP loopback队列实验，均退出0，无sanitizer诊断。12条中的接收时间判3新鲜、6过期、3未知；出队时间对照12/12误判新鲜。固定Linux知识CI 51044107715 126/126通过，runtime按范围跳过。实验不是 CAN、Windows 驱动、目标MCU或第二执行者盲测。
 
+**2026-12-22 UTC · W06/W08 真实专业方法复用。** 独立固定 main 04ccf7797179909de5b7a0578455c7b380e8b9fe，读入口、实际认识、正式104事件（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、原八维、C4现场反证和实际消费者解析器及工作区回归；独立回读 [CI 51054792568](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51054792568) scope/knowledge成功、runtime跳过，[CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) runtime各步骤成功。从§21 WSL空读反证实际执行 [§22](embedded-capability-review.md#22-bounded-receive-observation) 三轮真实UDP：门控后3/3空读转为收到数据，六批累计计数一致，三次缺探针均未知。新增有界接收与独立完整性合同，更新固定首读原件。未重验WSL、原用户截图/环境、真实身份或另一模型盲测，不改正式事件、发布或评分。
+
 **原八维自评与后续复评依据。** 维持 **23/32**，知识复用按更严格口径为 **22/32**。达到28分且有充分独立证据才集中查看；本次仅纠正真实 CI 阻断与接续负担，不增加分数。缺口仍是原用户资料、DPI、独立 AI 专业生产、真实多身份协作及跨任务成本质量对照。
 
 | 维度 | 当前 / 4 | 下一项有判断价值的证据 |
