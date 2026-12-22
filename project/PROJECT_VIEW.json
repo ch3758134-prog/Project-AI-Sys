@@ -1499,9 +1499,9 @@
       "state": "本机整体候选443/443通过；2a4219f新增研究的正式知识CI尚待运行。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
-        "self-current-main-2a4219",
         "self-embedded-firmware-37b0",
         "self-embedded-research-37b0",
+        "self-current-main-2a4219",
         "self-embedded-firmware-ea7d",
         "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",
@@ -1940,9 +1940,9 @@
       "title": "嵌入式专业研发方法与可复现实验",
       "description": "已有专业原件至§15；§14从既有ADC→CAN公式独立接续，§15消费真实公开DBC与生成C原件，以实际GCC摘录实验及独立位遍历核对范围/位宽/量化反例。按工程问题回读，不把Host实验当作目标设备、完整解析器或正式接受。",
       "sources": [
-        "self-current-main-2a4219",
         "self-embedded-firmware-37b0",
         "self-embedded-research-37b0",
+        "self-current-main-2a4219",
         "self-embedded-firmware-ea7d",
         "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",

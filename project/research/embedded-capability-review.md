@@ -651,3 +651,45 @@ int main(void) {
 **结论与反例。** 262144是位型覆盖而非物理有效样本数。声明的6位物理范围只容许0..50，63在位宽内、pack/unpack成功却得到6.3；64超位宽，被打包掩码变成0；超界物理输入 -0.01/5.01 量化后都通过原码范围检查；0.3/0.6 在本机二进制浮点除法加截断实际少1码。由此形成四层检查：帧/位宽、物理域量化前、原码域/保留码、应用有效性/时效。按实际协议规定舍入，不擅改上游生成器或把此例推为所有工具的行为。浮点非有限输入另需按实际语言和生成器合同处理，本次没有执行其边界。
 
 **实际接续与证据限制。** 本轮在含历史线索的新消费窗口读取 main 536d88f63b4920f37a9b047039f3b1cc02bb48bc 的 AGENTS/STATUS/INDEX、W01–W12/C4、专业原件和正式104条管理（blob ab7b616e96294264e82e061647ce4299ab9ca8dc），独立回读 [a4dff7a 知识CI日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50944971178/job/157270207204) 124/124、runtime跳过及 [a060ca5 runtime日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50943748266/job/157266115659) 实际桌面Git工作流及打包成功。本轮发现 [536d88f Windows CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50953493371/job/157298529275) 442/443，优先通过真实隔离Git实验复现全局 autocrlf 导致重定向 fixture 误判，并先 [提交修复](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3dc6469a462706bc3afb835e09f1b696cb2433f2)，待确切Windows CI。专业研究不替代CI复验。不使用真实用户 Desktop、目标 MCU、其他模型盲测或真实第二授权主体；无独立跨任务质量成本对照。外部原件仅固定 Git blob 回读，未在容器归档完整原件字节。原八维23/32（严格22）不加分，不改正式记录。
+
+## 16. DBC 浮点转换保护与实际编译选项（2026-12-22 UTC）
+
+**实际接续。** 从固定 [§15 生成代码反例](https://github.com/ch3758134-prog/Project-AI-Sys/blob/37b099241a33861b61bcb3903624c2079c9e8c9d/project/research/embedded-capability-review.md#15-dbc-generated-consumer) 恢复，针对尚未执行的非有限输入边界，独立查阅 [CERT FLP04-C](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/recommendations/floating-point-flp/flp04-c/) 和 [FLP34-C](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/floating-point-flp/flp34-c/)。不使用客户协议或目标项目。本轮验证的是新写的最小消费者保护函数，并非上游生成器整文件或客户实现。示例延续0..5 m、0.1 m/码、向零截断；不擅自改舍入合同。
+
+Linux GCC 14.2.0 实际实验：以下 probe.c（LF、末尾换行）SHA-256 339e7c57d346ecb97ed8d02f1be2eecdeea3b401aee7aa1cadf19223e95dce06。
+
+~~~c
+#include <math.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+/* Example 0..5 m, 0.1 m/count, truncation, not a product contract. */
+static bool encode(double p, uint8_t *out) {
+    if (!isfinite(p) || p < 0.0 || p > 5.0) return false;
+    double q = p / 0.1;
+    if (!isfinite(q) || q < 0.0 || q > 50.0) return false;
+    *out = (uint8_t)q;
+    return true;
+}
+int main(int argc, char **argv) {
+    for (int i=1;i<argc;i++) {
+        double p=strtod(argv[i],NULL); uint8_t out=99;
+        bool ok=encode(p,&out);
+        printf("%s ok=%d raw=%u\n",argv[i],(int)ok,(unsigned)out);
+    }
+}
+~~~
+
+~~~sh
+gcc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -fsanitize=undefined,float-cast-overflow probe.c -o normal
+./normal nan inf -inf -0.01 0 0.3 5 5.01
+gcc -std=c11 -O2 -ffast-math -Wall -Wextra -Wconversion -Werror -fsanitize=undefined,float-cast-overflow probe.c -o fast
+./fast nan inf -inf -0.01 0 0.3 5 5.01
+~~~
+
+实际普通优化输出：nan、inf、-inf、-0.01、5.01 均 ok=0 raw=99（原输出不变），0/0.3/5 分别 ok=1 raw=0/2/50。fast-math 输出：nan ok=1 raw=0；0.3 ok=1 raw=3；其余同普通优化。两次编译与运行实际退出0，未见 sanitizer 诊断。后者不是可靠的NaN处理或可移植结果，而是编译选项改变消费者假设的反例；不能凭 sanitizer 无报告认定转换合法。0.3 的结果变化也不意味着 fast-math 修复了量化策略。
+
+**专业复用动作。** 对实际构建命令审查有限值假设与舍入选项，在物理域和转换中间值检查后才做整数窄化；失败不更新旧输出且由调用方明确传播无效状态，不能把旧输出本身当新有效样本。若允许任意输入（含NaN/Inf），禁止在依赖有限值假设的编译模式中未经验证地依靠 isfinite；对确切编译器、优化参数、最终目标函数及真实边界重新验证。示例仅检查已知小范围，不是任意64位整数转换的通用保护。目标MCU、实际生成器、另一模型盲接续未实测。外部网页未归档原始字节。
+
+**实际系统消费者。** 本轮独立读取 main 8cda4b2b9db11d7faca65ac1a419cf349f857d6b、AGENTS/STATUS/INDEX、正式104条管理（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、实际 pictureContext 和 C4 现场反证。当前知识领域及专业产出均以同一个泛化 main commit 占首读槽位，实际固定研究原件处于第三位；精简材料只传两个来源。将已共享的§15研究及固件方法放在首两位，保留历史来源ID；实际消费者在输出截断时新增每项依据未展开数及回读提示，增加真实自身数据回归，非模拟用户桌面。独立 CI 50953493371 已确认 runtime 测试失败、桌面及归档未运行；后续 main 已有修正，当前8cda4b2的 CI 50961484480 核对时 runtime 运行中；前序50943748266完整 runtime成功，均不替代本次候选。原八维23/32（严格22）不增加；不修改正式事件、发布、其他仓库或用户资料。

@@ -320,6 +320,16 @@ test('checked-out self project refreshes stale understanding while preserving no
   console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0,secondaryIntersections:reviewed.basisChanges?.otherAffected.length||0}));
  }
  let fixedChecked=0,historyUnavailable=0,externalObservation=0;
+ // Real self-project professional output must expose both the actionable method and experiment, not just a generic baseline commit.
+ const professional=view.outputs?.find(o=>o.id==='embedded-engineering-evidence');assert.ok(professional);
+ const priority=professional.sources.slice(0,2).map(id=>view.sources.find(s=>s.id===id)?.url||'');
+ assert.ok(priority.some(url=>url.endsWith('/skills/embedded-engineering/FIRMWARE.md')));assert.ok(priority.some(url=>url.endsWith('/project/research/embedded-capability-review.md')));
+ const knowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(knowledge);
+ for(const id of professional.sources.slice(0,2))assert.ok(knowledge.evidence.slice(0,2).includes(id));
+ assert.ok(priority.every(url=>general.includes(url)));
+ const outputLine=general.split('\n').find(line=>line.startsWith('主要产出：'+professional.title));assert.ok(outputLine);
+ assert.ok(priority.every(url=>outputLine.includes(url)));
+ if(professional.sources.length>2)assert.ok(outputLine.includes('另有 '+(professional.sources.length-2)+' 项依据未展开'));
  for(const id of selected){
   const original=view.sources.find(s=>s.id===id);assert.ok(original?.url,'Missing selected original: '+id);assert.ok(general.includes(original.url),'Selected original lost in actual context: '+id);
   const u=new URL(original.url),parts=u.pathname.slice(1).split('/');
