@@ -769,3 +769,82 @@ done
 ~~~
 
 **适用边界与交付动作。** 对目标 DBC 查明输入数据生产者的单位、格点/舍入合同及枚举有效集合；若真实输入是任意实数，必须按业务确认舍入，不擅自转定点。先校验输入，失败不更新输出，同时传播无效；若原本为定点数据，证明整数映射不会溢出，再直接使用原码，且用实际生成代码的 pack/unpack 核验。不要把此次全格点计数当作独立任务质量或软件安全证明。将方法接入实际 embedded-engineering/FIRMWARE.md，供后续专业工作加载。
+
+## 18. CAN receive envelope contract（2026-12-22 UTC）
+
+<a id="18-can-receive-envelope"></a>
+
+**独立专业消费。** 从 main 60a23bd 的 §17 现行入口继续：已有发送端格点/枚举合同并不证明接收端接受了正确帧。本次只研究 CAN 接收边界，未接触客户协议、设备或其他项目。重读 [固定 DBC](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/dbc/motohawk.dbc) 与 [完整生成 C](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.c)、[完整 H](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.h)。连接器返回的 DBC 为 CRLF，blob 5f64d164c439c96b2fb81750b43f172700768eb9，声明标准 ID 496、8字节、半径原码0..50。生成 C/H 转录后实际 git hash-object 分别为 90394c657454c768c80ea897eddfedb4dec7aa28 / 927192aa8435f90396980f7ac6282441417ee993，与固定来源完全一致；首次头文件转录遗漏注释空行，修正后才采信最终实验。DBC 未在容器核对原始字节。[Linux SocketCAN 官方接口文档 v6.3](https://www.kernel.org/doc/html/v6.3/networking/can.html) 区分实际 socket 读取的 CAN_MTU/CANFD_MTU、有效载荷 len 与数据数组容量；CAN ID 含 EFF/RTR/ERR 标志。实际本机 /usr/include/linux/can.h SHA-256 2ae17ebc471fc795351f0d101ef7b72d5b361de3c4739a965c464b34e0342cec。
+
+**合同及反例。** 生成 unpack 的 size 是输入缓冲区大小下限（size<8 时返回 -EINVAL），不核对 CAN ID、格式、帧类型或半径物理域；这是调用方边界，不是声称上游生成器违反合同。示例应用自行规定经典 CAN 标准数据帧、ID 0x1F0、实际载荷长度恰为8、信号范围有效。实际 GCC 14.2.0 Linux 编译完整 C/H 并用本机 Linux CAN ABI 结构体构造十种输入（非真实 socket 或总线采集）。传 sizeof f.data（64）时十种均成功；传实际 len 后仍接受错误 ID、扩展同 ID、RTR、错误帧、FD同长度/超长及非法半径。经接收合同校验只接受合法帧，拒绝其余9项且保留旧输出；所有检查实际运行通过。保留旧数值不代表新样本有效，调用方应保存失败状态且不更新最后有效时间；本实验未实现或验证时效、线程同步或设备策略。
+
+~~~c
+#include <assert.h>
+#include <stdio.h>
+#include <linux/can.h>
+#include "motohawk.h"
+/* Application policy for this example only: Classical CAN, exact 8 data bytes,
+ * standard ID and a valid signal set. Socket read count is separate from payload len. */
+static bool accept(const struct canfd_frame *f, size_t received,
+                   struct motohawk_example_message_t *out) {
+    struct motohawk_example_message_t tmp;
+    if (received != CAN_MTU || f->can_id != MOTOHAWK_EXAMPLE_MESSAGE_FRAME_ID ||
+        f->len != MOTOHAWK_EXAMPLE_MESSAGE_LENGTH) return false;
+    if (motohawk_example_message_unpack(&tmp, f->data, f->len) != 0 ||
+        !motohawk_example_message_average_radius_is_in_range(tmp.average_radius) ||
+        !motohawk_example_message_temperature_is_in_range(tmp.temperature) ||
+        !motohawk_example_message_enable_is_in_range(tmp.enable)) return false;
+    *out = tmp;
+    return true;
+}
+static bool equal(struct motohawk_example_message_t a, struct motohawk_example_message_t b) {
+    return a.enable==b.enable && a.average_radius==b.average_radius && a.temperature==b.temperature;
+}
+int main(void) {
+    struct motohawk_example_message_t old={.enable=0,.average_radius=1,.temperature=2};
+    struct canfd_frame good={.can_id=MOTOHAWK_EXAMPLE_MESSAGE_FRAME_ID,.len=8,.data={0x94}};
+    unsigned accepted=0,rejected=0;
+    for (unsigned i=0;i<10;i++) {
+        struct canfd_frame f=good;
+        size_t n=CAN_MTU;
+        const char *names[]={"valid","short payload","zero payload","wrong ID","extended same ID","RTR","error","FD same length","FD longer","invalid radius"};
+        switch(i){case 1:f.len=2;break;case 2:f.len=0;break;case 3:f.can_id++;break;
+        case 4:f.can_id|=CAN_EFF_FLAG;break;case 5:f.can_id|=CAN_RTR_FLAG;break;
+        case 6:f.can_id|=CAN_ERR_FLAG;break;case 7:n=CANFD_MTU;break;
+        case 8:n=CANFD_MTU;f.len=12;break;case 9:f.data[0]=0xfe;break;default:break;}
+        struct motohawk_example_message_t naive=old,out=old,bylen=old;
+        int a=motohawk_example_message_unpack(&naive,f.data,sizeof f.data);
+        int b=motohawk_example_message_unpack(&bylen,f.data,f.len);
+        bool ok=accept(&f,n,&out);
+        assert(a==0 && ok==(i==0));
+        if(ok){assert(out.enable==1&&out.average_radius==10&&out.temperature==0);accepted++;}
+        else{assert(equal(out,old));rejected++;}
+        printf("%s: capacity=%d actual_len=%d checked=%d radius=%u\n",names[i],a,b,ok,(unsigned)naive.average_radius);
+    }
+    printf("accepted=%u rejected=%u unchanged_on_failure=%u\n",accepted,rejected,rejected);
+}
+~~~
+
+保存为 rx-check.c（LF、末尾换行，SHA-256 d4edb09042470484cd1d68d1f257d6bdc4efbd51dfbc818eba2a96ebbe77cad5），与两份固定生成原件同目录运行：
+
+~~~sh
+gcc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined,float-cast-overflow motohawk.c rx-check.c -o rx-check && ./rx-check
+~~~
+
+实测退出0，无 sanitizer 报告：
+
+~~~text
+valid: capacity=0 actual_len=0 checked=1 radius=10
+short payload: capacity=0 actual_len=-22 checked=0 radius=10
+zero payload: capacity=0 actual_len=-22 checked=0 radius=10
+wrong ID: capacity=0 actual_len=0 checked=0 radius=10
+extended same ID: capacity=0 actual_len=0 checked=0 radius=10
+RTR: capacity=0 actual_len=0 checked=0 radius=10
+error: capacity=0 actual_len=0 checked=0 radius=10
+FD same length: capacity=0 actual_len=0 checked=0 radius=10
+FD longer: capacity=0 actual_len=0 checked=0 radius=10
+invalid radius: capacity=0 actual_len=0 checked=0 radius=63
+accepted=1 rejected=9 unchanged_on_failure=9
+~~~
+
+**可复用方法。** CAN 工具/ECU 接收适配必须保存实际帧类型、标准/扩展、通道、ID、实际载荷长度、有效数据与接收时间；FD DLC 与字节长度转换依真实驱动 API。不能把数组容量或 socket 结构尺寸当数据长度，不能仅按掩码后的数值 ID 匹配信号。先按目标协议核验帧身份及长度，再解码到临时值、核验范围和保留值，最后发布有效样本；未知数据、失败与陈旧值另行表达。经典 CAN 的原始 DLC 9..15 可与8字节有效载荷并存，是否额外限制原始 DLC 由真实协议决定。本例不要求无用位为零（DBC 没有给出该应用约束），不把示例严格长度策略推广到所有兼容或 FD 协议。未运行实际 CAN socket、总线、目标 MCU、Windows 设备驱动或另一模型盲测。独立回读 main 60a23bd 知识CI 50999483805 原日志125/125（runtime跳过）、6fb876a runtime 50990500742 原日志453/453、W09两次实际剪贴板检查与归档成功；非本次候选验证。实际 WorkspaceView 调用 portablePictureContext，领域及主要产出均仅展开前两项证据，因此后续首读入口应指向本节及方法，而非仅追加研究历史。原八维23/32（严格22）不变。
