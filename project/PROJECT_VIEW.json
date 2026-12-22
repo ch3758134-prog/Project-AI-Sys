@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T03:50:18Z",
+  "asOf": "2026-12-22T07:21:30Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "本轮共享main基线为d2053c3d9ecdd4e2924f729f0d40e9b14b434635。候选8298815基于该main并记录了验证证据，Windows x64完整构建及443/443测试通过，0失败、0跳过。认识与专业原件基线仍固定于9e50afdd。只读预检93项活动引用中61项本仓原件已检查，32项其他来源在范围外，失败0项。最近完整远端Windows runtime CI仍是9e50afdd的443/443，实际Desktop Git工作流、依赖审计及隔离归档成功，knowledge按范围跳过。2a4219f knowledge CI 124/124通过。当前窗口刷新、原用户环境及正式接受仍未完成。原八维23/32（严格22）。",
+  "summary": "当前共享认识固定于a89928eb0135202d9aa6808529b206b82cd4ae44。专业研究§17已在Linux GCC实际编译完整公开DBC生成C/H并核对Git blob；精确输入格点的真实pack/unpack及独立字节比较每组417792/417792，枚举与浮点反例已写入固件方法。最新已独立回读的Windows runtime为6fb876a（453/453、0失败/跳过，真实Desktop Git工作流及归档成功，knowledge跳过）。新专业资料候选不继承该CI。STATUS中较早本机验证保留为原时点报告。当前窗口刷新、原用户环境、另一模型盲接续、真实第二身份、跨任务质量成本及正式接受仍缺；原八维23/32（严格22）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "9e50afdd606d3e0bef1acd6980b6c5b91b9dc6d5"
+      "sha": "a89928eb0135202d9aa6808529b206b82cd4ae44"
     }
   ],
   "sources": [
@@ -1372,6 +1372,26 @@
       "id": "self-embedded-research-37b0",
       "title": "嵌入式研究原件至§15：真实公开DBC及生成C摘录的位域、范围和量化反例",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/37b099241a33861b61bcb3903624c2079c9e8c9d/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-embedded-firmware-a899",
+      "title": "嵌入式方法：精确输入格点、枚举集合与生成C合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a89928eb0135202d9aa6808529b206b82cd4ae44/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-a899",
+      "title": "专业原件至§17：完整公开生成C与精确整数输入、全格点反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a89928eb0135202d9aa6808529b206b82cd4ae44/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-6fb-runtime-ci",
+      "title": "6fb876a 实际Windows runtime 453/453、Desktop Git工作流、审计与归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50990500742"
+    },
+    {
+      "id": "self-current-main-a899",
+      "title": "§17 共享专业研究及方法固定原件",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/a89928eb0135202d9aa6808529b206b82cd4ae44"
     }
   ],
   "topics": [
@@ -1531,10 +1551,13 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§13–15核对ADC→CAN及真实DBC生成函数；§16实际GCC普通优化和fast-math对照，独立复跑源码SHA-256及两组输出一致，NaN误接受及量化变化可复现。首读原件固定于9e50afdd，而非仅同一路径的旧版本。",
-      "state": "2a4219f知识CI 124/124成功；9e50afdd runtime中的真实自身接续回归成功，知识专项未运行。外部原件和另一模型盲接续仍需独立证据。",
+      "understanding": "§13–15核对ADC→CAN及真实DBC生成函数；§16实际GCC普通优化和fast-math对照，独立复跑源码SHA-256及两组输出一致，NaN误接受及量化变化可复现。首读原件固定于9e50afdd，而非仅同一路径的旧版本。 §17已独立编译完整固定生成C/H，发现浮点十进制格点错码及枚举物理检查恒真；精确整数输入合同每组417792格点线字节核对通过。首读更新至a89928e，既有原件保留。",
+      "state": "§17专业Host实验实际通过；6fb876a完整runtime 453/453成功，knowledge跳过。当前知识投影消费者待独立CI，真实跨模型工作仍待验证。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-embedded-firmware-a899",
+        "self-embedded-research-a899",
+        "self-6fb-runtime-ci",
         "self-embedded-firmware-9e50",
         "self-embedded-research-9e50",
         "self-2a4219-knowledge-ci",
@@ -1675,6 +1698,16 @@
     }
   ],
   "changes": [
+    {
+      "title": "§17 完整生成C与实际专业接续",
+      "detail": "在实际固定公开原件上验证精确输入格点和枚举合同；保留原证据，现行领域及产出首读使用确切新原件。基线runtime已独立回读，新知识投影待CI。",
+      "evidence": [
+        "self-embedded-firmware-a899",
+        "self-embedded-research-a899",
+        "self-6fb-runtime-ci",
+        "self-current-main-a899"
+      ]
+    },
     {
       "title": "a22 最新 main 完整 Windows runtime 和本机隔离重启复核",
       "detail": "远端 CI 50903549931 对 a22c559 执行受控锁 clean install、完整构建、438/438测试、真实 Desktop Git 工作流、依赖审计及 Windows 归档检查，runtime 成功，knowledge跳过。本机相同 SHA 完整构建和438/438通过；隔离恢复 profile 冷启动后工程关联与104条管理历史仍在。评分不变，正式接受未记录。",
@@ -1990,8 +2023,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "已有专业原件至§16；§15真实公开DBC生成函数摘录、§16最小消费者浮点保护与实际编译选项验证。§16源码SHA-256及GCC两组输出经本轮独立复跑一致。Host实验不替代目标设备、完整解析器或正式接受。",
+      "description": "专业原件至§17：继承§15真实DBC函数及§16编译选项反例；本轮实际编译完整固定生成C/H，按确切十进制格点与枚举合同验证整数映射，普通/fast-math每组417792个有效组合与独立线字节一致。Host实验不替代任意实数舍入、目标设备或正式接受。",
       "sources": [
+        "self-embedded-firmware-a899",
+        "self-embedded-research-a899",
         "self-embedded-firmware-9e50",
         "self-embedded-research-9e50",
         "self-embedded-firmware-37b0",
