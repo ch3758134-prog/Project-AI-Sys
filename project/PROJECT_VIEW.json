@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T09:46:50Z",
+  "asOf": "2026-12-22T10:27:53Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
   "summary": "GitHub main f6086d1 的远端完整 Windows CI 51021908781 全部 required jobs 成功，包含完整构建、测试、实际 Desktop Git 工作流、审计与归档；knowledge 按范围跳过。本机合并候选 a1dbfe9 完整构建及 456/456 自动测试通过，0失败/0跳过，sourceVerified=true；证据在 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-a1dbfe9-20261222，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。远端修复了专业产出登记URL在实际搜索结果中丢失及测试重复声明。隔离数据副本69/69校验，旧版真实窗口显示BrakeSync与自身项目且管理同步成功；更新后的投影未在窗口复核。评分23/32，严格知识22/32，未达28。 当前1e6d6f6知识CI 125/126失败：未共享本机提交被列为活动原件。已将该类活动引用转向固定共享报告，候选与原始日志仍未独立核验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "f6086d19e78ab9f6cd2f94d749b787370f02abef"
+      "sha": "fbe0762502b1946e5a9f4fd94de88fedd16b36a8"
     }
   ],
   "sources": [
@@ -1512,6 +1512,16 @@
       "id": "self-07b4-knowledge-ci",
       "title": "07b4cde knowledge CI 51000840277，123/125且2项失败",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51000840277"
+    },
+    {
+      "id": "self-embedded-firmware-fbe0",
+      "title": "嵌入式方法：CAN目标样本时效与复用过滤合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/fbe0762502b1946e5a9f4fd94de88fedd16b36a8/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-fbe0",
+      "title": "专业研究§19：Linux BCM变化通知与复用样本时效反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/fbe0762502b1946e5a9f4fd94de88fedd16b36a8/project/research/embedded-capability-review.md"
     }
   ],
   "topics": [
@@ -1699,10 +1709,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "f6086d1远端完整runtime通过；登记来源链接在真实研究搜索中保留，知识CI按范围跳过。",
-      "state": "本机456/456和f6086d1 runtime CI成功；专业原件仍须实际读取核验。",
-      "gap": "独立模型盲测、真实 CAN 与目标 MCU 仍未验证。",
+      "understanding": "§19独立核对Linux BCM固定原件并运行Host时序模型：报文到达、内容通知与目标样本新鲜度须区分。登记URL仅作调查线索，实际原件须回读。ddc60d8完整Windows runtime成功。",
+      "state": "ddc60d8 Windows 456/456；§19 Host模型通过，真实CAN socket不可用。",
+      "gap": "独立模型盲测、真实 CAN 与目标 MCU、驱动与并发时效仍未验证。",
       "evidence": [
+        "self-embedded-firmware-fbe0",
+        "self-embedded-research-fbe0",
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
         "self-1e6-local-reports",
@@ -2294,8 +2306,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举及§18 CAN接收合同保留固定原件与Host实测；48c89e3知识CI 126/126，本机58df899全量455/455通过。真实总线和目标MCU仍未验。",
+      "description": "§17格点/枚举、§18 CAN接收合同及§19时效与复用反例保留固定原件、Host实测和适用边界；§19不等于内核运行，真实总线、目标MCU仍未验。ddc60d8完整Windows runtime 456/456。",
       "sources": [
+        "self-embedded-firmware-fbe0",
+        "self-embedded-research-fbe0",
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
         "self-embedded-firmware-a899",
