@@ -985,3 +985,67 @@ for i in 1 2 3; do ./probe || exit; done
 **可执行工程方法。** 接收层携带实际 timestamp、clock domain、来源（设备/驱动/接收/出队）、质量与有效性，并与帧身份/载荷、复用信号归属一同传到解码和波形判定。控制数据缺失、MSG_CTRUNC/MSG_TRUNC、未知时钟域或不可核验的时间变换不允许静默以 now 替代真实接收时间；保留数据与年龄未知状态，独立标记采集完整性。实时阈值须由具体协议决定；计算年龄使用同一可靠时钟域，若驱动使用 REALTIME 或设备计数器，明确转换、误差、回绕和时钟跳变处理并实测；本实验 REALTIME 差值仅在未观察到时钟变化的短窗口使用，不证明它可作单调超时。回放时间、波形相对零点、日志墙钟和实时有效性分别建模；队列积压及接收溢出另验。不能从 UDP 结果推断 Windows CAN 驱动的时间戳起点/精度。后续专业执行者应结合目标设备 API 和既有 §18/19 合同，复现积压、缺元数据、重新连接和回放用例。
 
 **证据边界。** 本轮实际复用公共专业方法并新增真实内核实验；非第二模型盲测、真实 CAN、客户工具或目标 MCU 验证。不改其他业务仓库、正式管理或发布。评分维持23/32（严格22）。
+
+## 21. Receive queue loss accounting and waveform completeness（2026-12-22 UTC）
+
+<a id="21-receive-loss-accounting"></a>
+
+**专业问题与固定依据。** 从共享 main 7c18d240afa9537d7f49660452ecd22227167ac4 的 §20 独立回读接续：实际接收时刻正确仍不能证明采集完整。读取 [socket(7) SO_RXQ_OVFL 合同](https://www.man7.org/linux/man-pages/man7/socket.7.html) 及 Linux v6.12 固定提交的 [sock_skb_set_dropcount](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/net/sock.h#L2564-L2569)（blob f29c14448938753799953be3b6231d2cc3d6ab02）、[sock_recv_drops](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/socket.c#L1010-L1016)（blob 042451f01c6520b85496213e6b3d8d2116ab2533）。原件由连接器固定 ref 回读，未独立哈希全文。计数是每 socket 累计丢包数的 skb 快照，而非出队时实时计数；零快照不发该 cmsg。即使旧队列中的数据仍可读，也可能已有后续丢失。此处研究通用 Linux socket API，不读取客户协议或声称真实 CAN 验证。
+
+**实际可复现实验。** Linux 6.18.64、Python 3.13.5，/usr/include/asm-generic/socket.h 实际核实 SO_RXQ_OVFL=40。每轮新建真实 IPv4 UDP loopback socket、请求接收缓冲4096字节（实际8192）、连续发送100个带序号数据报后才排空；再发2个探针，重复一轮。以下 rx_loss_probe.py 为实际执行脚本（LF、末尾换行，SHA-256 89f1e0349ccb3743b64b35faec27d5297e10c2b82e854bd19957234f723eec3a）。脚本中的严格断言是此次隔离 Linux 环境实验合同，不保证其他内核或负载得到相同队列容量。
+
+~~~python
+import socket, struct, platform
+OPT = 40  # Linux SO_RXQ_OVFL, verified from local ABI header
+print('kernel', platform.release(), 'python', platform.python_version())
+for trial in range(3):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as rx, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as tx:
+        rx.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4096)
+        rx.setsockopt(socket.SOL_SOCKET, OPT, 1)
+        rx.bind(('127.0.0.1', 0))
+        rx.setblocking(False)
+        def send(n):
+            assert tx.sendto(struct.pack('=I', n), rx.getsockname()) == 4
+        def recv():
+            b, a, flags, _ = rx.recvmsg(4, 128)
+            assert not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC)
+            counts = [struct.unpack('=I', d)[0] for l,t,d in a if (l,t)==(socket.SOL_SOCKET,OPT)]
+            return struct.unpack('=I',b)[0], counts[0] if counts else None
+        def drain():
+            got=[]
+            while True:
+                try: got.append(recv())
+                except BlockingIOError: return got
+        prev=0
+        for base in (0, 102):
+            for n in range(base,base+100): send(n)
+            got=drain()
+            missing=100-len(got)
+            assert 0 < missing < 100
+            assert [n for n,c in got]==list(range(base,base+len(got)))
+            assert all(c==(prev if prev else None) for n,c in got)
+            send(base+100); send(base+101)
+            a,b=recv(),recv()
+            assert a==(base+100,prev+missing) and b==(base+101,prev+missing)
+            print('trial',trial+1,'base',base,'buffer',rx.getsockopt(socket.SOL_SOCKET,socket.SO_RCVBUF),'received',len(got),'missing',missing,'old_snapshot',got[0][1],'new_snapshots',a[1],b[1],'delta',a[1]-prev,'repeat_delta',b[1]-a[1])
+            prev=a[1]
+~~~
+
+三次运行均退出0，每次两批观察一致：
+
+| 每轮批次 | 发送 | 排空实收 | 序号证明缺失 | 旧队列计数 | 两个新探针计数 | 正确增量 |
+|---|---:|---:|---:|---|---|---|
+| 1 | 100 | 9 | 91 | 无 cmsg | 91,91 | 91,0 |
+| 2 | 100 | 9 | 91 | 91 | 182,182 | 91,0 |
+
+例如第一轮真实输出：
+~~~text
+kernel 6.18.64 python 3.13.5
+trial 1 base 0 buffer 8192 received 9 missing 91 old_snapshot None new_snapshots 91 91 delta 91 repeat_delta 0
+trial 1 base 102 buffer 8192 received 9 missing 91 old_snapshot 91 new_snapshots 182 182 delta 91 repeat_delta 0
+~~~
+后两轮除 trial 号外相同。若直接累计每条辅助计数，会重复计算历史损失；若旧帧无计数即断言无损，又会漏报全部91个后续丢包。只有收到携带新快照的后续帧才观察到该变化；不保证最后一次损失一定有后续帧可报告。序号是本实验独立对照，不假设 CAN/客户协议含连续序号。
+
+**工程应用。** 采集完整性独立于单帧有效性、信号时效及界面实时性。每个接收端点保留独立生命周期、累计快照、增量及证据质量；计数按 uint32 模差仅在同一生命周期、顺序可靠且未跨整周期的条件下使用；重连/重置、乱序、控制数据截断、计数来源不明或超过可判定范围时报告未知，不以零填补。cmsg 为零快照可能缺席，缺席不代表出队时没有损失。不能仅凭累计数定位缺失帧的 ID、值或精确时刻；socket 统计也不是总线上所有丢失的证明。实际驱动、硬件FIFO、应用队列和持久化各层单独查清可观测损失。波形显示可保留实际样本和缺口，判定不得静默用插值补齐并认定真实测试通过；如何标记不完整、重测或允许容差须依产品测试合同。未运行真实 CAN、目标MCU、Windows CAN 驱动或完整波形 UI；未实测计数回绕/重连、时钟跳变或跨层损失。
+
+**接续边界。** 本轮实际回读 7c18d24 的知识 CI [原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51044258982/job/157600062709) 126/126、runtime 跳过；ddc60d8 [完整 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375) 456/456、W09 两次剪贴板验证成功。原用户环境、真实授权主体、独立模型盲测仍无证据，八维23/32（严格22）不变。
