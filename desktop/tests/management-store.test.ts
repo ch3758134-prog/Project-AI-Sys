@@ -334,3 +334,44 @@ test('successful Contents must belong to the unique regular authority in the sam
  }
  active={tree:[entry],truncated:false};assert.equal((await store.read(p,true)).state,'available');assert.equal(puts,0);
 });
+
+test('existing authority is rechecked after append confirmation even if its own blob is unchanged',async t=>{
+ const {dir,remote}=await fixture(t);let alternative=false;
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{
+  if(alternative&&endpoint.includes('/git/trees/'))return Response.json({tree:[{path:remote.authorityPath,type:'blob',mode:'100644',sha:remote.token()},{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644',sha:remote.token()}],truncated:false});
+  return remote.transport.request(endpoint,token,body);
+ }};
+ const store=new ManagementStore(dir,transport);
+ const first=await store.change(p,0,undefined,define,approve);
+ const command:Command={kind:'goal',title:'实际目标',expected:'可复核研究',conditions:['固定原件'],dependsOn:[]};
+ await assert.rejects(store.change(p,1,first.token,command,async()=>{alternative=true;return true;}),/歧义权威/);
+ assert.equal(remote.puts.length,1);assert.equal(remote.token(),first.token);
+ const retained=await new ManagementStore(dir,transport).read(p,false);
+ assert.equal(retained.pending,undefined);assert.deepEqual(retained.journal,first.journal);
+ alternative=false;
+ const next=await store.change(p,1,first.token,command,approve);
+ assert.equal(next.state,'available');assert.equal(next.journal?.entries.length,2);assert.equal(remote.puts.length,2);
+});
+
+test('uncertain append retry rechecks unique authority after confirmation and retains the same pending event',async t=>{
+ const {dir,remote}=await fixture(t);let alternative=false;
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{
+  if(alternative&&endpoint.includes('/git/trees/'))return Response.json({tree:[{path:remote.authorityPath,type:'blob',mode:'100644',sha:remote.token()},{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644',sha:remote.token()}],truncated:false});
+  return remote.transport.request(endpoint,token,body);
+ }};
+ const store=new ManagementStore(dir,transport);
+ const first=await store.change(p,0,undefined,define,approve);
+ remote.mode='lost-before';
+ const pending=await store.change(p,1,first.token,{kind:'goal',title:'实际目标',expected:'可复核研究',conditions:['固定原件'],dependsOn:[]},approve);
+ assert.ok(pending.pending);const id=pending.pending.proposal.entries.at(-1)!.id;
+ remote.offline=false;remote.mode='ok';
+ await assert.rejects(store.retry(p,async()=>{alternative=true;return true;}),/歧义权威/);
+ assert.equal(remote.puts.length,2);assert.equal(remote.token(),first.token);
+ const reopened=new ManagementStore(dir,transport);
+ const retained=await reopened.read(p,false);
+ assert.deepEqual(retained.pending,pending.pending);assert.equal(retained.pending?.proposal.entries.at(-1)?.id,id);
+ alternative=false;
+ const next=await reopened.retry(p,approve);
+ assert.equal(next.state,'available');assert.equal(next.pending,undefined);assert.equal(next.journal?.entries.length,2);
+ assert.equal(next.journal?.entries.at(-1)?.id,id);assert.deepEqual(remote.puts.slice(1),[id,id]);
+});

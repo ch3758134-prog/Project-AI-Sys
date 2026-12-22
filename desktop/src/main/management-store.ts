@@ -123,15 +123,12 @@ export class ManagementStore{
   const e=current.pending.proposal.entries.at(-1)!;
   const u=await this.transport.request('/user',auth);if(!u.ok)throw Error('无法核对 GitHub 登录账号');const login=(await u.json() as {login?:string}).login;if(!login||e.actor.name!==login+'（本地操作者）')throw Error('当前 GitHub 账号与原操作不同，请切回原账号核对');
   if(!await confirm(p.repo+' / '+p.managementRef+'\n重试原操作 '+e.id+'，保留同一事件身份及原文件版本，不创建新的管理事件。'))return current;
-  // Initialization has no existing blob SHA to protect against a different authority path
-  // appearing while the operator is reviewing the retry. Re-observe after confirmation.
-  // A failed observation retains the saved pending operation without issuing another PUT.
-  if(!current.pending.baseToken){
-   const rechecked=await this.reconcile(p,current,await this.remote(p,auth));
-   if(!rechecked.pending)return rechecked;
-   return this.writePending(p,rechecked,auth,true);
-  }
-  return this.writePending(p,current,auth,true);
+  // Confirmation may outlive the unique-authority observation for either
+  // initialization or append. Keep pending on failed observation; reconcile
+  // against newly observed history before considering any repeated PUT.
+  const rechecked=await this.reconcile(p,current,await this.remote(p,auth));
+  if(!rechecked.pending)return rechecked;
+  return this.writePending(p,rechecked,auth,true);
  }
  async startLocalProject(p:Project,setup:LocalProjectSetup):Promise<ManagementView>{
   if(p.repo)throw Error('共享项目不能使用本地快速建立');
@@ -158,13 +155,12 @@ export class ManagementStore{
   if(p.repo&&!await confirm(p.repo+' / '+p.managementRef+'\nGitHub 登录账号：'+actor+'\n'+labels[command.kind]+' · 修订 '+expected+' → '+next.entries.length+'\n仅更新项目管理记录，不修改实际工程或 Issue。'))return current;
   await beforeCommit?.(e);
   if(!p.repo){const last=next.entries.at(-1)!;return this.save(p,{state:'available',journal:next,token:last.id,observedAt:last.at});}
-  // For first creation, a Contents PUT protects only its own path. The confirmation
-  // dialog may outlive the absence observation: repeat the authority check before
-  // staging or sending the initial write. This is not a cross-path atomic CAS.
-  if(!current.token){
-   const rechecked=await this.remote(p,auth);
-   if(rechecked.state!=='missing'||rechecked.journal||rechecked.token)throw Error('管理记录已变化，请刷新后操作');
-  }
+  // A single-file CAS cannot detect a second authority created at another path
+  // during confirmation, even when the existing registered blob is unchanged.
+  // Recheck the complete authority immediately before staging every shared write.
+  // This does not make the subsequent PUT a branch-wide atomic CAS.
+  const rechecked=await this.remote(p,auth);
+  if(rechecked.state!==current.state||rechecked.token!==current.token)throw Error('管理记录已变化，请刷新后操作');
   const pending=await this.save(p,{...current,conflict:old.conflict,state:'failed',pending:{baseToken:current.token,proposal:next},error:'共享操作待写后核对'});
   return this.writePending(p,pending,auth!,false);
  }
