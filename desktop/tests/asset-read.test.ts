@@ -27,6 +27,17 @@ test('original format is respected; invalid binaries and LFS pointers never masq
  assert.throws(()=>parseAsset('main.c',Buffer.from([0,0,1]),sha));
  assert.throws(()=>parseAsset('report.html',Buffer.from('version https://git-lfs.github.com/spec/v1\n'),sha));
 });
+test('fixed LFS pointer blobs including historical version aliases are not professional text originals',()=>{
+ // Git LFS v3.7.1 spec and TestDecodePreRelease; alpha alias from its pointer.go.
+ const oid='4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393';
+ for(const version of ['https://git-lfs.github.com/spec/v1','https://hawser.github.com/spec/v1','http://git-media.io/v/2']){
+  const bytes=Buffer.from('version '+version+'\noid sha256:'+oid+'\nsize 12345\n');
+  for(const file of ['report.md','report.html','log.txt','src/main.c','manual.pdf','figure.png'])assert.throws(()=>parseAsset(file,bytes,sha),/Git LFS 指针/);
+ }
+ const text='# LFS documentation\nversion https://hawser.github.com/spec/v1\n';
+ const value=parseAsset('report.md',Buffer.from(text),sha);
+ assert.ok('source' in value&&value.source.text===text);
+});
 test('long HTML can exceed the old text cap, with format-specific bounds',()=>{
  const html='<html><body>'+'a'.repeat(3*1024*1024)+'</body></html>';
  const value=parseAsset('report.html',Buffer.from(html),sha);assert.ok('source' in value&&value.source.text===html);

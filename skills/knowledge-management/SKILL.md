@@ -23,6 +23,8 @@ description: 用于持续留档、知识一致性检查、认知修正、技术�
 
 固定提交+路径及连接器返回的SHA仍不保证返回正文是该路径原始字节：GitHub Contents 可解引用仓内符号链接（[官方合同](https://docs.github.com/en/rest/repos/contents#get-repository-content)）。AI 需要确切原件时检查固定 commit 的 tree entry 路径、mode、blob SHA；普通文件仅接受100644/100755，按实际字节核对 Git blob ID（SHA-1仓库用 `git hash-object --stdin` 或 SHA-1(`blob <字节数>\0`+原字节)，不能用正文的裸 SHA-1）。若无本地字节工具，独立按 blob SHA 回读并与完整文件响应比较，明确这不是独立字节哈希。遇120000不要把链接目标正文当链接原件；确需引用目标则重新定位同提交内的实际普通文件并核对其对象，保留原链接关系；不能自行跟随仓外或未知目标。任何不匹配保留待核状态。真实公开反例及实际消费者检查见[系统再研究](../../project/research/system-reassessment.md)当前首段。
 
+Git LFS 是另一层原件身份：即使普通文件 mode、路径和 Git blob 哈希均一致，正文也可能只是指针。按[固定 LFS 规范](https://github.com/git-lfs/git-lfs/blob/b84b33847fe6458f36ef521534dc0eac953cb379/docs/spec.md#the-pointer)和[实际版本别名](https://github.com/git-lfs/git-lfs/blob/b84b33847fe6458f36ef521534dc0eac953cb379/lfs/pointer.go?plain=1#L20-L31)识别当前及历史指针；只能称指针已核实，不能把其三行内容、指针字节数或 Git blob SHA 当 PDF/报告/工程实际内容。按获准通道获取载荷后核对指针声明的字节数和 SHA-256 OID；未取到或不匹配时明确正文未核，不自动取外部对象或转移凭据。连接器的 LFS 标记只是线索，须检查实际正文；含未知扩展时先核对真实 LFS 处理合同，不自行解释。共享 Git 对象可达性预检不证明 LFS 载荷已获取。
+
 持续积累的综合认识若成为历史台账，维护者按当前问题收敛现行证据集合，并固定保留完整旧投影、实际领域/产出身份及历史定位；核对本次原件仍可读。该做法减少重复传输，不等于删除知识或证明独立使用效率。
 
 保留可能被已登记对象引用的历史来源ID及确切链接，不以历史文件可取代原对象关系为由删除ID；未验证迁移前只收敛现行引用和变化摘要。
