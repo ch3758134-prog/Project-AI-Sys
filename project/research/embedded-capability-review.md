@@ -848,3 +848,73 @@ accepted=1 rejected=9 unchanged_on_failure=9
 ~~~
 
 **可复用方法。** CAN 工具/ECU 接收适配必须保存实际帧类型、标准/扩展、通道、ID、实际载荷长度、有效数据与接收时间；FD DLC 与字节长度转换依真实驱动 API。不能把数组容量或 socket 结构尺寸当数据长度，不能仅按掩码后的数值 ID 匹配信号。先按目标协议核验帧身份及长度，再解码到临时值、核验范围和保留值，最后发布有效样本；未知数据、失败与陈旧值另行表达。经典 CAN 的原始 DLC 9..15 可与8字节有效载荷并存，是否额外限制原始 DLC 由真实协议决定。本例不要求无用位为零（DBC 没有给出该应用约束），不把示例严格长度策略推广到所有兼容或 FD 协议。未运行实际 CAN socket、总线、目标 MCU、Windows 设备驱动或另一模型盲测。独立回读 main 60a23bd 知识CI 50999483805 原日志125/125（runtime跳过）、6fb876a runtime 50990500742 原日志453/453、W09两次实际剪贴板检查与归档成功；非本次候选验证。实际 WorkspaceView 调用 portablePictureContext，领域及主要产出均仅展开前两项证据，因此后续首读入口应指向本节及方法，而非仅追加研究历史。原八维23/32（严格22）不变。
+
+## 19. CAN receive freshness and multiplex consumer（2026-12-22 UTC）
+
+<a id="19-can-receive-freshness"></a>
+
+**独立原件消费。** 从 main ddc60d812e5ca98b5b03098cf4410884246317ae 的 §18 接续，实际回读 Linux v6.12 固定 commit [adc2186](https://github.com/torvalds/linux/commit/adc218676eef25575469234709c2d87185ca223a) 的 [CAN 接口合同 830–876](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/Documentation/networking/can.rst#L830-L876)、[定时合同 922–939](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/Documentation/networking/can.rst#L922-L939)（连接器报告 blob 62519d38c58badee6809a22e4e3ec7ec63d02f1a）及 [实际 BCM 比较/接收路径 540–615](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/can/bcm.c#L540-L615)、[673–742](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/net/can/bcm.c#L673-L742)（连接器报告 blob 217049fa496e9db80bf0ffaf97d66ac731042ee6）。正文为固定 ref 回读，未在本机独立核对全部字节。真实代码先检查 ID/帧型，然后取消接收超时；单/多路复用内容比较可能无变化通知；即使多路复用不命中任何配置掩码，仍到 rx_starttimer（自动定时启用时）。因此 RX_CHANGED 不代表每次采样，RX_TIMEOUT 未发生不代表某一复用信号一直收到；RX_ANNOUNCE_RESUME 处理实际超时后恢复而不是目标复用信号独立恢复。RX_FILTER_ID 模式、throttle 和其他配置不能套用本例的内容变化合同。
+
+**专业问题与适用合同。** 三条时间线要分开：报文身份匹配的到达、变化通知、通过该信号适用性/解码检查的最后有效样本。假定同一 ID/type，单一目标复用 A，100ms 有效窗口（age>=100 即陈旧），同值重复有效样本也必须更新时间；其他复用 B 不是目标样本，不应让 A 变新，也不一定是报文错误。最后有效数值可供诊断但其时效、当前错误及输出失效策略须分别表达。只有取得实际到达时间并转换为统一时钟域才可算 age；不能以 UI 刷新或出队时间重标旧样本。核对 [Linux clock_gettime 合同](https://www.man7.org/linux/man-pages/man3/clock_gettime.3.html)：MONOTONIC 不随墙钟跳变但不计挂起，BOOTTIME 计入挂起；实际产品是否包含挂起、重连/回放时间域与计数回绕由项目合同决定。时间戳在未来或跨域不能用普通减法默认为新鲜。
+
+**本轮 Host 实验（不是内核实际运行）。** GCC 14.2.0 Linux x86_64，确定性输入时间序列，实际执行以下独立模型。运行环境没有 CAN socket 支持（AF_CAN 的 RAW 与 BCM 创建均 errno 97），未做 vcan 或真实总线实验；模型只验证从上述代码路径推出的应用契约，不能替代目标驱动。保存 fresh.c（LF、末尾换行，SHA-256 c6678f4e119f46a84f3249429b4d6a15c99b53ff946c6381739609fb33209851）：
+
+~~~c
+#include <assert.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+/* Deterministic contract model, NOT Linux BCM code or a device driver.
+ * One CAN ID/type, 100 ms timeout, one target multiplex value A,
+ * content filter, no throttling, no RX_ANNOUNCE_RESUME. */
+typedef struct { bool seen; uint64_t at; } Stamp;
+static bool fresh(Stamp s, uint64_t now) {
+    return s.seen && now >= s.at && now - s.at < 100;
+}
+static Stamp bus, changed, valid;
+static unsigned old_value, notifications;
+static void receive(uint64_t t, bool target, unsigned value) {
+    bus = (Stamp){true,t};
+    if (!target) return; /* Other mux; not a target sample. */
+    if (!changed.seen || old_value != value) {
+        changed = (Stamp){true,t};
+        old_value = value;
+        notifications++;
+    }
+    valid = (Stamp){true,t};
+}
+static void check(uint64_t t, bool b, bool c, bool v) {
+    assert(fresh(bus,t)==b && fresh(changed,t)==c && fresh(valid,t)==v);
+    printf("t=%llu bus=%d change=%d valid=%d notifications=%u\n",
+           (unsigned long long)t,b,c,v,notifications);
+}
+int main(void) {
+    check(0,false,false,false);
+    receive(0,true,7); receive(40,true,7); receive(80,true,7);
+    receive(120,true,7); check(130,true,false,true);
+    receive(160,false,9); receive(200,false,9); receive(240,false,9);
+    check(250,true,false,false);
+    receive(280,true,7); check(281,true,false,true);
+    check(379,true,false,true); check(380,false,false,false);
+    assert(!fresh((Stamp){true,500},499)); /* future timestamp */
+    assert(!fresh((Stamp){true,400},500)); /* queued old sample */
+    assert(fresh((Stamp){true,400},499));
+    puts("future/queued/boundary checks passed");
+}
+~~~
+
+运行 `gcc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -fsanitize=undefined fresh.c -o fresh && ./fresh`，退出0，未报告 sanitizer 错误，输出：
+
+~~~text
+t=0 bus=0 change=0 valid=0 notifications=0
+t=130 bus=1 change=0 valid=1 notifications=1
+t=250 bus=1 change=0 valid=0 notifications=1
+t=281 bus=1 change=0 valid=1 notifications=1
+t=379 bus=1 change=0 valid=1 notifications=1
+t=380 bus=0 change=0 valid=0 notifications=1
+future/queued/boundary checks passed
+~~~
+
+t=130：仅以变化通知更新时效会误报有效的恒定样本陈旧；t=250：仅以 ID/type 到达更新时效会把缺失的 A 样本误报为新鲜；t=281：A 同值恢复，只有真实样本消费能立即识别；t=380 到达边界失效。实际需求若规定其他阈值/状态恢复/错误传播，应重新验证。不能把本例 100ms 当 ECU/客户实际要求。并发原子发布、接收积压、硬件时钟换算和真实总线另验。
+
+本轮独立复核 main ddc60d812e5ca98b5b03098cf4410884246317ae [Windows runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375)：456/456、0失败/跳过，两次 W09 实际剪贴板检查及运行/归档上传成功；knowledge 按范围跳过。原正式管理104项 blob ab7b616e96294264e82e061647ce4299ab9ca8dc 不改。原八维23/32（严格22）不增加。实际便携消费者只展开领域/产出首两项引用，接续应显式定位本节及固件方法；本轮不是另一模型盲测或原用户环境验收。
