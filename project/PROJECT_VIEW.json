@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T03:24:53Z",
+  "asOf": "2026-12-22T03:50:18Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "共享main 9e50afdd 的完整Windows runtime CI 443/443，0失败、0跳过，构建、实际Desktop Git工作流、依赖审计、隔离Windows归档成功；knowledge按范围跳过。2a4219f的knowledge CI 124/124成功。本机4570269完整验证及隔离profile窗口旧认识属于前序执行者报告，不等于本轮原用户环境实测。§16浮点编译选项研究已由本轮独立复跑。原八维23/32（严格22），正式接受未发生。",
+  "summary": "本轮共享main基线为d2053c3d9ecdd4e2924f729f0d40e9b14b434635。候选8298815基于该main并记录了验证证据，Windows x64完整构建及443/443测试通过，0失败、0跳过。认识与专业原件基线仍固定于9e50afdd。只读预检93项活动引用中61项本仓原件已检查，32项其他来源在范围外，失败0项。最近完整远端Windows runtime CI仍是9e50afdd的443/443，实际Desktop Git工作流、依赖审计及隔离归档成功，knowledge按范围跳过。2a4219f knowledge CI 124/124通过。当前窗口刷新、原用户环境及正式接受仍未完成。原八维23/32（严格22）。",
   "basis": [
     {
       "ref": "main",
@@ -15,8 +15,13 @@
   "sources": [
     {
       "id": "self-current-main-9e50",
-      "title": "2026-12-22 共享main实际核对 9e50afdd",
+      "title": "2026-12-22 Windows runtime验证所基于的共享main 9e50afdd",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/9e50afdd606d3e0bef1acd6980b6c5b91b9dc6d5"
+    },
+    {
+      "id": "self-current-main-d205",
+      "title": "2026-12-22 最新共享main d2053c3d，含固定专业原件与basis字节一致性回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/d2053c3d9ecdd4e2924f729f0d40e9b14b434635"
     },
     {
       "id": "self-9e50-runtime-ci",
@@ -1435,12 +1440,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "9e50afdd远端完整构建、443/443、实际Desktop Git工作流及归档成功。前序本机4570269完整候选验证及隔离窗口为历史报告，当前窗口内认识刷新仍待核。",
-      "state": "共享认识导入与本地笔记持久化已有34/34回归；本轮没有在当前候选真实窗口实测同步刷新。",
+      "understanding": "候选8298815基于共享main d2053c3并记录了验证证据，完整Windows构建及443/443测试通过。9e50afdd远端完整构建、实际Desktop Git工作流及归档成功。",
+      "state": "共享认识导入与本地笔记持久化已有34/34回归；本轮仍没有在当前候选真实窗口实测同步刷新。原用户profile与实际DPI未验。",
       "gap": "当前候选窗口刷新、原用户profile、实际DPI及全页面连续操作仍未核验。",
       "evidence": [
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
+        "self-current-main-d205",
         "self-a060-runtime-ci",
         "self-current-main-2a4219",
         "self-a4dff-knowledge-ci",
@@ -1588,12 +1594,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "9e50afdd完整远端Windows runtime CI 443/443，0失败/跳过，实际Desktop Git工作流、审计、隔离归档成功。此前3dc6469全测443/443但External fixed public read HTTP 403导致桌面流程失败；后续整体验证成功，不能仅由403确定根因。",
-      "state": "最新已核对完整runtime为9e50afdd；2a4219f知识CI通过。C4未接受，原用户环境和独立真实主体证据仍缺。",
+      "understanding": "候选8298815基于共享main d2053c3，完整构建及443/443测试通过。9e50afdd完整远端Windows runtime CI 443/443，0失败/跳过，实际Desktop Git工作流、审计、隔离归档成功。",
+      "state": "最新本机全量候选为8298815；最新远端完整runtime仍为9e50afdd。2a4219f知识CI通过。C4未接受，原用户环境和独立真实主体证据仍缺。",
       "gap": "当前候选窗口刷新与真实profile/DPI、独立协作和C4正式接受仍缺。",
       "evidence": [
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
+        "self-current-main-d205",
         "self-2a4219-knowledge-ci",
         "self-a060-runtime-ci",
         "self-current-main-2a4219",
@@ -1855,8 +1862,9 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "共享main 9e50afdd完整Windows runtime CI 443/443，2a4219f knowledge CI 124/124；§16实际专业原件已复跑。仍23/32（严格22），未正式接受或发布。",
+      "description": "共享main基线d2053c3，本机候选8298815完整Windows构建及443/443测试通过。9e50afdd runtime CI 443/443，实际Desktop Git工作流和隔离归档成功；2a4219f knowledge CI 124/124。仍23/32（严格22），未正式接受或发布。",
       "sources": [
+        "self-current-main-d205",
         "self-current-main-9e50",
         "self-9e50-runtime-ci",
         "self-2a4219-knowledge-ci",
@@ -1920,10 +1928,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "9e50afdd完整Windows runtime构建、443/443、实际Desktop Git工作流、隔离归档成功；前序本机候选及隔离profile报告不替代当前窗口同步和原用户DPI验收。",
+      "description": "本机候选8298815基于共享main d2053c3，完整Windows构建及443/443测试通过。9e50afdd实际Electron Git工作流和隔离归档成功。当前窗口同步、原用户profile及实际DPI仍待验。",
       "sources": [
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
+        "self-current-main-d205",
         "self-a060-runtime-ci",
         "self-current-main-2a4219",
         "self-a4dff-knowledge-ci",
