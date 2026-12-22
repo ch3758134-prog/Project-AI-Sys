@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-21T22:55:17Z",
+  "asOf": "2026-12-21T23:57:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "409ebc0 的 GitHub Windows runtime CI 439/439通过，构建、实际 Desktop Git 工作流及隔离 Windows 归档通过；baa1cd9 后续知识CI 124/124通过，runtime跳过。本机typecheck、build及全量测试439/439通过。针对最新main baa1cd9的实时共享知识预检为76项活动引用、49项本仓库固定原件可核验、27项其他来源未由该预检读取，失败0项。Desktop隔离恢复副本实际启动并加载Project-AI-Sys及104条管理修订。production audit 0项，full audit有12项high开发依赖记录。正式接受未发生，评分23/32（严格22）。",
+  "summary": "5abd6e4 的 Windows runtime CI 与本机完整候选验证均通过440/440，构建、Desktop实际Git工作流和隔离Windows归档通过。共享知识预检检查49项本仓库原件，28项外部来源不在范围内，失败0项。Desktop隔离恢复副本加载Project-AI-Sys、104条管理修订和工程关联。生产依赖审计0项，全量审计有12项high开发依赖记录。正式接受未发生，评分23/32（严格22）。",
   "basis": [
     {
       "ref": "main",
-      "sha": "baa1cd9a8de3641a267d5a06b939f4f223b09691"
+      "sha": "5abd6e403bd95ff945e16a52a32adf1d39176196"
     }
   ],
   "sources": [
+    {
+      "id": "self-5abd-runtime-ci",
+      "title": "5abd6e4 Windows runtime CI：440/440、实际Desktop Git工作流及隔离Windows归档通过；production audit 0、full audit 12 high dev-only",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117"
+    },
+    {
+      "id": "self-5abd-main-commit",
+      "title": "当前main固定源码与共享认识基准 5abd6e403bd95ff945e16a52a32adf1d39176196",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5abd6e403bd95ff945e16a52a32adf1d39176196"
+    },
     {
       "id": "self-409-runtime-ci",
       "title": "409ebc0 Windows runtime CI：439/439、实际 Desktop Git 工作流及隔离 Windows 归档通过；knowledge跳过，production audit 0、full audit 12 high dev-only",
@@ -1346,10 +1356,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "main 409ebc0的完整构建和439/439测试通过，真实Electron Desktop在隔离恢复profile中启动，窗口数据目录正确，Project-AI-Sys、104条修订和固定工程路径可见。",
-      "state": "本机启动复用了完全同版Electron 45.6.1运行文件；当前main知识投影尚待Desktop同步实测；原用户profile、负责人DPI、全页面与弹窗验收仍待完成。",
-      "gap": "未使用原用户profile，未覆盖全页面/弹窗与实际DPI；BrakeSync等其他项目本轮未写入。",
+      "understanding": "5abd6e4的Windows runtime CI及本机完整验证均440/440通过。真实Electron Desktop在既有资料的隔离恢复profile运行，Project-AI-Sys、104条管理修订与main工程关联已加载。本轮共享认识更新后的实际UI同步待复核。",
+      "state": "当前隔离实例仍在运行，使用同版Electron 45.6.1既有运行文件；项目认识投影已更新，UI同步和项目接续消费者复核待完成。",
+      "gap": "未使用原用户profile，未覆盖全页面/弹窗与负责人实际DPI；BrakeSync等其他项目本轮未写入。",
       "evidence": [
+        "self-5abd-runtime-ci",
         "self-409-runtime-ci",
         "self-baa1-knowledge-ci",
         "self-a22-runtime-ci",
@@ -1482,10 +1493,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "409ebc0远端Windows runtime CI 439/439及本机完整typecheck/build/test均通过；baa1cd9知识CI 124/124通过且runtime跳过；production audit 0项，full dependency audit有12项high dev-only记录。实时main知识预检为76项活动引用、49项本仓库固定原件核验、27项其他来源未由该预检读取。",
-      "state": "最新完整runtime与最新knowledge证据分别核对，未混为同一作业；C4未接受，开发工具依赖安全收敛仍未完成。",
+      "understanding": "5abd6e4的GitHub Windows runtime CI与本机完整候选验证均通过440/440；Desktop实际Git工作流及隔离Windows归档通过。production audit 0项，full dependency audit有12项high dev-only记录。实时main共享知识预检检查77项活动引用，其中49项本仓库固定原件核验、28项其他来源未由预检读取。文档消费者本机专项124/124通过。",
+      "state": "当前完整runtime与本机知识消费者证据分开记录；C4未接受，开发工具依赖安全收敛未完成，独立用户和授权证据仍待取得。",
       "gap": "仍未覆盖原profile、负责人DPI、独立AI接续、真实授权身份往返或正式C4接受。",
       "evidence": [
+        "self-5abd-runtime-ci",
         "self-409-runtime-ci",
         "self-baa1-knowledge-ci",
         "self-a22-runtime-ci",
@@ -1797,8 +1809,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main 409ebc0 的完整 Windows runtime CI 439/439通过；后续baa1cd9知识消费者CI 124/124通过，runtime跳过。本机typecheck、build、439/439测试及隔离profile桌面启动通过。针对最新main baa1cd9的共享知识预检为76项活动引用，其中49项本仓库固定原件核验、27项其他来源未由预检读取，失败0项。生产依赖审计0项，开发依赖审计12项high。原八维23/32（严格22），C4接受和正式发布未发生。",
+      "description": "5abd6e4 的 Windows runtime CI与本机完整候选验证均通过440/440，构建、Desktop实际Git工作流和隔离Windows归档通过。共享知识预检77项活动引用中49项本仓库固定原件核验、28项其他来源不在范围内，失败0项。本机知识消费者专项124/124通过。Desktop隔离恢复副本加载Project-AI-Sys、104条管理修订与工程关联，更新后的认识投影待在实际界面同步复核。生产依赖审计0项，全量审计有12项high开发依赖记录。原八维23/32（严格22），C4接受和正式发布未发生。",
       "sources": [
+        "self-5abd-runtime-ci",
         "self-409-runtime-ci",
         "self-baa1-knowledge-ci",
         "self-409-shared-preflight",

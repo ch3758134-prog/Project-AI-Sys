@@ -2,17 +2,19 @@
 
 ## 当前接续（2026-12-21）
 
-**确切主线与最新 Windows runtime。** 当前 main 为 baa1cd9a8de3641a267d5a06b939f4f223b09691。其唯一差异是项目结构、项目认识投影与嵌入式研究文档，尚未改变 Desktop runtime。最新完整成功：[CI 50913120402](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50913120402) 精确检出父提交 409ebc04f8a45c50af834afaa7db523f460fca3a，Windows runtime job 157162964413 的受控 npm ci、Electron安装核验、完整构建、439/439测试、实际 Desktop Git 工作流、依赖审计与 Windows 归档检查均成功；0失败、0跳过，scope成功，knowledge job按范围跳过。随后 baa1cd9 的知识消费者 CI 50914792197 实际124/124通过，runtime按范围跳过。两项证据分别代表各自作业，不合并成一次全量通过。
+**确切主线与完整运行验证。** 当前本地 main、origin/main 与 SSH 查询到的 GitHub main 均为 [5abd6e4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5abd6e403bd95ff945e16a52a32adf1d39176196)。最新完整成功：[CI 50925144117](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117) 以精确 SHA 完成环境检查、受控依赖安装、Electron核验、完整构建、440/440测试、Desktop实际Git工作流、依赖审计与隔离Windows归档；scope与runtime成功，knowledge因路径范围跳过。该次结果属于此精确提交，不与其他提交的专项测试合并计算。
 
-**本机验证与依赖审查。** 现有固定检出目录安全快进到 baa1cd9a8de3641a267d5a06b939f4f223b09691，保留并叠加本轮4份资料修改，复用已有依赖及受控锁 SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。对其父版本409源码，本机 npm run typecheck、npm run build 及 npm test 均通过，439/439、0失败、0跳过；当前文档提交尚待完整验证。npm audit --omit=dev --json为0项；全量审计有12个high级dev-only包记录，集中在Electron Forge 8.1.1、Packager与plist 3.1.1。未执行自动修复或升级。原始日志及审计JSON位于 D:\08_DevCache\Project-AI-Sys Local Evidence\409ebc0-20261221-142425。
+**本地复验与可追溯证据。** 对同一精确提交执行 npm run verify:candidate，构建与完整测试通过，440/440、0失败、0跳过，sourceVerified=true。复用了受控依赖及既有 node_modules，没有安装或升级依赖。完整 verification.log、summary.json 与锁文件副本保存在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-5abd6e4-20261221。package-lock.json SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。
 
-**共享知识预检。** 按现行Skill在仓库根运行 node --experimental-strip-types desktop/scripts/verify-candidate.mjs --shared-knowledge，实时查询并核对当前main baa1cd9a8de3641a267d5a06b939f4f223b09691。76项活动引用中49项本仓库固定原件可达且对象类型正确，27项其他来源留待独立核验，失败0项。预检仅证明所检查的Git原件可达，不替代外部来源核查或独立执行者验证。最新日志在 D:\08_DevCache\Project-AI-Sys Local Evidence\409ebc0-20261221-142425\shared-knowledge-preflight-baa1-draft.log。
+**共享知识预检。** 在 exact main 上执行仓库规定的只读预检，77项活动引用中49项固定本仓库原件可达且类型正确，28项外部来源留在预检范围之外，失败0项。日志位于本地候选证据目录的 shared-knowledge-preflight-docs.log。该预检只证明其列出的 Git原件可达，不替代外部来源和独立执行者验证。
 
-**Desktop 真实启动与下一项实测。** Desktop已从当前clone的409构建成果启动在隔离恢复profile D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf。当前clone的Electron payload缺失，复用了已存在且同版v45.6.1运行文件；实际窗口的数据目录正确，Project-AI-Sys、104条管理修订与固定工程关联可见。窗口启动时知识摘要仍是旧a22版本，因baa1新投影尚未同步。本轮写回后将实际同步，检查项目总览与复制项目接续消费的知识内容。原固定用户数据目录和BrakeSync仓库未打开或写入。
+**Desktop自身使用。** 当前构建已在隔离恢复资料目录 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-restored-AFwMSf 实际启动。窗口加载现有 Project-AI-Sys项目、104条管理修订及 main工程关联，未打开原用户profile或BrakeSync。主线认识投影本轮更新后，需要在运行中的隔离实例再次同步并记录实际显示结果，不将同步前的旧摘要写成通过。
 
-**评分与真实边界。** 八维评分维持23/32，严格知识口径22/32，未达到28分集中查看门槛。同一执行者的隔离目录自测不提升独立协作分数。仍缺原用户profile实际使用、负责人DPI与全页面/弹窗验收、另一执行者不看旧聊天的独立接续、真实授权主体往返，以及跨任务质量、时间、成本对照。C4正式接受和正式发布授权均未记录。
+**依赖安全审查。** 当前全量 npm audit 有12条 high 开发依赖记录，生产依赖审计为0项。没有执行自动修复或修改锁文件。隔离测试的 plist 5.x override 与当前 Forge 工具的 default import 不兼容，因此没有把审计数字变好作为升级理由。
 
-**下一项。** 对当前提交执行完整候选验证，复核Desktop实际同步与知识接续；随后检查全量审计中的12个开发依赖漏洞及Electron Forge版本兼容，依据官方公告决定是否进行最小升级。保留生产依赖零漏洞事实，不将npm audit建议的主版本降级作为默认方案。
+**评分及验收边界。** 原八维自评维持23/32，严格知识口径22/32，仍未达到28分。负责人原profile和实际DPI、所有页面与弹窗、另一执行者的盲接续、不同真实授权主体的往返，以及跨任务质量和时间成本对照仍缺证据。同一执行者的隔离自测、代码改动和CI通过都不替代这些证据。正式接受和发行授权均未发生。
+
+**下一项。** 先在现有运行的隔离 Desktop 复核已回写的最新认识与项目接续内容，再把该实际 UI 结果加入研究和状态记录。继续调查能在本机闭环的缺口，只有符合原评分口径的证据才改变分数。
 ## 前序接续记录（d017af0 / d2b1eed，历史）
 
 **独立远端复核（2026-12-21）。** 当前已回读 [d017af0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d017af052a856a118b3ed9f73ad351ccb8d089b8)；[知识CI 50901654079](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901654079/job/157123559190) 完整检出124/124、0失败，69项活动证据中46项本仓库固定对象可读、23项外部引用未由该测试读取，runtime 跳过。此前 [bb5477f 知识CI 50901102098](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50901102098/job/157121644761) 因未共享 d2b1eed 对象失败（123/124），本次复验关闭该失败。最近完整 Windows 运行验证仍为 [1dbfa72 CI 50891609104](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50891609104/job/157089141672)：438/438、0失败/跳过，构建、实际 Desktop Git 工作流、审计与归档成功，knowledge 跳过。两提交间仅四个资料/Skill路径变化，不等于 d017af0 自身运行过 Windows。下方本机报告是前序执行者所报，尚无独立本机原始证据，不等于已共享候选。

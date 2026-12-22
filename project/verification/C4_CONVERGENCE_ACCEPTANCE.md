@@ -1,12 +1,19 @@
 # C4 集中候选验收
 
-## 当前约束（第46轮）
-负责人要求持续研发至28分以上再集中验收。现行八维为23/32（严格知识口径22），未达到门槛；历史候选和旧“当前”条目不代表新接受。真实原profile、负责人DPI及全页面、独立执行者接续、不同授权主体往返与正式接受仍无充分证据。
+## 当前约束（2026-12-21）
+负责人要求研发达到28分并具备相应证据后再集中验收。原八维为23/32，严格知识口径22/32，当前未达到门槛。不能把同一执行者隔离自测或自动化CI当作独立产品接受。原用户profile、负责人实际DPI与全页面、盲接续、真实多身份往返及跨任务质量和成本对照仍待取得。
 
-## 第46轮实时知识预检、主线更新与Desktop实测准备
-当前main为 baa1cd9a8de3641a267d5a06b939f4f223b09691，将嵌入式专业方法和研究原件纳入真实项目结构及产出。该提交的知识消费者CI 50914792197为124/124，runtime按范围跳过。最近完整Windows runtime是409ebc0的CI 50913120402，439/439、0失败/跳过，含Desktop Git工作流和隔离Windows归档检查。不能把两次不同范围的作业合写成同一提交的完整CI。
+## 当前主线与候选证据
+当前main固定为 [5abd6e403bd95ff945e16a52a32adf1d39176196](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5abd6e403bd95ff945e16a52a32adf1d39176196)。本机对该精确SHA执行完整候选验证，构建成功，440/440测试通过，0失败、0跳过，sourceVerified=true；GitHub [Windows runtime CI 50925144117](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117) 同样以精确SHA完成构建、440/440测试、Desktop实际Git工作流和隔离Windows归档。knowledge因本次提交触及runtime路径而按workflow范围跳过，本机依照仓库要求另行执行共享知识预检，77项活动引用中49项本仓库固定原件可核验，28项外部来源不在检查范围，失败0项。
 
-本机对409 runtime源码执行typecheck、build、npm test均通过439/439。按Skill对实时main baa1cd9执行共享知识只读预检，76项活动引用中49项本仓库固定原件可达且类型正确，27项其他来源未由该预检读取，失败0项。Desktop在真实资料隔离副本启动，Project-AI-Sys、104条管理修订和工程路径可见，初始摘要仍为旧a22，尚待推送本轮认识投影后从应用实际同步并验证项目接续消费者。开发依赖审计仍有12项high记录，production audit为0。本轮文档更新后完整候选验证待执行。八维23/32（严格22），不触发集中验收或发行。
+本机完整验证日志、summary.json和package-lock.json副本保存在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-5abd6e4-20261221，锁SHA-256为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。当前候选的真实隔离Desktop已启动并加载Project-AI-Sys、104条管理修订和工程关联。当前项目认识刚更新，界面读取与项目接续消费者的复核正在进行，尚不写成通过。
+
+全量依赖审计仍有12条high开发依赖记录，production audit为0。未运行npm audit fix，未改变package-lock。关于plist 5.x的临时override与当前Forge依赖的default import不兼容，故未采用。
+
+## 本轮集中验收决定
+本轮不宣布C4通过，不进入负责人集中验收，也不发布正式版本。只有实际新增并符合原评价口径的证据才可调整评分。继续处理本机可独立完成的研发、产品闭环与验证，同时保留真实用户和独立参与者证据边界。
+
+## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）
 第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。
 
