@@ -58,6 +58,28 @@ test('arbitrary selected commit can be checked out without a candidate branch',a
  assert.equal(await fs.readFile(path.join(root,'main.c'),'utf8'),'keep local\n');
 });
 
+test('candidate verifier rejects replacement refs even when HEAD and tracked status appear correct',async t=>{
+ const {root,parent}=await fixture(t);
+ const scripts=path.join(root,'desktop','scripts');await fs.mkdir(scripts,{recursive:true});
+ const script=path.join(scripts,'verify-candidate.mjs');
+ await fs.copyFile(new URL('../scripts/verify-candidate.mjs',import.meta.url),script);
+ await fs.writeFile(path.join(scripts,'check-env.mjs'),'process.exitCode=1;\n');
+ await cmd(root,'add','desktop');await cmd(root,'commit','-m','original verifier fixture');
+ const original=await cmd(root,'rev-parse','HEAD');
+ await fs.writeFile(path.join(root,'main.c'),'replacement content\n');
+ await cmd(root,'add','main.c');await cmd(root,'commit','-m','replacement tree');
+ const replacement=await cmd(root,'rev-parse','HEAD');
+ await cmd(root,'replace',original,replacement);
+ await cmd(root,'update-ref','HEAD',original,replacement);
+ assert.equal(await cmd(root,'rev-parse','HEAD'),original);
+ assert.equal(await cmd(root,'status','--porcelain=v1','--untracked-files=no'),'');
+ assert.notEqual(await cmd(root,'--no-replace-objects','status','--porcelain=v1','--untracked-files=no'),'');
+ await assert.rejects(exec(process.execPath,[script,original],{cwd:root,env:{...process.env,TEMP:parent,TMP:parent,TMPDIR:parent}}),
+  (e:unknown)=>e instanceof Error&&/Git replacement refs/.test(e.message));
+ assert.equal(await cmd(root,'rev-parse','refs/replace/'+original),replacement);
+ assert.equal(await fs.readFile(path.join(root,'main.c'),'utf8'),'replacement content\n');
+});
+
 test('candidate verifier refuses untracked and ignored inputs without deleting them',async t=>{
  const {root,parent}=await fixture(t);
  const desktop=path.join(root,'desktop'),scripts=path.join(desktop,'scripts');

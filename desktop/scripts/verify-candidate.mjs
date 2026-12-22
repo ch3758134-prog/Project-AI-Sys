@@ -30,11 +30,14 @@ if(!/^[a-f0-9]{40}$/.test(expected||'')||args.length!==(prepare?2:1)||prepare&&a
 }
 const out=mkdtempSync(path.join(tmpdir(),'pais-c0-')),log=path.join(out,'verification.log'),summary=path.join(out,'summary.json');
 const result={candidate:expected,head:null,platform:process.platform,arch:process.arch,node:process.version,startedAt:new Date().toISOString(),steps:[],lockSha256:null,finishedAt:null,sourceVerified:false};
-const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',windowsHide:true,timeout:15000}).trim();
+const git=(...a)=>execFileSync('git',['--no-replace-objects',...a],{cwd:root,encoding:'utf8',windowsHide:true,timeout:15000}).trim();
 // A clean tracked diff alone is insufficient: TypeScript, npm tests and Vite
 // can consume untracked or ignored inputs. Only known dependency/build outputs
 // may remain outside the commit. Do not clean or overwrite any local files.
 function assertCandidateSource(){
+ // Replacement refs can make a different tree appear clean under the same HEAD.
+ // Refuse the altered local interpretation; never remove the user's refs.
+ if(process.env.GIT_REPLACE_REF_BASE||git('for-each-ref','--format=%(refname)','refs/replace/'))throw Error('Git replacement refs or alternate replacement namespace detected. Use an isolated exact checkout without replacements.');
  if(git('rev-parse','HEAD')!==expected)throw Error('Candidate mismatch. Preserve the current worktree.');
  if(git('status','--porcelain=v1','--untracked-files=no','--ignore-submodules=none'))throw Error('Tracked source is modified. Preserve changes; do not reset or clean.');
  const hidden=git('ls-files','-v','--full-name','--',':/').split('\n').filter(line=>/^[a-zS] /.test(line));
