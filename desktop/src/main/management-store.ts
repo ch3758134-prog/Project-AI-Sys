@@ -41,7 +41,22 @@ export class ManagementStore{
  private async remote(p:Project,token?:string,checkAlternatives=true,revision=p.managementRef):Promise<ManagementView>{
   const endpoint='/repos/'+p.repo+'/contents/'+target(p),r=await this.transport.request(endpoint+'?ref='+encodeURIComponent(revision),token);
   if(r.status===404){const branch=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(revision),token);if(!branch.ok)throw Error('无法确认远端管理分支或权限（GitHub HTTP '+branch.status+'）'+(token?'':'。本机未检测到可用的 GitHub CLI 登录。私有仓库会以404隐藏无权访问和资源不存在。'));
-   if(checkAlternatives){const observed=await branch.json() as {commit?:{tree?:{sha?:string}}};const treeSha=observed.commit?.tree?.sha;if(!treeSha||!sha.test(treeSha))throw Error('无法核对仓库实际管理入口');const result=await this.transport.request('/repos/'+p.repo+'/git/trees/'+treeSha+'?recursive=1',token);if(!result.ok)throw Error('无法核对仓库实际管理入口：'+githubStatus(result.status));const tree=await result.json() as {tree?:{path:string;type:string;mode?:string}[];truncated?:boolean};if(!Array.isArray(tree.tree)||tree.truncated)throw Error('仓库目录未完整核对，不能确认无管理记录');const other=tree.tree.filter(f=>f.type==='blob'&&f.mode!=='120000'&&/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(f.path));if(other.length)throw Error('登记位置无管理记录，但仓库存在实际管理文件：'+other.map(f=>f.path).join('、')+'。请核对并修正项目知识入口，禁止重复建立管理记录。');}
+   // A readable branch plus Contents 404 is not proof that the authority path is absent.
+   // Even when checking an old entry during correction, require the actual tree.
+   const observed=await branch.json() as {commit?:{tree?:{sha?:string}}};
+   const treeSha=observed.commit?.tree?.sha;
+   if(!treeSha||!sha.test(treeSha))throw Error('无法核对仓库实际管理入口');
+   const result=await this.transport.request('/repos/'+p.repo+'/git/trees/'+treeSha+'?recursive=1',token);
+   if(!result.ok)throw Error('无法核对仓库实际管理入口：'+githubStatus(result.status));
+   const tree=await result.json() as {tree?:{path:string;type:string;mode?:string}[];truncated?:boolean};
+   if(!Array.isArray(tree.tree)||tree.truncated!==false||tree.tree.some(f=>!f||typeof f.path!=='string'||!f.path))throw Error('仓库目录未完整核对，不能确认无管理记录');
+   const registered=target(p).split('/').map(decodeURIComponent).join('/');
+   if(tree.tree.some(f=>f.path===registered||registered.startsWith(f.path+'/')&&(f.type!=='tree'||f.mode!==undefined&&f.mode!=='040000')))throw Error('登记管理入口或其父路径仍存在冲突对象，不能确认无管理记录：'+registered);
+   if(checkAlternatives){
+    // Any same-named object (not just regular blobs) prevents silent initialization.
+    const other=tree.tree.filter(f=>/(?:^|\/)PROJECT_MANAGEMENT\.json$/.test(f.path));
+    if(other.length)throw Error('登记位置无管理记录，但仓库存在实际管理文件或同名对象：'+other.map(f=>f.path).join('、')+'。请核对并修正项目知识入口，禁止重复建立管理记录。');
+   }
    return {state:'missing',observedAt:new Date().toISOString()};}
   if(!r.ok)throw Error(githubStatus(r.status));
   const observed=verifiedContentsJson(await r.json(),limit,'管理记录');
@@ -52,6 +67,14 @@ export class ManagementStore{
  async verifyEntryChange(p:Project,index:string,revision=p.managementRef):Promise<ManagementView>{
   const old=await this.cache(p);if(old.pending||old.conflict)throw Error('存在待核对操作或冲突，先保留原登记并解决');
   const auth=await this.transport.credential(),next={...p,index};
+  // Both locations must be compared at one immutable revision, not two branch observations.
+  if(!sha.test(revision)){
+   const commit=await this.transport.request('/repos/'+p.repo+'/commits/'+encodeURIComponent(revision),auth);
+   if(!commit.ok)throw Error('无法固定管理入口核对版本：'+githubStatus(commit.status));
+   const fixed=(await commit.json() as {sha?:string}).sha;
+   if(!fixed||!sha.test(fixed))throw Error('无法固定管理入口核对版本');
+   revision=fixed;
+  }
   if(target(p)!==target(next)){const current=await this.remote(p,auth,false,revision);if(current.journal)throw Error('原位置仍有正式管理记录，不允许切换至另一权威');}
   const candidate=await this.remote(next,auth,true,revision);
   if(old.journal&&(!candidate.journal||!sameHistory(old.journal,candidate.journal)))throw Error('候选正式历史与本机既有历史不一致，保留原登记');

@@ -200,3 +200,63 @@ test('actual self W05/W08 contracts and fixed originals survive isolated two-cli
  assert.equal(await fs.readFile(file,'utf8'),original);
  console.log('PAIS_SELF_REWORK_EVIDENCE '+JSON.stringify({head,actualContract:work.id,originalEvents:journal.entries.length,isolatedEvents:4,fixedOriginals:2,confirmedWrites:remote.puts.length,staleWriteRejected:true,lostResponseRecovered:true,originalUnchanged:true}));
 });
+
+test('404 cannot establish absence when the actual tree contradicts it or is not proven complete',async t=>{
+ const {dir,remote}=await fixture(t),seed=new ManagementStore(dir,remote.transport);
+ const trusted=await seed.change(p,0,undefined,define,approve);
+ const fixed='d'.repeat(40),treeSha='a'.repeat(40);
+ const cases:{name:string;tree:unknown;error:RegExp}[]=[
+  {name:'registered blob',tree:{tree:[{path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'}],truncated:false},error:/登记管理入口/},
+  {name:'registered symlink',tree:{tree:[{path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'120000'}],truncated:false},error:/登记管理入口/},
+  {name:'parent symlink',tree:{tree:[{path:'docs',type:'blob',mode:'120000'}],truncated:false},error:/父路径/},
+  {name:'other symlink',tree:{tree:[{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'120000'}],truncated:false},error:/禁止重复建立/},
+  {name:'other directory',tree:{tree:[{path:'project/PROJECT_MANAGEMENT.json',type:'tree',mode:'040000'}],truncated:false},error:/禁止重复建立/},
+  {name:'truncated',tree:{tree:[],truncated:true},error:/未完整核对/},
+  {name:'unknown completeness',tree:{tree:[]},error:/未完整核对/}
+ ];
+ for(const c of cases){
+  let puts=0;
+  const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,_,body)=>{
+   if(body!==undefined){puts++;throw Error('unexpected write');}
+   if(endpoint.includes('/commits/'))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
+   if(endpoint.includes('/git/trees/'))return Response.json(c.tree);
+   return new Response('',{status:404});
+  }};
+  const store=new ManagementStore(dir,transport);
+  const view=await store.read(p,true);
+  assert.equal(view.state,'failed',c.name);assert.match(view.error||'',c.error);
+  assert.deepEqual(view.journal,trusted.journal);assert.equal(view.token,trusted.token);
+  await assert.rejects(store.change(p,1,trusted.token,{kind:'lifecycle',target:'active',note:'不能覆盖未核对权威'},approve),c.error);
+  const fresh=new ManagementStore(path.join(dir,c.name),transport);
+  await assert.rejects(fresh.change(p,0,undefined,define,approve),c.error);
+  assert.equal(puts,0,c.name);
+ }
+});
+
+test('entry correction pins both locations and cannot skip proof of absence at the old location',async t=>{
+ const {dir,remote}=await fixture(t),fixed='d'.repeat(40),treeSha='a'.repeat(40);
+ const seed=new ManagementStore(dir,remote.transport),trusted=await seed.change(p,0,undefined,define,approve);
+ let oldExists=true,unknown=false;const reads:string[]=[];let puts=0;
+ const transport:ManagementTransport={credential:async()=> 'token',request:async(endpoint,token,body)=>{
+  if(body!==undefined){puts++;throw Error('unexpected write');}
+  reads.push(endpoint);
+  if(endpoint.endsWith('/commits/management'))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
+  if(endpoint.endsWith('/commits/'+fixed))return Response.json({sha:fixed,commit:{tree:{sha:treeSha}}});
+  if(endpoint.includes('/git/trees/'))return Response.json({tree:[{path:'project/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'},...(oldExists?[{path:'docs/PROJECT_MANAGEMENT.json',type:'blob',mode:'100644'}]:[])],...(unknown?{}:{truncated:false})});
+  assert.ok(endpoint.endsWith('ref='+fixed));
+  if(endpoint.includes('/docs/'))return new Response('',{status:404});
+  return remote.transport.request(endpoint,token);
+ }};
+ const store=new ManagementStore(dir,transport);
+ await assert.rejects(store.verifyEntryChange(p,'project/INDEX.md'),/登记管理入口/);
+ assert.equal(reads.some(x=>x.includes('/contents/project/')),false);
+ oldExists=false;unknown=true;
+ await assert.rejects(store.verifyEntryChange(p,'project/INDEX.md'),/未完整核对/);
+ unknown=false;reads.length=0;
+ const observed=await store.verifyEntryChange(p,'project/INDEX.md');
+ assert.equal(observed.token,trusted.token);assert.deepEqual(observed.journal,trusted.journal);
+ assert.equal(reads.filter(x=>x.endsWith('/commits/management')).length,1);
+ assert.equal(reads.filter(x=>x.includes('/contents/')).length,2);
+ assert.equal(puts,0);
+ assert.deepEqual((await store.read(p,false)).journal,trusted.journal);
+});
