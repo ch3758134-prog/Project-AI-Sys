@@ -3,18 +3,19 @@
 ## 当前约束（2026-12-22）
 负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识口径22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
-## 当前主线与候选证据
-SSH/fetch 核实 GitHub main 为 [8d5b00ae8207974a33d0b35c882ade4756a83846](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8d5b00ae8207974a33d0b35c882ade4756a83846)。本机已有工程安全合并后的精确候选为 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d，源码树含该远端 main 和保留的本地历史。相对远端 main 的净差异限于 project/PROJECT_VIEW.json、project/STATUS.md、project/research/system-reassessment.md 与本文件。
+## 当前主线与本机候选
+SSH/fetch核实 GitHub main 为 [ce0d4f09433c5b9ca0e179df3077c9f3d29122fb](https://github.com/ch3758134-prog/Project-AI-Sys/commit/ce0d4f09433c5b9ca0e179df3077c9f3d29122fb)。本机在现有工作树安全合并，未重新克隆、reset、clean、安装或升级依赖。
 
-远端完整 Windows runtime [CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) 验证 ddc60d8，456/456全量测试通过，实际 Desktop Git 工作流及隔离归档成功。完整开发依赖审计报告12项 high，生产依赖审计0项。当前 main 的 [知识CI 51034203821](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51034203821) scope 和 knowledge成功，runtime按范围跳过。
+精确本机候选 93f552ede567f07fd1ba1d80850c7fae57716b78 在 Windows x64、Node v24.14.1通过完整构建与456/456自动测试，失败0、跳过0、sourceVerified=true。锁SHA-256为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。日志、summary和锁在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-ce0d-anchor-fixed-20261222。前一候选455/456因状态CI锚点过期，后续a48ecbb又455/456因knowledge首读未与专业原件首读对齐。两项失败日志均已保存，字段顺序已按现有测试合同修正。精确后续候选4fdb669完整构建与456/456测试通过。
 
-本机对精确候选 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d 执行 npm run verify:candidate -- d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d。Windows x64、Node v24.14.1，完整 build通过，456/456测试通过，失败0、跳过0，sourceVerified=true。完整日志、summary和package-lock位于 D:\08_DevCache\Project-AI-Sys Local Evidence\main-d1f9-final-20261222。锁 SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。合并后共享知识预检122项活动、78项本仓原件检查、44项范围外、0失败；六文件专项126/126通过。
+GitHub main ce0d4f0 的 [CI 51045891786](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51045891786) scope与knowledge成功，runtime按文档范围跳过。最近完整 Windows runtime [CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) 对 ddc60d8 完成456/456、真实 Desktop Git工作流与隔离Windows归档检查。production audit 0项，完整开发依赖树12项high。
 
-此轮诊断改进的内容已在远端 main 中。共享知识预检将缺失或不可达的固定来源与 topic、output、action、change 的全部实际消费者一并报告，保留原候选历史线索并将活动证据绑定共享报告。远端工作区回归在解析当前自身项目前先运行完整预检，避免首个失败遮蔽其余问题。CAN §19 实际区分帧到达、内容变化和目标样本时效，Host确定性模型通过，环境没有 CAN socket，未验证真实总线、驱动、目标MCU或另一模型盲测。
+项目投影解析器通过，实时共享知识预检132项活动引用、85项本仓原件检查、47项范围外、0失败。最新§21固定研究源码SHA-256 89f1e0349ccb3743b64b35faec27d5297e10c2b82e854bd19957234f723eec3a 与本机提取字节一致。当前WSL为Linux 6.18.33.2、Python 3.14.4。原研究脚本立即排空断言失败，本机诊断副本等待10 ms后稳定观察到每批92条缺失及累计快照重复。该环境证据与原研究的Linux 6.18.64、Python 3.13.5不同，不改写原实验，也不能代替CAN、目标MCU、真实波形或Windows驱动验证。
 
-已有隔离profile备份与副本69/69文件、14,843,043字节、0哈希差异。较早 58df899 窗口显示BrakeSync和Project-AI-Sys并同步management revision104。它不代表当前投影实测。本轮未目视检查最新候选的投影刷新和重启，也未使用负责人原profile或DPI。
 ## 本轮集中验收决定
-不宣布C4通过、不发布正式版本，维持23/32（严格知识22/32）。本机和远端构建/测试支持当前软件技术结果，不能替代负责人环境、真实授权主体、另一执行者盲接续及跨任务质量成本的独立证据。
+不宣布C4通过，不发布正式版本。评分维持23/32，严格知识22/32。完整Windows构建和测试支持软件技术结果，仍不能替代真实窗口操作、负责人profile与DPI、另一执行者盲接续、真实第二授权主体及跨任务质量成本证据。本轮未目视检查当前Electron窗口，未声称刷新或重启持久化实测通过。
+
+完整本地执行日志、summary、固定脚本和复现输出见 [本地连续验证记录](LOCAL_RECHECK_20261222.md)。
 ## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）
 第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。

@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T11:24:26Z",
+  "asOf": "2026-12-22T12:08:13Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "GitHub main 8d5b00a。ddc60d8 Windows runtime 456/456及真实Desktop Git工作流成功，8d5b00a知识CI通过。本机合并候选d1f9dcf完整build与456/456通过，sourceVerified=true。开发依赖树审计12项high，生产依赖0项。评分23/32，严格知识22/32。",
+  "summary": "GitHub main ce0d4f0及CI 510458的scope/knowledge成功。本机候选4fdb669完整build与456/456通过。最近完整Windows runtime 510322为456/456并含真实Desktop Git工作流。WSL §21原脚本在新环境立即排空失败，10ms诊断副本观察到每批92条缺失。评分23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
@@ -13,6 +13,16 @@
     }
   ],
   "sources": [
+    {
+      "title": "ce0d4f0知识CI scope与knowledge成功，runtime按范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51045891786",
+      "id": "self-ce0d-knowledge-ci"
+    },
+    {
+      "title": "SSH/fetch核实的当前GitHub main ce0d4f094",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/ce0d4f09433c5b9ca0e179df3077c9f3d29122fb",
+      "id": "self-main-ce0d"
+    },
     {
       "id": "self-embedded-firmware-30d3",
       "title": "嵌入式方法：接收累计丢包与波形完整性",
@@ -1557,6 +1567,26 @@
       "id": "self-8d5-knowledge-ci",
       "title": "8d5b00a 知识CI通过，runtime按文档范围跳过",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51034203821"
+    },
+    {
+      "id": "self-main-13f",
+      "title": "GitHub main 13fefed，当前共享主线",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/13fefed4064f5400880f9ce4a175662144076e9e"
+    },
+    {
+      "id": "self-13f-knowledge-ci",
+      "title": "13fefed 知识CI通过，runtime按文档范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51042109998"
+    },
+    {
+      "id": "self-main-ac19",
+      "title": "GitHub main ac19d74，当前共享主线",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/ac19d74abb31964425359dd7082e758f1c7c6179"
+    },
+    {
+      "id": "self-ac19-knowledge-ci",
+      "title": "ac19d74 知识CI通过，runtime按文档范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51044107715"
     }
   ],
   "topics": [
@@ -1568,10 +1598,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "main 8d5b00a；远端与本机Windows完整构建、456/456均通过。",
-      "state": "共享知识CI通过；评分23/32，独立验收缺口仍在。",
+      "understanding": "GitHub main ce0d4f0。最近完整Windows runtime ddc60d8与本机4fdb669均456/456；§21跨环境实验数量受接收调度影响。",
+      "state": "知识CI通过；评分23/32，独立验收缺口仍在.",
       "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
       "evidence": [
+        "self-main-ce0d",
+        "self-ce0d-knowledge-ci",
         "self-8d5-knowledge-ci",
         "self-ddc-runtime-ci",
         "self-main-8d5",
@@ -1629,7 +1661,11 @@
         "self-03551-runtime-ci",
         "self-current-main-03551",
         "self-4729-runtime-ci",
-        "self-current-main-4729"
+        "self-current-main-4729",
+        "self-ac19-knowledge-ci",
+        "self-main-ac19",
+        "self-13f-knowledge-ci",
+        "self-main-13f"
       ]
     },
     {
@@ -1640,7 +1676,7 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "ddc60d8真实Desktop Git工作流通过；本机d1f9dcf构建及456/456通过。",
+      "understanding": "ddc60d8真实Desktop Git工作流通过；本机4fdb669完整构建与456/456自动测试通过。",
       "state": "最新窗口投影刷新、重启、负责人profile与DPI仍待实测。",
       "gap": "本机新投影/重启、负责人原profile和DPI仍待实测。",
       "evidence": [
@@ -1705,7 +1741,11 @@
         "self-4729-runtime-ci",
         "self-current-main-4729",
         "self-f1dad-runtime-ci",
-        "self-current-main-f1dad"
+        "self-current-main-f1dad",
+        "self-ac19-knowledge-ci",
+        "self-main-ac19",
+        "self-13f-knowledge-ci",
+        "self-main-13f"
       ]
     },
     {
@@ -1740,7 +1780,9 @@
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
         "self-current-9c-remote",
-        "self-f1dad-runtime-ci"
+        "self-f1dad-runtime-ci",
+        "self-ac19-knowledge-ci",
+        "self-13f-knowledge-ci"
       ]
     },
     {
@@ -1751,12 +1793,14 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§19区分报文到达/内容变化/样本时效；§20验证真实接收时间元数据；§21真实UDP两批溢出验证旧队列计数滞后、累计快照重复及采集完整性独立。",
-      "state": "§21真实UDP三轮两批均观察每批91条缺失，两个探针重复累计值；CAN驱动、总线、波形UI及目标MCU未验。",
-      "gap": "独立模型盲测、实际CAN驱动的时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失与波形实际判定仍未验证。",
+      "understanding": "§19区分时效与变化，§20核验接收时间，§21实测UDP丢包与累计快照。当前WSL复核发现立即排空与10ms诊断结果不同。",
+      "state": "固定§21环境每批丢91包。本机WSL原脚本读0，10ms诊断每批丢92包。CAN、驱动、波形和MCU未验。",
+      "gap": "不同内核与交付时序下的实验可复现性、独立模型盲测、实际CAN驱动时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失及波形实际判定仍未验证。",
       "evidence": [
         "self-embedded-firmware-30d3",
         "self-embedded-research-30d3",
+        "self-main-ce0d",
+        "self-ce0d-knowledge-ci",
         "self-embedded-firmware-ac19",
         "self-embedded-research-ac19",
         "self-embedded-firmware-fbe0",
@@ -1830,7 +1874,8 @@
         "self-6fb876-runtime-ci",
         "self-main-6fb876",
         "self-07b4-main",
-        "self-07b4-knowledge-ci"
+        "self-07b4-knowledge-ci",
+        "self-ac19-knowledge-ci"
       ]
     },
     {
@@ -1841,11 +1886,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "远端ddc60d8及本机d1f9dcf完整构建和456/456通过。",
-      "state": "知识CI通过；最新窗口与负责人环境仍待验。",
+      "understanding": "远端ddc60d8及本机4fdb669完整构建和456/456通过。",
+      "state": "ce0d4f0知识CI通过；最新窗口与负责人环境仍待验。",
       "gap": "新投影本机刷新/重启、独立接续、原profile/DPI和跨任务质量成本仍待验证。",
       "evidence": [
         "self-ddc-runtime-ci",
+        "self-ce0d-knowledge-ci",
+        "self-main-ce0d",
         "self-8d5-knowledge-ci",
         "self-f608-runtime-ci",
         "self-1e6-knowledge-failure",
@@ -1920,7 +1967,11 @@
         "self-current-main-f1dad",
         "self-07b4-main",
         "self-07b4-knowledge-ci",
-        "self-60a-knowledge-ci"
+        "self-60a-knowledge-ci",
+        "self-ac19-knowledge-ci",
+        "self-main-ac19",
+        "self-13f-knowledge-ci",
+        "self-main-13f"
       ]
     }
   ],
@@ -2277,7 +2328,12 @@
         "self-03551-runtime-ci",
         "self-current-main-03551",
         "self-4729-runtime-ci",
-        "self-current-main-4729"
+        "self-current-main-4729",
+        "self-ac19-knowledge-ci",
+        "self-main-ac19",
+        "self-embedded-research-ac19",
+        "self-13f-knowledge-ci",
+        "self-main-13f"
       ]
     },
     {
@@ -2299,9 +2355,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "ddc60d8真实Desktop Git工作流、runtime 456/456与归档通过；本机d1f9dcf完整构建和456/456通过。更新投影刷新、重启与负责人profile/DPI未实测。",
+      "description": "ddc60d8真实Desktop Git工作流、runtime 456/456与归档通过；本机4fdb669完整构建和456/456自动测试通过。最新窗口投影刷新、重启及负责人profile/DPI未实测。",
       "sources": [
         "self-ddc-runtime-ci",
+        "self-ce0d-knowledge-ci",
+        "self-main-ce0d",
         "self-8d5-knowledge-ci",
         "self-main-8d5",
         "self-f608-runtime-ci",
@@ -2372,13 +2430,17 @@
         "self-4729-runtime-ci",
         "self-current-main-4729",
         "self-f1dad-runtime-ci",
-        "self-current-main-f1dad"
+        "self-current-main-f1dad",
+        "self-ac19-knowledge-ci",
+        "self-main-ac19",
+        "self-13f-knowledge-ci",
+        "self-main-13f"
       ]
     },
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举、§18接收、§19时效、§20真实UDP时间元数据、§21真实UDP队列溢出与累计快照保留可复现实验；真实CAN、波形UI及目标MCU未验。",
+      "description": "§17格点/枚举、§18接收、§19时效、§20真实UDP时间元数据、§21真实UDP队列溢出与累计快照保留固定实验。当前WSL诊断观察到交付时序导致数量差异，未与固定原实验等同。真实CAN、波形UI及目标MCU未验。",
       "sources": [
         "self-embedded-firmware-30d3",
         "self-embedded-research-30d3",

@@ -1,9 +1,14 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**当前综合认识（2026-12-22 UTC）。** 通用人机协同专业生产体系以自身研发检验实际能力。以 main 为共享恢复入口，遵循 [现行实施合同](../design/V1_IMPLEMENTATION_PLAN.md)、[状态](../STATUS.md) 与 [C4实际证据边界](../verification/C4_CONVERGENCE_ACCEPTANCE.md)，正式工作及接受以管理记录为准。SSH/fetch核实共享 main 为 8d5b00a，本机候选 d1f9dcf 已安全合并该主线。
+**当前综合认识（2026-12-22 UTC）。** 通用人机协同专业生产体系以自身研发检验实际能力。main仍是共享恢复入口，遵循 [现行实施合同](../design/V1_IMPLEMENTATION_PLAN.md)、[状态](../STATUS.md) 与 [C4实际证据边界](../verification/C4_CONVERGENCE_ACCEPTANCE.md)，正式工作及接受以管理记录为准。SSH/fetch核实共享 main 为 ce0d4f0，本机保留既有工作树并安全合并，没有重建工程或更换依赖。
 
-**2026-12-22 UTC · 8d5b00a当前候选实测与共享知识闭环。** Windows x64、Node v24.14.1 对精确 d1f9dcf 执行完整候选验证，build及456/456全测通过，失败0、跳过0，sourceVerified=true。锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。日志、summary和锁在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-d1f9-final-20261222。共享知识预检122项活动引用、78项本仓原件检查、44项范围外、0失败；六文件知识专项126/126通过。GitHub ddc60d8 Windows runtime 51032271101完整456/456及真实Desktop Git工作流成功；8d5b00a知识CI 51034203821通过。当前候选的窗口刷新、重启、负责人profile和DPI尚未实测。完整开发依赖审计报告12项high，生产依赖审计0项。评分23/32，严格知识22/32。
+**当前本机候选与远端证据。** 精确本机候选 93f552ede567f07fd1ba1d80850c7fae57716b78 在 Windows x64、Node v24.14.1通过完整构建和456/456自动测试，0失败、0跳过。前一候选有一项真实认识接续回归失败，根因是 STATUS 当前完整CI锚点仍指向50903549931而投影首读为51032271101。对齐当前状态后93f候选456/456通过，原失败日志保留。后续a48候选因knowledge首读顺序回归为455/456，已恢复专业原件优先顺序，精确后续候选4fdb669完整构建与456/456测试通过。ce0d4f0的CI 51045891786 scope和knowledge成功，runtime按文档范围跳过。最近完整Windows runtime为51032271101，ddc60d8完成456/456及真实Desktop Git工作流。完整开发依赖审计12项high，production audit 0项。
 
+**共享知识预检。** 当前实时预检核实 main ce0d4f0，132项活动引用、85项本仓固定原件、47项范围外、0失败。实际项目投影解析器通过。原始完整验证、summary和锁副本路径见 [本轮本地证据](../verification/LOCAL_RECHECK_20261222.md)。
+
+**§21跨环境再消费。** 固定研究Python脚本SHA-256 89f1e0349ccb3743b64b35faec27d5297e10c2b82e854bd19957234f723eec3a 已与本机提取字节核对。当前WSL Ubuntu为Linux 6.18.33.2、Python3.14.4。原脚本立即非阻塞排空时收到0条并失败于缺失数断言。本机诊断副本在每批和探针前等待10 ms后，三轮均收到8/100，每批缺92，累计计数92、92、184、184，重复快照不增加。原研究已记录的Linux 6.18.64、Python3.13.5环境为9/100。两环境的严格数量不同，当前结果受交付时序影响，不能把诊断副本包装成固定原实验。真实CAN、Windows驱动、目标MCU和波形UI仍未验证。
+
+**评分与接受边界。** 原八维23/32，严格知识22/32。构建、自动测试、CI和同一执行者的socket实验不能替代另一执行者盲接续、第二真实授权主体、负责人原profile与DPI操作、跨任务质量成本对照。当前未目视检查最新Electron窗口，未宣称桌面刷新或重启持久化通过，未宣布C4接受或正式发布。
 **2026-12-22 UTC · W06/W09 共享报告与本机候选边界。** 本轮独立读取 main 1e6d6f6e1d4ee725267f8288e6062c73bb36fba6 入口、认识、正式104事件（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、实际验证代码及 [知识CI原始失败日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51027459410/job/157542974993)：125/126，runtime跳过；活动来源引用本机a1dbfe9导致完整检出cat-file失败。独立比较a1dbfe9、348ac64及58df899对共享HEAD均返回404，不将本机报告当已共享候选。保留原4个源ID与历史链接，活动引用转向固定报告原件；实际预检列出全部失败来源和各消费者，完整检出回归先运行预检再独立检查对象。基线 f6086d1 的 [CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781) scope/runtime所有步骤独立核对成功。新候选待CI；未独立读取本机日志、原始截图或完成独立模型盲接续、真实第二身份、原profile/DPI及跨任务质量成本对照。评分23/32（严格22）不变。
 
 **2026-12-22 UTC · 本机合并候选与最新远端完整 CI。** SSH/fetch核实main f6086d19e78ab9f6cd2f94d749b787370f02abef。远端CI 51021908781对精确f6086d1的scope、Windows runtime全流程通过，knowledge按变更范围跳过；runtime包含完整构建、测试、真实Desktop Git操作、审计与隔离归档。本机合并候选a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7在Windows x64、Node v24.14.1完整构建及456/456测试通过，0失败/0跳过；锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0，日志和summary保存在本地证据目录。此前隔离profile与备份69/69一致，窗口显示BrakeSync与自身项目并成功刷新管理revision 104；那是更早58df899构建。更新后的project view未在窗口中复核，Computer Use在复测开始时报告物理Escape并停止，重启持久化未验证。八维23/32、严格22/32不变；负责人原profile/DPI、独立接续、真实第二身份和跨任务质量成本仍缺。
@@ -19,7 +24,7 @@
 
 **上一完整接续原件**：[固定原件全文前言（1–62行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/772a2b0f5e1ab79904eb424cad4f17e6f04cbf88/project/research/system-reassessment.md?plain=1#L1-L62)。旧独立实验、局限、前序原件链接及本地执行报告完整保留；按问题进入，不重复作为现行认识传输。
 
-**2026-12-22 UTC · W06/W08 真实队列与时间元数据复用。** 独立 main 13fefed4064f5400880f9ce4a175662144076e9e；正式104事件 blob ab7b616e96294264e82e061647ce4299ab9ca8dc；回读原始知识CI 51042109998 126/126、runtime跳过，前序完整 Windows CI 51032271101 456/456、实际Desktop Git工作流与归档成功。复用 §19 新增[实际接收队列实验](embedded-capability-review.md#20-receive-queue-timestamp)及固件Skill：AF_CAN不可用，真实UDP loopback 3轮中出队对照12/12判新鲜、接收元数据判3新鲜/6过期/3未知；9条混钟负差。仅Linux通用队列实验，非真实CAN或原用户环境；不重验旧截图、另一模型、真实第二身份、质量成本对照。候选待CI，评分不变。
+**2026-12-22 UTC · W06/W08 真实队列与时间元数据复用。** 独立 main ac19d74；本机固定 rx-clock.c SHA-256 与研究记录一致，在WSL Ubuntu GCC15.2.0完成三轮实际UDP loopback队列实验，均退出0，无sanitizer诊断。12条中的接收时间判3新鲜、6过期、3未知；出队时间对照12/12误判新鲜。固定Linux知识CI 51044107715 126/126通过，runtime按范围跳过。实验不是 CAN、Windows 驱动、目标MCU或第二执行者盲测。
 
 **原八维自评与后续复评依据。** 维持 **23/32**，知识复用按更严格口径为 **22/32**。达到28分且有充分独立证据才集中查看；本次仅纠正真实 CI 阻断与接续负担，不增加分数。缺口仍是原用户资料、DPI、独立 AI 专业生产、真实多身份协作及跨任务成本质量对照。
 
