@@ -1234,3 +1234,27 @@ and all(a <= b for a, b in zip(snapshots, snapshots[1:]))
 **ISO-TP Host 边界。** §23 固定 C 原件在该 WSL 环境以 `gcc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined` 编译，算术、阈值与 u32 边界断言全通过，无 sanitizer 诊断。`socket(PF_CAN, SOCK_DGRAM, CAN_ISOTP)` 此处成功创建，程序未绑定接口、未设置客户参数、未发送帧。与上游 Linux 6.18.64 环境的 errno 97 不同，只能说明本 WSL Host 能创建该 socket；不表示存在 CAN 接口、总线、驱动时序或设备验证。
 
 **适用范围与评分。** 批内快照随丢包变化时不应要求所有帧携带同一基线值。若快照回退、越出由最终探针确认的范围、探针缺失、ID 不完整或实际协议没有安全的独立结束合同，仍报告未知。该条件只适用于构造的本地 UDP 诊断；禁止向客户 CAN 总线擅发探针。真实 CAN、目标 MCU、波形 UI、负责人 profile/DPI、独立接续与第二授权主体均未验证。原八维23/32（严格知识22/32）不变。
+
+### §24 独立再消费：批内缺元数据与完成证据（2026-12-22 UTC）
+
+固定 main `94f613cb135b9f8e3e6c161a770de614a0825d4d`，实际回读当前 Skill、本节、§22 固定实验及 W06/W08/W12 合同。旧 Skill 把“缺 cmsg”与“缺探针”一概称为未知，但 §22 和 §24 的实际谓词不是如此。根据 [Linux socket(7)](https://www.man7.org/linux/man-pages/man7/socket.7.html)，SO_RXQ_OVFL 是 socket 生命周期累计丢包的附属快照，不是每帧损失。批内 cmsg 缺失本身不提供零丢包证据；在有独立序号和两个尾部探针的受控实验中，仍可能确认整批损失。这里不改变实际生产协议或扩大验证适用性。
+
+**本轮真实 socket 复跑。** 从 §22 Markdown 代码块逐字提取 LF 版，SHA-256 实际为 `0a7a25df3cad60d70e18d7e670fa44d90bb009700f458f8bbb044335c42d63b2`，与原件记录一致。以本节最小谓词修正重建第二份脚本（在 `missing = 100-len(ids)` 后增加 `snapshots = [c for _, c in got if c is not None]`，将原 `all(c == (prev if prev else None) for n,c in got)` 换为本节两项 all 条件，其余原脚本不变）；本轮重建文件 SHA-256 为 `542a03ab4a0f93eae7a458a26ec7eda453177c970d0ea2e58251ee6ee5ba9506`。该字节身份不同于前序 WSL 诊断副本，不能声称取得或复跑了其本机原件。Linux 6.18.64 / Python 3.13.5 上，两份脚本分别实际运行三轮，均退出0；每轮输出 early=empty later=1、batch1 (91,91,91)、batch2 (91,182,182)、repeat_deltas 0 0、missing_probe=unknown。本环境没有重现 WSL 批内递增的真实调度反例。
+
+**独立判据反例。** 对两份脚本实际 `check_batch` 仅替换 `send` 和 `receive_window` 为注入函数（不是 socket 实测）：base=0、prev=0，正常序号为0至9，两个尾部探针为 (100,90)、(101,90)。逐项检查返回值：
+
+| 批内/尾部输入 | §22原谓词 | §24重建谓词 |
+|---|---|---|
+| 批内10个 cmsg 均 None，正常探针 | (90,90,90) | (90,90,90) |
+| 批内 [None,0,3,None,3,20,None,30,70,90]，正常探针 | None | (90,90,90) |
+| 上行末值改60（回退） | None | None |
+| 上行末值改91（越界） | None | None |
+| 全部 None，第二探针缺失 | None | None |
+| 全部 None，第二探针累计值91 | None | None |
+| 批内10个重复ID 0，正常探针 | None | None |
+
+复现注入方式：只执行脚本 `print('kernel'` 之前的函数定义；每次令 `send=lambda *args:None`，`it=iter([frames,probes])`，`receive_window=lambda *args:next(it)`，调用 `check_batch(None,None,0,0)`。不要把该注入序列说成 WSL 或 CAN 实测。已修正现行固件 Skill，明确可省略的批内快照与必要的独立结束证据不是同一种条件；缺探针、矛盾、回退或越界仍未知，禁止擅自向客户总线发探针。
+
+**实际接续断点（待综合认识维护者处理）。** 本轮读取固定 PROJECT_VIEW（blob `191973f6dba3401e8a368e94a8ab47a053117afd`）。knowledge 已陈述 WSL 批内递增修正，但其 evidence 和 embedded-engineering-evidence.sources 前两项仍是 b7e1e048d572709a270ec2661b712cbc33db65ca 的 Skill / 研究（blob 分别 `8552e531d63b1e4b82bdd4b92e796b876bf8aae3` / `7de56409fbd1977ca3ac26c86a874b2584583dba`，均没有§24）。实际 portablePictureContext 与简明 pictureContext 只展开这两项；本轮逐项读取证实短接续所给的固定原件无法恢复该新判断。既有测试只核对首读原件与已登记 basis（同为 b7e1e04）一致，因此在旧依据内部仍可通过；并不是新判断已被原件支持。§24 和新投影最初同在 [a25a9f8](https://github.com/ch3758134-prog/Project-AI-Sys/commit/a25a9f84bc8239ebc0828ecb09d647658e36d9f4) 写入。实际 [旧依据至 a25a9f8 的比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/b7e1e048d572709a270ec2661b712cbc33db65ca...a25a9f84bc8239ebc0828ecb09d647658e36d9f4) 有8个提交、19个变更路径，包含生产代码；不可为消除提示或使测试通过而直接重设全局 basis。建议按正式认识合同先复核这些实际变化及后续主线差异，再以已共享的本次修订固定原件同步调整专业领域、产出首读顺序和相符的实际认识依据，保留全部历史 source ID，并用真实 W09 剪贴板与专业消费者回归确认新原件到达。此次不擅改其他执行者维护的整体投影或 STATUS；旧首读缺口仍在，不能宣称接续已修复。
+
+**本轮版本证据。** [94f613c 完整 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51121115122/job/157866836482) 独立回读 465/465、0失败/0跳过，构建、两次 W09 剪贴板和隔离 Windows archive 成功；前序 [39b7a90 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51109724561/job/157826745593) 464/464。正式管理104条，blob ab7b616e96294264e82e061647ce4299ab9ca8dc。本轮容器直接 git 访问 GitHub DNS 失败，以连接器固定对象回读；未执行完整 Desktop 或其他模型盲接续，也未在原用户环境、真实 CAN/WSL 或第二真实授权主体复验。原八维23/32（严格22）不增加，不代表 C4 接受或正式发布。
