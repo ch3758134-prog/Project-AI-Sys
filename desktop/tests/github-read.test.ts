@@ -2,6 +2,10 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {remoteSnapshot,document} from '../src/main/projects.ts';
 import {createHash} from 'node:crypto';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {DocumentCache} from '../src/main/document-cache.ts';
 import type {Project} from '../src/shared/types.ts';
 import {GitHubRead} from '../src/main/github-read.ts';
 const ok=()=>new Response('{"ok":true}');
@@ -219,4 +223,45 @@ test('optional project originals require complete pinned-tree corroboration befo
   assert.equal(snapshot.index,'# 实际知识入口');
   assert.equal(trees,1,'reuse the existing tree request');
  }
+});
+
+test('fixed text consumers do not promote valid Git LFS pointer blobs to project knowledge',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const oid='4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393';
+ for(const version of ['https://git-lfs.github.com/spec/v1','https://hawser.github.com/spec/v1','http://git-media.io/v/2']){
+  const pointer=Buffer.from('version '+version+'\noid sha256:'+oid+'\nsize 12345\n');
+  const read=new GitHubRead(p.repo,async input=>{
+   const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];
+   if(route==='/commits/main')return Response.json({sha:a});
+   if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
+   if(route==='/git/trees/'+b)return Response.json({tree:[{type:'blob',mode:'100644',path:p.index,size:pointer.length}],truncated:false});
+   if(route==='/issues')return Response.json([]);
+   if(route==='/contents/'+p.index)return Response.json(contents(pointer));
+   return new Response('',{status:404});
+  });
+  await assert.rejects(document(p.repo,a,p.index,read),/Git LFS 指针/);
+  const snapshot=await remoteSnapshot(p,read);
+  assert.equal(snapshot.index,'');assert.ok(snapshot.errors.some(x=>x.includes('Git LFS 指针')));
+  assert.ok(!snapshot.documents?.some(x=>x.text===pointer.toString('utf8')));
+ }
+ const ordinary='# LFS说明\nversion https://git-lfs.github.com/spec/v1\n';
+ const read=new GitHubRead(p.repo,async()=>Response.json(contents(Buffer.from(ordinary))));
+ assert.equal((await document(p.repo,a,p.index,read)).text,ordinary);
+});
+test('legacy text cache never supplies a pointer as a pinned original or rewrites it silently',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-pointer-cache-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const cache=new DocumentCache(root),repo='owner/repo',sha='a'.repeat(40),relative='docs/INDEX.md';
+ const text='version https://hawser.github.com/spec/v1\noid sha256:'+'a'.repeat(64)+'\nsize 12345\n';
+ const source={path:relative,text,encoding:'UTF-8',eol:'LF',size:Buffer.byteLength(text),warnings:[]};
+ const digest=(value:string)=>createHash('sha256').update(value).digest('hex'),key=JSON.stringify([repo,sha,relative]);
+ const filename=path.join(root,digest(key)+'.json'),legacy=JSON.stringify({key,source,hash:digest(JSON.stringify(source))});
+ await fs.writeFile(filename,legacy);
+ let calls=0;const fetchSource=async()=>{calls++;return source;};
+ await assert.rejects(cache.read(repo,sha,relative,fetchSource),/Git LFS 指针/);
+ assert.equal(calls,0);assert.equal(await fs.readFile(filename,'utf8'),legacy);
+ await assert.rejects(cache.read(repo,'b'.repeat(40),relative,fetchSource),/Git LFS 指针/);
+ assert.equal(calls,1);assert.deepEqual(await fs.readdir(root),[path.basename(filename)]);
+ const ordinary={...source,text:'# LFS 说明',size:Buffer.byteLength('# LFS 说明')};
+ assert.deepEqual(await cache.read(repo,'c'.repeat(40),relative,async()=>ordinary),ordinary);
+ assert.deepEqual(await cache.read(repo,'c'.repeat(40),relative,async()=>{throw Error('unexpected refetch');}),ordinary);
 });

@@ -108,3 +108,13 @@ test('candidate patch paths remain identical to the review under custom diff pre
         });
     }
 });
+
+test('working and committed engineering text readers reject LFS pointers instead of previewing fake source',async t=>{
+ const {root,m}=await repo(t);
+ const file='src/pointer.c',pointer='version https://git-lfs.github.com/spec/v1\noid sha256:'+'a'.repeat(64)+'\nsize 12345\n';
+ await fs.writeFile(path.join(root,file),pointer);
+ await assert.rejects(readSource(root,file),/Git LFS 指针/);
+ cmd(root,'add',file);cmd(root,'commit','-m','pointer fixture');
+ await assert.rejects(versionSource(m,file,'head'),/Git LFS 指针/);
+ assert.equal(await fs.readFile(path.join(root,file),'utf8'),pointer);
+});

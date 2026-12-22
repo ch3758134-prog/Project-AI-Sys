@@ -25,6 +25,11 @@ export async function scoped(root: string, relative: string): Promise<string> {
         throw new Error('路径超出工程范围');
     return actual;
 }
+export function assertNotLfsPointer(text: string): void {
+    // Conservative prefix guard; not a parser or proof of the LFS payload.
+    if (['https://git-lfs.github.com/spec/v1','https://hawser.github.com/spec/v1','http://git-media.io/v/2'].some(version=>text.startsWith('version '+version)))
+        throw Error('该版本是 Git LFS 指针，请打开原件获取实际资料');
+}
 export function decodeSource(relative: string, bytes: Buffer, maxBytes = 2 * 1024 * 1024): Source {
     if (bytes.length > maxBytes)
         throw new Error('文件超过阅读上限，请打开原件');
@@ -51,6 +56,7 @@ export function decodeSource(relative: string, bytes: Buffer, maxBytes = 2 * 102
             throw new Error('非支持的文本编码或二进制文件');
         }
     }
+    assertNotLfsPointer(text);
     if (text.includes('\0') || /[\x01-\x08\x0b\x0c\x0e-\x1f]/.test(text))
         throw new Error('二进制文件不按文本读取');
     const crlf = (text.match(/\r\n/g) || []).length, loneLF = (text.replace(/\r\n/g, '').match(/\n/g) || []).length, loneCR = (text.replace(/\r\n/g, '').match(/\r/g) || []).length;

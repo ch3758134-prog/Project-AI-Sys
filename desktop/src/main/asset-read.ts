@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {assetFormat,assetLimit,imageMime} from '../shared/asset-format.ts';
-import {decodeSource,validateRelative} from './files.ts';
+import {assertNotLfsPointer,decodeSource,validateRelative} from './files.ts';
 import type {Source} from '../shared/types.ts';
 
 export type ReadAsset=({kind:'markdown'|'text'|'html'|'code';revision:string;source:Source}|{kind:'pdf'|'image';revision:string;path:string;mime:string;bytes:Uint8Array})&{proof?:'verified'|'legacy-cache';warning?:string};
@@ -15,8 +15,8 @@ export function parseAsset(file:string,bytes:Uint8Array,revision:string):ReadAss
  if(kind==='external')throw Error('此格式请打开原件');
  if(bytes.length>assetLimit(kind))throw Error('资料超过内置阅读上限，请打开原件');
  const data=Buffer.from(bytes);
- // The Git LFS reader also recognizes pre-release and alpha version aliases.
- if(['https://git-lfs.github.com/spec/v1','https://hawser.github.com/spec/v1','http://git-media.io/v/2'].some(version=>data.subarray(0,128).toString('ascii').startsWith('version '+version)))throw Error('该版本是 Git LFS 指针，请打开原件获取实际资料');
+ // All formats share the same conservative LFS guard, including historical aliases.
+ assertNotLfsPointer(data.subarray(0,128).toString('ascii'));
  if(kind==='pdf'){
   if(!data.subarray(0,1024).includes(Buffer.from('%PDF-')))throw Error('不是有效的 PDF 文件');
   return {kind,revision,path:file,mime:'application/pdf',bytes:new Uint8Array(data)};
