@@ -231,6 +231,8 @@ test('saved non-code research distinguishes original excerpts from title and loc
   assert.doesNotMatch(context,/摘录原件：|摘录原件固定链接/);
   assert.ok(context.includes('关联原件固定链接（仅定位，未核对正文）：https://github.com/owner/repo/blob/'+sha+'/history/chapter.html'));
   assert.doesNotMatch(researchContext('其他项目','寻找材料',[lead],{scope:{repo:'else/other',engines:[]}}),/关联原件固定链接/);
+  assert.doesNotMatch(researchContext('来源不明','寻找材料',[{...lead,managementRepo:undefined}],{scope}),/关联原件固定链接/);
+  assert.doesNotMatch(researchContext('原件版本不一致','寻找材料',[{...lead,evidence:{...lead.evidence!,revision:'b'.repeat(40)}}],{scope}),/关联原件固定链接/);
  }
  const observed={...original,evidence:undefined,route,kind:'已读原件正文'};
  assert.equal(searchOriginal(observed)?.route,route);
