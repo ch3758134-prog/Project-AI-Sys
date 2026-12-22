@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T12:08:13Z",
+  "asOf": "2026-12-22T12:16:21Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "GitHub main ce0d4f0及CI 510458的scope/knowledge成功。本机候选4fdb669完整build与456/456通过。最近完整Windows runtime 510322为456/456并含真实Desktop Git工作流。WSL §21原脚本在新环境立即排空失败，10ms诊断副本观察到每批92条缺失。评分23/32，严格知识22/32。",
+  "summary": "GitHub main ce0d4f0及CI 510458的scope/knowledge成功。本机候选4fdb669完整build与456/456通过。最近完整Windows runtime 510322为456/456并含真实Desktop Git工作流。WSL §21原脚本在新环境立即排空失败，10ms诊断副本观察到每批92条缺失。评分23/32，严格知识22/32。 §22新增真实UDP有界观测、缺探针回归，当前同一执行者Linux实验不代表WSL复验或CAN。",
   "basis": [
     {
       "ref": "main",
-      "sha": "30d3b8ebd60604cc7bd09d7cc74b8c84a134870d"
+      "sha": "55204877a595582de8c98420cfed260948da885c"
     }
   ],
   "sources": [
+    {
+      "id": "self-embedded-firmware-window",
+      "title": "嵌入式方法：有界接收与采集完整性证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/55204877a595582de8c98420cfed260948da885c/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-window",
+      "title": "嵌入式研究§22：真实UDP空读、累计计数与缺探针",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/55204877a595582de8c98420cfed260948da885c/project/research/embedded-capability-review.md"
+    },
     {
       "title": "ce0d4f0知识CI scope与knowledge成功，runtime按范围跳过",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51045891786",
@@ -1793,10 +1803,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§19区分时效与变化，§20核验接收时间，§21实测UDP丢包与累计快照。当前WSL复核发现立即排空与10ms诊断结果不同。",
-      "state": "固定§21环境每批丢91包。本机WSL原脚本读0，10ms诊断每批丢92包。CAN、驱动、波形和MCU未验。",
+      "understanding": "§21验证累计丢包快照；WSL立即排空失败。§22增加有界观测与独立完整性校验，空读非完成、缺探针为未知。",
+      "state": "Linux三轮实测，六批累计一致，三次缺探针未知；WSL新脚本、真实CAN及MCU未验。",
       "gap": "不同内核与交付时序下的实验可复现性、独立模型盲测、实际CAN驱动时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失及波形实际判定仍未验证。",
       "evidence": [
+        "self-embedded-firmware-window",
+        "self-embedded-research-window",
         "self-embedded-firmware-30d3",
         "self-embedded-research-30d3",
         "self-main-ce0d",
@@ -2440,8 +2452,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举、§18接收、§19时效、§20真实UDP时间元数据、§21真实UDP队列溢出与累计快照保留固定实验。当前WSL诊断观察到交付时序导致数量差异，未与固定原实验等同。真实CAN、波形UI及目标MCU未验。",
+      "description": "§17–21固定实验保留。§22真实UDP有界观测：3次空读后实际收包、6批累计计数一致、3次缺探针报告未知。新脚本未在WSL、真实CAN、波形UI或目标MCU运行。",
       "sources": [
+        "self-embedded-firmware-window",
+        "self-embedded-research-window",
         "self-embedded-firmware-30d3",
         "self-embedded-research-30d3",
         "self-embedded-firmware-ac19",
