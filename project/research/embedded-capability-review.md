@@ -426,3 +426,77 @@ Python 3.13.5 zlib 1.3.1
 **系统验证与限制。** 独立回读 [Windows CI 50856290411 runtime 原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50856290411/job/156966307930)，确切 93131044，435/435、0失败/跳过；完整构建、真实 Desktop Git 工作流、审计和归档检查步骤成功；[前序知识 CI 50846096606](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50846096606) 知识检查成功、runtime skipped。本轮独立读取固定 Skill 与公开原件、运行真实独立库比较；未执行 Desktop 专业引用操作、另一模型盲测、真实用户 profile、多身份协作或目标 MCU CRC 外设验证。另一执行者隔离 UI 证据不计作本轮实测。原八维沿用仓库23/32（严格22），不按用例数量提高评分，不改变正式管理、授权、发布或其他项目。
 
 **2026-12-21 固定原件消费者复跑及实际入口缺口（W02/W06/W07）。** 本轮从 [409ebc04 固定原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/409ebc04f8a45c50af834afaa7db523f460fca3a/project/research/embedded-capability-review.md) 与同版本 FIRMWARE §5.4 恢复任务，独立阅读 [AUTOSAR R23-11 页29](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CRCLibrary.pdf#page=29) 与[页31](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CRCLibrary.pdf#page=31) 的正文及页图，再按上述 LF 源码重建 check.py。实际 SHA-256 为 2aff43ff5735f99081400cde6c8824e079aa1cb9397ea3663dd60c89d3d35be5，与原件完全相同；Linux/Python 3.13.5/zlib 1.3.1 实际退出0，全部五行输出与原件一致（含273组分块、wrong_raw=E171A826、reset=538D4D69 反例）。不是另一模型、不同工具链或目标MCU实测。外部规范未归档原始字节。初次附带 grep 的匹配命令返回1，随后单独复跑 Python 明确退出0；不混淆二者。实际回读 [旧投影固定研究](https://github.com/ch3758134-prog/Project-AI-Sys/blob/65ecae32c5087b0fe0381090ce8cb10983431c40/project/research/embedded-capability-review.md) 止于§6，而现行研究到§12，原 knowledge 领域首两项均为CI，结构没有该专业方法及研究路径。实际 project-picture.ts 的 pictureContext 精简版仅展开每领域及主要产出的首两项，因此原精简接续未直接提供这两份最新专业原件；并不意味着通过INDEX或全量浏览无法找到。保留旧ID及历史原件，将已经共享的409ebc04原件列为知识领域优先依据并关联真实专业产出，在既有结构加入入口。实际数据检查核对新旧顺序、两固定路径及真实章节；现有 workspace.test.ts 对所有首两项真实引用进入 general context 及共享Git可达性有回归，修订投影后的完整消费者运行仍待CI；本轮不冒称真实Desktop操作。基线 [409ebc04 Windows runtime原日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50913120402/job/157162964413) 已独立回读：439/439，0失败/跳过，构建、实际Desktop Git流程、依赖审计及归档步骤成功，knowledge作业跳过；此为基线而非修订后候选。现行八维23/32（严22）不加分，104条正式管理、授权、发布及其他项目不变；原用户profile、真实授权主体、另一模型及跨任务时间成本对照仍缺。
+
+## 13. ADC to CAN affine consumer
+
+2026-12-22 UTC｜W06/W08。固定基线 [4db0b48](https://github.com/ch3758134-prog/Project-AI-Sys/commit/4db0b4827ad449f5f70bca86661eb0308140291f)。本轮从现行入口、W01–W12 合同及 §8 原件接续，不读取私有项目。重新查看 ADI [185456fa](https://www.analog.com/media/en/technical-documentation/data-sheets/185456fa.pdf) 印刷页15–18图像：标准 MUX 双极性补码、LTC1854 有效12位及末4位为零、转换与读出归属。另核对 [cantools Signal 位编号说明](https://cantools.readthedocs.io/en/stable/_modules/cantools/database/can/signal.html) 与 [FuelTech DBC 字段解释](https://manuals.fueltech.net/en/can-guide/05-dbc-files/)。未归档外部原件字节，未安装或实际运行 cantools。
+
+**实际问题。** 如何从 ADC 码和传感器线性函数推到 CAN DBC，而不混淆 ADC 传输容器与应用发送整数？令 k 是已经正确解码的 ADC 码，P=f*k+b；若 CAN 发送整数 r=a*k+c，a≠0，且此映射不截断/溢出/饱和，则 P=(f/a)*r+(b-f*c/a)。若发送原补码位型却声明 unsigned，则 r=k（k≥0），r=k+4096（k<0），无法使用单一仿射映射覆盖完整双极性域（除非 f=0）。负值段与正值段在无符号码序中不连续。只测正值无法发现该错误。
+
+**示例条件（非实际客户参数）。** 假定传感器0.5..4.5 V 对应0..6 bar，即 P=1.5*V-0.75，标准MUX标称V=k*20/4096。于是 f=0.00732421875 bar/count，b=-0.75 bar。示例CAN帧仅2字节（第0字节在前），五种替代定义不得同时重叠使用：
+
+| CAN 发送表示 | Motorola 起始位/长度 | Intel 起始位/长度 | 符号 | Factor | Offset |
+|---|---|---|---|---:|---:|
+| 左对齐12位取字段 | 7/12 | 4/12 | signed | 0.00732421875 | -0.75 |
+| 左对齐按整个16位读 | 7/16 | 0/16 | signed | 0.000457763671875 | -0.75 |
+| 右对齐取12位字段 | 3/12 | 0/12 | signed | 0.00732421875 | -0.75 |
+| 右对齐并符号扩展至16位 | 7/16 | 0/16 | signed | 0.00732421875 | -0.75 |
+| 偏移二进制 k+2048 | 3/12 | 0/12 | unsigned | 0.00732421875 | -15.75 |
+
+DBC 的 signed 以字段位宽确定补码，起始位语义取决于端序。这里模拟字节打包，不假定 SPI、CPU 内存和 CAN 字节序相同。超出示例传感器实际有效区间的计算值只是数学反例，不是有效物理压力。实际应用须核对发送代码/帧、标定、有效性和独立链路。
+
+**实际 Host 实验。** Python 3.13.5，以标准库 struct 生成实际字节，再用独立逐位字段提取和 Fraction 精确有理数比较；全部4096个 ADC 码、5种字段表示、2种端序。以下 check.py（末尾 LF），SHA-256 0e7a42d3021342c4180c5006ac5d6e4c3313202a1a423b3074d44597dd7c8b68：
+
+```python
+from fractions import Fraction as Q
+from struct import pack, unpack
+
+# Illustrative 0.5..4.5 V -> 0..6 bar, not a product calibration.
+g = Q(3, 2) * Q(20, 4096)
+b = Q(-3, 4)
+
+def raw(data, start, n, little, signed):
+    bits = []
+    for _ in range(n):
+        bits.append((data[start // 8] >> (start % 8)) & 1)
+        start = start + 1 if little else (start + 15 if start % 8 == 0 else start - 1)
+    u = sum(bit << i for i, bit in enumerate(bits if little else bits[::-1]))
+    return u - (1 << n) if signed and u & (1 << (n-1)) else u
+
+cases = 0
+for k in range(-2048, 2048):
+    for little, prefix in [(False, '>'), (True, '<')]:
+        left = pack(prefix+'h', k*16)
+        right = pack(prefix+'h', k)
+        biased = pack(prefix+'H', k+2048)
+        expect = g*k+b
+        assert unpack(prefix+'h', left)[0] == k*16
+        for data, start, width, sign, f, o in [
+            (left, 4 if little else 7, 12, True, g, b),
+            (left, 0 if little else 7, 16, True, g/16, b),
+            (right, 0 if little else 3, 12, True, g, b),
+            (right, 0 if little else 7, 16, True, g, b),
+            (biased, 0 if little else 3, 12, False, g, b-2048*g),
+        ]:
+            assert raw(data,start,width,little,sign)*f+o == expect
+            cases += 1
+# Unsigned interpretation of the same two's-complement field cannot be repaired by a single affine map.
+for u in [0,1,2047,2048,4095]:
+    k = u if u < 2048 else u-4096
+    print(f'u={u:4} k={k:5} good={float(g*k+b):+.9f} wrong={float(g*u+b):+.9f}')
+assert g*4095+b != -g+b
+print(f'cases={cases}; factor={float(g):.14f}; left16={float(g/16):.15f}; biased_offset={float(b-2048*g)}')
+```
+
+实际 stdout（退出0）：
+
+```text
+u=   0 k=    0 good=-0.750000000 wrong=-0.750000000
+u=   1 k=    1 good=-0.742675781 wrong=-0.742675781
+u=2047 k= 2047 good=+14.242675781 wrong=+14.242675781
+u=2048 k=-2048 good=-15.750000000 wrong=+14.250000000
+u=4095 k=   -1 good=-0.757324219 wrong=+29.242675781
+cases=40960; factor=0.00732421875000; left16=0.000457763671875; biased_offset=-15.75
+```
+
+**可执行接续。** 查实际发送端整数的生成表达式、量程及报文位图；用最少零码、负一码、最大正码、最小负码及实际传感器有效端点对照；若发送端已二次缩放或量化，则从其定义重算 DBC，不从 ADC 位宽倒推。现有专业原件 §8 给出 ADC 解析，新增此处补齐 CAN 表示变化；已回填 FIRMWARE §2.2。尚未获得实际 DBC 工具、目标代码、硬件、Desktop 界面操作或其他模型独立盲测，不能声称实际项目已校准。另一执行者的本机结果不计入本轮实测。独立检查 [当前 runtime CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50933843616) 已完成成功、知识按范围跳过；[此前知识 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50932068849/job/157226762075) 原日志124/124、49本仓库固定原件、28外部来源未读取；不得合并成同版本全验证。原八维23/32（严22）不提分，不改正式事件。
