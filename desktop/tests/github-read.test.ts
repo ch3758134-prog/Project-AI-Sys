@@ -39,6 +39,12 @@ test('authentication failure does not fabricate successful data',async()=>{
     const unavailable=new GitHubRead('owner/repo',async()=>new Response('unavailable',{status:503}));
     await assert.rejects(unavailable.json('/commits/main'),/GitHub HTTP 503：GitHub 服务暂时不可用/);
 });
+test('exhausted GitHub API quota reports the reset time and a local recovery path',async()=>{
+    let credentialLookups=0;
+    const read=new GitHubRead('owner/repo',async()=>new Response('rate limit',{status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':'1893456000'}}),async()=>{credentialLookups++;return undefined;});
+    await assert.rejects(read.json('/commits/main'),/GitHub HTTP 403：GitHub API 请求额度已用尽，预计于 2030-01-01T00:00:00\.000Z UTC 重置。请等待重置，或通过 GitHub CLI 登录后重试/);
+    assert.equal(credentialLookups,1);
+});
 test('repository path escape is rejected before network or credential access',async()=>{
     let calls=0;const read=new GitHubRead('owner/repo',async()=>{calls++;return ok();});
     for(const x of ['/../../other/repo','/%2e%2e/other','/\\evil','https://evil.test','/x#fragment'])await assert.rejects(read.json(x));

@@ -28,8 +28,14 @@ export class GitHubRead {
             }
         }
         if(!response.ok){
+            const resetHeader=response.headers.get('x-ratelimit-reset');
+            const resetSeconds=resetHeader&&/^\d{1,12}$/.test(resetHeader)?Number(resetHeader):NaN;
+            const resetDate=Number.isSafeInteger(resetSeconds)&&resetSeconds>0?new Date(resetSeconds*1000):undefined;
+            const resetText=resetDate&&Number.isFinite(resetDate.getTime())?`，预计于 ${resetDate.toISOString()} UTC 重置`:'';
+            const rateLimitExhausted=response.status===403&&response.headers.get('x-ratelimit-remaining')==='0';
             const reason=response.status===404?'仓库、分支或文件不存在，或当前身份无权访问仓库':
                 response.status===401?'GitHub 身份验证失败或凭据已过期':
+                rateLimitExhausted?`GitHub API 请求额度已用尽${resetText}。请等待重置，或通过 GitHub CLI 登录后重试`:
                 response.status===403?'当前身份无权访问，或 GitHub API 限额已用尽':
                 response.status===429?'GitHub API 请求触发频率限制':
                 response.status>=500?'GitHub 服务暂时不可用':'请求未成功';
