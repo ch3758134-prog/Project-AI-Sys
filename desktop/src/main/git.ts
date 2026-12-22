@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -14,7 +15,7 @@ export function originRepo(s: string): string { const m = s.trim().match(/^(?:ht
 export async function git(root: string, args: string[], limit = 8 * 1024 * 1024, timeout = 30000): Promise<Buffer> {
     const env = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_OPTIONAL_LOCKS: '0', GIT_LITERAL_PATHSPECS: '1', GIT_NO_LAZY_FETCH: '1' };
     for(const key of Object.keys(env))if(/^(GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_COMMON_DIR|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_NAMESPACE|GIT_CONFIG_COUNT|GIT_CONFIG_PARAMETERS|GIT_CONFIG_KEY_\d+|GIT_CONFIG_VALUE_\d+)$/.test(key))delete (env as NodeJS.ProcessEnv)[key];
-    const r = await run('git', ['-C', root, '-c', 'core.hooksPath=' + (process.platform === 'win32' ? 'NUL' : '/dev/null'), '-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never', '-c', 'protocol.file.allow=never', ...args], { encoding: 'buffer', maxBuffer: limit, timeout, windowsHide: true, env });
+    const r = await run('git', ['-C', root, '--no-replace-objects', '-c', 'core.hooksPath=' + (process.platform === 'win32' ? 'NUL' : '/dev/null'), '-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never', '-c', 'protocol.file.allow=never', ...args], { encoding: 'buffer', maxBuffer: limit, timeout, windowsHide: true, env });
     return r.stdout as Buffer;
 }
 const txt = async (root: string, args: string[]) => (await git(root, args)).toString('utf8').trimEnd();
@@ -153,6 +154,24 @@ export async function comparison(m: Engineering, kind: 'working' | 'candidate'):
     }
     return { base: s.head, target: s.candidate, changes, canApply, reason };
 }
+/** Read the raw bytes of an exact regular Git blob; never accept a replacement,
+ * symlink, worktree filter, or a same-sized damaged object as the original. */
+export async function readCommittedBlob(root: string, sha: string, file: string, limit: number): Promise<Buffer> {
+    validateRelative(file);
+    if (!SHA.test(sha)) throw Error('需要确切提交');
+    const run = (args: string[], max = 1024 * 1024) => git(root, ['--no-replace-objects', ...args], max);
+    const actual = (await run(['rev-parse', '--verify', sha + '^{commit}'])).toString('utf8').trim();
+    if (actual !== sha) throw Error('需要确切提交');
+    const entry = (await run(['ls-tree', '-z', sha, '--', file])).toString('utf8');
+    const m = /^(100644|100755) blob ([a-f0-9]{40})\t([^\0]+)\0$/.exec(entry);
+    if (!m || m[3] !== file) throw Error('所选版本不是普通文件或原件不存在');
+    const size = Number((await run(['cat-file', '-s', m[2]])).toString('utf8').trim());
+    if (!Number.isSafeInteger(size) || size < 0 || size > limit) throw Error('文件超过阅读上限，请打开原件');
+    const data = await run(['cat-file', 'blob', m[2]], limit + 1);
+    const digest = createHash('sha1').update('blob ' + data.length + '\0').update(data).digest('hex');
+    if (data.length !== size || digest !== m[2]) throw Error('Git原件字节与固定版本不一致');
+    return data;
+}
 export async function versionSource(m: Engineering, file: string, version: 'working' | 'head' | 'candidate'): Promise<Source> {
     validateRelative(file);
     await verifyRoot(m.root);
@@ -161,7 +180,7 @@ export async function versionSource(m: Engineering, file: string, version: 'work
     const sha = await resolve(m.root, version === 'head' ? 'HEAD' : candidateRef(m));
     if (!sha)
         throw new Error('版本未取得');
-    const raw = await git(m.root, ['show', sha + ':' + file], 2 * 1024 * 1024 + 1);
+    const raw = await readCommittedBlob(m.root, sha, file, 2 * 1024 * 1024);
     return decodeSource(file, raw);
 }
 // 只将已审查的后续候选差异写入干净的工作区；正式 Git 历史由人管理。

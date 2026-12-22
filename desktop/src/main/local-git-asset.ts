@@ -1,4 +1,4 @@
-import {git,verifyRoot,originRepo} from './git.ts';
+import {git,verifyRoot,originRepo,readCommittedBlob} from './git.ts';
 import {validateRelative} from './files.ts';
 import type {Project} from '../shared/types.ts';
 import {readFile} from 'node:fs/promises';
@@ -26,15 +26,7 @@ export async function localCommittedAsset(p:Project,repo:string,sha:string,file:
  if(!/^[a-f0-9]{40}$/.test(sha))throw Error('需要确切提交');
  for await(const {root} of matchingRoots(p,repo,sha)){
   try{
-   const run=(args:string[],max=1024*1024)=>git(root,['--no-replace-objects',...args],max);
-   const entry=(await run(['ls-tree','-z',sha,'--',file])).toString('utf8');
-   const m=/^(100644|100755) blob ([a-f0-9]{40})\t([^\0]+)\0$/.exec(entry);
-   if(!m||m[3]!==file)continue;
-   const size=Number((await run(['cat-file','-s',m[2]])).toString('utf8').trim());
-   if(!Number.isSafeInteger(size)||size<0||size>limit)continue;
-   const data=await run(['cat-file','blob',m[2]],limit+1);
-   if(data.length!==size)continue;
-   return data;
+   return await readCommittedBlob(root,sha,file,limit);
   }catch{/* Other associated worktrees or the remote cache remain available. */}
  }
  return undefined;

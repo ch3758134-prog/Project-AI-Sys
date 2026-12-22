@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import {git} from '../src/main/git.ts';
+import {git,versionSource} from '../src/main/git.ts';
+import {deflateSync} from 'node:zlib';
 import {localCommittedAsset,localCommittedTree,localCommitLocation,checkSharedKnowledgeAt} from '../src/main/local-git-asset.ts';
 import type {ProjectView} from '../src/shared/project-view.ts';
 import {fixedAssetRoute,parseFixedAssetRoute,projectPinnedAsset,fixedAssetUrl} from '../src/shared/asset-format.ts';
@@ -112,4 +113,37 @@ test('shared knowledge preflight requires exact commit identity and regular Git 
  const p={...project,engines:[{id:'e',name:'Research',repo,root,entry:'',candidateBranch:''}]};
  assert.equal(await localCommittedAsset(p,repo,head,'alias.md',100),undefined);
  assert.equal((await localCommittedAsset(p,repo,head,'docs/README.md',100))?.toString(),'original');
+});
+
+test('engineering and asset consumers read exact blobs, not replacement refs, link payloads or damaged objects',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-fixed-blob-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const run=async (...args:string[])=>(await git(root,args)).toString('utf8').trim();
+ await run('init','-b','main');await run('config','user.name','Tester');await run('config','user.email','tester@example.invalid');await run('config','commit.gpgsign','false');await run('config','core.autocrlf','false');await run('config','gc.auto','0');
+ await run('remote','add','origin','https://github.com/owner/research.git');
+ const file=path.join(root,'source.c');await fs.writeFile(file,'original\n');await run('add','source.c');
+ await fs.writeFile(path.join(root,'link-target'),'source.c');const link=await run('hash-object','-w','link-target');
+ await run('update-index','--add','--cacheinfo','120000,'+link+',alias.c');
+ await run('commit','-m','original');const sha=await run('rev-parse','HEAD'),blob=await run('rev-parse',sha+':source.c');
+ await run('update-ref','refs/pais/candidates/main',sha);
+ await fs.writeFile(file,'modified\n');const replacement=await run('hash-object','-w','source.c');
+ await run('update-ref','refs/replace/'+blob,replacement);
+ const engine={id:'e',name:'Research',repo:'owner/research',root,entry:'',candidateBranch:'main'};
+ const p={...project,engines:[engine]};
+ for(const version of ['head','candidate'] as const){
+  assert.equal((await versionSource(engine,'source.c',version)).text,'original\n');
+  await assert.rejects(versionSource(engine,'alias.c',version),/不是普通文件/);
+ }
+ assert.equal((await versionSource(engine,'source.c','working')).text,'modified\n');
+ assert.equal((await localCommittedAsset(p,engine.repo,sha,'source.c',100))?.toString(),'original\n');
+ assert.equal(await localCommittedAsset(p,engine.repo,sha,'alias.c',100),undefined);
+ assert.equal(await run('rev-parse','refs/replace/'+blob),replacement);
+ await run('update-ref','-d','refs/replace/'+blob);
+ // Simulate a same-size damaged loose object in this disposable repository only.
+ const object=path.join(root,'.git','objects',blob.slice(0,2),blob.slice(2));
+ await fs.chmod(object,0o600);await fs.writeFile(object,deflateSync(Buffer.from('blob 9\0modified\n')));
+ assert.equal(await run('cat-file','blob',blob),'modified');
+ await assert.rejects(versionSource(engine,'source.c','head'),/字节与固定版本不一致/);
+ assert.equal(await localCommittedAsset(p,engine.repo,sha,'source.c',100),undefined);
+ assert.equal(await fs.readFile(file,'utf8'),'modified\n');
+ assert.equal(await run('rev-parse','HEAD'),sha);
 });
