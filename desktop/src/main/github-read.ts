@@ -80,3 +80,12 @@ export function verifiedContentsJson(input:unknown,limit:number,label:string):{r
  const {bytes,token}=verifiedContentsBytes(input,limit,label);
  return {raw:parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),token};
 }
+
+export type ObservedTreeEntry={type:string;mode?:string;sha?:string};
+/** Check positive evidence from a tree already read for the same commit.
+ * Missing or incomplete tree metadata is not independent path verification. */
+export function checkObservedContents(entry:ObservedTreeEntry|undefined,token:string,label:string):void{
+ if(!entry)return;
+ if(entry.type!=='blob'||(entry.mode!==undefined&&!['100644','100755'].includes(entry.mode)))throw Error(label+'：固定文件树所列路径不是普通文件，拒绝将链接或其他对象内容当作原件');
+ if(entry.sha!==undefined&&entry.sha!==token)throw Error(label+'：Contents blob SHA 与固定文件树不一致，拒绝作为原件');
+}

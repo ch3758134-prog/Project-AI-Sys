@@ -475,3 +475,42 @@ test('snapshot publication and source changes cannot both commit against the sam
  assert.deepEqual(await reloaded.cached(a.id),updated);
  assert.ok((await fs.readdir(root)).every(x=>!x.endsWith('.tmp')));
 });
+
+
+test('snapshot rejects Contents dereferencing or a conflicting blob using the already observed fixed tree',async()=>{
+ const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+ const view={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.repo,managementRef:p.managementRef,asOf:'2026-12-16T00:00:00Z',goal:'研究',summary:'真实认识',basis:[{ref:'main',sha:a}],sources:[],topics:[],actions:[],changes:[]};
+ const files=new Map([[p.index,contents(Buffer.from('# 原始索引'))],['docs/STATUS.md',contents(Buffer.from('有效状态'))],['docs/PROJECT_VIEW.json',contents(Buffer.from(JSON.stringify(view)))]]);
+ for(const mode of ['match','symlink','wrong-blob','directory','partial-symlink'] as const){
+  let treeReads=0;
+  const read=new GitHubRead(p.repo,async input=>{
+   const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];
+   if(route==='/commits/main')return Response.json({sha:a});
+   if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
+   if(route==='/git/trees/'+b){
+    treeReads++;
+    const tree=[...files].map(([path,v])=>({path,type:'blob',mode:'100644',sha:v.sha,size:v.size}));
+    const original=tree.find(x=>x.path.endsWith('PROJECT_VIEW.json'))!;
+    if(mode==='symlink'||mode==='partial-symlink'){original.mode='120000';original.sha='c'.repeat(40);}
+    if(mode==='wrong-blob')original.sha='d'.repeat(40);
+    if(mode==='directory'){original.mode='040000';original.type='tree';}
+    return Response.json({tree,truncated:mode==='partial-symlink'});
+   }
+   if(route==='/issues')return Response.json([]);
+   if(route.startsWith('/contents/')){
+    assert.equal(u.searchParams.get('ref'),a);
+    const result=files.get(route.slice('/contents/'.length));
+    if(result)return Response.json(result); // valid target bytes and self-consistent Contents SHA
+   }
+   return new Response('',{status:404});
+  });
+  const s=await remoteSnapshot(p,read);
+  assert.equal(treeReads,1,'must reuse the fixed discovery tree');
+  assert.equal(s.index,'# 原始索引');assert.equal(s.status,'有效状态');
+  if(mode==='match'){assert.equal(s.viewObservation,'available');assert.equal(s.projectView?.summary,view.summary);}
+  else{
+   assert.equal(s.viewObservation,'failed');assert.equal(s.projectView,undefined);
+   assert.ok(s.errors.some(x=>x.startsWith('项目认识：')&&x.includes(mode==='wrong-blob'?'Contents blob SHA 与固定文件树不一致':'不是普通文件')));
+  }
+ }
+});

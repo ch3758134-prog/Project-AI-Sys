@@ -5,7 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { parseRegistry } from './profile.ts';
 import {formalEntryChoices,projectIndexChoices,conflictingProjectEntry} from '../shared/project-assets.ts';
 import {parseAssociatedRepositories,preserveRepositoryAssociation} from '../shared/associated-repositories.ts';
-import { GitHubRead,verifiedContentsBytes } from './github-read.ts';
+import { GitHubRead,verifiedContentsBytes,checkObservedContents } from './github-read.ts';
+import type { ObservedTreeEntry } from './github-read.ts';
 import {parseUniqueJson} from '../shared/strict-json.ts';
 import { credential } from './management-store.ts';
 import type { Project, Engineering, RemoteSnapshot, Source, IssueDiscussion } from '../shared/types.ts';
@@ -152,17 +153,20 @@ export async function head(repo: string, ref: string, read=reader(repo)): Promis
     sha: string;
 }; if (!shaPattern.test(r.sha))
     throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
-async function documentBytes(sha:string,relative:string,read:GitHubRead):Promise<Buffer>{
+type CheckDocumentEntry=(relative:string,token:string)=>Promise<void>;
+async function documentBytes(sha:string,relative:string,read:GitHubRead,checkEntry?:CheckDocumentEntry):Promise<Buffer>{
  if(!shaPattern.test(sha))throw Error('文档需固定 SHA');
  validateRelative(relative);
  const r=await read.json('/contents/'+relative.split('/').map(encodeURIComponent).join('/')+'?ref='+sha);
- return verifiedContentsBytes(r,1000000,'固定文档').bytes;
+ const {bytes,token}=verifiedContentsBytes(r,1000000,'固定文档');
+ await checkEntry?.(relative,token);
+ return bytes;
 }
-export async function document(repo:string,sha:string,relative:string,read=reader(repo)):Promise<Source>{
- return decodeSource(relative,await documentBytes(sha,relative,read));
+export async function document(repo:string,sha:string,relative:string,read=reader(repo),checkEntry?:CheckDocumentEntry):Promise<Source>{
+ return decodeSource(relative,await documentBytes(sha,relative,read,checkEntry));
 }
-async function jsonDocument(sha:string,relative:string,read:GitHubRead){
- return parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read)));
+async function jsonDocument(sha:string,relative:string,read:GitHubRead,checkEntry?:CheckDocumentEntry){
+ return parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read,checkEntry)));
 }
 function isRecord(value:unknown):value is Record<string,unknown>{return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
@@ -175,7 +179,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     }
     const errors: string[] = [];
     async function doc(ref: string, file: string, optional=false): Promise<string> { try {
-        return (await document(p.repo, ref, file,read)).text;
+        return (await document(p.repo, ref, file,read,ref===managementSha?checkEntry:undefined)).text;
     }
     catch (e) {
         if(!optional||!await confirmedAbsent(file,e))errors.push(file + '：' + (optional?observationError(e):String(e)));
@@ -184,6 +188,13 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     const statusPath=path.posix.join(path.posix.dirname(p.index),'STATUS.md');
     const directory=path.posix.dirname(p.index);
     const treeObservation=observeTree();
+    // Contents may dereference a symlink to a regular file. Reuse the same
+    // pinned tree already requested for discovery; do not confuse target bytes
+    // with the source path, even when the tree is truncated but shows that path.
+    async function checkEntry(relative:string,token:string):Promise<void>{
+        const observed=await treeObservation;
+        checkObservedContents(observed.value?.entries.get(relative),token,relative);
+    }
     // A 404 can hide an existing resource. Only a complete tree of this same
     // fixed commit can confirm that the optional path is actually absent.
     async function confirmedAbsent(file:string,error:unknown):Promise<boolean>{
@@ -197,21 +208,21 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     async function observeView():Promise<{value?:ProjectView;observation:NonNullable<RemoteSnapshot['viewObservation']>;error?:string}>{
         try{
             const file=path.posix.join(directory,'PROJECT_VIEW.json');
-            const value=parseProjectView(await jsonDocument(managementSha,file,read),p);
+            const value=parseProjectView(await jsonDocument(managementSha,file,read,checkEntry),p);
             if(value.sources.some(x=>x.itemId))throw Error('远程认识不得引用本机资料 ID');
             return {value,observation:'available'};
         }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_VIEW.json'),e)?{observation:'absent'}:{observation:'failed',error:'项目认识：'+observationError(e)};}
     }
     async function observePlan():Promise<PlanObservation>{
         try{
-            const value=parsePlan(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read));
+            const value=parsePlan(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_PLAN.json'),read,checkEntry));
             if(value.source?.repo!==p.repo||value.source.ref!==p.managementRef)throw Error('计划来源不匹配');
             return {kind:'available',value};
         }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_PLAN.json'),e)?{kind:'absent'}:{kind:'failed',reason:observationError(e)};}
     }
     async function observeStructure():Promise<{value?:ProjectStructure;observation:NonNullable<RemoteSnapshot['structureObservation']>;error?:string}>{
         try{
-            const value=parseStructure(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read),p.repo,p.managementRef);
+            const value=parseStructure(await jsonDocument(managementSha,path.posix.join(path.posix.dirname(p.index),'PROJECT_STRUCTURE.json'),read,checkEntry),p.repo,p.managementRef);
             return {value,observation:'available'};
         }catch(e){return await confirmedAbsent(path.posix.join(directory,'PROJECT_STRUCTURE.json'),e)?{observation:'absent'}:{observation:'failed',error:'项目结构：'+observationError(e)};}
     }
@@ -325,7 +336,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     for (const r of p.receipts) {
         try {
             const h = await head(p.repo, r.branch,read);
-            const v = await jsonDocument(h,r.path,read);
+            const v = await jsonDocument(h,r.path,read,h===managementSha?checkEntry:undefined);
             if (!isRecord(v))
                 throw new Error('回执格式无效');
             const sequence=v.sequence,inputRefs=v.input_refs;
@@ -374,16 +385,17 @@ export async function issueDiscussion(repo:string, number:number):Promise<IssueD
 }
 
 /** Indexed file tree for an explicit immutable project version. */
-async function repositoryTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean;paths:Set<string>}>{
+async function repositoryTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean;paths:Set<string>;entries:Map<string,ObservedTreeEntry>}>{
  if(!shaPattern.test(sha))throw Error('目录需要固定提交');
  const commit=await read.json('/git/commits/'+sha) as {tree?:{sha?:string}};
  const treeSha=commit.tree?.sha;if(!treeSha||!shaPattern.test(treeSha))throw Error('无法确定文件树');
- const tree=await read.json('/git/trees/'+treeSha+'?recursive=1') as {tree?:{type:string;path:string;size?:number;mode?:string}[];truncated?:boolean};
+ const tree=await read.json('/git/trees/'+treeSha+'?recursive=1') as {tree?:(ObservedTreeEntry&{path:string;size?:number})[];truncated?:boolean};
  if(!Array.isArray(tree.tree))throw Error('目录索引格式无效');
  const files=tree.tree.filter(x=>x.type==='blob'&&x.mode!=='120000'&&typeof x.path==='string').filter(x=>{try{validateRelative(x.path);return true;}catch{return false;}}).map(x=>({path:x.path,size:x.size||0}));
  // Preserve all observed paths internally, including unsupported file types.
  // A symlink or directory at an optional source path is not proof of absence.
- return {files,truncated:tree.truncated!==false,paths:new Set(tree.tree.filter(x=>typeof x.path==='string').map(x=>x.path))};
+ const entries=new Map(tree.tree.filter(x=>typeof x.path==='string').map(x=>[x.path,x] as const));
+ return {files,truncated:tree.truncated!==false,paths:new Set(entries.keys()),entries};
 }
 export async function assetTree(repo:string,sha:string,read=reader(repo)):Promise<{files:{path:string;size:number}[];truncated:boolean}>{
  const {files,truncated}=await repositoryTree(repo,sha,read);
