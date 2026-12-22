@@ -1,17 +1,17 @@
 # C4 集中候选验收
 
-## 当前约束（2026-12-21）
-负责人要求研发达到28分并具备相应证据后再集中验收。原八维为23/32，严格知识口径22/32，当前未达到门槛。不能把同一执行者隔离自测或自动化CI当作独立产品接受。原用户profile、负责人实际DPI与全页面、盲接续、真实多身份往返及跨任务质量和成本对照仍待取得。
+## 当前约束（2026-12-22）
+负责人要求达到28分并具备相应证据后再集中验收。原八维23/32，严格知识口径22/32。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。
 
 ## 当前主线与候选证据
-当前main固定为 [5abd6e403bd95ff945e16a52a32adf1d39176196](https://github.com/ch3758134-prog/Project-AI-Sys/commit/5abd6e403bd95ff945e16a52a32adf1d39176196)。本机对该精确SHA执行完整候选验证，构建成功，440/440测试通过，0失败、0跳过，sourceVerified=true；GitHub [Windows runtime CI 50925144117](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50925144117) 同样以精确SHA完成构建、440/440测试、Desktop实际Git工作流和隔离Windows归档。knowledge因本次提交触及runtime路径而按workflow范围跳过，本机依照仓库要求另行执行共享知识预检，77项活动引用中49项本仓库固定原件可核验，28项外部来源不在检查范围，失败0项。
+SSH/fetch核实远端main为 [07b4cdee8bd05044efb4b6660af91b3388d992c0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/07b4cdee8bd05044efb4b6660af91b3388d992c0)。已将本地工作和远端4个新提交整合，候选为0ce43bf0401bb09772755efa44672cf107acc4f9。它在Windows x64、Node v24.14.1通过完整构建及454/454测试，0失败、0跳过，sourceVerified=true。workspace.test.ts与project-view.test.ts另为34/34，shared knowledge preflight对远端基线检查71项本仓固定证据、0失败。日志、summary和package-lock副本位于D:\08_DevCache\Project-AI-Sys Local Evidence\main-0ce43bf-20261222-075536，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。候选尚未推送。
 
-本机完整验证日志、summary.json和package-lock.json副本保存在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-5abd6e4-20261221，锁SHA-256为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。当前候选的真实隔离Desktop已启动并加载Project-AI-Sys、104条管理修订和工程关联。当前项目认识刚更新，界面读取与项目接续消费者的复核正在进行，尚不写成通过。
+远端07b4cde的 [CI 51000840277](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51000840277) knowledge为123/125，2项workspace测试因state字段118字符超过100字符上限失败，runtime跳过。合并候选将该字段缩短并全量通过。较早的60a23bd knowledge CI为125/125，最新完整runtime仍为 [6fb876a CI 50990500742](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50990500742)，453/453。
 
-全量依赖审计仍有12条high开发依赖记录，production audit为0。未运行npm audit fix，未改变package-lock。关于plist 5.x的临时override与当前Forge依赖的default import不兼容，故未采用。
+数据备份D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0未修改。隔离profile D:\08_DevCache\Project-AI-Sys Local Evidence\main-7ffe019-20261222\profile-7ffe019-from-verified-backup经69/69文件、14,843,043字节、零SHA差异核验。Windows窗口标题及userData日志指向该副本，但系统当前将窗口最小化，AX树和截图无法读取，因此未确认本候选界面内容。已启动的Desktop进程来自7ffe019，其desktop树与完整验证的0ce43bf相同。未操作原用户profile或BrakeSync仓库。
 
 ## 本轮集中验收决定
-本轮不宣布C4通过，不进入负责人集中验收，也不发布正式版本。只有实际新增并符合原评价口径的证据才可调整评分。继续处理本机可独立完成的研发、产品闭环与验证，同时保留真实用户和独立参与者证据边界。
+不宣布C4通过、不发布正式版本，评分不变。下一步正常推送并核对远端及CI，再查隔离窗口为何最小化并实测已有项目。真实第二身份、另一执行者盲接续、负责人原环境及DPI、跨任务质量与成本仍是独立证据要求。自测与CI不能替代它们。
 
 ## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）

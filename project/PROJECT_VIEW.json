@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T07:24:26Z",
+  "asOf": "2026-12-22T08:01:49.089Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "当前共享认识固定于19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6。§18独立取得并核对完整公开DBC生成C/H的Git blob，实际GCC编译Linux CAN ABI消费者；10种帧输入中仅合法帧接受，9种拒绝且旧输出不变，区分缓冲区容量、实际长度、帧身份和信号有效性。§17格点与枚举成果保留。60a23bd知识CI 125/125（runtime跳过），最新独立回读完整Windows runtime为6fb876a（453/453、0失败/跳过，实际Desktop Git工作流、剪贴板及归档成功）；新候选不继承其结果。原用户环境、独立模型盲接续、真实第二授权身份、跨任务质量成本及正式接受仍缺。原八维23/32（严格22）。",
+  "summary": "共享 main 仍为 07b4cdee8bd05044efb4b6660af91b3388d992c0。其 CI 51000840277 的 knowledge 为123/125，两个测试因知识 topic state 超过100字符而失败，runtime跳过。合并候选0ce43bf0401bb09772755efa44672cf107acc4f9已在Windows x64完成全量构建和454/454测试，sourceVerified=true；证据及锁副本位于 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-0ce43bf-20261222-075536，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。34/34项目视图及工作区专项通过，原state长度问题已收敛。候选尚未推送。隔离桌面窗口启动与数据目录身份确认，但窗口最小化，内容未核。23/32，严格知识22/32，未达28分。",
   "basis": [
     {
       "ref": "main",
-      "sha": "19d62fa0c7eb5b6c76862252938bc0e92f5dd3a6"
+      "sha": "07b4cdee8bd05044efb4b6660af91b3388d992c0"
     }
   ],
   "sources": [
@@ -1407,6 +1407,56 @@
       "id": "self-60a-knowledge-ci",
       "title": "60a23bd 知识CI 125/125（runtime跳过）",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50999483805"
+    },
+    {
+      "id": "self-6fb876-runtime-ci",
+      "title": "6fb876a Windows runtime 453/453，Desktop Git工作流、依赖审计和Windows归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50990500742"
+    },
+    {
+      "id": "self-main-6fb876",
+      "title": "SSH与Git核实的最新共享 main 6fb876af4a574085f3b4151168a58873bdf824f4",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/6fb876af4a574085f3b4151168a58873bdf824f4"
+    },
+    {
+      "id": "self-03551-runtime-ci",
+      "title": "03551e0 Windows runtime CI 449/449，真实 Desktop Git 流程和隔离 Windows 归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50981260395"
+    },
+    {
+      "id": "self-current-main-03551",
+      "title": "共享 main 候选 03551e098b9ce68f89ae0dcb447190186840bc88",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/03551e098b9ce68f89ae0dcb447190186840bc88"
+    },
+    {
+      "id": "self-4729-runtime-ci",
+      "title": "4729b5f Windows runtime CI 448/448，真实 Desktop Git 流程和隔离 Windows 归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50980136471"
+    },
+    {
+      "id": "self-current-main-4729",
+      "title": "共享 main 候选 4729b5fccb3d3cc8062143d2900f3274aaff1ab8",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4729b5fccb3d3cc8062143d2900f3274aaff1ab8"
+    },
+    {
+      "id": "self-f1dad-runtime-ci",
+      "title": "f1dad6b Windows runtime 445/445，实际 Desktop Git 流程、审计与隔离 Windows 归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50975769336"
+    },
+    {
+      "id": "self-current-main-f1dad",
+      "title": "SSH及Git核实的共享 main 候选 f1dad6b241a4db6dde33104fba924b8dc4cba575",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/f1dad6b241a4db6dde33104fba924b8dc4cba575"
+    },
+    {
+      "id": "self-07b4-main",
+      "title": "SSH核实的共享 main 07b4cdee8bd05044efb4b6660af91b3388d992c0",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/07b4cdee8bd05044efb4b6660af91b3388d992c0"
+    },
+    {
+      "id": "self-07b4-knowledge-ci",
+      "title": "07b4cde knowledge CI 51000840277，123/125且2项失败",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51000840277"
     }
   ],
   "topics": [
@@ -1464,7 +1514,13 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-9c-remote",
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729"
       ]
     },
     {
@@ -1475,9 +1531,9 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "候选8298815基于共享main d2053c3并记录了验证证据，完整Windows构建及443/443测试通过。9e50afdd远端完整构建、实际Desktop Git工作流及归档成功。",
-      "state": "共享认识导入与本地笔记持久化已有34/34回归；本轮仍没有在当前候选真实窗口实测同步刷新。原用户profile与实际DPI未验。",
-      "gap": "当前候选窗口刷新、原用户profile、实际DPI及全页面连续操作仍未核验。",
+      "understanding": "合并候选0ce43bf完整构建和454/454通过；隔离运行进程使用相同Desktop源码树。窗口最小化，内容未核。",
+      "state": "0ce43bf完整候选已通过；7ffe019启动窗口标题与userData正确但最小化。",
+      "gap": "待推送并核CI，恢复可观察窗口核对项目资料、刷新和重启；原profile及实际DPI未验。",
       "evidence": [
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
@@ -1525,7 +1581,15 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-9c-remote",
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729",
+        "self-f1dad-runtime-ci",
+        "self-current-main-f1dad"
       ]
     },
     {
@@ -1555,7 +1619,8 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-9c-remote",
+        "self-f1dad-runtime-ci"
       ]
     },
     {
@@ -1566,9 +1631,9 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§13–17已验证ADC→CAN、生成C、浮点优化、精确格点及枚举；§18独立复读完整公开生成C/H并核对Git blob，实际Linux ABI输入显示容量或实际len解包成功均不足以证明帧有效。先核验身份及长度，再临时解包、信号检查、发布有效样本；失败保留旧值且传播无效。首读固定于19d62fa。",
-      "state": "§18 GCC Host实际执行，合法1/1接受、9/9反例拒绝且旧输出不变；60a23bd knowledge 125/125、6fb876a runtime 453/453成功。新知识候选CI待核，不代表真实CAN设备或跨模型生产。",
-      "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
+      "understanding": "共享项目固定原件证据加上§17格点/枚举和§18 CAN接收合同研究。",
+      "state": "07b4cde知识CI123/125失败；合并候选0ce43bf全量454/454通过。",
+      "gap": "真实CAN、目标MCU、独立模型盲测与第二真实授权主体仍缺。",
       "evidence": [
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
@@ -1624,7 +1689,15 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-9c-remote",
+        "self-current-main-4729",
+        "self-4729-runtime-ci",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876",
+        "self-07b4-main",
+        "self-07b4-knowledge-ci"
       ]
     },
     {
@@ -1635,10 +1708,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "候选8298815基于共享main d2053c3，完整构建及443/443测试通过。9e50afdd完整远端Windows runtime CI 443/443，0失败/跳过，实际Desktop Git工作流、审计、隔离归档成功。",
-      "state": "最新本机全量候选为8298815；最新远端完整runtime仍为9e50afdd。2a4219f知识CI通过。C4未接受，原用户环境和独立真实主体证据仍缺。",
-      "gap": "当前候选窗口刷新与真实profile/DPI、独立协作和C4正式接受仍缺。",
+      "understanding": "修短超限state并把最新完整runtime放在验证与Desktop首读证据前列。",
+      "state": "07b4cde知识CI123/125失败；合并候选0ce43bf 454/454通过。",
+      "gap": "推送后等待对应CI，并继续实际窗口内容核验及独立验收证据。",
       "evidence": [
+        "self-6fb876-runtime-ci",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
         "self-current-main-d205",
@@ -1694,16 +1768,26 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-9c-remote",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729",
+        "self-f1dad-runtime-ci",
+        "self-current-main-f1dad",
+        "self-07b4-main",
+        "self-07b4-knowledge-ci",
+        "self-60a-knowledge-ci"
       ]
     }
   ],
   "actions": [
     {
       "id": "self-project-view-refresh-20261222",
-      "title": "核对 Desktop 同步后的当前认识投影",
+      "title": "回写通过全量验证的合并候选",
       "topic": "validation",
-      "reason": "前序隔离窗口曾显示旧投影；当前9e50afdd完整runtime已通过，但不代表原用户环境或当前真实窗口内同步刷新完成。核对当前认识和专业原件是否直接消费。",
+      "reason": "07b4cde的两个workspace失败定位为state超过100字符并已在合并投影收敛。精确合并候选0ce43bf通过完整Windows构建与454/454，workspace/project-view专项34/34，shared knowledge preflight检查71项通过、39项外部证据标明不在本仓固定Git核验范围。候选待推送和回读CI。Desktop隔离实例窗口最小化，内容未核。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
@@ -1711,7 +1795,18 @@
         "self-current-main-9e50",
         "self-a060-runtime-ci",
         "self-a4dff-knowledge-ci",
-        "self-current-main-a4dff"
+        "self-current-main-a4dff",
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729",
+        "self-f1dad-runtime-ci",
+        "self-current-main-f1dad",
+        "self-07b4-main",
+        "self-07b4-knowledge-ci",
+        "self-60a-knowledge-ci"
       ]
     }
   ],
@@ -1916,14 +2011,50 @@
         "self-r104-history",
         "self-r103-ci"
       ]
+    },
+    {
+      "title": "6fb876a 统一工程与资产的固定Git blob读取",
+      "detail": "工程固定版本预览和本地资产回退复用readCommittedBlob，拒绝符号链接、替换引用及同大小损坏对象，并核对确切提交、普通文件模式、blob大小和SHA-1。远端Windows runtime CI 453/453成功。本机完整构建通过，研究摘要压缩回归已定位并修正，最新全量验证待完成。",
+      "evidence": [
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876"
+      ]
+    },
+    {
+      "title": "03551e0 固定读取Git LFS历史版本指针别名",
+      "detail": "固定资产解析现拒绝Git LFS正式、预发布和alpha三种已知版本头，覆盖Markdown、HTML、日志、C、PDF与PNG；普通文本中间含相似文字仍保持正常阅读。GitHub Windows runtime CI 50981260395为449/449、0失败、0跳过，真实Desktop Git流程及隔离归档通过。本机合并候选的完整验证与最新窗口复核待执行，评分不变。",
+      "evidence": [
+        "self-03551-runtime-ci",
+        "self-current-main-03551"
+      ]
+    },
+    {
+      "title": "f1dad6b配额失败提示及真实便携专业证据",
+      "detail": "按x-ratelimit-remaining=0和重置头给出具体GitHub API配额原因及恢复建议，专项14项与完整候选445/445通过；同树Windows runtime CI验证实际Git工作流、便携剪贴板固定证据、production审计和隔离归档。本机以既有隔离profile调用main-process remoteSnapshot成功，实际入口、Issue、认识及结构完整且0 errors；当前候选窗口刷新及原用户profile/DPI仍待实测，八维评分不变。",
+      "evidence": [
+        "self-current-main-f1dad",
+        "self-f1dad-runtime-ci"
+      ]
+    },
+    {
+      "title": "4729b5f读取限流止损与448/448真实Windows候选",
+      "detail": "共享main的4729b5f停止明确限流后的同会话后续读取，完整Windows runtime CI 50980136471为448/448，真实Desktop Git工作流、依赖审计和隔离归档成功。本机同一Desktop源码树完整构建、448/448通过。隔离profile实际窗口显示Project-AI-Sys及104条管理历史，点同步后回到空闲，但仍呈现远端d2053c3旧投影；本地较新认识尚未共享，因此不把它解释为当前候选认识刷新通过或源码缺陷。原用户目录未使用，评分不变。",
+      "evidence": [
+        "self-current-main-4729",
+        "self-4729-runtime-ci"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "共享main基线d2053c3，本机候选8298815完整Windows构建及443/443测试通过。9e50afdd runtime CI 443/443，实际Desktop Git工作流和隔离归档成功；2a4219f knowledge CI 124/124。仍23/32（严格22），未正式接受或发布。",
+      "description": "07b4cde的知识CI两项state长度回归已由合并投影修复，0ce43bf完整构建及454/454通过。6fb876a runtime 453/453、60a23bd knowledge 125/125为前序分开证据。独立接受、原profile/DPI及跨任务质量成本仍未取得。",
       "sources": [
+        "self-07b4-main",
+        "self-07b4-knowledge-ci",
+        "self-60a-knowledge-ci",
+        "self-6fb876-runtime-ci",
         "self-current-main-d205",
         "self-current-main-9e50",
         "self-9e50-runtime-ci",
@@ -1970,7 +2101,12 @@
         "self-current-5ca-tests",
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163"
+        "self-latest-knowledge-508163",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729"
       ]
     },
     {
@@ -1982,14 +2118,20 @@
         "self-r95-ci",
         "self-r94-legacy",
         "self-r64-adapter",
-        "self-r63-history"
+        "self-r63-history",
+        "self-6fb876-runtime-ci",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551"
       ]
     },
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "本机候选8298815基于共享main d2053c3，完整Windows构建及443/443测试通过。9e50afdd实际Electron Git工作流和隔离归档成功。当前窗口同步、原用户profile及实际DPI仍待验。",
+      "description": "合并候选0ce43bf基于最新07b4cde并在Windows完整构建和454/454通过。Electron隔离实例从相同Desktop源码树运行，窗口最小化导致内容未核。候选待推送和CI回读。",
       "sources": [
+        "self-6fb876-runtime-ci",
+        "self-07b4-main",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
         "self-current-main-d205",
@@ -2044,13 +2186,20 @@
         "self-current-5ca-tests",
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163"
+        "self-latest-knowledge-508163",
+        "self-main-6fb876",
+        "self-03551-runtime-ci",
+        "self-current-main-03551",
+        "self-4729-runtime-ci",
+        "self-current-main-4729",
+        "self-f1dad-runtime-ci",
+        "self-current-main-f1dad"
       ]
     },
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "专业研究至§18：保留§17精确格点与枚举合同，独立核对完整生成C/H并实际编译Linux CAN接收消费者；10种输入仅1个合法帧接受、9个反例拒绝且旧输出不变。Host结构体实验非实际SocketCAN设备/总线或目标MCU验证。",
+      "description": "§17格点/枚举和§18 CAN接收合同有固定原件与Host实测；60a23bd knowledge CI125/125通过。07b4cde两项state长度回归由合并候选修复，0ce43bf完整454/454通过；真实总线和目标MCU仍未验。",
       "sources": [
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",

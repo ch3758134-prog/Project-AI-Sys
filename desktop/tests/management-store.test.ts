@@ -61,6 +61,20 @@ test('a root Git project does not require an artificial knowledge index to addre
  const a=await store.change(root,0,undefined,define,approve);assert.equal(a.state,'available');assert.equal(a.journal?.entries.length,1);
 });
 
+test('private management 404 explains that a local GitHub CLI login is unavailable',async t=>{
+ const {dir}=await fixture(t),requests:string[]=[];
+ const transport:ManagementTransport={credential:async()=>undefined,request:async(endpoint)=>{requests.push(endpoint);return new Response('',{status:404});}};
+ const view=await new ManagementStore(dir,transport).read(p,true);
+ assert.equal(view.state,'failed');
+ assert.match(view.error||'',/GitHub HTTP 404/);
+ assert.match(view.error||'',/未检测到可用的 GitHub CLI 登录/);
+ assert.match(view.error||'',/私有仓库会以404隐藏无权访问和资源不存在/);
+ assert.deepEqual(requests,[
+  '/repos/a/b/contents/docs/PROJECT_MANAGEMENT.json?ref=management',
+  '/repos/a/b/commits/management'
+ ]);
+});
+
 test('two independently persisted clients recover shared work across stale reads, competing writes and lost responses',async t=>{
  const {dir,remote}=await fixture(t);
  const a=new ManagementStore(path.join(dir,'a'),remote.transport),b=new ManagementStore(path.join(dir,'b'),remote.transport);
