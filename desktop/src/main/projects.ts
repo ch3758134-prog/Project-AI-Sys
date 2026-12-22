@@ -281,7 +281,8 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     for (const r of p.receipts) {
         try {
             const h = await head(p.repo, r.branch,read);
-            const v = await jsonDocument(h,r.path,read);
+            // Preserve the existing receipt schema checks after strict JSON decoding.
+            const v = await jsonDocument(h,r.path,read) as Record<string,any>;
             if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
                 throw new Error('回执格式无效');
             const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
