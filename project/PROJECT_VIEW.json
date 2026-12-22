@@ -5,7 +5,7 @@
   "managementRef": "main",
   "asOf": "2026-12-22T09:46:50Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "GitHub main f6086d1 的远端完整 Windows CI 51021908781 全部 required jobs 成功，包含完整构建、测试、实际 Desktop Git 工作流、审计与归档；knowledge 按范围跳过。本机合并候选 a1dbfe9 完整构建及 456/456 自动测试通过，0失败/0跳过，sourceVerified=true；证据在 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-a1dbfe9-20261222，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。远端修复了专业产出登记URL在实际搜索结果中丢失及测试重复声明。隔离数据副本69/69校验，旧版真实窗口显示BrakeSync与自身项目且管理同步成功；更新后的投影未在窗口复核。评分23/32，严格知识22/32，未达28。",
+  "summary": "GitHub main f6086d1 的远端完整 Windows CI 51021908781 全部 required jobs 成功，包含完整构建、测试、实际 Desktop Git 工作流、审计与归档；knowledge 按范围跳过。本机合并候选 a1dbfe9 完整构建及 456/456 自动测试通过，0失败/0跳过，sourceVerified=true；证据在 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-a1dbfe9-20261222，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。远端修复了专业产出登记URL在实际搜索结果中丢失及测试重复声明。隔离数据副本69/69校验，旧版真实窗口显示BrakeSync与自身项目且管理同步成功；更新后的投影未在窗口复核。评分23/32，严格知识22/32，未达28。 当前1e6d6f6知识CI 125/126失败：未共享本机提交被列为活动原件。已将该类活动引用转向固定共享报告，候选与原始日志仍未独立核验。",
   "basis": [
     {
       "ref": "main",
@@ -13,6 +13,21 @@
     }
   ],
   "sources": [
+    {
+      "id": "self-1e6-local-reports",
+      "title": "1e6d6f6 已共享的本机报告（候选对象及原始日志未独立核验）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/1e6d6f6e1d4ee725267f8288e6062c73bb36fba6/project/STATUS.md"
+    },
+    {
+      "id": "self-1e6-348-report",
+      "title": "1e6d6f6 已共享认识中的348ac64本机报告（非候选原件）",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/1e6d6f6e1d4ee725267f8288e6062c73bb36fba6/project/PROJECT_VIEW.json"
+    },
+    {
+      "id": "self-1e6-knowledge-failure",
+      "title": "1e6d6f6 知识CI 125/126：本机候选对象不可取得",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51027459410"
+    },
     {
       "id": "self-local-a1dbfe-full",
       "title": "a1dbfe9本机Windows完整构建及456/456测试通过",
@@ -1512,12 +1527,10 @@
       "state": "本机和最新远端CI均通过；28分独立接受证据仍缺。",
       "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
       "evidence": [
-        "self-local-a1dbfe-full",
+        "self-1e6-local-reports",
         "self-f608-runtime-ci",
         "self-main-f608",
-        "self-local-348-full-verification",
-        "self-local-58df-desktop",
-        "self-local-58df-candidate",
+        "self-1e6-348-report",
         "self-48c-knowledge-ci",
         "self-main-48c",
         "self-current-main-9e50",
@@ -1584,10 +1597,8 @@
       "gap": "本机新投影/重启、负责人原profile和DPI仍待实测。",
       "evidence": [
         "self-f608-runtime-ci",
-        "self-local-a1dbfe-full",
-        "self-local-348-full-verification",
-        "self-local-58df-desktop",
-        "self-local-58df-candidate",
+        "self-1e6-local-reports",
+        "self-1e6-348-report",
         "self-main-48c",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
@@ -1658,7 +1669,7 @@
       "state": "版本和知识证据已同步；跨身份真实往返仍未验证。",
       "gap": "真实两授权主体的往返、冲突、退回及独立接手仍待实测。",
       "evidence": [
-        "self-local-58df-candidate",
+        "self-1e6-local-reports",
         "self-48c-knowledge-ci",
         "self-main-48c",
         "self-77bd-reviewed-head",
@@ -1694,10 +1705,10 @@
       "evidence": [
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
-        "self-local-a1dbfe-full",
+        "self-1e6-local-reports",
         "self-f608-runtime-ci",
         "self-main-f608",
-        "self-local-348-full-verification",
+        "self-1e6-348-report",
         "self-main-48c",
         "self-60a-knowledge-ci",
         "self-embedded-firmware-a899",
@@ -1771,15 +1782,15 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "main f6086d1完整Windows runtime CI成功；本机a1dbfe9完整build及456/456通过。",
-      "state": "远端完整Windows CI与本机全量验证均成功。",
+      "state": "f6086d1 runtime成功；1e6d6f6知识CI失败，修正候选待验证。",
       "gap": "新投影本机刷新/重启、独立接续、原profile/DPI和跨任务质量成本仍待验证。",
       "evidence": [
         "self-f608-runtime-ci",
-        "self-local-a1dbfe-full",
+        "self-1e6-knowledge-failure",
+        "self-1e6-local-reports",
         "self-main-f608",
         "self-6fb876-runtime-ci",
-        "self-local-348-full-verification",
-        "self-local-58df-candidate",
+        "self-1e6-348-report",
         "self-48c-knowledge-ci",
         "self-main-48c",
         "self-9e50-runtime-ci",
@@ -1861,10 +1872,9 @@
       "kind": "验证",
       "evidence": [
         "self-f608-runtime-ci",
-        "self-local-a1dbfe-full",
+        "self-1e6-local-reports",
         "self-main-f608",
-        "self-local-58df-desktop",
-        "self-local-348-full-verification",
+        "self-1e6-348-report",
         "self-48c-knowledge-ci",
         "self-main-48c",
         "self-9e50-runtime-ci",
@@ -2128,9 +2138,9 @@
       "description": "本机a1dbfe9完整build与456/456通过；f6086d1远端Windows runtime CI成功。修复专业产出登记URL在实际搜索结果中的丢失。独立接受、原profile/DPI及跨任务质量成本仍缺。",
       "sources": [
         "self-f608-runtime-ci",
-        "self-local-a1dbfe-full",
+        "self-1e6-local-reports",
         "self-main-f608",
-        "self-local-348-full-verification",
+        "self-1e6-348-report",
         "self-07b4-main",
         "self-07b4-knowledge-ci",
         "self-60a-knowledge-ci",
@@ -2211,13 +2221,11 @@
       "description": "main f6086d1真实Desktop Git工作流和隔离Windows归档CI成功；本机a1dbfe9完整build与456/456通过。较早隔离窗口显示BrakeSync和自身项目并完成管理同步；新投影的本机同步及重启未验证。",
       "sources": [
         "self-f608-runtime-ci",
-        "self-local-a1dbfe-full",
+        "self-1e6-local-reports",
         "self-main-f608",
         "self-6fb876-runtime-ci",
-        "self-local-348-full-verification",
+        "self-1e6-348-report",
         "self-48c-knowledge-ci",
-        "self-local-58df-candidate",
-        "self-local-58df-desktop",
         "self-07b4-main",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",

@@ -64,9 +64,12 @@ test('shared knowledge preflight rejects local-only objects even when cat-file c
   actions:[],changes:[],outputs:[]};
  assert.deepEqual(await checkSharedKnowledgeAt(root,view,shared),{sharedHead:shared,active:2,checked:1,notChecked:1,failures:[]});
  view.outputs=[{id:'output',title:'output',description:'result',sources:['local','missing','floating']}];
+ view.actions=[{id:'followup',title:'followup',topic:'research',reason:'test',actor:'研发',kind:'验证',evidence:['local']}];
+ view.changes=[{title:'change',detail:'test',evidence:['local']}];
  const invalid=await checkSharedKnowledgeAt(root,view,shared);
  assert.equal(invalid.failures.length,3);
- assert.ok(invalid.failures.some(s=>s.startsWith('local:')));
+ assert.ok(invalid.failures.some(s=>s.startsWith('local:')&&s.includes('output:output, action:followup, change:1')));
+ view.actions=[];view.changes=[];
  assert.ok(invalid.failures.some(s=>s.startsWith('missing:')));
  assert.ok(invalid.failures.some(s=>s.startsWith('floating:')));
  view.outputs=[];view.basis[0].sha=local;

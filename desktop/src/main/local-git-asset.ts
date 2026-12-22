@@ -83,10 +83,19 @@ export async function checkSharedKnowledgeAt(root:string,view:ProjectView,shared
  if(!basis||!await reachable(basis.sha))failures.push('basis: not verified in shared history '+(basis?.sha||'(missing)'));
  const active=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources),...view.actions.flatMap(a=>a.evidence),...view.changes.flatMap(c=>c.evidence)]);
  const rows=new Map(view.sources.map(s=>[s.id,s]));
+ // Include every real consumer of a failed source so a repair can update all
+ // references without deleting the historical source or weakening validation.
+ const consumers=new Map<string,string[]>();
+ const register=(ids:string[],label:string)=>{for(const id of new Set(ids)){const list=consumers.get(id)||[];list.push(label);consumers.set(id,list);}};
+ for(const t of view.topics)register(t.evidence,'topic:'+t.id);
+ for(const o of view.outputs||[])register(o.sources,'output:'+o.id);
+ for(const a of view.actions)register(a.evidence,'action:'+a.id);
+ for(const [i,c] of view.changes.entries())register(c.evidence,'change:'+String(i+1));
+ const fail=(id:string,reason:string)=>failures.push(id+': '+reason+'; consumers: '+(consumers.get(id)||[]).join(', '));
  let checked=0,notChecked=0;
  for(const id of active){
   const source=rows.get(id);
-  if(!source){failures.push(id+': missing source');continue;}
+  if(!source){fail(id,'missing source');continue;}
   const original=source.url?projectGitObject(source.url,{repo:view.repo,engines:[]}):null;
   if(!original){
    // Own Git links are either fixed and well-formed or an explicit failure.
@@ -94,11 +103,11 @@ export async function checkSharedKnowledgeAt(root:string,view:ProjectView,shared
    const url=source.url?new URL(source.url):null;
    const parts=url?.pathname.split('/').slice(1)||[];
    if(url?.hostname==='github.com'&&parts.slice(0,2).join('/').toLowerCase()===view.repo.toLowerCase()&&['blob','tree','commit'].includes(parts[2])){
-    failures.push(id+': own Git evidence must be a valid fixed original');
+    fail(id,'own Git evidence must be a valid fixed original');
    }else notChecked++;
    continue;
   }
-  if(!await reachable(original.sha)){failures.push(id+': not verified in shared history '+original.sha);continue;}
+  if(!await reachable(original.sha)){fail(id,'not verified in shared history '+original.sha);continue;}
   try{
    if(original.kind!=='commit'){
     // A symlink is also a blob; require the same regular-file modes as localCommittedAsset.
@@ -111,7 +120,7 @@ export async function checkSharedKnowledgeAt(root:string,view:ProjectView,shared
     }else if(original.kind!=='directory'||await run('cat-file','-t',original.sha+'^{tree}')!=='tree')throw Error('wrong root tree');
    }
    checked++;
-  }catch{failures.push(id+': original path or object kind not verified '+original.sha+':'+original.path);}
+  }catch{fail(id,'original path or object kind not verified '+original.sha+':'+original.path);}
  }
  return {sharedHead,active:active.size,checked,notChecked,failures};
 }

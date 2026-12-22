@@ -286,6 +286,10 @@ test('checked-out self project refreshes stale understanding while preserving no
  // First-read ordering is not an exemption for the rest of the CURRENT evidence set.
  // Historical unused source IDs remain available without being misrepresented as active.
  const activeIds=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources),...view.actions.flatMap(a=>a.evidence),...view.changes.flatMap(c=>c.evidence)]);
+ // Report all invalid active references and their actual consumers before the
+ // independent object checks can stop at the first missing Git object.
+ const preflight=shallow?undefined:await checkSharedKnowledgeAt(fileURLToPath(root),view,head);
+ if(preflight)assert.deepEqual(preflight.failures,[],'Current own originals must belong to the checked-out shared history');
  let ownFixedChecked=0,activeExternal=0,activeHistoryUnavailable=0;
  for(const id of activeIds){
   const row=view.sources.find(s=>s.id===id);
@@ -300,9 +304,7 @@ test('checked-out self project refreshes stale understanding while preserving no
  }
  console.log('PAIS_SELF_ACTIVE_EVIDENCE_COVERAGE '+JSON.stringify({head,active:activeIds.size,ownFixedChecked,activeExternal,activeHistoryUnavailable,shallow}));
  assert.equal(ownFixedChecked+activeExternal+activeHistoryUnavailable,activeIds.size);
- if(!shallow){
-  const preflight=await checkSharedKnowledgeAt(fileURLToPath(root),view,head);
-  assert.deepEqual(preflight.failures,[],'Current own originals must belong to the checked-out shared history');
+ if(preflight){
   assert.equal(preflight.checked,ownFixedChecked);
   assert.equal(preflight.notChecked,activeExternal);
  }
