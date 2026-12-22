@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T12:16:21Z",
+  "asOf": "2026-12-22T12:24:27Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "GitHub main ce0d4f0及CI 510458的scope/knowledge成功。本机候选4fdb669完整build与456/456通过。最近完整Windows runtime 510322为456/456并含真实Desktop Git工作流。WSL §21原脚本在新环境立即排空失败，10ms诊断副本观察到每批92条缺失。评分23/32，严格知识22/32。 §22新增真实UDP有界观测、缺探针回归，当前同一执行者Linux实验不代表WSL复验或CAN。",
+  "summary": "GitHub main ce0d4f0及CI 510458的scope/knowledge成功。本机候选4fdb669完整build与456/456通过。最近完整Windows runtime 510322为456/456并含真实Desktop Git工作流。WSL §21原脚本在新环境立即排空失败，10ms诊断副本观察到每批92条缺失。评分23/32，严格知识22/32。 §22新增真实UDP有界观测、缺探针回归，当前同一执行者Linux实验不代表WSL复验或CAN。 §23核实Linux ISO-TP旧文档与UAPI实现相差1000倍的单位冲突及2026-12-08上游更正；Host边界实测通过，真实CAN socket不可用。",
   "basis": [
     {
       "ref": "main",
-      "sha": "55204877a595582de8c98420cfed260948da885c"
+      "sha": "b7e1e048d572709a270ec2661b712cbc33db65ca"
     }
   ],
   "sources": [
+    {
+      "id": "self-embedded-firmware-stmin",
+      "title": "嵌入式方法：ISO-TP STmin 驱动单位与线上编码",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/b7e1e048d572709a270ec2661b712cbc33db65ca/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-stmin",
+      "title": "嵌入式研究§23：真实上游文档冲突及纳秒换算实测",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/b7e1e048d572709a270ec2661b712cbc33db65ca/project/research/embedded-capability-review.md"
+    },
     {
       "id": "self-embedded-firmware-window",
       "title": "嵌入式方法：有界接收与采集完整性证据",
@@ -1803,10 +1813,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§21验证累计丢包快照；WSL立即排空失败。§22增加有界观测与独立完整性校验，空读非完成、缺探针为未知。",
-      "state": "Linux三轮实测，六批累计一致，三次缺探针未知；WSL新脚本、真实CAN及MCU未验。",
-      "gap": "不同内核与交付时序下的实验可复现性、独立模型盲测、实际CAN驱动时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失及波形实际判定仍未验证。",
+      "understanding": "§21验证累计丢包快照；WSL立即排空失败。§22增加有界观测与独立完整性校验，空读非完成、缺探针为未知。 §23区分ISO-TP线上FC STmin、物理时间与原生驱动纳秒参数；固定文档与实现冲突已核实。",
+      "state": "Linux三轮实测，六批累计一致，三次缺探针未知；WSL新脚本、真实CAN及MCU未验。 §23 Host C阈值和u32范围检查通过，CAN_ISOTP socket errno97。",
+      "gap": "不同内核与交付时序下的实验可复现性、独立模型盲测、实际CAN驱动时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失及波形实际判定仍未验证。 ISO-TP真实驱动与总线间隔尚未实测。",
       "evidence": [
+        "self-embedded-firmware-stmin",
+        "self-embedded-research-stmin",
         "self-embedded-firmware-window",
         "self-embedded-research-window",
         "self-embedded-firmware-30d3",
@@ -2452,8 +2464,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17–21固定实验保留。§22真实UDP有界观测：3次空读后实际收包、6批累计计数一致、3次缺探针报告未知。新脚本未在WSL、真实CAN、波形UI或目标MCU运行。",
+      "description": "§17–21固定实验保留。§22真实UDP有界观测：3次空读后实际收包、6批累计计数一致、3次缺探针报告未知。新脚本未在WSL、真实CAN、波形UI或目标MCU运行。 §23 Linux固定文档、UAPI及实现互证，上游已提出文档纠正；Host C换算反例与边界通过，未实测总线。",
       "sources": [
+        "self-embedded-firmware-stmin",
+        "self-embedded-research-stmin",
         "self-embedded-firmware-window",
         "self-embedded-research-window",
         "self-embedded-firmware-30d3",
