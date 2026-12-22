@@ -298,7 +298,19 @@ test('all linked professional sources contribute to change impact, beyond first-
  assert.deepEqual(picture.basisChanges?.otherAffected[0].relations,['topic:firmware']);
  const focused=pictureContext(picture,'FW',false,'w');assert.match(focused,/其他关联证据路径与变化相交/);assert.match(focused,/src\/logic.ts/);assert.doesNotMatch(focused,/src\/other.ts/);assert.doesNotMatch(focused,/src\/forgotten.ts/);
  assert.match(pictureContext(picture,'MGR',true),/src\/other.ts/);
- snapshot.viewBasisChanges.limited=true;assert.match(pictureContext(projectPicture(p,data,state,snapshot),'MGR',true),/差异清单未完整呈现/);
+ const portable=portablePictureContext(picture,'FW',false,'w');
+ assert.ok(portable.includes('https://github.com/a/b/compare/'+a+'...'+b));
+ assert.match(portable,/其他关联证据路径与变化相交/);assert.match(portable,/src\/logic.ts/);
+ assert.doesNotMatch(portable,/src\/other.ts|src\/forgotten.ts/);
+ assert.doesNotMatch(portablePictureContext(picture,'OTHER',false,'w'),/compare\/|src\/logic.ts/);
+ const allPortable=portablePictureContext(picture,'MGR',true);
+ assert.match(allPortable,/src\/other.ts/);assert.match(allPortable,/src\/forgotten.ts/);
+ assert.ok(allPortable.includes('https://github.com/a/b/blob/'+a+'/src/logic.ts'));
+ snapshot.viewBasisChanges.limited=true;
+ const partial=projectPicture(p,data,state,snapshot);
+ assert.match(pictureContext(partial,'MGR',true),/差异清单未完整呈现/);
+ assert.match(portablePictureContext(partial,'MGR',true),/差异清单或关联证据未完整呈现/);
+ assert.equal(portablePictureContext(projectPicture(p,data,state,snapshot,true),'MGR',true),'');
 });
 
 test('portable shared context delivers fixed professional evidence without exporting local material or unrelated work',()=>{

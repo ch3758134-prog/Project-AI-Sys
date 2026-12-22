@@ -347,7 +347,14 @@ test('checked-out self project refreshes stale understanding while preserving no
    const allLinked=new Set([...view.topics.flatMap(t=>t.evidence),...(view.outputs||[]).flatMap(o=>o.sources)]);
    const independentOther=view.sources.filter(s=>allLinked.has(s.id)&&!selected.has(s.id)&&s.url).flatMap(s=>{const o=projectGitObject(s.url!,project);return o?.kind==='file'&&o.repo===source.repo.toLowerCase()&&paths.has(o.path)?[s.url!]:[];});
    assert.deepEqual(reviewed.basisChanges?.otherAffected.map(s=>s.url),independentOther);
-   const packet=pictureContext(reviewed,'',true,undefined,true);assert.ok(packet.includes('https://github.com/'+source.repo+'/compare/'+basis.sha+'...'+head));
+   const comparisonUrl='https://github.com/'+source.repo+'/compare/'+basis.sha+'...'+head;
+   const packet=pictureContext(reviewed,'',true,undefined,true);assert.ok(packet.includes(comparisonUrl));
+   // The real portable clipboard consumer must carry the same fixed comparison, not just a stale-version warning.
+   const portable=portablePictureContext(reviewed,'',true);
+   assert.ok(portable.includes(comparisonUrl));assert.match(portable,/仅路径级观察，不推定语义或验收/);
+   for(const url of expected.slice(0,5))assert.ok(portable.includes(url),'Missing actual first-read intersection '+url);
+   for(const url of independentOther.slice(0,7))assert.ok(portable.includes(url),'Missing actual secondary intersection '+url);
+   assert.doesNotMatch(portable,/隔离研究记录|本机独立资料/);
   }
   console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0,secondaryIntersections:reviewed.basisChanges?.otherAffected.length||0}));
  }

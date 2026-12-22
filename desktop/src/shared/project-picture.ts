@@ -173,12 +173,30 @@ export function portablePictureContext(picture:Picture,role:string,manager:boole
  const review=recognitionNeedsReview(picture)||!!picture.observation?.managementProblem;
  const pending=new Set((picture.pendingActions||[]).map(a=>a.id));
  const actions=review||picture.closed?[]:v.actions.filter(a=>pending.has(a.id)&&(whole||topics.some(t=>t.id===a.topic)));
+ // Carry the already verified fixed comparison into the portable consumer.
+ // Scoped copies expose only intersections with explicitly registered shared topic evidence.
+ const comparison=picture.basisChanges;
+ const topicRelations=new Set(topics.map(t=>'topic:'+t.id));
+ const inScope=(s:BasisIntersection)=>whole||s.relations.some(r=>topicRelations.has(r));
+ const first=comparison?.affected.filter(inScope)||[],other=comparison?.otherAffected.filter(inScope)||[];
+ const paths=new Set([...first,...other].map(s=>s.path));
+ const files=comparison?.files.filter(f=>whole||paths.has(f.path)||!!f.previous&&paths.has(f.previous))||[];
+ const changeText=comparison&&(whole||topics.length)?[
+  '实际管理分支净差异（固定依据 '+comparison.base+' → '+comparison.head+'；仅路径级观察，不推定语义或验收）：',
+  comparison.compareUrl,
+  ...files.slice(0,12).map(f=>f.status+' '+(f.previous?f.previous+' → ':'')+f.path),
+  !whole?'仅展开当前共享领域关联的证据变化路径；其余从固定比较按需核对。':'',
+  ...first.slice(0,5).map(s=>'优先证据路径与变化相交（保留原版本，须核对实际内容）：'+narrativeExcerpt(s.title,200)+' · '+s.url),
+  ...other.slice(0,7).map(s=>'其他关联证据路径与变化相交（不推定结论已失效）：'+narrativeExcerpt(s.title,200)+' · '+s.url),
+  comparison.limited||files.length>12||first.length>5||other.length>7?'差异清单或关联证据未完整呈现；需从固定比较及共享认识原件继续核对。':''
+ ].filter(Boolean).join('\n'):'';
  const topicLimit=whole?8:5,outputLimit=8;
  return ['上次取得的共享认识（'+picture.label+'；整理于 '+v.asOf+'；仅供回读，不是新增授权或验收）',
   '共享认识中的目标：'+narrativeExcerpt(v.goal,500),
   whole?narrativeExcerpt(v.summary,1200):'',
   ...v.basis.slice(0,10).map(b=>'认识依据：'+(b.repo||v.repo)+' / '+b.ref+' @ '+b.sha),
   v.basis.length>10?'其余版本依据见共享认识原件。':'',
+  changeText,
   ...topics.slice(0,topicLimit).map(t=>['共享领域：'+t.title,'认识：'+narrativeExcerpt(t.understanding,450),t.gap?'差距：'+narrativeExcerpt(t.gap,250):'',t.evidence.length?'首读依据：'+evidence(t.evidence):''].filter(Boolean).join('\n')),
   topics.length>topicLimit?'其余关联领域从共享认识原件读取。':'',
   !whole&&!topics.length?'未定位与当前责任关联的共享领域；按实际工作及项目原件调查，不推断关系。':'',
