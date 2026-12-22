@@ -9,10 +9,20 @@
   "basis": [
     {
       "ref": "main",
-      "sha": "fbe0762502b1946e5a9f4fd94de88fedd16b36a8"
+      "sha": "ac19d74abb31964425359dd7082e758f1c7c6179"
     }
   ],
   "sources": [
+    {
+      "id": "self-embedded-firmware-ac19",
+      "title": "嵌入式方法：真实接收队列与时间元数据合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ac19d74abb31964425359dd7082e758f1c7c6179/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-ac19",
+      "title": "嵌入式研究至§20：实际UDP队列、控制数据截断及混钟反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ac19d74abb31964425359dd7082e758f1c7c6179/project/research/embedded-capability-review.md"
+    },
     {
       "id": "self-1e6-local-reports",
       "title": "1e6d6f6 已共享的本机报告（候选对象及原始日志未独立核验）",
@@ -1731,10 +1741,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§19 Host模型区分报文到达、内容通知与样本时效；真实CAN不可用。",
-      "state": "8d5b00a知识CI通过；真实CAN与目标MCU未验。",
-      "gap": "独立模型盲测、真实 CAN 与目标 MCU、驱动与并发时效仍未验证。",
+      "understanding": "§19区分报文到达、内容通知与样本时效；§20实际UDP内核队列3轮验证出队时间误判、控制元数据截断与混钟风险。",
+      "state": "§20真实UDP实验通过；CAN驱动、总线及目标MCU未验。",
+      "gap": "独立模型盲测、实际CAN驱动时间戳、真实总线与目标MCU、时钟跳变/回放和并发时效仍未验证。",
       "evidence": [
+        "self-embedded-firmware-ac19",
+        "self-embedded-research-ac19",
         "self-embedded-firmware-fbe0",
         "self-embedded-research-fbe0",
         "self-8d5-knowledge-ci",
@@ -1935,6 +1947,14 @@
     }
   ],
   "changes": [
+    {
+      "title": "§20 实际接收队列与时间元数据合同",
+      "detail": "3轮真实UDP loopback：出队时刻对照12/12判新鲜，内核接收时间判3新鲜、6过期、3未知；9条混钟负差。已更新专业方法，首读固定原件随basis更新。非CAN实测；独立模型盲测仍缺。",
+      "evidence": [
+        "self-embedded-firmware-ac19",
+        "self-embedded-research-ac19"
+      ]
+    },
     {
       "title": "§18 CAN接收端有效性独立研究",
       "detail": "由现行专业首读入口复用真实公开原件，区分实际载荷长度、帧身份及信号有效性，完整C/H实际编译验证；专业入口更新，真实设备及独立盲测仍缺。",
@@ -2338,8 +2358,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举、§18 CAN接收与§19样本时效研究保留固定原件及Host验证边界；真实总线和目标MCU未验。ddc60d8完整Windows runtime 456/456。",
+      "description": "§17格点/枚举、§18 CAN接收、§19样本时效及§20真实UDP队列实验保留固定原件与验证边界；真实CAN和目标MCU未验。",
       "sources": [
+        "self-embedded-firmware-ac19",
+        "self-embedded-research-ac19",
         "self-embedded-firmware-fbe0",
         "self-embedded-research-fbe0",
         "self-ddc-runtime-ci",
