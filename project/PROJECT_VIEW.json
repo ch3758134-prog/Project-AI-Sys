@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T20:24:26Z",
+  "asOf": "2026-12-22T20:32:30Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "已独立核对共享 main 87e93bd（旧认识依据之后18个提交、21个变化路径）。0f5a7da完整Windows CI 466/466及桌面工作流/归档成功；a597881新增管理入口缺失保护，但Windows容量断言失败（467/468），87e93bd收敛研究正文后的知识CI 126/126，runtime跳过。最新完整Windows尚未复验；前序本机隔离启动报告404仍未归属，原profile/DPI未验。§24专业判断及首读原件已对齐，评分23/32，严格知识22/32，不触发集中验收。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 本轮核对0f5a7da原始作业日志，最新完整成功仍为该版本；不将后续知识成功或失败版本作为完整候选。",
+  "summary": "已独立核对 main af5683b：完整 Windows 468/468、两次W09剪贴板及归档成功，关闭 d408b8c 首读断层；该候选不是正式接受。原profile/DPI、独立模型盲接续、真实第二授权主体、跨任务质量成本仍未验。当前专业§24及固定首读保留。新改进：初次管理创建及不确定创建重试在用户确认后重新检查管理入口，不等同跨路径原子事务。原八维23/32，严格22/32。",
   "basis": [
     {
       "ref": "main",
@@ -1692,6 +1692,11 @@
       "id": "self-current-d408-runtime-failure",
       "title": "d408b8c Windows 467/468：验证首读引用不一致，桌面与归档未执行",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51160224203"
+    },
+    {
+      "id": "self-current-af568-runtime",
+      "title": "af5683b 完整 Windows 468/468、真实桌面工作流与归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51161664919"
     }
   ],
   "topics": [
@@ -2029,10 +2034,11 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "0f5a7da完整Windows 466/466；a597881 467/468因CRLF容量断言失败、未执行归档；87e93bd知识126/126并保留125个标题及固定链接，runtime跳过。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。",
-      "state": "最新完整Windows成功仍为0f5a7da；d408b8c完整测试失败，原用户环境及独立证据未闭环。",
+      "understanding": "0f5a7da完整Windows 466/466；a597881 467/468因CRLF容量断言失败、未执行归档；87e93bd知识126/126并保留125个标题及固定链接，runtime跳过。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 af5683b 已从实际完整作业核对468/468、两次W09及归档成功，关闭上述首读失败。",
+      "state": "af5683b 完整Windows成功；新候选及原用户环境、独立证据仍待核。",
       "gap": "窗口内容、项目资料、刷新、重启、原profile/DPI、独立接续及跨任务质量成本仍待验证。",
       "evidence": [
+        "self-current-af568-runtime",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
         "self-current-87e-knowledge",
@@ -2136,10 +2142,11 @@
       "id": "self-c4-desktop-evidence-20261222",
       "title": "复核现行完整Windows候选与独立专业接续",
       "topic": "validation",
-      "reason": "87e93bd知识CI确认收敛后的历史容量断言通过，但runtime跳过；a597881仍无完整Windows成功证据。继续核对本次专业首读修复的实际剪贴板、完整候选和真实使用边界，不将旧成功当新验收。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 修正当前证据优先级后须重新执行完整Windows CI。",
+      "reason": "87e93bd知识CI确认收敛后的历史容量断言通过，但runtime跳过；a597881仍无完整Windows成功证据。继续核对本次专业首读修复的实际剪贴板、完整候选和真实使用边界，不将旧成功当新验收。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 修正当前证据优先级后须重新执行完整Windows CI。 af5683b 已完整通过，后续创建竞争保护需独立CI。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
+        "self-current-af568-runtime",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
         "self-current-87e-knowledge",
@@ -2516,8 +2523,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "0f5a7da完整Windows 466/466及实际桌面工作流、归档成功。a597881完整Windows容量断言失败（467/468）；87e93bd仅知识CI通过。前序本机隔离启动404归因不明，原用户profile/DPI及新版窗口正文、刷新与重启尚未复验。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。",
+      "description": "0f5a7da完整Windows 466/466及实际桌面工作流、归档成功。a597881完整Windows容量断言失败（467/468）；87e93bd仅知识CI通过。前序本机隔离启动404归因不明，原用户profile/DPI及新版窗口正文、刷新与重启尚未复验。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 af5683b 完整Windows 468/468、桌面及归档成功，关闭前述失败；后续源码变化需复验。",
       "sources": [
+        "self-current-af568-runtime",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
         "self-current-a597-runtime-failure",

@@ -260,3 +260,37 @@ test('entry correction pins both locations and cannot skip proof of absence at t
  assert.equal(puts,0);
  assert.deepEqual((await store.read(p,false)).journal,trusted.journal);
 });
+
+test('first creation rechecks authority after operator confirmation and never writes a duplicate path',async t=>{
+ const {dir,remote}=await fixture(t);let alternative=false;
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{
+  if(alternative&&endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',mode:'100644',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
+  return remote.transport.request(endpoint,token,body);
+ }};
+ const store=new ManagementStore(dir,transport);
+ await assert.rejects(store.change(p,0,undefined,define,async()=>{alternative=true;return true;}),/禁止重复建立/);
+ assert.equal(remote.puts.length,0);assert.equal((await store.read(p,false)).pending,undefined);
+ alternative=false;
+ assert.equal((await store.change(p,0,undefined,define,approve)).state,'available');
+ assert.equal(remote.puts.length,1);
+});
+
+test('retry of uncertain creation rechecks alternate authority after confirmation and retains the original pending event',async t=>{
+ const {dir,remote}=await fixture(t);let alternative=false;
+ const transport:ManagementTransport={...remote.transport,request:async(endpoint,token,body)=>{
+  if(alternative&&endpoint.includes('/git/trees/'))return Response.json({tree:[{type:'blob',mode:'100644',path:'project/PROJECT_MANAGEMENT.json'}],truncated:false});
+  return remote.transport.request(endpoint,token,body);
+ }};
+ const store=new ManagementStore(dir,transport);
+ remote.mode='lost-before';
+ const a=await store.change(p,0,undefined,define,approve);
+ assert.ok(a.pending);const id=a.pending.proposal.entries[0].id;
+ remote.offline=false;remote.mode='ok';
+ await assert.rejects(store.retry(p,async()=>{alternative=true;return true;}),/禁止重复建立/);
+ assert.deepEqual(remote.puts,[id]);
+ const reopened=new ManagementStore(dir,transport);
+ assert.equal((await reopened.read(p,false)).pending?.proposal.entries[0].id,id);
+ alternative=false;
+ assert.equal((await reopened.retry(p,approve)).state,'available');
+ assert.deepEqual(remote.puts,[id,id]);
+});
