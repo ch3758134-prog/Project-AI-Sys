@@ -2,6 +2,8 @@
 
 ## 当前接续（2026-12-22 UTC）
 
+**独立复核最新阻断（d408b8c）。** [Windows实际失败日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51160224203/job/158003439926)：构建成功，468项测试中467通过、1失败、0跳过；workspace.test.ts 的实际项目接续回归发现 validation 首读指向仅知识验证的51149356930，而 STATUS 固定匹配标记仍为旧完整成功51032271101。最新完整成功经原始作业回读确认为0f5a7da（51134421340，466/466）。本轮修正明确的最新完整成功标记及两个实际消费者首读顺序；保留知识CI、前序完整失败和本次失败，增加便携接续两个具体段落的回归断言。未修改生产源码、正式管理记录、整体basis或验收标准；修复提交的完整Windows CI待核对。原八维23/32（严格22/32）不变。
+
 **固定核对基线。** [87e93bd](https://github.com/ch3758134-prog/Project-AI-Sys/commit/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86) 为本轮实际共享 main；旧认识依据 b7e1e04 至该基线 [实际比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/b7e1e048d572709a270ec2661b712cbc33db65ca...87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86) 为18个提交、21个净变化路径。已复核当前正式管理104条（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、实际源码、专业原件及CI，不把旧本机候选当作当前版本。
 
 **实际验证。** [0f5a7da Windows runtime](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51134421340) 完整466/466、实际桌面工作流及归档成功；[a597881 Windows](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51148170636) 构建成功但467/468，失败是Windows CRLF下历史研究入口容量断言，未执行后续桌面与归档。[87e93bd knowledge CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51149356930) 126/126，保留125个固定历史标题，runtime跳过。不可将知识通过当完整Windows通过。
@@ -64,10 +66,12 @@
 **下一步。** 按项目合同从真实缺口继续工作；区分可由本机补齐的产品/测试证据与必须依赖负责人或另一真实授权主体的验收证据。继续提交并正常推送可回读的主线成果，评分只随符合原评价口径的新证据调整。
 ## 核实过的版本
 
+- **最新完整成功：[CI 51134421340](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51134421340) Windows runtime。** 0f5a7da1e831c7d859a326df4854e563f7321d14，实际回读作业[157913576233](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51134421340/job/157913576233)：466/466、0失败/跳过，完整构建、实际桌面工作流、两次W09剪贴板检查和Windows归档上传成功。此为历史受测源码，不是当前HEAD验证。
+
 - **当前 main Windows runtime** a22c559d926ee0f170ba652b965d21048bd5c95c。GitHub CI 50903549931 和本机完整验证均438/438、0失败/跳过，构建成功；远端实际 Desktop Git 工作流和隔离 Windows 归档成功。本机隔离恢复副本冷启动后，项目、104条管理修订和 a22 工程关联持久化。锁 SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。本机原日志、summary 和锁位于 D:/08_DevCache/Project-AI-Sys Local Evidence/a22c559-20261221-133926。
 - 历史源码基线 Desktop 0.15：5bd41e550fcb274f1d8cd8e478635b23b4377d35。Windows x64、Node 24.14.1、npm 11.12.1；完整构建及429/429项测试通过。在既有真实资料的隔离副本启动，实际打开本项目 project/INDEX.md。完整证据在 D:/08_DevCache/Project-AI-Sys Local Evidence/5bd41e5-20261221。未使用原用户 profile 或打包。
 - R121 受测源码与后续仅更新资料的提交分开核对。回读确切版本，29 个关键文件的 Git 对象逐项匹配，管理、接续及会话路由专项 46/46。用户电脑尚未核对。
-- **最新完整成功：[CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) Windows runtime。ddc60d8远端456/456测试通过，完整构建、真实Desktop Git工作流及隔离Windows归档检查成功，production audit 0、完整开发依赖树12项high，knowledge按范围跳过。runtime作业日志：[157559194375](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375)。此前a22和1dbfa72保留为历史。
+- **历史完整成功：[CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) Windows runtime。ddc60d8远端456/456测试通过，完整构建、真实Desktop Git工作流及隔离Windows归档检查成功，production audit 0、完整开发依赖树12项high，knowledge按范围跳过。runtime作业日志：[157559194375](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101/job/157559194375)。此前a22和1dbfa72保留为历史。
 - 较早完整成功：GitHub Windows CI [精确 main 提交 765307c](https://github.com/ch3758134-prog/Project-AI-Sys/commit/765307c74bfdf3a2c9fef1dfd6dfb4726dea4687) / [CI 50808587711](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50808587711) / [运行作业 156800706987](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50808587711/job/156800706987)。Windows 完整构建和429/429测试通过，0失败、0跳过，实际桌面 Git流程、依赖审计及隔离Windows发行归档检查通过。该提交的业务源码等于 5bd41e5，运行确认可补充本机隔离 UI 证据，但不构成正式接受。
 - 较早远端 main 的自动化运行 [CI 50800508681](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50800508681) 已完成知识检查；该运行的 runtime 作业为 skipped，因此没有替代上面的最新完整 Windows CI。
 - 历史完整验证 [R120](https://github.com/ch3758134-prog/Project-AI-Sys/commit/b1360f229b4b7de5631dc57e613ecf5332ec8240) / [CI 50768314790](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790) 运行作业 [156664590065](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/job/156664590065)。Windows 构建、418/418 项通过、0 失败、0 跳过，实际桌面 Git 操作、依赖审计、打包和归档检查成功。未单独核对 W09 剪贴板。[运行证据](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/artifacts/17423548256) 与 [Windows 候选包](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50768314790/artifacts/17422449587) 有保留期。

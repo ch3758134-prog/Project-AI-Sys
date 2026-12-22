@@ -379,6 +379,9 @@ test('checked-out self project refreshes stale understanding while preserving no
  assert.ok(priority.every(url=>general.includes(url)));
  const portable=portablePictureContext(picture,'',true);
  assert.ok(portable.includes('批内cmsg可递增或缺失'),'Portable context loses current professional judgment');
+ // The actual portable consumer must expose the latest verified full runtime in both blocks, not only register it in the view.
+ assert.ok(portable.split('\n\n').find(block=>block.startsWith('共享领域：产品验证与交付\n'))?.includes(latestCI),'Portable validation domain loses the verified full Windows evidence');
+ assert.ok(portable.split('\n\n').find(block=>block.startsWith('共享主要产出：Desktop V0.15 实际软件候选；'))?.includes(latestCI),'Portable Desktop output loses the verified full Windows evidence');
  assert.ok(priority.every(url=>portable.includes(url)),'Portable context loses actual first-read originals');
  assert.ok(!portable.includes('隔离研究记录'),'Portable shared context exports local private records');
 
