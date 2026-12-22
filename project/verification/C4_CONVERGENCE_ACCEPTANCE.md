@@ -1,18 +1,16 @@
 # C4 集中候选验收
 
 ## 当前约束（2026-12-22）
-负责人要求达到28分并具备相应证据后再集中验收。原八维23/32，严格知识口径22/32。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。
+负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识口径22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
 ## 当前主线与候选证据
-SSH/fetch核实远端main为 [07b4cdee8bd05044efb4b6660af91b3388d992c0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/07b4cdee8bd05044efb4b6660af91b3388d992c0)。已将本地工作和远端4个新提交整合，候选为0ce43bf0401bb09772755efa44672cf107acc4f9。它在Windows x64、Node v24.14.1通过完整构建及454/454测试，0失败、0跳过，sourceVerified=true。workspace.test.ts与project-view.test.ts另为34/34，shared knowledge preflight对远端基线检查71项本仓固定证据、0失败。日志、summary和package-lock副本位于D:\08_DevCache\Project-AI-Sys Local Evidence\main-0ce43bf-20261222-075536，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。候选尚未推送。
+SSH/fetch核实GitHub main为 [f6086d19e78ab9f6cd2f94d749b787370f02abef](https://github.com/ch3758134-prog/Project-AI-Sys/commit/f6086d19e78ab9f6cd2f94d749b787370f02abef)。远端 [CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781) 精确验证f6086d1，scope/runtime成功、knowledge按范围跳过；runtime中的完整构建、测试、实际Desktop Git工作流、依赖审计及隔离归档均成功。错误的workspace测试重复声明已由该候选修正。
+本机合并候选 a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7 在Windows x64、Node v24.14.1完整构建及456/456测试通过，0失败、0跳过，sourceVerified=true。日志和package-lock在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-a1dbfe9-20261222，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。本机候选树含远端修复与四项项目证据变更。
 
-远端07b4cde的 [CI 51000840277](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51000840277) knowledge为123/125，2项workspace测试因state字段118字符超过100字符上限失败，runtime跳过。合并候选将该字段缩短并全量通过。较早的60a23bd knowledge CI为125/125，最新完整runtime仍为 [6fb876a CI 50990500742](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50990500742)，453/453。
-
-数据备份D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0未修改。隔离profile D:\08_DevCache\Project-AI-Sys Local Evidence\main-7ffe019-20261222\profile-7ffe019-from-verified-backup经69/69文件、14,843,043字节、零SHA差异核验。Windows窗口标题及userData日志指向该副本，但系统当前将窗口最小化，AX树和截图无法读取，因此未确认本候选界面内容。已启动的Desktop进程来自7ffe019，其desktop树与完整验证的0ce43bf相同。未操作原用户profile或BrakeSync仓库。
+实际研究发现专业产出名称命中原先不能保留登记URL。同名来源可能被遮蔽，研究上下文缺少完整调查链接。合并候选修复URL传递、不同登记来源展开与合并去重，并区分线索和引用。相关同名、多来源、长链接测试通过。本机GUI没有检视新URL功能。备份 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0 未改；隔离profile D:\08_DevCache\Project-AI-Sys Local Evidence\main-58df899-20261222\profile-58df899-from-verified-backup 与备份69/69文件、14,843,043字节、0哈希差异。较早Electron实测显示BrakeSync及Project-AI-Sys并同步revision104；不能把该较早源码窗口写成最新来源URL修改的GUI验收。更新project view刷新和重启持久化未完成，因为Computer Use在复测开始时报告物理Escape并停止UI控制。
 
 ## 本轮集中验收决定
-不宣布C4通过、不发布正式版本，评分不变。下一步正常推送并核对远端及CI，再查隔离窗口为何最小化并实测已有项目。真实第二身份、另一执行者盲接续、负责人原环境及DPI、跨任务质量与成本仍是独立证据要求。自测与CI不能替代它们。
-
+不宣布C4通过、不发布正式版本，维持23/32（严格知识22/32）。本机和远端构建/测试支持当前软件技术结果，不能替代负责人环境、真实授权主体、另一执行者盲接续及跨任务质量成本的独立证据。
 ## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）
 第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。

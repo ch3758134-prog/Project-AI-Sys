@@ -3,16 +3,56 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T08:01:49.089Z",
+  "asOf": "2026-12-22T09:46:50Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "共享 main 仍为 07b4cdee8bd05044efb4b6660af91b3388d992c0。其 CI 51000840277 的 knowledge 为123/125，两个测试因知识 topic state 超过100字符而失败，runtime跳过。合并候选0ce43bf0401bb09772755efa44672cf107acc4f9已在Windows x64完成全量构建和454/454测试，sourceVerified=true；证据及锁副本位于 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-0ce43bf-20261222-075536，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。34/34项目视图及工作区专项通过，原state长度问题已收敛。候选尚未推送。隔离桌面窗口启动与数据目录身份确认，但窗口最小化，内容未核。23/32，严格知识22/32，未达28分。",
+  "summary": "GitHub main f6086d1 的远端完整 Windows CI 51021908781 全部 required jobs 成功，包含完整构建、测试、实际 Desktop Git 工作流、审计与归档；knowledge 按范围跳过。本机合并候选 a1dbfe9 完整构建及 456/456 自动测试通过，0失败/0跳过，sourceVerified=true；证据在 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-a1dbfe9-20261222，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。远端修复了专业产出登记URL在实际搜索结果中丢失及测试重复声明。隔离数据副本69/69校验，旧版真实窗口显示BrakeSync与自身项目且管理同步成功；更新后的投影未在窗口复核。评分23/32，严格知识22/32，未达28。",
   "basis": [
     {
       "ref": "main",
-      "sha": "07b4cdee8bd05044efb4b6660af91b3388d992c0"
+      "sha": "f6086d19e78ab9f6cd2f94d749b787370f02abef"
     }
   ],
   "sources": [
+    {
+      "id": "self-local-a1dbfe-full",
+      "title": "a1dbfe9本机Windows完整构建及456/456测试通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7"
+    },
+    {
+      "id": "self-f608-runtime-ci",
+      "title": "f6086d1完整Windows runtime CI成功，实际Desktop工作流与隔离归档通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781"
+    },
+    {
+      "id": "self-main-f608",
+      "title": "SSH/fetch核对的当前GitHub main f6086d1",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/f6086d19e78ab9f6cd2f94d749b787370f02abef"
+    },
+    {
+      "id": "self-local-348-full-verification",
+      "title": "348ac64 本机 Windows 完整构建及 455/455 测试通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/348ac64a11fb346022fec6485acebf8cf3a8614e"
+    },
+    {
+      "id": "self-local-58df-desktop",
+      "title": "58df899 隔离数据副本的真实 Desktop 启动、项目读取及同步实测",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/58df89961661c7b95c1a21a9b82441bb71e710c2"
+    },
+    {
+      "id": "self-local-58df-candidate",
+      "title": "本机 Windows 58df899 完整构建和 455/455 自动测试通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/58df89961661c7b95c1a21a9b82441bb71e710c2"
+    },
+    {
+      "id": "self-48c-knowledge-ci",
+      "title": "48c89e3 知识 CI 126/126；runtime 按文档变更范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51010562714"
+    },
+    {
+      "id": "self-main-48c",
+      "title": "GitHub main 当前快照，树与本机完整验证候选一致",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/48c89e3206fd4a503ea8dad44b83d939f37c0268"
+    },
     {
       "id": "self-current-main-9e50",
       "title": "2026-12-22 Windows runtime验证所基于的共享main 9e50afdd",
@@ -1468,10 +1508,18 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "9e50afdd Windows runtime CI完整成功（443/443）；2a4219f知识CI 124/124，分别为不同版本的验证范围。",
-      "state": "实际候选已获远端运行验证；原用户环境、独立消费者及正式接受仍缺。",
-      "gap": "另一执行者不看旧聊天的独立接续、负责人真实使用及不同授权主体往返仍须真实证据。",
+      "understanding": "本机a1dbfe9完整build及456/456通过；main f6086d1远端完整Windows CI成功。",
+      "state": "本机和最新远端CI均通过；28分独立接受证据仍缺。",
+      "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
       "evidence": [
+        "self-local-a1dbfe-full",
+        "self-f608-runtime-ci",
+        "self-main-f608",
+        "self-local-348-full-verification",
+        "self-local-58df-desktop",
+        "self-local-58df-candidate",
+        "self-48c-knowledge-ci",
+        "self-main-48c",
         "self-current-main-9e50",
         "self-9e50-runtime-ci",
         "self-2a4219-knowledge-ci",
@@ -1531,10 +1579,16 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "合并候选0ce43bf完整构建和454/454通过；隔离运行进程使用相同Desktop源码树。窗口最小化，内容未核。",
-      "state": "0ce43bf完整候选已通过；7ffe019启动窗口标题与userData正确但最小化。",
-      "gap": "待推送并核CI，恢复可观察窗口核对项目资料、刷新和重启；原profile及实际DPI未验。",
+      "understanding": "main f6086d1远端Desktop Git工作流通过；本机较早隔离窗口显示BrakeSync及自身项目。",
+      "state": "新版本远端实际Desktop工作流通过；更新后的本机视图同步未核。",
+      "gap": "本机新投影/重启、负责人原profile和DPI仍待实测。",
       "evidence": [
+        "self-f608-runtime-ci",
+        "self-local-a1dbfe-full",
+        "self-local-348-full-verification",
+        "self-local-58df-desktop",
+        "self-local-58df-candidate",
+        "self-main-48c",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
         "self-current-main-d205",
@@ -1600,10 +1654,13 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "同一主线的共享认识必须采用实际可回读 main 历史；本机结果可报告但不能成为未经推送的共享比较基准。真实跨身份交接仍待核。",
-      "state": "共享基准已识别，真实跨身份往返待核",
-      "gap": "真实身份的两次往返、退回、冲突与接替，以及无需旧聊天的独立接手。",
+      "understanding": "main 48c89e3 与本机受测树一致；远端知识 CI 126/126。",
+      "state": "版本和知识证据已同步；跨身份真实往返仍未验证。",
+      "gap": "真实两授权主体的往返、冲突、退回及独立接手仍待实测。",
       "evidence": [
+        "self-local-58df-candidate",
+        "self-48c-knowledge-ci",
+        "self-main-48c",
         "self-77bd-reviewed-head",
         "self-77bd-ci-failure",
         "self-77bd-local-report",
@@ -1631,12 +1688,17 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "共享项目固定原件证据加上§17格点/枚举和§18 CAN接收合同研究。",
-      "state": "07b4cde知识CI123/125失败；合并候选0ce43bf全量454/454通过。",
-      "gap": "真实CAN、目标MCU、独立模型盲测与第二真实授权主体仍缺。",
+      "understanding": "f6086d1远端完整runtime通过；登记来源链接在真实研究搜索中保留，知识CI按范围跳过。",
+      "state": "本机456/456和f6086d1 runtime CI成功；专业原件仍须实际读取核验。",
+      "gap": "独立模型盲测、真实 CAN 与目标 MCU 仍未验证。",
       "evidence": [
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
+        "self-local-a1dbfe-full",
+        "self-f608-runtime-ci",
+        "self-main-f608",
+        "self-local-348-full-verification",
+        "self-main-48c",
         "self-60a-knowledge-ci",
         "self-embedded-firmware-a899",
         "self-embedded-research-a899",
@@ -1708,11 +1770,18 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "修短超限state并把最新完整runtime放在验证与Desktop首读证据前列。",
-      "state": "07b4cde知识CI123/125失败；合并候选0ce43bf 454/454通过。",
-      "gap": "推送后等待对应CI，并继续实际窗口内容核验及独立验收证据。",
+      "understanding": "main f6086d1完整Windows runtime CI成功；本机a1dbfe9完整build及456/456通过。",
+      "state": "远端完整Windows CI与本机全量验证均成功。",
+      "gap": "新投影本机刷新/重启、独立接续、原profile/DPI和跨任务质量成本仍待验证。",
       "evidence": [
+        "self-f608-runtime-ci",
+        "self-local-a1dbfe-full",
+        "self-main-f608",
         "self-6fb876-runtime-ci",
+        "self-local-348-full-verification",
+        "self-local-58df-candidate",
+        "self-48c-knowledge-ci",
+        "self-main-48c",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
         "self-current-main-d205",
@@ -1785,12 +1854,19 @@
   "actions": [
     {
       "id": "self-project-view-refresh-20261222",
-      "title": "回写通过全量验证的合并候选",
+      "title": "验证并发布当前 main 的来源链接研究改进",
       "topic": "validation",
-      "reason": "07b4cde的两个workspace失败定位为state超过100字符并已在合并投影收敛。精确合并候选0ce43bf通过完整Windows构建与454/454，workspace/project-view专项34/34，shared knowledge preflight检查71项通过、39项外部证据标明不在本仓固定Git核验范围。候选待推送和回读CI。Desktop隔离实例窗口最小化，内容未核。",
+      "reason": "在main 48c89e3复核时发现，实际搜索到主要产出来源名称会丢失登记URL，导致专业手递交缺少可直接调查的链接。同名来源容易被遮蔽。本机合并f6086d1的修复，在knowledge-search和search-records保留URL、区分登记线索与正文引文，并加入多来源、长链接测试；重复const测试错误也由f608修复。远端CI 51021908781完整runtime成功；本机a1dbfe9完整build与456/456通过。实际本机更新投影的刷新/重启未验。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
+        "self-f608-runtime-ci",
+        "self-local-a1dbfe-full",
+        "self-main-f608",
+        "self-local-58df-desktop",
+        "self-local-348-full-verification",
+        "self-48c-knowledge-ci",
+        "self-main-48c",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
         "self-a060-runtime-ci",
@@ -2049,8 +2125,12 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "07b4cde的知识CI两项state长度回归已由合并投影修复，0ce43bf完整构建及454/454通过。6fb876a runtime 453/453、60a23bd knowledge 125/125为前序分开证据。独立接受、原profile/DPI及跨任务质量成本仍未取得。",
+      "description": "本机a1dbfe9完整build与456/456通过；f6086d1远端Windows runtime CI成功。修复专业产出登记URL在实际搜索结果中的丢失。独立接受、原profile/DPI及跨任务质量成本仍缺。",
       "sources": [
+        "self-f608-runtime-ci",
+        "self-local-a1dbfe-full",
+        "self-main-f608",
+        "self-local-348-full-verification",
         "self-07b4-main",
         "self-07b4-knowledge-ci",
         "self-60a-knowledge-ci",
@@ -2128,9 +2208,16 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "合并候选0ce43bf基于最新07b4cde并在Windows完整构建和454/454通过。Electron隔离实例从相同Desktop源码树运行，窗口最小化导致内容未核。候选待推送和CI回读。",
+      "description": "main f6086d1真实Desktop Git工作流和隔离Windows归档CI成功；本机a1dbfe9完整build与456/456通过。较早隔离窗口显示BrakeSync和自身项目并完成管理同步；新投影的本机同步及重启未验证。",
       "sources": [
+        "self-f608-runtime-ci",
+        "self-local-a1dbfe-full",
+        "self-main-f608",
         "self-6fb876-runtime-ci",
+        "self-local-348-full-verification",
+        "self-48c-knowledge-ci",
+        "self-local-58df-candidate",
+        "self-local-58df-desktop",
         "self-07b4-main",
         "self-9e50-runtime-ci",
         "self-current-main-9e50",
@@ -2199,7 +2286,7 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举和§18 CAN接收合同有固定原件与Host实测；60a23bd knowledge CI125/125通过。07b4cde两项state长度回归由合并候选修复，0ce43bf完整454/454通过；真实总线和目标MCU仍未验。",
+      "description": "§17格点/枚举及§18 CAN接收合同保留固定原件与Host实测；48c89e3知识CI 126/126，本机58df899全量455/455通过。真实总线和目标MCU仍未验。",
       "sources": [
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
