@@ -1312,6 +1312,16 @@
       "id": "self-embedded-research-ea7d",
       "title": "嵌入式专业研究原件至§14：真实GCC发送端、独立精确解码及量化反例",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea7d5170a3604df672e45544dea13b6ac225a44f/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-embedded-firmware-37b0",
+      "title": "嵌入式专业方法：DBC 生成代码的物理域、位宽、原码有效性",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/37b099241a33861b61bcb3903624c2079c9e8c9d/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-37b0",
+      "title": "嵌入式研究原件至§15：真实公开DBC及生成C摘录的位域、范围和量化反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/37b099241a33861b61bcb3903624c2079c9e8c9d/project/research/embedded-capability-review.md"
     }
   ],
   "topics": [
@@ -1460,10 +1470,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "已登记嵌入式专业方法与研究原件覆盖计数器、ADC、HEX、ELF及CRC；§13验证实际CAN整数域、端序与符号；§14从固定§13示例独立接续，以真实GCC发送端和Python精确有理数解码核实二次量化、舍入、范围、无效码及窄化反例。知识CI 63bb641 124/124通过，runtime跳过；新知识消费者CI尚待复验。Host实验不替代目标设备、真实DBC工具或另一执行者盲接续。",
-      "state": "最新main知识CI 124/124通过，runtime按范围跳过；共享Git预检在当前main实测通过，外部来源仍需各自核验。",
+      "understanding": "已登记计数器、ADC、HEX、ELF、CRC与CAN专业方法；§13–14核对实际CAN整数域和二次量化，§15独立回读固定公开DBC及生成C原件、执行真实生成逻辑摘录与独立Motorola位遍历，发现pack/unpack成功不代表有效、超宽掩码截断及浮点量化反例。a4dff7a知识CI 124/124通过，runtime跳过；本轮知识修订待CI。Host摘录实验不替代完整生成器/解析器、真实设备或另一模型盲接续。",
+      "state": "a4dff7a知识CI 124/124通过（runtime跳过）；当前新增知识候选待验证。外部来源仍需各自核验。",
       "gap": "另一执行者独立恢复本轮最新入口、正确定位依据并完成工作仍缺实际证据。",
       "evidence": [
+        "self-embedded-firmware-37b0",
+        "self-embedded-research-37b0",
         "self-embedded-firmware-ea7d",
         "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",
@@ -1888,8 +1900,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "已有专业原件至§14，包含公开技术依据、实际Host工具/参考实现、反例及边界；§14独立复用§13公式，用GCC实际编译发送端及Python精确解码验证量化和有效域反例。按工程问题回读方法和实验，不把示例、Host复跑当作客户标定、目标硬件或正式接受。",
+      "description": "已有专业原件至§15；§14从既有ADC→CAN公式独立接续，§15消费真实公开DBC与生成C原件，以实际GCC摘录实验及独立位遍历核对范围/位宽/量化反例。按工程问题回读，不把Host实验当作目标设备、完整解析器或正式接受。",
       "sources": [
+        "self-embedded-firmware-37b0",
+        "self-embedded-research-37b0",
         "self-embedded-firmware-ea7d",
         "self-embedded-research-ea7d",
         "self-embedded-firmware-4e00",
