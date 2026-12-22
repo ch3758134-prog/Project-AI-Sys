@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { parseProjectView, compareBasis, flattenTopics } from '../src/shared/project-view.ts';
 import { Workspaces } from '../src/main/workspace.ts';
 import { newItem } from '../src/shared/workspace.ts';
@@ -93,4 +95,18 @@ test('basis identities distinguish repositories with identical branch names',()=
  assert.ok(compareBasis(result,observations).unknown.includes('owner/other@'+v.managementRef));
  assert.ok(compareBasis(result,{...observations,['owner/other@'+v.managementRef]:'b'.repeat(40)}).changed.includes('owner/other@'+v.managementRef));
  v.basis.push({repo:'OWNER/OTHER',ref:v.managementRef,sha:'b'.repeat(40)});assert.throws(()=>parseProjectView(v,scope(v)));
+});
+
+test('standalone preflight uses the actual self projection schema and names an overlong topic state',async t=>{
+ const script=fileURLToPath(new URL('../scripts/verify-candidate.mjs',import.meta.url));
+ const projection=new URL('../../project/PROJECT_VIEW.json',import.meta.url);
+ const run=(...args:string[])=>spawnSync(process.execPath,['--experimental-strip-types',script,'--project-view',...args],{encoding:'utf8',windowsHide:true});
+ const current=run();assert.equal(current.status,0,current.stderr);assert.match(current.stdout,/Git evidence, authorization and actual runtime remain unverified/);
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-view-preflight-'));t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'proposed.json'),v=JSON.parse(await fs.readFile(projection,'utf8')) as ProjectView;
+ const topic=v.topics.find(x=>x.id==='knowledge');assert.ok(topic);
+ topic.state='知'.repeat(100);await fs.writeFile(file,JSON.stringify(v));assert.equal(run(file).status,0);
+ topic.state+='识';await fs.writeFile(file,JSON.stringify(v));const rejected=run(file);
+ assert.equal(rejected.status,1);assert.match(rejected.stderr,/topics\.knowledge\.state/);
+ assert.equal(JSON.parse(await fs.readFile(file,'utf8')).topics.find((x:{id:string})=>x.id==='knowledge').state.length,101);
 });

@@ -8,6 +8,19 @@ import {fileURLToPath} from 'node:url';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2);
+// Validate the actual consumer schema independently of Git/network availability.
+// Useful for a proposed projection before committing it to the shared branch.
+if(args[0]==='--project-view'){
+ if(args.length>2){console.error('Supply at most one projection file.');process.exit(2);}
+ try{
+  const {parseProjectView}=await import('../src/shared/project-view.ts');
+  const file=args[1]||fileURLToPath(new URL('../../project/PROJECT_VIEW.json',import.meta.url));
+  const view=parseProjectView(JSON.parse(readFileSync(file,'utf8')),{name:'Project-AI-Sys',repo:'ch3758134-prog/Project-AI-Sys',managementRef:'main'});
+  console.log(JSON.stringify({topics:view.topics.length,sources:view.sources.length,actions:view.actions.length,outputs:(view.outputs||[]).length}));
+  console.log('Project view schema passed; Git evidence, authorization and actual runtime remain unverified.');
+ }catch(e){console.error('Project view schema failed: '+String(e));process.exitCode=1;}
+ process.exit(process.exitCode||0);
+}
 if(args.length===1&&args[0]==='--shared-knowledge'){
  try{
   const {preflightSelfKnowledge}=await import('../src/main/local-git-asset.ts');
@@ -20,6 +33,7 @@ if(args.length===1&&args[0]==='--shared-knowledge'){
 }
 if(args.includes('--help')){
  console.log('node scripts/verify-candidate.mjs <40-character candidate SHA> [--prepare]');
+ console.log('node --experimental-strip-types scripts/verify-candidate.mjs --project-view [file]');
  console.log('node --experimental-strip-types scripts/verify-candidate.mjs --shared-knowledge');
  process.exit(0);
 }
