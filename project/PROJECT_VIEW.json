@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T10:58:00Z",
+  "asOf": "2026-12-22T11:24:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
   "summary": "GitHub main 8d5b00a。ddc60d8 Windows runtime 456/456及真实Desktop Git工作流成功，8d5b00a知识CI通过。本机合并候选d1f9dcf完整build与456/456通过，sourceVerified=true。开发依赖树审计12项high，生产依赖0项。评分23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
-      "sha": "ac19d74abb31964425359dd7082e758f1c7c6179"
+      "sha": "30d3b8ebd60604cc7bd09d7cc74b8c84a134870d"
     }
   ],
   "sources": [
+    {
+      "id": "self-embedded-firmware-30d3",
+      "title": "嵌入式方法：接收累计丢包与波形完整性",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/30d3b8ebd60604cc7bd09d7cc74b8c84a134870d/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-embedded-research-30d3",
+      "title": "嵌入式研究至§21：真实UDP双批溢出及累计快照反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/30d3b8ebd60604cc7bd09d7cc74b8c84a134870d/project/research/embedded-capability-review.md"
+    },
     {
       "id": "self-embedded-firmware-ac19",
       "title": "嵌入式方法：真实接收队列与时间元数据合同",
@@ -1741,10 +1751,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§19区分报文到达、内容通知与样本时效；§20实际UDP内核队列3轮验证出队时间误判、控制元数据截断与混钟风险。",
-      "state": "§20真实UDP实验通过；CAN驱动、总线及目标MCU未验。",
-      "gap": "独立模型盲测、实际CAN驱动时间戳、真实总线与目标MCU、时钟跳变/回放和并发时效仍未验证。",
+      "understanding": "§19区分报文到达/内容变化/样本时效；§20验证真实接收时间元数据；§21真实UDP两批溢出验证旧队列计数滞后、累计快照重复及采集完整性独立。",
+      "state": "§21真实UDP三轮两批均观察每批91条缺失，两个探针重复累计值；CAN驱动、总线、波形UI及目标MCU未验。",
+      "gap": "独立模型盲测、实际CAN驱动的时间与丢包元数据、真实总线与目标MCU、计数回绕/重连、跨层损失与波形实际判定仍未验证。",
       "evidence": [
+        "self-embedded-firmware-30d3",
+        "self-embedded-research-30d3",
         "self-embedded-firmware-ac19",
         "self-embedded-research-ac19",
         "self-embedded-firmware-fbe0",
@@ -1947,6 +1959,14 @@
     }
   ],
   "changes": [
+    {
+      "title": "§21 接收丢包累计与波形完整性",
+      "detail": "真实UDP loopback三轮各两批100报文：每批收9、缺91；旧队列快照滞后，探针91/91再182/182，正确增量91/0；未验证CAN设备和实际波形UI。",
+      "evidence": [
+        "self-embedded-firmware-30d3",
+        "self-embedded-research-30d3"
+      ]
+    },
     {
       "title": "§20 实际接收队列与时间元数据合同",
       "detail": "3轮真实UDP loopback：出队时刻对照12/12判新鲜，内核接收时间判3新鲜、6过期、3未知；9条混钟负差。已更新专业方法，首读固定原件随basis更新。非CAN实测；独立模型盲测仍缺。",
@@ -2358,8 +2378,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举、§18 CAN接收、§19样本时效及§20真实UDP队列实验保留固定原件与验证边界；真实CAN和目标MCU未验。",
+      "description": "§17格点/枚举、§18接收、§19时效、§20真实UDP时间元数据、§21真实UDP队列溢出与累计快照保留可复现实验；真实CAN、波形UI及目标MCU未验。",
       "sources": [
+        "self-embedded-firmware-30d3",
+        "self-embedded-research-30d3",
         "self-embedded-firmware-ac19",
         "self-embedded-research-ac19",
         "self-embedded-firmware-fbe0",
