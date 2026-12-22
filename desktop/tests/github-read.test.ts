@@ -378,3 +378,51 @@ test('entry correction rechecks directory ownership after waiting for an in-flig
  await store.setIndex(first.id,'other/INDEX.md','old/INDEX.md');
  assert.deepEqual(store.list().map(p=>p.index),['other/INDEX.md','target/README.md']);
 });
+
+test('engineering association and edits recheck identity after asynchronous Git inspection',{timeout:20000},async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-engine-race-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const {git}=await import('../src/main/git.ts');
+ await fs.mkdir(path.join(root,'work'));
+ const work=await fs.realpath(path.join(root,'work'));
+ await git(work,['init','-b','main']);await git(work,['config','remote.origin.url','https://github.com/owner/engine.git']);
+ const store=new Projects(root);await store.load();
+ await store.add('first','owner/first','main','project/INDEX.md');
+ await store.add('second','owner/second','main','project/INDEX.md');
+ const [a,b]=store.list();
+ // Real filesystem and Git. Hold just one realpath call to enforce the race,
+ // rather than rely on relative filesystem and subprocess timing.
+ const hold=(at:number)=>{
+  const original=fs.realpath;let count=0,hit!:()=>void,release!:()=>void;
+  const reached=new Promise<void>(r=>{hit=r;});const gate=new Promise<void>(r=>{release=r;});
+  const held=t.mock.method(fs,'realpath',async(file:string)=>{
+   if(file===work&&++count===at){hit();await gate;}
+   return original(file);
+  });
+  return {reached,release,restore:()=>{release();held.mock.restore();}};
+ };
+ let h=hold(2);
+ try{
+  const first=assert.rejects(store.associate(a.id,'A',work,'',''),/工作目录已关联/);
+  await h.reached;
+  await store.associate(b.id,'B',work,'','');
+  h.release();await first;
+ }finally{h.restore();}
+ assert.equal(store.project(a.id).engines.length,0);
+ assert.equal(store.project(b.id).engines.length,1);
+ const eid=store.project(b.id).engines[0].id;
+ h=hold(1);
+ try{
+  const pending=assert.rejects(store.updateEngineering(b.id,eid,'changed','main',''),/工程登记已经变化/);
+  await h.reached;
+  await store.remove(b.id,eid);
+  h.release();await pending;
+ }finally{h.restore();}
+ assert.equal(store.project(b.id).engines.length,0);
+ const reloaded=new Projects(root);await reloaded.load();
+ assert.deepEqual(reloaded.list(),store.list());
+ await store.associate(b.id,'B2',work,'main','');
+ const next=store.project(b.id).engines[0].id;
+ await store.updateEngineering(b.id,next,'B3','main','');
+ assert.equal(store.engineering(b.id,next).name,'B3');
+ await reloaded.load();assert.deepEqual(reloaded.list(),store.list());
+});
