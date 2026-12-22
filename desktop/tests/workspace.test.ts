@@ -238,6 +238,25 @@ test('checked-out self project refreshes stale understanding while preserving no
  assert.ok(professionalPacket.includes(firstProfessional.url));
  assert.match(professionalPacket,/仅调查线索，未验证正文或访问权限/);
  assert.deepEqual(researchReferences([professionalHit]),[]);
+ // Domain evidence is often the only registration of a real source. It must be
+ // discoverable via the actual research consumer, without inventing a quotation.
+ const entries=recordEntries(imported,state,source.repo,project.index);
+ const otherSourceIds=new Set([...(view.outputs||[]).flatMap(o=>o.sources),...view.actions.flatMap(a=>a.evidence)]);
+ const domain=view.topics.find(t=>t.evidence.some(id=>!otherSourceIds.has(id)&&view.sources.some(s=>s.id===id&&s.url)));
+ assert.ok(domain,'Expected real domain-only evidence');
+ const domainSource=view.sources.find(s=>domain.evidence.includes(s.id)&&!otherSourceIds.has(s.id)&&s.url);
+ assert.ok(domainSource?.url);
+ for(const query of [domainSource.title,domainSource.url]){
+  const hit=findEntries(entries,query).hits.find(h=>h.route==='topic:'+domain.id&&h.registeredUrl===domainSource.url);
+  assert.ok(hit,'Domain-only registered evidence is lost: '+query);
+  assert.ok(researchContext(project.name,'复核领域判断',[hit]).includes(domainSource.url));
+  assert.deepEqual(researchReferences([hit]),[]);
+ }
+ const knowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(knowledge);
+ assert.ok(knowledge.evidence.includes(firstProfessional.id));
+ const domainProfessional=findEntries(entries,firstProfessional.title).hits.find(h=>h.route==='topic:'+knowledge.id&&h.registeredUrl===firstProfessional.url);
+ assert.ok(domainProfessional,'Domain loses its own professional source');
+ assert.deepEqual(researchReferences([domainProfessional]),[]);
  const picture=projectPicture(project,imported,state,snapshot),general=pictureContext(picture,'',true,undefined,true);
  assert.equal(picture.view?.value.goal,view.goal);
  assert.ok(view.topics.length>0&&state.works.length>0&&(view.outputs||[]).length>0);
