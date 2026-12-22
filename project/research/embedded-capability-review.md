@@ -500,3 +500,87 @@ cases=40960; factor=0.00732421875000; left16=0.000457763671875; biased_offset=-1
 ```
 
 **可执行接续。** 查实际发送端整数的生成表达式、量程及报文位图；用最少零码、负一码、最大正码、最小负码及实际传感器有效端点对照；若发送端已二次缩放或量化，则从其定义重算 DBC，不从 ADC 位宽倒推。现有专业原件 §8 给出 ADC 解析，新增此处补齐 CAN 表示变化；已回填 FIRMWARE §2.2。尚未获得实际 DBC 工具、目标代码、硬件、Desktop 界面操作或其他模型独立盲测，不能声称实际项目已校准。另一执行者的本机结果不计入本轮实测。独立检查 [当前 runtime CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50933843616) 已完成成功、知识按范围跳过；[此前知识 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50932068849/job/157226762075) 原日志124/124、49本仓库固定原件、28外部来源未读取；不得合并成同版本全验证。原八维23/32（严22）不提分，不改正式事件。
+
+## 14. ADC 二次量化、有效域与 CAN 整数合同（2026-12-22 UTC）
+
+<a id="14-adc-can-quantization-consumer"></a>
+
+**独立接续问题。** 从 [固定 §13 原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/4e00e22c04ee825090ae8279e911b6b0f8f845c9/project/research/embedded-capability-review.md#13-adc-to-can-affine-consumer) 的示例 P=15k/2048-0.75 bar（k 为12位补码解析后的 ADC 码）出发，回答发送端不再转发 ADC 原码，而是把压力量化为 0.01 bar/码的 unsigned CAN 字段时，如何确定 DBC、误差和无效值。此为公开/假设工程示例，不使用客户资料。独立回读 [CERT C INT02](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/recommendations/integers-int/int02-c/)、[INT31](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/integers-int/int31-c/) 和 [INT30](https://cmu-sei.github.io/secure-coding-standards/sei-cert-c-coding-standard/rules/integers-int/int30-c/) 的整数提升、窄化和无符号模运算说明，以及 [cantools Signal](https://cantools.readthedocs.io/en/stable/_modules/cantools/database/can/signal.html) 的 start/length/signed/byte_order 定义。后者仅阅读文档，环境未安装 cantools，未声称用其实际解码。
+
+**方法与实际合同。** 理想 centibar=(375k-38400)/512；先以有足够范围的有符号整数求分子 n，按未量化的实际有效域 0<=n<=600*512 判断。示例选择非负半入 nearest，即 (n+256)/512；超域使用 0xFFFF（仅示例保留码，实际协议须确认，不自行选择或饱和）。发送 big-endian unsigned16，帧从 byte0 开始则 DBC Start=7、Length=16、Factor=0.01、Offset=0；无效码必须由消费者单独解释，不展示为655.35 bar。相同公式换整数运算顺序会在跨零处改变结果：n/512 与 (375*k)/512-75 有102个码不相等；k=102 的理想值为负，却可截断为0，故不能在取整后才检查有效域。k=922 理想值大于6 bar，截断为600，亦不能据此判有效。k=0 未检查便转 uint16_t 得65461，错误物理解释654.61 bar。量化后多个 k 对应同一 r，不能再用 affine DBC 恢复丢失的 ADC 信息；理想压力与接收物理量的量化误差上界0.005 bar，仅限该 rounding 和域，不含 ADC/模拟/校准误差。
+
+**独立实际实验。** 本轮 Linux x64 GCC 14.2.0、Python 3.13.5；实际 C 发送端输出字节十六进制，独立 Python Fraction 和 int.from_bytes 验证。初次编译条件表达式在 -Wconversion -Werror 下被整数提升警告拒绝，改为先置 UINT16_MAX，再在有效分支显式转换。未关闭任何警告。以下 quant.c / check.py 均末尾 LF，SHA-256 分别为 975cc37b77e71e43e1d9179ba16c3587d047dc7ba13783ff99ec50f4e341826e、3610c70882dd2a3a43fe6e91edbc5c361632b5f2711a5a3ca8d3ae212f8c90e4。
+
+```c
+#include <stdint.h>
+#include <stdio.h>
+#include <inttypes.h>
+
+int main(void) {
+    for (int32_t k = -2048; k <= 2047; ++k) {
+        int32_t n = 375*k - 38400; /* ideal centibar = n/512 */
+        int32_t trunc = n/512;
+        int32_t reordered = (375*k)/512 - 75;
+        uint16_t unchecked = (uint16_t)trunc;
+        int valid = n >= 0 && n <= 600*512;
+        uint16_t q = UINT16_MAX;
+        if (valid) q = (uint16_t)((n+256)/512);
+        unsigned hi = (unsigned)(q >> 8), lo = (unsigned)(q & 255u);
+        printf("%" PRId32 ",%" PRId32 ",%" PRId32 ",%u,%d,%02x%02x\n",
+               k,trunc,reordered,(unsigned)unchecked,valid,hi,lo);
+    }
+    return 0;
+}
+```
+
+```python
+from fractions import Fraction as Q
+from pathlib import Path
+
+valid_count = reordered_count = 0
+errors = []
+seen = {}
+for line in Path('rows.csv').read_text().splitlines():
+    ks,ts,rs,us,vs,hexbytes = line.split(',')
+    k,t,r,u,v = map(int,(ks,ts,rs,us,vs))
+    p = (Q(15,2048)*k-Q(3,4))*100
+    assert t == int(p) and r == int(p+75)-75 and u == t % 65536
+    reordered_count += (t != r)
+    assert v == (0 <= p <= 600)
+    raw = int.from_bytes(bytes.fromhex(hexbytes),'big')
+    if v:
+        valid_count += 1
+        assert raw == (p+Q(1,2))//1
+        errors.append(abs(Q(raw)-p))
+        seen.setdefault(raw,[]).append(k)
+    else:
+        assert raw == 65535
+    if k in (0,102,103,104,105,921,922):
+        print(f'k={k:4} ideal_cbar={float(p):11.6f} trunc={t:5} reordered={r:5} unchecked={u:5} valid={v} frame={hexbytes}')
+assert valid_count == 819 and len(seen) == 601
+assert max(errors) <= Q(1,2)
+print(f'valid={valid_count} invalid={4096-valid_count} distinct={len(seen)} reordered_diff={reordered_count} max_error_bar={float(max(errors)/100):.9f}')
+print('first_collision=',next((raw,ks) for raw,ks in seen.items() if len(ks)>1))
+```
+
+```sh
+gcc -std=c11 -O2 -Wall -Wextra -Wconversion -Werror -fsanitize=undefined quant.c -o quant
+./quant > rows.csv
+python check.py
+```
+
+实际输出（编译、运行及检查退出0；rows.csv SHA-256 22a7725ce3fe069037964822eca29149c1733e5c9ddecc9681ad923ca69a74de）：
+
+```text
+k=   0 ideal_cbar= -75.000000 trunc=  -75 reordered=  -75 unchecked=65461 valid=0 frame=ffff
+k= 102 ideal_cbar=  -0.292969 trunc=    0 reordered=   -1 unchecked=    0 valid=0 frame=ffff
+k= 103 ideal_cbar=   0.439453 trunc=    0 reordered=    0 unchecked=    0 valid=1 frame=0000
+k= 104 ideal_cbar=   1.171875 trunc=    1 reordered=    1 unchecked=    1 valid=1 frame=0001
+k= 105 ideal_cbar=   1.904297 trunc=    1 reordered=    1 unchecked=    1 valid=1 frame=0002
+k= 921 ideal_cbar= 599.560547 trunc=  599 reordered=  599 unchecked=  599 valid=1 frame=0258
+k= 922 ideal_cbar= 600.292969 trunc=  600 reordered=  600 unchecked=  600 valid=0 frame=ffff
+valid=819 invalid=3277 distinct=601 reordered_diff=102 max_error_bar=0.005000000
+first_collision= (3, [106, 107])
+```
+
+**接续与边界。** 对实际发送代码先核对舍入、表达式顺序、中间类型、有效域、保留码和消费者行为，然后从实际 r 推导 DBC，测试端点外侧及原码碰撞；不能套用本示例的保留码或校准。独立读取实际 main a060ca5ba8d1546f3713e1a9d4ca78004b9c6b12、AGENTS/STATUS/INDEX/W01–W12/C4、正式104条记录（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）和 pictureContext 消费源码，确认精简接续优先使用领域与成果前两项证据。独立回读 [4db0b48 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50933843616/job/157232798122) 441/441、0失败/跳过、实际桌面工作流和归档成功；[63bb641 知识日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50935292399/job/157237683198)124/124，runtime跳过；[当前 runtime](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50943748266) 核对时运行中，未冒充成功。未运行目标 MCU、真实 DBC 软件、用户 Desktop、另一模型盲接续或多身份协作；未归档外部网页原始字节。同一对话含历史线索，属于固定原件再消费而非无历史盲测。八维23/32（严格22）不增加评分，不改正式事件。
