@@ -693,3 +693,79 @@ gcc -std=c11 -O2 -ffast-math -Wall -Wextra -Wconversion -Werror -fsanitize=undef
 **专业复用动作。** 对实际构建命令审查有限值假设与舍入选项，在物理域和转换中间值检查后才做整数窄化；失败不更新旧输出且由调用方明确传播无效状态，不能把旧输出本身当新有效样本。若允许任意输入（含NaN/Inf），禁止在依赖有限值假设的编译模式中未经验证地依靠 isfinite；对确切编译器、优化参数、最终目标函数及真实边界重新验证。示例仅检查已知小范围，不是任意64位整数转换的通用保护。目标MCU、实际生成器、另一模型盲接续未实测。外部网页未归档原始字节。
 
 **实际系统消费者。** 本轮独立读取 main 8cda4b2b9db11d7faca65ac1a419cf349f857d6b、AGENTS/STATUS/INDEX、正式104条管理（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、实际 pictureContext 和 C4 现场反证。当前知识领域及专业产出均以同一个泛化 main commit 占首读槽位，实际固定研究原件处于第三位；精简材料只传两个来源。将已共享的§15研究及固件方法放在首两位，保留历史来源ID；实际消费者在输出截断时新增每项依据未展开数及回读提示，增加真实自身数据回归，非模拟用户桌面。独立 CI 50953493371 已确认 runtime 测试失败、桌面及归档未运行；后续 main 已有修正，当前8cda4b2的 CI 50961484480 核对时 runtime 运行中；前序50943748266完整 runtime成功，均不替代本次候选。原八维23/32（严格22）不增加；不修改正式事件、发布、其他仓库或用户资料。
+
+
+## 17. DBC grid contract（2026-12-22 UTC）
+
+<a id="17-dbc-grid-contract"></a>
+
+**专业接续与新问题。** 从§15–16实际方法恢复：位型正确、物理域检查、编译选项分别验证。新增检验：即使物理输入恰位于声明的十进制网格、且生成范围函数判定有效，转换是否保持原始格点？离散开关又是否具有相同的连续范围合同？本轮独立取 [cantools 固定原 DBC](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/dbc/motohawk.dbc)（blob 5f64d164c439c96b2fb81750b43f172700768eb9）、[完整 C](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.c)、[完整头文件](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.h)。两份生成代码通过连接器取得，容器网络不可达，转录后以实际 git hash-object 核对均与固定 blob 完全一致（C 90394c657454c768c80ea897eddfedb4dec7aa28，H 927192aa8435f90396980f7ac6282441417ee993）。头文件转录曾少两个注释空行，以原件哈希修正后才编译。不再使用函数摘录或替代头文件；DBC 通过连接器读取，未在容器独立归档字节。参考 [GCC 优化合同](https://gcc.gnu.org/onlinedocs/gcc/Optimize-Options.html)。公开测试样例非客户协议。
+
+**假设与实际结果。** 温度 229.52..270.47 K、原码 -2048..2047，半径 0..5 m、原码 0..50。把精确十进制格点通过 strtod 转成 double，调用实际生成的物理范围检查和编码；所有输入通过物理域检查，但 Linux GCC 14.2.0 两种优化得到不同的回环结果。以厘开尔文 t、分米 r 为明确的示例上游整数单位，整数映射 t-25000、r 是原 DBC 的精确格点关系；仅当接口原本有这一合同才可用，不能假定所有上游采样或实数输入均为格点。枚举依据原 DBC 0/1 两个命名值，而不是其 [0|0] 声明推断只能关；实验仅将0和1定为示例应用允许值。完整生成 C 编译、全格点打包与解包、独立线字节期望及越界拒绝：
+
+| 实测 | -O2 | -O2 -ffast-math |
+|---|---:|---:|
+| 温度格点编码不一致（4096） | 1968 | 1926 |
+| 半径格点编码不一致（51） | 16 | 0 |
+| 整数输入映射与真实生成 pack/unpack 及独立字节比较（每组） | 417792/417792 | 417792/417792 |
+| 6组超界输入拒绝且输出不变 | 6/6 | 6/6 |
+
+实际 Enable 的 is_in_phys_range 对 -1、0、0.5、1、2、NaN 均返回 true；前五个输入实际 encode 分别0、0、0、1、1。NaN 不调用 encode，避免故意执行未定义转换。饱和/截断可能把非法开关状态变成正常状态，不等于验证。两次编译与运行均退出0，未报告 sanitizer 异常；不是目标板、生成器重新运行或实车安全验证。
+
+**可复现的完整消费者。** 取上述两个固定生成原件，核对 blob 后在同一目录保存以下 check.c（LF，末尾换行；SHA-256 31216515b6133287c74e9722cf10e8ecbf3eb4bffdb4a4a3fe3473ed4da7c933）：
+
+~~~c
+#include "motohawk.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+/* Exact grid input contract: centikelvin and decimetres, not arbitrary double. */
+static bool encode_grid(int t, int r, int e, struct motohawk_example_message_t *out) {
+    if (t<22952 || t>27047 || r<0 || r>50 || (e!=0 && e!=1)) return false;
+    *out=(struct motohawk_example_message_t){.temperature=(int16_t)(t-25000),.average_radius=(uint8_t)r,.enable=(uint8_t)e};
+    return true;
+}
+static double decimal(int n, int scale) {
+    char buf[32]; snprintf(buf,sizeof buf,"%d.%0*d",n/scale,scale==100?2:1,n%scale);
+    return strtod(buf,NULL);
+}
+int main(void) {
+    unsigned tm=0,rm=0,wire=0; int first_t=0,first_r=0;
+    for(int t=22952;t<=27047;t++) {
+        double d=decimal(t,100);assert(motohawk_example_message_temperature_is_in_phys_range(d));
+        if(motohawk_example_message_temperature_encode(d)!=t-25000){if(!tm)first_t=t;tm++;}
+    }
+    for(int r=0;r<=50;r++) {
+        double d=decimal(r,10);assert(motohawk_example_message_average_radius_is_in_phys_range(d));
+        if(motohawk_example_message_average_radius_encode(d)!=r){if(!rm)first_r=r;rm++;}
+    }
+    for(int t=22952;t<=27047;t++) for(int r=0;r<=50;r++) for(int e=0;e<=1;e++) {
+        struct motohawk_example_message_t src={0}, dst={0}; uint8_t b[8];
+        assert(encode_grid(t,r,e,&src));assert(motohawk_example_message_pack(b,&src,sizeof b)==8);
+        unsigned u=(unsigned)(t-25000)&4095u;
+        assert(b[0]==((unsigned)e*128u+(unsigned)r*2u+(u>>11)) && b[1]==((u>>3)&255u) && b[2]==((u&7u)<<5));
+        for(int i=3;i<8;i++)assert(b[i]==0);
+        assert(motohawk_example_message_unpack(&dst,b,sizeof b)==0);
+        assert(dst.temperature==t-25000 && dst.average_radius==r && dst.enable==e); wire++;
+    }
+    struct motohawk_example_message_t s={.temperature=7,.average_radius=8,.enable=1};
+    assert(!encode_grid(22951,0,0,&s)&&!encode_grid(27048,0,0,&s)&&!encode_grid(25000,-1,0,&s)&&!encode_grid(25000,51,0,&s)&&!encode_grid(25000,0,2,&s)&&!encode_grid(25000,0,-1,&s));
+    assert(s.temperature==7 && s.average_radius==8 && s.enable==1);
+    printf("temp_mismatch=%u first_centikelvin=%d radius_mismatch=%u first_decimetre=%d grid_wire=%u invalid_grid=6\n",tm,first_t,rm,first_r,wire);
+    const double es[]={-1,0,0.5,1,2,NAN};
+    for(unsigned i=0;i<sizeof es/sizeof es[0];i++) {
+        printf("enable_input=%g generated_phys_valid=%d",es[i],motohawk_example_message_enable_is_in_phys_range(es[i]));
+        if(i<5)printf(" encoded=%u",(unsigned)motohawk_example_message_enable_encode(es[i]));
+        puts("");
+    }
+}
+~~~
+
+~~~sh
+for flags in '-O2' '-O2 -ffast-math'; do
+  gcc -std=c11 $flags -Wall -Wextra -Werror -fsanitize=undefined,float-cast-overflow motohawk.c check.c -o probe && ./probe || exit
+done
+~~~
+
+**适用边界与交付动作。** 对目标 DBC 查明输入数据生产者的单位、格点/舍入合同及枚举有效集合；若真实输入是任意实数，必须按业务确认舍入，不擅自转定点。先校验输入，失败不更新输出，同时传播无效；若原本为定点数据，证明整数映射不会溢出，再直接使用原码，且用实际生成代码的 pack/unpack 核验。不要把此次全格点计数当作独立任务质量或软件安全证明。将方法接入实际 embedded-engineering/FIRMWARE.md，供后续专业工作加载。
