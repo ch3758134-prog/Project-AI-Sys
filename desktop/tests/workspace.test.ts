@@ -9,7 +9,7 @@ import { newItem } from '../src/shared/workspace.ts';
 import {parseJournal,replay,workValid} from '../src/shared/management.ts';
 import {parseProjectView} from '../src/shared/project-view.ts';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,pictureContext} from '../src/shared/project-picture.ts';
+import {projectPicture,pictureContext,portablePictureContext} from '../src/shared/project-picture.ts';
 import {recoveryText} from '../src/shared/recovery-text.ts';
 import {dependencyFrontier,unresolvedDependencyRoots} from '../src/shared/continuity.ts';
 import {observeText,emptyObserved,searchObserved} from '../src/shared/observed-text.ts';
@@ -363,11 +363,25 @@ test('checked-out self project refreshes stale understanding while preserving no
    const fixed=projectGitObject(url,project);
    assert.ok(fixed?.kind==='file'&&fixed.repo===source.repo.toLowerCase(),'Professional first-read evidence must be a fixed own original');
    assert.equal(git('rev-parse',fixed.sha+':'+fixed.path),git('rev-parse',basis.sha+':'+fixed.path),'Professional first-read original differs from recognition basis: '+fixed.path);
+   // Byte equality to an outdated declared basis is insufficient: the actual
+   // current conclusion includes the cross-environment counterexample.
+   const original=git('show',fixed.sha+':'+fixed.path);
+   if(fixed.path.endsWith('/FIRMWARE.md')){
+    assert.match(original,/批内[\s\S]*两个独立尾部探针/,'First-read method omits the current missing-metadata boundary');
+   }else if(fixed.path.endsWith('/embedded-capability-review.md')){
+    assert.match(original,/## 24\. Cross-environment receive snapshots/,'First-read research omits the cross-environment counterexample');
+    assert.match(original,/批内缺元数据与完成证据/,'First-read research omits the independently reconstructed evidence');
+   }
   }
  }
  const knowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(knowledge);
  for(const id of professional.sources.slice(0,2))assert.ok(knowledge.evidence.slice(0,2).includes(id));
  assert.ok(priority.every(url=>general.includes(url)));
+ const portable=portablePictureContext(picture,'',true);
+ assert.ok(portable.includes('批内cmsg可递增或缺失'),'Portable context loses current professional judgment');
+ assert.ok(priority.every(url=>portable.includes(url)),'Portable context loses actual first-read originals');
+ assert.ok(!portable.includes('隔离研究记录'),'Portable shared context exports local private records');
+
  const outputLine=general.split('\n').find(line=>line.startsWith('主要产出：'+professional.title));assert.ok(outputLine);
  assert.ok(priority.every(url=>outputLine.includes(url)));
  if(professional.sources.length>2)assert.ok(outputLine.includes('另有 '+(professional.sources.length-2)+' 项依据未展开'));

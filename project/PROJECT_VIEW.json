@@ -3,16 +3,56 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T14:09:53Z",
+  "asOf": "2026-12-22T19:30:04Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "SSH/fetch核实GitHub main为c5f612a，本地cfed28a的Desktop树与锁树完全匹配。项目投影解析为5个topics、327个sources、1个action和4个outputs。144项活动知识引用中93项本仓固定原件、51项范围外，0失败。投影更新后Windows完整构建通过、全量测试456/456通过，CI 51069486066同树runtime也通过。Electron PID 30552在隔离profile运行，启动snapshot报HTTP 404且项目归因未明。窗口正文及项目加载未核验。评分23/32，严格知识22/32。",
+  "summary": "已独立核对共享 main 87e93bd（旧认识依据之后18个提交、21个变化路径）。0f5a7da完整Windows CI 466/466及桌面工作流/归档成功；a597881新增管理入口缺失保护，但Windows容量断言失败（467/468），87e93bd收敛研究正文后的知识CI 126/126，runtime跳过。最新完整Windows尚未复验；前序本机隔离启动报告404仍未归属，原profile/DPI未验。§24专业判断及首读原件已对齐，评分23/32，严格知识22/32，不触发集中验收。",
   "basis": [
     {
       "ref": "main",
-      "sha": "b7e1e048d572709a270ec2661b712cbc33db65ca"
+      "sha": "87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86"
     }
   ],
   "sources": [
+    {
+      "id": "self-current-87e-review",
+      "title": "87e93bd 固定当前再研究：实际缺口及原八维评价",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-current-87e-firmware",
+      "title": "现行嵌入式方法：批内快照与必要完成证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-current-87e-embedded",
+      "title": "现行专业原件§24：WSL反例、重建实验和注入边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-current-87e-knowledge",
+      "title": "87e93bd knowledge CI 126/126；runtime跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51149356930"
+    },
+    {
+      "id": "self-current-a597-runtime-failure",
+      "title": "a597881 Windows 467/468，容量断言失败，归档未执行",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51148170636"
+    },
+    {
+      "id": "self-current-0f5-runtime",
+      "title": "0f5a7da Windows 466/466、实际桌面工作流及归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51134421340"
+    },
+    {
+      "id": "self-current-87e-basis",
+      "title": "87e93bd 本次固定核对的共享main",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86"
+    },
+    {
+      "id": "self-current-87e-diff",
+      "title": "旧认识依据至87e93bd：18提交、21个净变化路径",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/compare/b7e1e048d572709a270ec2661b712cbc33db65ca...87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86"
+    },
     {
       "id": "self-6d153-knowledge-ci",
       "title": "6d15353 knowledge CI 51057441481 scope/knowledge通过，runtime跳过",
@@ -1658,10 +1698,14 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "GitHub main c5f612a及CI 51069486066已核对，Windows runtime完整构建和456/456测试通过。本机cfed28a的Desktop树与远端一致。",
-      "state": "CI通过；评分23/32，严格知识22/32，独立验收缺口仍在。",
+      "understanding": "固定核对87e93bd的实际主线：共享知识入口、来源身份及正式管理入口保护有新增源码，仍按原方案B；研究历史保持125个固定章节入口。",
+      "state": "知识CI通过；23/32，严格知识22/32，非正式接受。",
       "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
       "evidence": [
+        "self-current-87e-review",
+        "self-current-87e-knowledge",
+        "self-current-87e-basis",
+        "self-current-87e-diff",
         "self-main-6d153",
         "self-6d153-knowledge-ci",
         "self-main-ce0d",
@@ -1740,10 +1784,14 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "本机cfed28a Windows完整构建及456/456通过，精确Desktop树与GitHub c5f612a相同。Electron窗口PID 30552位于隔离profile。",
-      "state": "启动snapshot branch HEAD报GitHub HTTP 404，项目归因未明；窗口正文和项目载入未目视核验。",
+      "understanding": "0f5a7da完整Windows runtime 466/466；后续a597881管理缺失判定新增保护但容量断言失败。87e93bd已收敛入口，最新完整Windows仍未复验。",
+      "state": "本机旧隔离启动404归因未确认；新候选完整runtime未验。",
       "gap": "确认实际项目与资料加载、定位snapshot 404所涉项目、验证刷新和重启；真实profile及DPI仍需负责人环境证据。",
       "evidence": [
+        "self-current-a597-runtime-failure",
+        "self-current-0f5-runtime",
+        "self-current-87e-knowledge",
+        "self-current-87e-basis",
         "self-ddc-runtime-ci",
         "self-main-6d153",
         "self-6d153-knowledge-ci",
@@ -1828,10 +1876,14 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "main 48c89e3 与本机受测树一致；远端知识 CI 126/126。",
-      "state": "共享知识CI成功；真实双身份往返仍未验证。",
+      "understanding": "实际源码已增加固定文件树正面矛盾检查、结构化JSON重复键拒绝、项目入口和快照并发保护、管理缺失的完整树判定。单一维护者CI不等于第二授权主体。",
+      "state": "共享知识CI 126/126；真实双身份与写入竞争边界仍待实证。",
       "gap": "真实两授权主体的往返、冲突、退回及独立接手仍待实测。",
       "evidence": [
+        "self-current-87e-knowledge",
+        "self-current-87e-review",
+        "self-current-87e-basis",
+        "self-current-87e-diff",
         "self-8d5-knowledge-ci",
         "self-1e6-local-reports",
         "self-48c-knowledge-ci",
@@ -1865,10 +1917,14 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§21保留累计丢包快照；§22空读与窗口不证明完成，批内cmsg可从基线递增；§23区分线上STmin、物理时间和Linux驱动纳秒单位。",
-      "state": "WSL修正判据三轮通过；真实CAN、MCU及独立主体未验。",
+      "understanding": "§21–23保留真实UDP、时效、累计丢包及ISO-TP纳秒合同；§24明确批内cmsg可递增或缺失，有独立序号和两个尾部探针时仍可确认受控批次损失，缺必要探针或矛盾则未知。",
+      "state": "WSL前序诊断与Linux重建结果分开；真实CAN、MCU与独立主体未验。",
       "gap": "不同内核的计数语义、ISO-TP真实驱动/总线时序、目标平台、独立盲测和真实现场仍未验证。",
       "evidence": [
+        "self-current-87e-firmware",
+        "self-current-87e-embedded",
+        "self-current-87e-knowledge",
+        "self-current-87e-basis",
         "self-embedded-firmware-stmin",
         "self-embedded-research-stmin",
         "self-embedded-firmware-window",
@@ -1968,10 +2024,14 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "本机候选cfed28a的完整Windows build及456/456测试通过，GitHub CI 51069486066同树runtime成功。隔离启动窗口仍在运行。",
-      "state": "构建与自动测试通过；snapshot有HTTP 404，窗口内容和重启持久化未验。",
+      "understanding": "0f5a7da完整Windows 466/466；a597881 467/468因CRLF容量断言失败、未执行归档；87e93bd知识126/126并保留125个标题及固定链接，runtime跳过。",
+      "state": "当前仅知识CI通过；完整Windows、原用户环境及独立证据未闭环。",
       "gap": "窗口内容、项目资料、刷新、重启、原profile/DPI、独立接续及跨任务质量成本仍待验证。",
       "evidence": [
+        "self-current-87e-knowledge",
+        "self-current-a597-runtime-failure",
+        "self-current-0f5-runtime",
+        "self-current-87e-basis",
         "self-ddc-runtime-ci",
         "self-ce0d-knowledge-ci",
         "self-main-ce0d",
@@ -2068,18 +2128,36 @@
   "actions": [
     {
       "id": "self-c4-desktop-evidence-20261222",
-      "title": "继续复核领域证据检索修复及真实Desktop启动边界",
+      "title": "复核现行完整Windows候选与独立专业接续",
       "topic": "validation",
-      "reason": "dffd88c新增领域证据检索后曾触发Windows TypeScript与重复声明测试失败。c5f612a已修复，精确本机树与远端Desktop树一致，投影更新后的全量build与456/456测试通过。project-view解析、35项相关测试及144项活动知识引用检查均通过。隔离启动仍有未归属项目的HTTP 404，窗口正文、项目资料加载、刷新及重启未验证。",
+      "reason": "87e93bd知识CI确认收敛后的历史容量断言通过，但runtime跳过；a597881仍无完整Windows成功证据。继续核对本次专业首读修复的实际剪贴板、完整候选和真实使用边界，不将旧成功当新验收。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
+        "self-current-87e-knowledge",
+        "self-current-a597-runtime-failure",
+        "self-current-0f5-runtime",
+        "self-current-87e-firmware",
+        "self-current-87e-embedded",
         "self-main-c5f",
         "self-c5f-runtime-ci"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "现行专业首读与实际主线证据对齐",
+      "detail": "保留所有旧source ID；固定复核旧依据后的21个变化路径，专业领域及主要产出优先§24现行方法和研究原件。完整Windows失败与知识复验分开。",
+      "evidence": [
+        "self-current-87e-basis",
+        "self-current-87e-diff",
+        "self-current-87e-firmware",
+        "self-current-87e-embedded",
+        "self-current-87e-knowledge",
+        "self-current-a597-runtime-failure",
+        "self-current-0f5-runtime"
+      ]
+    },
     {
       "title": "§21 接收丢包累计与波形完整性",
       "detail": "真实UDP loopback三轮各两批100报文：每批收9、缺91；旧队列快照滞后，探针91/91再182/182，正确增量91/0；未验证CAN设备和实际波形UI。",
@@ -2334,8 +2412,11 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "远端runtime 456/456、真实Desktop Git工作流和本机d1f9dcf全量验证通过；8d5b00a知识CI成功。独立接续、第二身份、负责人profile/DPI及跨任务质量成本仍缺。",
+      "description": "87e93bd当前再研究保留125个历史章节固定入口，原八维23/32、严格22/32；知识CI通过，独立盲接续、原用户环境及第二授权主体仍不足。",
       "sources": [
+        "self-current-87e-review",
+        "self-current-87e-knowledge",
+        "self-current-87e-basis",
         "self-ddc-runtime-ci",
         "self-8d5-knowledge-ci",
         "self-main-8d5",
@@ -2409,8 +2490,11 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "专业原件Git身份、历史缓存恢复、知识一致性及真实管理闭环的main候选，未正式接受。",
+      "description": "当前main的共享原件身份、知识检索和接续、并发保护、管理入口负面身份判定候选；最新完整Windows仍待复验，不是正式接受。",
       "sources": [
+        "self-current-87e-review",
+        "self-current-87e-knowledge",
+        "self-current-87e-basis",
         "self-r95-code",
         "self-r95-ci",
         "self-r94-legacy",
@@ -2425,8 +2509,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "本机cfed28a与GitHub c5f612a的Desktop树相同，Windows完整build和456/456通过；投影更新后再次全量build/test仍456/456。CI 51069486066对同树runtime成功。使用Electron 45.6.1现存缓存启动隔离profile，标题路径核对通过但snapshot HEAD报404。未核验窗口正文、项目资料刷新或重启持久化。",
+      "description": "0f5a7da完整Windows 466/466及实际桌面工作流、归档成功。a597881完整Windows容量断言失败（467/468）；87e93bd仅知识CI通过。前序本机隔离启动404归因不明，原用户profile/DPI及新版窗口正文、刷新与重启尚未复验。",
       "sources": [
+        "self-current-0f5-runtime",
+        "self-current-a597-runtime-failure",
+        "self-current-87e-knowledge",
         "self-ddc-runtime-ci",
         "self-main-6d153",
         "self-6d153-knowledge-ci",
@@ -2518,8 +2605,11 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17–21固定实验保留。§22真实UDP有界观测：空读后实际收包、批内累计快照可递增、缺探针保持未知。§23 Linux原件揭示ISO-TP STmin纳秒合同，Host边界检查通过；新环境及真实总线结论分开。",
+      "description": "§17–23真实专业实验与历史原件保留。§24 WSL反例及Linux重建：批内累计快照可递增或缺失，受控批次仍需唯一序号、两个有效尾部探针及计数一致；缺必要证据或冲突仍未知。真实CAN、MCU与独立盲接续未验。",
       "sources": [
+        "self-current-87e-firmware",
+        "self-current-87e-embedded",
+        "self-current-87e-knowledge",
         "self-embedded-firmware-stmin",
         "self-embedded-research-stmin",
         "self-embedded-firmware-window",
