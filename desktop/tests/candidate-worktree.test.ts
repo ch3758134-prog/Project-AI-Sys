@@ -114,3 +114,32 @@ test('candidate verifier refuses untracked and ignored inputs without deleting t
  assert.equal(await fs.readFile(envScript,'utf8'),'process.exitCode=0;\n');
  assert.equal(await cmd(root,'rev-parse','HEAD'),head);
 });
+
+test('candidate verifier binds Git checks to the physical repository that npm will build',async t=>{
+ const {root,parent}=await fixture(t);
+ const scripts=path.join(root,'desktop','scripts');await fs.mkdir(scripts,{recursive:true});
+ const script=path.join(scripts,'verify-candidate.mjs');
+ await fs.copyFile(new URL('../scripts/verify-candidate.mjs',import.meta.url),script);
+ await fs.writeFile(path.join(scripts,'check-env.mjs'),'process.exitCode=1;\n');
+ await cmd(root,'add','desktop');await cmd(root,'commit','-m','physical verifier fixture');
+ const head=await cmd(root,'rev-parse','HEAD');
+ const clean=path.join(parent,'clean');await cmd(root,'clone','--no-local',root,clean);
+ const env={...process.env,TEMP:parent,TMP:parent,TMPDIR:parent};
+ const invoke=(extra:Record<string,string>={})=>exec(process.execPath,[script,head],{cwd:root,env:{...env,...extra}});
+ await assert.rejects(invoke(),(e:unknown)=>e instanceof Error&&/Environment check failed/.test(e.message));
+ await fs.writeFile(path.join(root,'main.c'),'physical local change\n');
+ const redirected={GIT_DIR:path.join(clean,'.git'),GIT_WORK_TREE:clean};
+ const oldStatus=await exec('git',['-C',root,'--no-replace-objects','status','--porcelain=v1','--untracked-files=no'],{env:{...env,...redirected}});
+ assert.equal(oldStatus.stdout.trim(),'');
+ await assert.rejects(invoke(redirected),(e:unknown)=>e instanceof Error&&/Git repository environment overrides detected/.test(e.message));
+ await assert.rejects(invoke({GIT_INDEX_FILE:path.join(clean,'.git','index')}),(e:unknown)=>e instanceof Error&&/Git repository environment overrides detected/.test(e.message));
+ await cmd(root,'config','core.worktree',clean);
+ try{
+  assert.equal(await cmd(root,'status','--porcelain=v1','--untracked-files=no'),'');
+  await assert.rejects(invoke(),(e:unknown)=>e instanceof Error&&/Git worktree root differs/.test(e.message));
+  assert.equal(await cmd(root,'config','core.worktree'),clean);
+ }finally{await cmd(root,'config','--unset','core.worktree');}
+ assert.equal(await fs.readFile(path.join(root,'main.c'),'utf8'),'physical local change\n');
+ assert.equal(await fs.readFile(path.join(clean,'main.c'),'utf8'),'old\n');
+ assert.equal(await cmd(root,'rev-parse','HEAD'),head);
+});

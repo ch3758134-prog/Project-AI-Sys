@@ -1,6 +1,6 @@
 // Collect real C0 evidence. No application launch, userData access, git writes or source repair.
 import {spawnSync,execFileSync} from 'node:child_process';
-import {mkdtempSync,openSync,closeSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,openSync,closeSync,readFileSync,writeFileSync,existsSync,realpathSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -34,11 +34,26 @@ const git=(...a)=>execFileSync('git',['--no-replace-objects',...a],{cwd:root,enc
 // A clean tracked diff alone is insufficient: TypeScript, npm tests and Vite
 // can consume untracked or ignored inputs. Only known dependency/build outputs
 // may remain outside the commit. Do not clean or overwrite any local files.
+// Git's repository/index environment can redirect status to a different clean
+// checkout while npm still builds the physical directory containing this script.
+const repositoryOverrides=new Set([
+ 'GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE','GIT_OBJECT_DIRECTORY',
+ 'GIT_ALTERNATE_OBJECT_DIRECTORIES','GIT_IMPLICIT_WORK_TREE','GIT_NAMESPACE',
+ 'GIT_CONFIG','GIT_CONFIG_COUNT','GIT_CONFIG_PARAMETERS','GIT_GRAFT_FILE',
+ 'GIT_SHALLOW_FILE','GIT_PREFIX','GIT_LITERAL_PATHSPECS','GIT_GLOB_PATHSPECS',
+ 'GIT_NOGLOB_PATHSPECS','GIT_ICASE_PATHSPECS'
+]);
 function assertCandidateSource(){
+ const overrides=Object.keys(process.env).filter(key=>repositoryOverrides.has(key.toUpperCase()));
+ if(overrides.length)throw Error('Git repository environment overrides detected: '+overrides.join(', ')+'. Use an isolated exact checkout without overrides.');
+ const physicalRoot=realpathSync.native(path.resolve(root,'..'));
+ const gitRoot=realpathSync.native(git('rev-parse','--show-toplevel'));
+ if(path.relative(physicalRoot,gitRoot)!=='')throw Error('Git worktree root differs from the physical build repository. Preserve both checkouts; use an isolated exact checkout.');
  // Replacement refs can make a different tree appear clean under the same HEAD.
  // Refuse the altered local interpretation; never remove the user's refs.
  if(process.env.GIT_REPLACE_REF_BASE||git('for-each-ref','--format=%(refname)','refs/replace/'))throw Error('Git replacement refs or alternate replacement namespace detected. Use an isolated exact checkout without replacements.');
- if(git('rev-parse','HEAD')!==expected)throw Error('Candidate mismatch. Preserve the current worktree.');
+ result.head=git('rev-parse','HEAD');
+ if(result.head!==expected)throw Error('Candidate mismatch. Preserve the current worktree.');
  if(git('status','--porcelain=v1','--untracked-files=no','--ignore-submodules=none'))throw Error('Tracked source is modified. Preserve changes; do not reset or clean.');
  const hidden=git('ls-files','-v','--full-name','--',':/').split('\n').filter(line=>/^[a-zS] /.test(line));
  if(hidden.length)throw Error('Source has assume-unchanged or skip-worktree index entries. Use an isolated exact checkout: '+hidden.slice(0,5).join('; '));
@@ -67,7 +82,6 @@ function npm(label,args){
 }
 function skipped(label,reason){result.steps.push({label,passed:false,skipped:true,reason});}
 try{
- result.head=git('rev-parse','HEAD');
  assertCandidateSource();
  const env=step('Environment',process.execPath,['scripts/check-env.mjs','source']);
  if(!env)throw Error('Environment check failed.');
