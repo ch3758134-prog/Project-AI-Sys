@@ -332,7 +332,7 @@ test('checked-out self project refreshes stale understanding while preserving no
  }
  let fixedChecked=0,historyUnavailable=0,externalObservation=0;
  // Real self-project professional output must expose both the actionable method and experiment, not just a generic baseline commit.
- const professional=view.outputs?.find(o=>o.id==='embedded-engineering-evidence');assert.ok(professional);
+ assert.ok(professional);
  const priority=professional.sources.slice(0,2).map(id=>view.sources.find(s=>s.id===id)?.url||'');
  assert.ok(priority.some(url=>url.endsWith('/skills/embedded-engineering/FIRMWARE.md')));assert.ok(priority.some(url=>url.endsWith('/project/research/embedded-capability-review.md')));
  // A correct path alone can still point to obsolete methods or experiments.
