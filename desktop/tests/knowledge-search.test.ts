@@ -282,3 +282,18 @@ test('matching a saved note preserves other original discovery leads through mer
  assert.equal(leads.length,3);assert.deepEqual(researchReferences(leads),[]);
  assert.ok(leads.every(h=>searchOriginal(h)===undefined));
 });
+
+
+test('registered source name and URL hits retain distinct complete investigation links without manufacturing quotations',()=>{
+ const sha='a'.repeat(40),first='https://github.com/owner/repo/blob/'+sha+'/docs/spec.md#L20-L30',second='https://github.com/owner/repo/blob/'+sha+'/docs/'+ 'x'.repeat(180)+'.md';
+ const w=emptyWorkspace('p');
+ w.projectView={origin:'local',value:{schema:'project-ai-sys/project-view/1',project:'项目',repo:'owner/repo',managementRef:'main',asOf:'2026-12-16T00:00:00Z',goal:'项目目标',summary:'已有认识',basis:[{ref:'main',sha}],sources:[{id:'one',title:'spec.md',url:first},{id:'two',title:'spec.md',url:second},{id:'local',title:'私有记录',itemId:'private'}],topics:[],actions:[],changes:[],outputs:[{id:'actual',title:'spec.md',description:'主要产出',sources:['one','two','local']}]}};
+ const rows=recordEntries(w,undefined,'owner/repo'),hits=findEntries(rows,'spec.md').hits;
+ assert.deepEqual(hits.map(h=>h.registeredUrl),[first,second]);
+ assert.equal(mergeSearchHits([hits,hits]).length,2);
+ assert.deepEqual(researchReferences(hits),[]);
+ const context=researchContext('项目','核对依据',hits);
+ assert.ok(context.includes(first));assert.ok(context.includes(second));assert.match(context,/仅调查线索，未验证正文或访问权限/);assert.doesNotMatch(context,/摘录原件固定链接/);
+ assert.deepEqual(findEntries(rows,'私有记录').hits.map(h=>h.registeredUrl),[undefined]);
+ assert.doesNotMatch(researchContext('项目','核对依据',hits),/itemId|private/);
+});

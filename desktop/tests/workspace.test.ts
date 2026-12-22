@@ -227,6 +227,17 @@ test('checked-out self project refreshes stale understanding while preserving no
   assert.equal(imported.projectView?.origin,'remote');
   assert.equal(imported.projectView?.value.summary,view.summary);
   assert.equal(imported.projectView?.value.basis[0].sha,view.basis[0].sha);
+ // A real professional output selected through research search must deliver the exact registered source URL to the next AI, without claiming the original was read.
+ const professional=view.outputs?.find(o=>o.id==='embedded-engineering-evidence');
+ assert.ok(professional);
+ const firstProfessional=view.sources.find(s=>s.id===professional.sources[0]);
+ assert.ok(firstProfessional?.url);
+ const professionalHit=findEntries(recordEntries(imported,state,source.repo,project.index),firstProfessional.title).hits.find(h=>h.route==='output:'+professional.id&&h.registeredUrl===firstProfessional.url);
+ assert.ok(professionalHit,'Registered professional original title loses its actual URL');
+ const professionalPacket=researchContext(project.name,'复用现有专业研究',[professionalHit]);
+ assert.ok(professionalPacket.includes(firstProfessional.url));
+ assert.match(professionalPacket,/仅调查线索，未验证正文或访问权限/);
+ assert.deepEqual(researchReferences([professionalHit]),[]);
  const picture=projectPicture(project,imported,state,snapshot),general=pictureContext(picture,'',true,undefined,true);
  assert.equal(picture.view?.value.goal,view.goal);
  assert.ok(view.topics.length>0&&state.works.length>0&&(view.outputs||[]).length>0);
