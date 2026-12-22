@@ -198,7 +198,7 @@ test('a real structured remote snapshot imports view, original index and structu
 
 
 // The system's actual tracked knowledge is a regression input, not a fabricated example.
-test('checked-out self project recovers real management, understanding, sources and focused work without rewriting them',async t=>{
+test('checked-out self project refreshes stale understanding while preserving notes and focused work',async t=>{
  const {store}=await fixture(t);
  const root=new URL('../../',import.meta.url),read=(name:string)=>fs.readFile(new URL(name,root),'utf8');
  const [journalText,viewText,structureText,index,status]=await Promise.all(['project/PROJECT_MANAGEMENT.json','project/PROJECT_VIEW.json','project/PROJECT_STRUCTURE.json','project/INDEX.md','project/STATUS.md'].map(read));
@@ -217,12 +217,16 @@ test('checked-out self project recovers real management, understanding, sources 
  const project:Project={id:'self',name:journal.name,repo:source.repo,managementRef:source.ref,index:'project/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
  const scope={name:project.name,repo:project.repo,managementRef:project.managementRef};
  const view=parseProjectView(JSON.parse(viewText),scope),structure=parseStructure(JSON.parse(structureText),source.repo,source.ref);
+  await store.installView('self',scope,{...view,asOf:'2026-12-21T23:57:26Z',summary:'旧profile缓存的认识'},'remote');
  const head=execFileSync('git',['rev-parse','HEAD'],{cwd:fileURLToPath(root),encoding:'utf8'}).trim();
  assert.match(head,/^[a-f0-9]{40}$/);
  const at=new Date().toISOString(),snapshot:RemoteSnapshot={at,managementSha:head,index,status,issues:[],engines:[],receipts:[],errors:[],projectView:view,structure};
  const state=replay(journal),before=JSON.stringify(state);
  await store.put('self',{...newItem('knowledge'),title:'隔离研究记录',body:'本机独立资料'});
  const imported=await store.importSnapshot('self',source.repo,snapshot,project.index,source.ref);
+  assert.equal(imported.projectView?.origin,'remote');
+  assert.equal(imported.projectView?.value.summary,view.summary);
+  assert.equal(imported.projectView?.value.basis[0].sha,view.basis[0].sha);
  const picture=projectPicture(project,imported,state,snapshot),general=pictureContext(picture,'',true,undefined,true);
  assert.equal(picture.view?.value.goal,view.goal);
  assert.ok(view.topics.length>0&&state.works.length>0&&(view.outputs||[]).length>0);
