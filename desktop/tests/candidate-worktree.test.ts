@@ -123,7 +123,12 @@ test('candidate verifier binds Git checks to the physical repository that npm wi
  await fs.writeFile(path.join(scripts,'check-env.mjs'),'process.exitCode=1;\n');
  await cmd(root,'add','desktop');await cmd(root,'commit','-m','physical verifier fixture');
  const head=await cmd(root,'rev-parse','HEAD');
- const clean=path.join(parent,'clean');await cmd(root,'clone','--no-local',root,clean);
+ // Keep both fixture checkouts on the same LF policy. A Windows global autocrlf
+ // setting otherwise converts the clone to CRLF, which the original index
+ // (core.autocrlf=false) then sees as modified when core.worktree redirects it.
+ const clean=path.join(parent,'clean');await cmd(root,'clone','--no-local','-c','core.autocrlf=false',root,clean);
+ assert.equal(await fs.readFile(path.join(clean,'main.c'),'utf8'),'old\n');
+ assert.equal(await fs.readFile(path.join(clean,'desktop','scripts','check-env.mjs'),'utf8'),'process.exitCode=1;\n');
  const env={...process.env,TEMP:parent,TMP:parent,TMPDIR:parent};
  const invoke=(extra:Record<string,string>={})=>exec(process.execPath,[script,head],{cwd:root,env:{...env,...extra}});
  await assert.rejects(invoke(),(e:unknown)=>e instanceof Error&&/Environment check failed/.test(e.message));
