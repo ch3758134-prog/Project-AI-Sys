@@ -426,3 +426,52 @@ test('engineering association and edits recheck identity after asynchronous Git 
  assert.equal(store.engineering(b.id,next).name,'B3');
  await reloaded.load();assert.deepEqual(reloaded.list(),store.list());
 });
+
+test('snapshot publication and source changes cannot both commit against the same old registration',{timeout:20000},async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-source-publish-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ let version='a'.repeat(40);
+ const store=new Projects(root,async p=>({
+  at:new Date().toISOString(),managementSha:version,status:'',index:p.index,issues:[],
+  engines:p.remoteEngines.map(e=>({...e,sha:version,readme:'',message:''})),receipts:[],errors:[]
+ }));
+ await store.load();
+ await store.add('first','owner/first','main','docs/INDEX.md');
+ await store.add('second','owner/second','main','docs/INDEX.md');
+ const [a,b]=store.list(),file=path.join(root,a.id+'.snapshot.json'),registry=path.join(root,'projects.json');
+ const sources=(branch:string)=>[{name:branch,branch,entry:''}];
+ await store.sync(a.id);
+ const hold=(destination:string)=>{
+  const original=fs.rename;let hit!:()=>void,release!:()=>void;
+  const reached=new Promise<void>(r=>{hit=r;}),gate=new Promise<void>(r=>{release=r;});
+  const held=t.mock.method(fs,'rename',async(from:string,to:string)=>{if(to===destination){hit();await gate;}return original(from,to);});
+  return {reached,release,restore:()=>{release();held.mock.restore();}};
+ };
+ version='b'.repeat(40);
+ let h=hold(file);
+ const publishing=store.sync(a.id);
+ try{
+  await h.reached;
+  await assert.rejects(store.setRemoteSources(a.id,sources('dev'),[]),/本次来源修改未保存/);
+  // An unrelated project's registry write and refresh remain independent.
+  await store.setRemoteSources(b.id,sources('other'),[]);
+  assert.equal((await store.sync(b.id)).engines[0].branch,'other');
+ }finally{h.restore();await publishing;}
+ assert.equal(store.project(a.id).remoteEngines.length,0);
+ assert.equal((await store.cached(a.id))?.managementSha,version);
+ const old=await fs.readFile(file);
+ h=hold(registry);
+ const editing=store.setRemoteSources(a.id,sources('dev'),[]);
+ try{
+  await h.reached;
+  version='c'.repeat(40);
+  await assert.rejects(store.sync(a.id),/保留旧资料/);
+  assert.deepEqual(await fs.readFile(file),old);
+ }finally{h.restore();await editing;}
+ assert.equal(store.project(a.id).remoteEngines[0].branch,'dev');
+ const updated=await store.sync(a.id);
+ assert.equal(updated.managementSha,version);assert.equal(updated.engines[0].branch,'dev');
+ const reloaded=new Projects(root);await reloaded.load();
+ assert.deepEqual(reloaded.list(),store.list());
+ assert.deepEqual(await reloaded.cached(a.id),updated);
+ assert.ok((await fs.readdir(root)).every(x=>!x.endsWith('.tmp')));
+});

@@ -17,12 +17,16 @@ import { parseStructure } from '../shared/project-structure.ts';
 import type { ProjectStructure } from '../shared/project-structure.ts';
 import { basisKey, parseProjectView } from '../shared/project-view.ts';
 import type { ProjectView } from '../shared/project-view.ts';
+// The identity is the source contract used by both registry and snapshot publication.
+const snapshotIdentity=(p:Project|undefined)=>p?JSON.stringify([p.repo,p.managementRef,p.index,p.remoteEngines,p.receipts,p.repositories]):null;
 // 每个项目独立登记工程。新安装为空白项目中心；已有项目配置不覆盖。
 export class Projects {
     private records: Project[] = [];
     private readonly directory: string;
     private readonly pendingSync=new Map<string,Promise<RemoteSnapshot>>();
     private registrySaving=false;
+    private savingRecords:Project[]|undefined;
+    private readonly publishingSnapshots=new Set<string>();
     private readonly changingIndex=new Set<string>();
     private readonly readSnapshot:(p:Project)=>Promise<RemoteSnapshot>;
     constructor(directory: string,readSnapshot:(p:Project)=>Promise<RemoteSnapshot>=remoteSnapshot) { this.directory = directory;this.readSnapshot=readSnapshot; }
@@ -48,12 +52,18 @@ export class Projects {
         // Atomic rename protects bytes, not overlapping read-modify-write operations.
         // Reject a second writer before yielding, rather than report a lost edit as saved.
         if(this.registrySaving)throw Error('项目登记正在写入；本次修改未保存，请重新核对后重试');
+        // A snapshot that passed its final identity check is publishing its bytes.
+        // Do not commit a competing source change until that publication finishes.
+        for(const pid of this.publishingSnapshots){
+            if(snapshotIdentity(records.find(p=>p.id===pid))!==snapshotIdentity(this.project(pid)))throw Error('项目资料正在保存；本次来源修改未保存，请重新核对后重试');
+        }
         this.registrySaving=true;
+        this.savingRecords=records;
         try {
             const file = path.join(this.directory, 'projects.json'), tmp = file + '.' + randomUUID() + '.tmp';
             try { await fs.writeFile(tmp, JSON.stringify(records, null, 2) + '\n', { flag: 'wx' }); await fs.rename(tmp, file); this.records=records; }
             finally { await fs.rm(tmp,{force:true}); }
-        } finally {this.registrySaving=false;}
+        } finally {this.savingRecords=undefined;this.registrySaving=false;}
     }
     async add(name: string, repo: string, ref: string, index: string): Promise<Project[]> { if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof repo !== 'string' || (repo !== '' && (!validRepo(repo) || !validBranch(ref))))
         throw new Error('项目名称、仓库或管理分支无效'); if (repo) validateRelative(index,true); if(repo&&this.records.some(p=>p.repo.toLowerCase()===repo.toLowerCase()&&p.managementRef===ref&&path.posix.dirname(p.index)===path.posix.dirname(index)))throw new Error('此共享项目已登记，请打开已有项目'); await this.save([...this.records,{ id: randomUUID(), name: name.trim(), repo, managementRef: ref, index, engines: [], remoteEngines: [], receipts: [] }]); return this.list(); }
@@ -119,11 +129,17 @@ export class Projects {
         if(this.changingIndex.has(pid))throw Error('正在修正项目入口，请稍后重新同步');
         // A newer request must not be overwritten by a slower earlier read.
         // Keep per-project order, without blocking unrelated local work or projects.
-        const previous=this.pendingSync.get(pid),identity=(p:Project)=>JSON.stringify([p.repo,p.managementRef,p.index,p.remoteEngines,p.receipts,p.repositories]);
-        const next=(async()=>{if(previous)await previous.catch(()=>undefined);const p=structuredClone(this.project(pid)),expected=identity(p);const s={...await this.readSnapshot(p),indexPath:p.index};
-            if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');
+        const previous=this.pendingSync.get(pid);
+        const next=(async()=>{if(previous)await previous.catch(()=>undefined);const p=structuredClone(this.project(pid)),expected=snapshotIdentity(p);const s={...await this.readSnapshot(p),indexPath:p.index};
+            if(snapshotIdentity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');
             const file=path.join(this.directory,pid+'.snapshot.json'),temp=file+'.'+randomUUID();
-            try{await fs.writeFile(temp,JSON.stringify(s,null,2),{flag:'wx'});if(identity(this.project(pid))!==expected)throw Error('同步期间项目来源登记已变化；保留旧资料，请重新同步');await fs.rename(temp,file);}finally{await fs.rm(temp,{force:true});}return s;
+            try{
+                await fs.writeFile(temp,JSON.stringify(s,null,2),{flag:'wx'});
+                // A registry rename may already be in flight while this.records still holds old sources.
+                if(snapshotIdentity(this.project(pid))!==expected||(this.savingRecords&&snapshotIdentity(this.savingRecords.find(p=>p.id===pid))!==expected))throw Error('同步期间项目来源登记已变化或正在写入；保留旧资料，请重新同步');
+                this.publishingSnapshots.add(pid);
+                try{await fs.rename(temp,file);}finally{this.publishingSnapshots.delete(pid);}
+            }finally{await fs.rm(temp,{force:true});}return s;
         })();
         this.pendingSync.set(pid,next);
         try{return await next;}finally{if(this.pendingSync.get(pid)===next)this.pendingSync.delete(pid);}
