@@ -129,7 +129,13 @@ async function jsonDocument(sha:string,relative:string,read:GitHubRead){
 }
 function isRecord(value:unknown):value is Record<string,unknown>{return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
-    const managementSha = await head(p.repo, p.managementRef,read);
+    let managementSha: string;
+    try{managementSha=await head(p.repo,p.managementRef,read);}
+    catch(e){
+        // Identify the actual failed registration before reading any originals.
+        // A 404 here cannot distinguish a missing branch/repo from access denial.
+        throw Error('项目 ID '+JSON.stringify(p.id)+'；仓库 '+JSON.stringify(p.repo)+'；管理引用 '+JSON.stringify(p.managementRef)+'：未取得固定 HEAD，未读取后续原件；已有缓存不更新。'+String(e));
+    }
     const errors: string[] = [];
     async function doc(ref: string, file: string, optional=false): Promise<string> { try {
         return (await document(p.repo, ref, file,read)).text;

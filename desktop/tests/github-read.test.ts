@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {remoteSnapshot,document} from '../src/main/projects.ts';
+import {Projects,remoteSnapshot,document} from '../src/main/projects.ts';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -298,4 +298,41 @@ test('verified Git bytes do not establish unique JSON member names',()=>{
   assert.deepEqual(parse(s),JSON.parse(s));
  }
  assert.throws(()=>parse('{"id":}'),SyntaxError);
+});
+
+test('failed management HEAD identifies the registration and preserves its cache while another project refreshes',async t=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'pais-head-failure-'));t.after(()=>fs.rm(root,{recursive:true,force:true}));
+ const a='a'.repeat(40),b='b'.repeat(40),tree='c'.repeat(40);
+ let blocked=false,version=a;
+ const requests:string[]=[];
+ const store=new Projects(root,p=>remoteSnapshot(p,new GitHubRead(p.repo,async input=>{
+  const route=new URL(String(input)).pathname.split('/repos/'+p.repo)[1];requests.push(p.repo+route);
+  if(route==='/commits/'+p.managementRef){
+   if(blocked&&p.repo==='owner/blocked')return new Response('',{status:404});
+   return Response.json({sha:version});
+  }
+  if(route==='/git/commits/'+version)return Response.json({tree:{sha:tree}});
+  if(route==='/git/trees/'+tree)return Response.json({tree:[],truncated:false});
+  if(route==='/issues')return Response.json([]);
+  if(route==='/contents/docs/INDEX.md')return Response.json(contents(Buffer.from('# '+p.repo+' '+version)));
+  return new Response('',{status:404});
+ })));
+ await store.load();
+ await store.add('不可访问项目','owner/blocked','develop','docs/INDEX.md');
+ await store.add('可访问项目','owner/healthy','main','docs/INDEX.md');
+ const [first,second]=store.list();
+ await Promise.all([store.sync(first.id),store.sync(second.id)]);
+ const file=path.join(root,first.id+'.snapshot.json'),original=await fs.readFile(file);
+ blocked=true;version=b;requests.length=0;
+ const [failure,success]=await Promise.allSettled([store.sync(first.id),store.sync(second.id)]);
+ assert.equal(failure.status,'rejected');
+ if(failure.status!=='rejected')throw Error('expected failed HEAD');
+ const message=String(failure.reason);
+ for(const expected of [first.id,'owner/blocked','develop','未取得固定 HEAD','已有缓存不更新','GitHub HTTP 404','无权访问'])assert.ok(message.includes(expected),message);
+ assert.ok(!message.includes(second.id)&&!message.includes('owner/healthy'));
+ assert.deepEqual(requests.filter(x=>x.startsWith('owner/blocked')),['owner/blocked/commits/develop']);
+ assert.deepEqual(await fs.readFile(file),original);
+ assert.equal((await store.cached(first.id))?.managementSha,a);
+ assert.equal(success.status,'fulfilled');assert.equal((await store.cached(second.id))?.managementSha,b);
+ blocked=false;assert.equal((await store.sync(first.id)).managementSha,b);
 });
