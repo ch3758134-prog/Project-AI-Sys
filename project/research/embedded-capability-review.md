@@ -584,3 +584,70 @@ first_collision= (3, [106, 107])
 ```
 
 **接续与边界。** 对实际发送代码先核对舍入、表达式顺序、中间类型、有效域、保留码和消费者行为，然后从实际 r 推导 DBC，测试端点外侧及原码碰撞；不能套用本示例的保留码或校准。独立读取实际 main a060ca5ba8d1546f3713e1a9d4ca78004b9c6b12、AGENTS/STATUS/INDEX/W01–W12/C4、正式104条记录（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）和 pictureContext 消费源码，确认精简接续优先使用领域与成果前两项证据。独立回读 [4db0b48 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50933843616/job/157232798122) 441/441、0失败/跳过、实际桌面工作流和归档成功；[63bb641 知识日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50935292399/job/157237683198)124/124，runtime跳过；[当前 runtime](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50943748266) 核对时运行中，未冒充成功。未运行目标 MCU、真实 DBC 软件、用户 Desktop、另一模型盲接续或多身份协作；未归档外部网页原始字节。同一对话含历史线索，属于固定原件再消费而非无历史盲测。八维23/32（严格22）不增加评分，不改正式事件。
+
+
+## 15. DBC 生成代码消费：位域正确不等于有效性（2026-12-22 UTC）
+
+<a id="15-dbc-generated-consumer"></a>
+
+**问题与实际原件。** 接续 §13–14 的原码/物理量域区别，但本轮不再构造新的压力协议。独立通过连接器读 [cantools 固定版本 01101903b2035e7139a9ab6275d8cda15a5eec6d](https://github.com/cantools/cantools/commit/01101903b2035e7139a9ab6275d8cda15a5eec6d) 的 [原 DBC](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/dbc/motohawk.dbc)（blob 5f64d164c439c96b2fb81750b43f172700768eb9）、[生成的 C 原件](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.c)（90394c657454c768c80ea897eddfedb4dec7aa28）、[头文件](https://github.com/cantools/cantools/blob/01101903b2035e7139a9ab6275d8cda15a5eec6d/tests/files/c_source/motohawk.h)（927192aa8435f90396980f7ac6282441417ee993），以及 [公开 API 说明](https://cantools.readthedocs.io/en/stable/)。这是公开 MotoHawk 示例，而非任何客户数据；C 原件 MIT，Erik Moqvist。生成文件标注生成器版本 0.1.dev1932+g1a0bc71ff，不把当前 Python 包版本当作该产物的生成版本。
+
+原消息 ID 496 (0x1f0)、8字节，Temperature 为 Motorola 起始位0、12位 signed、0.01/250；AverageRadius 为 Motorola 起始位6、6位 unsigned、0.1/0，声明物理范围0–5 m；Enable 为起始位7的枚举位。本次不将 Enable 声明的 [0|0] 当作独立验证过的范围策略。原生成函数分开提供 pack/unpack、encode/decode、is_in_range、is_in_phys_range；检查其真实实现而非推定函数自动调用其他检查。
+
+**实际实验。** GCC 14.2.0，Linux host，C11，-Wall -Wextra -Werror -O2 -fsanitize=undefined。容器未安装 cantools/canmatrix/bitstruct，pip 无可用发行包，raw.githubusercontent.com DNS 失败；因此未安装或运行 Python DBC 解析器、未重新生成 C，也未编译整套上游原件。通过连接器取得 C 正文，选取实际 pack/unpack、六个移位辅助函数、cantools_unsigned_from_double 及 AverageRadius 的四个转换/范围函数，保留函数体，在本地单文件 harness 中提供同类型 struct/头文件。probe.c SHA-256 bb93e22857e7b58565dff0ab46eb8e26fa619f637adad9b820ed625ca31c7502。此为真实上游生成逻辑的摘录执行，不声称上游整仓库或生成器运行成功。
+
+独立 DBC Motorola 位遍历：从0开始，位序0→15…8→23…21，共12位；逐位组合，再按12位补码恢复 signed。将所有4096个温度原码与64个半径位型组合（Enable固定1），与实际 C pack/unpack 对照；另外直接传入超宽原码64、物理超界及十进制网格值，检查独立范围函数，并验证7字节 unpack 被拒绝。实际退出0，UBSan无诊断。
+
+实际输出：
+
+~~~text
+valid wire bit-pattern comparisons=262144
+wire 63: ff ff e0, decode=6.30, range=0
+raw 64 packed: 81 ff e0, decoded raw=0
+p=-0.01 physical_valid=0 encoded=0 raw_valid=1 decoded=0.00
+p=5.01 physical_valid=0 encoded=50 raw_valid=1 decoded=5.00
+p=0.30 physical_valid=1 encoded=2 raw_valid=1 decoded=0.20
+p=0.60 physical_valid=1 encoded=5 raw_valid=1 decoded=0.50
+p=5.00 physical_valid=1 encoded=50 raw_valid=1 decoded=5.00
+~~~
+
+以下为实验的独立 harness 主体。复验时将固定原件 motohawk.c 与 motohawk.h 下载同目录，可直接替换本轮摘录部分以运行整个上游 C 文件；该整文件编译路径本轮未执行。命令：gcc -std=c11 -Wall -Wextra -Werror -O2 -fsanitize=undefined motohawk.c check.c -o probe && ./probe 。
+
+~~~c
+#include "motohawk.h"
+#include <stdio.h>
+#include <assert.h>
+int main(void) {
+    uint8_t b[8];
+    struct motohawk_example_message_t src={.enable=1,.average_radius=0,.temperature=-1}, dst={0};
+    unsigned count=0;
+    for(int k=-2048;k<=2047;k++) for(unsigned r=0;r<64;r++) {
+        src.temperature=(int16_t)k;src.average_radius=(uint8_t)r;
+        assert(motohawk_example_message_pack(b,&src,sizeof b)==8);
+        unsigned raw=0; int bit=0;
+        for(int n=0;n<12;n++){raw=(raw<<1)|((b[bit/8]>>(bit%8))&1u);bit=bit%8==0?bit+15:bit-1;}
+        assert((int)raw-((raw&2048u)?4096:0)==k);
+        assert(motohawk_example_message_unpack(&dst,b,sizeof b)==0);
+        assert(dst.temperature==k && dst.average_radius==r && dst.enable==1);
+        assert(motohawk_example_message_average_radius_is_in_range(dst.average_radius)==(r<=50)); count++;
+    }
+    printf("valid wire bit-pattern comparisons=%u\n",count);
+    src.temperature=-1;src.average_radius=63;
+    assert(motohawk_example_message_pack(b,&src,8)==8);
+    assert(motohawk_example_message_unpack(&dst,b,8)==0);
+    printf("wire 63: %02x %02x %02x, decode=%.2f, range=%d\n",b[0],b[1],b[2],motohawk_example_message_average_radius_decode(dst.average_radius),motohawk_example_message_average_radius_is_in_range(dst.average_radius));
+    assert(!motohawk_example_message_average_radius_is_in_range(dst.average_radius));
+    src.average_radius=64;
+    assert(motohawk_example_message_pack(b,&src,8)==8);
+    assert(motohawk_example_message_unpack(&dst,b,8)==0 && dst.average_radius==0);
+    printf("raw 64 packed: %02x %02x %02x, decoded raw=%u\n",b[0],b[1],b[2],(unsigned)dst.average_radius);
+    const double vals[]={-0.01,5.01,0.3,0.6,5.0};
+    for(size_t i=0;i<sizeof vals/sizeof vals[0];i++) {double p=vals[i];uint8_t q=motohawk_example_message_average_radius_encode(p);printf("p=%.2f physical_valid=%d encoded=%u raw_valid=%d decoded=%.2f\n",p,motohawk_example_message_average_radius_is_in_phys_range(p),(unsigned)q,motohawk_example_message_average_radius_is_in_range(q),motohawk_example_message_average_radius_decode(q));}
+    assert(motohawk_example_message_unpack(&dst,b,7)==-EINVAL);
+    return 0;
+}
+~~~
+
+**结论与反例。** 262144是位型覆盖而非物理有效样本数。声明的6位物理范围只容许0..50，63在位宽内、pack/unpack成功却得到6.3；64超位宽，被打包掩码变成0；超界物理输入 -0.01/5.01 量化后都通过原码范围检查；0.3/0.6 在本机二进制浮点除法加截断实际少1码。由此形成四层检查：帧/位宽、物理域量化前、原码域/保留码、应用有效性/时效。按实际协议规定舍入，不擅改上游生成器或把此例推为所有工具的行为。浮点非有限输入另需按实际语言和生成器合同处理，本次没有执行其边界。
+
+**实际接续与证据限制。** 本轮在含历史线索的新消费窗口读取 main 536d88f63b4920f37a9b047039f3b1cc02bb48bc 的 AGENTS/STATUS/INDEX、W01–W12/C4、专业原件和正式104条管理（blob ab7b616e96294264e82e061647ce4299ab9ca8dc），独立回读 [a4dff7a 知识CI日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50944971178/job/157270207204) 124/124、runtime跳过及 [a060ca5 runtime日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50943748266/job/157266115659) 实际桌面Git工作流及打包成功。本轮发现 [536d88f Windows CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/50953493371/job/157298529275) 442/443，优先通过真实隔离Git实验复现全局 autocrlf 导致重定向 fixture 误判，并先 [提交修复](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3dc6469a462706bc3afb835e09f1b696cb2433f2)，待确切Windows CI。专业研究不替代CI复验。不使用真实用户 Desktop、目标 MCU、其他模型盲测或真实第二授权主体；无独立跨任务质量成本对照。外部原件仅固定 Git blob 回读，未在容器归档完整原件字节。原八维23/32（严格22）不加分，不改正式记录。
