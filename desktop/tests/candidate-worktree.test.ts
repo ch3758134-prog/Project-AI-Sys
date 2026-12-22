@@ -57,3 +57,38 @@ test('arbitrary selected commit can be checked out without a candidate branch',a
  assert.equal(await cmd(root,'rev-parse','HEAD'),base);
  assert.equal(await fs.readFile(path.join(root,'main.c'),'utf8'),'keep local\n');
 });
+
+test('candidate verifier refuses untracked and ignored inputs without deleting them',async t=>{
+ const {root,parent}=await fixture(t);
+ const desktop=path.join(root,'desktop'),scripts=path.join(desktop,'scripts');
+ await fs.mkdir(scripts,{recursive:true});
+ const script=path.join(scripts,'verify-candidate.mjs');
+ await fs.copyFile(new URL('../scripts/verify-candidate.mjs',import.meta.url),script);
+ // Deliberately fail the next phase. This tests the real CLI source guard
+ // without installing dependencies or running a pretend product build.
+ const envScript=path.join(scripts,'check-env.mjs');
+ await fs.writeFile(envScript,'process.exitCode=1;\n');
+ await fs.writeFile(path.join(desktop,'.gitignore'),'*.local\nnode_modules/\ndist/\nout/\nrelease-candidate/\n');
+ await cmd(root,'add','desktop');await cmd(root,'commit','-m','verifier fixture');
+ const head=await cmd(root,'rev-parse','HEAD');
+ const reject=async(pattern:RegExp)=>{
+  await assert.rejects(exec(process.execPath,[script,head],{cwd:root,env:{...process.env,TEMP:parent,TMP:parent,TMPDIR:parent}}),
+   (e:unknown)=>e instanceof Error&&pattern.test(e.message));
+ };
+ // Dependency and build output directories are allowed.
+ for(const name of ['node_modules','dist','out','release-candidate']){
+  await fs.mkdir(path.join(desktop,name));await fs.writeFile(path.join(desktop,name,'generated'),'output');
+ }
+ await reject(/Environment check failed/);
+ for(const relative of ['desktop/extra.test.ts','desktop/.env.local','untracked-research.md']){
+  const file=path.join(root,relative);await fs.writeFile(file,'retain this local input');
+  await reject(/Untracked verification inputs exist/);
+  assert.equal(await fs.readFile(file,'utf8'),'retain this local input');
+  await fs.unlink(file);
+ }
+ await cmd(root,'update-index','--assume-unchanged','desktop/scripts/check-env.mjs');
+ await fs.writeFile(envScript,'process.exitCode=0;\n');
+ await reject(/assume-unchanged or skip-worktree/);
+ assert.equal(await fs.readFile(envScript,'utf8'),'process.exitCode=0;\n');
+ assert.equal(await cmd(root,'rev-parse','HEAD'),head);
+});

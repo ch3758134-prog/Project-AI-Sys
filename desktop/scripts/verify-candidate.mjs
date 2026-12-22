@@ -31,6 +31,21 @@ if(!/^[a-f0-9]{40}$/.test(expected||'')||args.length!==(prepare?2:1)||prepare&&a
 const out=mkdtempSync(path.join(tmpdir(),'pais-c0-')),log=path.join(out,'verification.log'),summary=path.join(out,'summary.json');
 const result={candidate:expected,head:null,platform:process.platform,arch:process.arch,node:process.version,startedAt:new Date().toISOString(),steps:[],lockSha256:null,finishedAt:null,sourceVerified:false};
 const git=(...a)=>execFileSync('git',a,{cwd:root,encoding:'utf8',windowsHide:true,timeout:15000}).trim();
+// A clean tracked diff alone is insufficient: TypeScript, npm tests and Vite
+// can consume untracked or ignored inputs. Only known dependency/build outputs
+// may remain outside the commit. Do not clean or overwrite any local files.
+function assertCandidateSource(){
+ if(git('rev-parse','HEAD')!==expected)throw Error('Candidate mismatch. Preserve the current worktree.');
+ if(git('status','--porcelain=v1','--untracked-files=no','--ignore-submodules=none'))throw Error('Tracked source is modified. Preserve changes; do not reset or clean.');
+ const hidden=git('ls-files','-v','--full-name','--',':/').split('\n').filter(line=>/^[a-zS] /.test(line));
+ if(hidden.length)throw Error('Source has assume-unchanged or skip-worktree index entries. Use an isolated exact checkout: '+hidden.slice(0,5).join('; '));
+ // Deliberately do not use --exclude-standard: global/local ignores can hide
+ // additional tests, environment files or source. Explicit root-relative
+ // exceptions match only the existing Desktop-generated directories.
+ const extra=git('ls-files','--full-name','--others','--directory','--no-empty-directory',
+  '--exclude=/desktop/node_modules/','--exclude=/desktop/dist/','--exclude=/desktop/out/','--exclude=/desktop/release-candidate/','--',':/');
+ if(extra)throw Error('Untracked verification inputs exist outside allowed output directories. Preserve them; use an isolated exact checkout: '+extra.split('\n').slice(0,5).join('; '));
+}
 function step(label,command,args=[]){
  console.log(label+' — log: '+log);
  const fd=openSync(log,'a');
@@ -50,9 +65,7 @@ function npm(label,args){
 function skipped(label,reason){result.steps.push({label,passed:false,skipped:true,reason});}
 try{
  result.head=git('rev-parse','HEAD');
- if(result.head!==expected)throw Error('Candidate mismatch. No build was executed.');
- if(git('status','--porcelain','--untracked-files=no'))throw Error('Tracked source is modified. Preserve changes; do not reset or clean.');
- result.sourceVerified=true;
+ assertCandidateSource();
  const env=step('Environment',process.execPath,['scripts/check-env.mjs','source']);
  if(!env)throw Error('Environment check failed.');
  if(!npm('npm version',['--version']))throw Error('npm unavailable.');
@@ -66,9 +79,10 @@ try{
  // Execute tests even if the build fails, to consolidate independent defects in a single report.
  npm('Full build',['run','build']);
  npm('Full tests',['test']);
- if(git('rev-parse','HEAD')!==expected||git('status','--porcelain','--untracked-files=no')){
-  result.sourceVerified=false;throw Error('Tracked source or HEAD changed during verification.');
- }
+ // Recheck the same source boundary after actual build and tests. A failed
+ // check (including a Git error) must never retain sourceVerified=true.
+ assertCandidateSource();
+ result.sourceVerified=true;
 }catch(e){result.error=String(e);console.error(result.error);}
 finally{
  for(const label of ['Full build','Full tests'])if(!result.steps.some(s=>s.label===label))skipped(label,'Prerequisites failed');
