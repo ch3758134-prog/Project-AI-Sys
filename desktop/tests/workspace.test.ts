@@ -247,14 +247,14 @@ test('checked-out self project refreshes stale understanding while preserving no
  const domainSource=view.sources.find(s=>domain.evidence.includes(s.id)&&!otherSourceIds.has(s.id)&&s.url);
  assert.ok(domainSource?.url);
  for(const query of [domainSource.title,domainSource.url]){
-  const hit=findEntries(entries,query).hits.find(h=>h.route==='topic:'+domain.id&&h.registeredUrl===domainSource.url);
+  const hit:ReturnType<typeof findEntries>['hits'][number]|undefined=findEntries(entries,query).hits.find(h=>h.route==='topic:'+domain.id&&h.registeredUrl===domainSource.url);
   assert.ok(hit,'Domain-only registered evidence is lost: '+query);
   assert.ok(researchContext(project.name,'复核领域判断',[hit]).includes(domainSource.url));
   assert.deepEqual(researchReferences([hit]),[]);
  }
- const knowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(knowledge);
- assert.ok(knowledge.evidence.includes(firstProfessional.id));
- const domainProfessional=findEntries(entries,firstProfessional.title).hits.find(h=>h.route==='topic:'+knowledge.id&&h.registeredUrl===firstProfessional.url);
+ const domainKnowledge=view.topics.find(t=>t.id==='knowledge');assert.ok(domainKnowledge);
+ assert.ok(domainKnowledge.evidence.includes(firstProfessional.id));
+ const domainProfessional=findEntries(entries,firstProfessional.title).hits.find(h=>h.route==='topic:'+domainKnowledge.id&&h.registeredUrl===firstProfessional.url);
  assert.ok(domainProfessional,'Domain loses its own professional source');
  assert.deepEqual(researchReferences([domainProfessional]),[]);
  const picture=projectPicture(project,imported,state,snapshot),general=pictureContext(picture,'',true,undefined,true);
