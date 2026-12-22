@@ -39,7 +39,7 @@ import {WorkComposer} from './WorkComposer';
 import type {WorkDraft} from './WorkComposer';
 import {objectRoute,linksAt,linksFor} from '../shared/work-context.ts';
 import type {WorkLink} from '../shared/work-context.ts';
-import { projectPicture } from '../shared/project-picture.ts';
+import { projectPicture, portablePictureContext } from '../shared/project-picture.ts';
 import { DomainTable,DomainPicture,ProjectPicture,PictureOrigin } from './ProjectPicture';
 import type { ReviewCursor } from '../shared/change-review.ts';
 import {RemoteSources} from './RemoteSources';
@@ -133,13 +133,6 @@ export function WorkspaceView({project,data,management,managementChanged,changed
         const id=w?(role||w.responsible):(role||chats.manager),wholeProject=!w&&(!role||id===chats.manager),manager=wholeProject||!!id&&id===chats.manager,compact=wholeProject;
         const recordPath=project.index.split('/').slice(0,-1).concat('PROJECT_MANAGEMENT.json').map(encodeURIComponent).join('/');
         const base=project.repo?'https://github.com/'+project.repo+'/blob/'+encodeURIComponent(project.managementRef)+'/':'';
-        const shared=picture.view?.origin==='remote'&&!picture.observation?.failed&&!picture.observation?.viewIncomplete?picture.view.value:undefined;
-        const focus=w?picture.domains.filter(d=>d.works.some(row=>row.id===w.id)).map(d=>d.topic?.id):[];
-        const sharedActions=shared?.actions.filter(a=>w?focus.includes(a.topic):wholeProject).slice(0,2)||[];
-        const pointers=sharedActions.map(a=>{
-            const url=shared?.sources.find(s=>a.evidence[0]===s.id)?.url;
-            return '待核对的建议（不增加授权） '+a.title+(url?' '+url:'');
-        });
         const packet=portableRecoveryText(managed,{
             project:project.name,entry:base?base+recordPath:'本地项目（无共享仓库）',
             knowledgeEntry:base&&project.index?base+project.index.split('/').map(encodeURIComponent).join('/'):undefined,
@@ -150,9 +143,9 @@ export function WorkspaceView({project,data,management,managementChanged,changed
             revision:management.journal?.entries.length,observedAt:management.observedAt,
             observation:management.pending||project.repo&&syncFailure?'failed':project.repo&&management.state==='missing'&&!management.observedAt?'unobserved':management.state,
             role:id||'',manager,workId:w?.id,compact
-        },shared?[shared.summary,...pointers].join('\n'):undefined);
+        });
         const fixed=base&&snapshot?.entryFiles?.length?snapshot.entryFiles.map(file=>'https://github.com/'+project.repo+'/blob/'+snapshot.managementSha+'/'+file.split('/').map(encodeURIComponent).join('/')):[];
-        return [packet,picture.changed.length||picture.unknown.length||picture.observation?.viewIncomplete?'部分来源已变化或尚未核对，先回读实际版本。':'',
+        return [packet,portablePictureContext(picture,id||'',manager,w?.id),picture.changed.length||picture.unknown.length||picture.observation?.viewIncomplete?'部分来源已变化或尚未核对，先回读实际版本。':'',
             fixed.length?'上次观测的入口原件（须核对当前版本）\n'+fixed.join('\n'):'',
             project.repo?frameworkEntryText(snapshot,project.index,syncFailure):''].filter(Boolean).join('\n\n');
     }

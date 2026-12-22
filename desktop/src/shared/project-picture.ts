@@ -160,6 +160,37 @@ export function narrativeExcerpt(value:string,max:number):string{
  const head=Math.ceil((max-size)/2),tail=max-size-head;
  return chars.slice(0,head).join('')+marker+chars.slice(-tail).join('');
 }
+/** Clipboard continuation is narrower than in-app pictureContext.
+ * Only the shared projection contributes prose and evidence, never private local records. */
+export function portablePictureContext(picture:Picture,role:string,manager:boolean,workId?:string):string{
+ const stored=picture.view;
+ if(stored?.origin!=='remote'||picture.observation?.failed||picture.observation?.viewIncomplete)return '';
+ const v=stored.value,whole=manager&&!workId;
+ const scoped=new Set(picture.domains.filter(d=>d.works.some(w=>workId?w.id===workId&&workInContext(w,role,manager,workId):workInContext(w,role,manager))).map(d=>d.topic?.id));
+ const topics=v.topics.filter(t=>whole||scoped.has(t.id));
+ const sourceById=new Map(v.sources.map(s=>[s.id,s]));
+ const evidence=(ids:string[])=>ids.slice(0,2).map(id=>{const s=sourceById.get(id);return s?.url?narrativeExcerpt(s.title,200)+'：'+s.url:'该项共享依据未提供远端原件入口';}).join('；')+(ids.length>2?'；另有 '+(ids.length-2)+' 项依据见共享认识原件。':'');
+ const review=recognitionNeedsReview(picture)||!!picture.observation?.managementProblem;
+ const pending=new Set((picture.pendingActions||[]).map(a=>a.id));
+ const actions=review||picture.closed?[]:v.actions.filter(a=>pending.has(a.id)&&(whole||topics.some(t=>t.id===a.topic)));
+ const topicLimit=whole?8:5,outputLimit=8;
+ return ['上次取得的共享认识（'+picture.label+'；整理于 '+v.asOf+'；仅供回读，不是新增授权或验收）',
+  '共享认识中的目标：'+narrativeExcerpt(v.goal,500),
+  whole?narrativeExcerpt(v.summary,1200):'',
+  ...v.basis.slice(0,10).map(b=>'认识依据：'+(b.repo||v.repo)+' / '+b.ref+' @ '+b.sha),
+  v.basis.length>10?'其余版本依据见共享认识原件。':'',
+  ...topics.slice(0,topicLimit).map(t=>['共享领域：'+t.title,'认识：'+narrativeExcerpt(t.understanding,450),t.gap?'差距：'+narrativeExcerpt(t.gap,250):'',t.evidence.length?'首读依据：'+evidence(t.evidence):''].filter(Boolean).join('\n')),
+  topics.length>topicLimit?'其余关联领域从共享认识原件读取。':'',
+  !whole&&!topics.length?'未定位与当前责任关联的共享领域；按实际工作及项目原件调查，不推断关系。':'',
+  ...(whole?(v.outputs||[]).slice(0,outputLimit).map(o=>'共享主要产出：'+o.title+'；'+narrativeExcerpt(o.description,300)+(o.sources.length?'；首读依据：'+evidence(o.sources):'')):[]),
+  whole&&(v.outputs?.length||0)>outputLimit?'其余产出从共享认识原件读取。':'',
+  ...actions.slice(0,2).map(a=>'待核对的建议（不增加授权）：'+a.title+(a.evidence.length?'；'+evidence(a.evidence):'')),
+  actions.length>2?'其余建议从共享认识原件读取。':'',
+  review?'共享认识来源仍待复核；不据其建议开展新工作。':'',
+  '仅展开共享认识中的部分依据；本机私有记录和附件未附带。'
+ ].filter(Boolean).join('\n\n');
+}
+
 export function pictureContext(picture:Picture,role:string,manager:boolean,workId?:string,compact=false):string{
  const view=picture.view?.value;
  if(!view&&!picture.domains.length&&!picture.localGoal&&!picture.rootRecords?.length&&!picture.linkedObjects?.length&&!picture.ordinaryWorks?.length&&!picture.observation?.failed&&!picture.observation?.notices?.length&&!picture.observation?.entryAlternatives?.length)return '';

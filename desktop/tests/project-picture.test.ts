@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseStructure} from '../src/shared/project-structure.ts';
-import {projectPicture,domainsForWork,pictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle,recognitionNeedsReview,narrativeExcerpt} from '../src/shared/project-picture.ts';
+import {projectPicture,domainsForWork,pictureContext,portablePictureContext,projectAttention,groupDomainSources,unadoptedActions,understandingTitle,recognitionNeedsReview,narrativeExcerpt} from '../src/shared/project-picture.ts';
 import type {Project,RemoteSnapshot} from '../src/shared/types.ts';
 import type {Workspace,Item} from '../src/shared/workspace.ts';
 import type {State,Work} from '../src/shared/management.ts';
@@ -299,4 +299,25 @@ test('all linked professional sources contribute to change impact, beyond first-
  const focused=pictureContext(picture,'FW',false,'w');assert.match(focused,/其他关联证据路径与变化相交/);assert.match(focused,/src\/logic.ts/);assert.doesNotMatch(focused,/src\/other.ts/);assert.doesNotMatch(focused,/src\/forgotten.ts/);
  assert.match(pictureContext(picture,'MGR',true),/src\/other.ts/);
  snapshot.viewBasisChanges.limited=true;assert.match(pictureContext(projectPicture(p,data,state,snapshot),'MGR',true),/差异清单未完整呈现/);
+});
+
+test('portable shared context delivers fixed professional evidence without exporting local material or unrelated work',()=>{
+ const {data,state,snapshot}=fixture(),v=data.projectView!.value;
+ data.projectView!.origin='remote';
+ const original='https://github.com/a/b/blob/'+a+'/research.md';
+ v.sources.unshift({id:'professional',title:'固定专业原件',url:original},{id:'privateItem',title:'不应导出的本机标题',itemId:'private'});
+ v.topics[0].evidence=['professional','privateItem','i6'];
+ v.outputs=[{id:'deliverable',title:'专业产出',description:'专业方法与实际验证',sources:['professional','i6']}];
+ v.actions=[{id:'suggest',title:'尚待研究',topic:'firmware',reason:'反例',actor:'研发',kind:'研究',evidence:['professional']}];
+ const picture=projectPicture(p,data,state,snapshot);
+ picture.rootRecords=[{title:'LOCAL_PRIVATE_SENTINEL',body:'LOCAL_PRIVATE_SENTINEL'} as Item];
+ picture.linkedObjects=[{workId:'w',responsible:'FW',title:'LOCAL_PRIVATE_SENTINEL',local:true}];
+ const all=portablePictureContext(picture,'MGR',true);
+ assert.ok(all.includes(original));assert.match(all,/共享主要产出：专业产出/);assert.match(all,/另有 1 项依据/);assert.match(all,/来源仍待复核/);
+ assert.doesNotMatch(all,/LOCAL_PRIVATE_SENTINEL|不应导出的本机标题|尚待研究/);
+ const focused=portablePictureContext(picture,'FW',false,'w');
+ assert.ok(focused.includes(original));assert.match(focused,/实际已有工程/);assert.doesNotMatch(focused,/历史研究|专业产出|LOCAL_PRIVATE_SENTINEL/);
+ assert.doesNotMatch(portablePictureContext(picture,'OTHER',false,'w'),/固定专业原件/);
+ assert.equal(portablePictureContext({...picture,observation:{failed:true}},'MGR',true),'');
+ assert.equal(portablePictureContext({...picture,view:{...data.projectView!,origin:'local'}},'MGR',true),'');
 });

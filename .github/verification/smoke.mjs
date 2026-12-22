@@ -414,10 +414,13 @@ try{
  await check('W09 copies without binding and stays on the selected work','document.querySelector(".notice")?.textContent.includes("已复制工作接续信息")&&document.querySelector('+JSON.stringify(detailSelector+' h2')+')?.textContent==='+JSON.stringify(workForHandoff.title));
  // Validate the isolated Windows runner's newly written clipboard, never log its text.
  if(process.platform==='win32'&&process.env.GITHUB_ACTIONS==='true'){
-  const code='$t=Get-Clipboard -Raw; if(!$t -or !$t.Contains($env:PAIS_WORK_ID) -or !$t.Contains($env:PAIS_SCOPE) -or !$t.Contains($env:PAIS_REF) -or $t.Contains("session ID")){exit 1}';
-  execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command',code],{windowsHide:true,timeout:15000,env:{...process.env,PAIS_WORK_ID:workForHandoff.id,PAIS_SCOPE:workForHandoff.boundary,PAIS_REF:expected},stdio:'ignore'});
-  checks.push('W09 clipboard carries actual scope and checked-out revision');
-  console.log('PASS W09 clipboard carries actual scope and checked-out revision');
+  const focusedTopic=ownView.topics.find(t=>t.id===ownStructure.nodes.find(n=>n.workIds?.includes(workForHandoff.id))?.id);
+  const evidence=ownView.sources.find(s=>s.id===focusedTopic?.evidence[0])?.url;
+  if(!focusedTopic||!evidence)throw Error('Actual focused shared evidence is missing');
+  const code='$t=Get-Clipboard -Raw; if(!$t -or !$t.Contains($env:PAIS_WORK_ID) -or !$t.Contains($env:PAIS_SCOPE) -or !$t.Contains($env:PAIS_REF) -or !$t.Contains($env:PAIS_EVIDENCE) -or !$t.Contains($env:PAIS_TOPIC) -or $t.Contains("session ID")){exit 1}';
+  execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-STA','-Command',code],{windowsHide:true,timeout:15000,env:{...process.env,PAIS_WORK_ID:workForHandoff.id,PAIS_SCOPE:workForHandoff.boundary,PAIS_REF:expected,PAIS_EVIDENCE:evidence,PAIS_TOPIC:'共享领域：'+focusedTopic.title},stdio:'ignore'});
+  checks.push('W09 clipboard carries actual scope, checked-out revision and shared evidence');
+  console.log('PASS W09 clipboard carries actual scope, checked-out revision and shared evidence');
  }
  await capture('11-work');
  // Real Windows pixels at 125%/150% correspond to smaller CSS viewports.
