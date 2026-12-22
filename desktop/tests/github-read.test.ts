@@ -185,6 +185,27 @@ test('fixed knowledge consumers reject mismatched Git bytes and malformed struct
  mode='duplicate-member';const ambiguous=await remoteSnapshot(p,read);assert.equal(ambiguous.viewObservation,'failed');assert.equal(ambiguous.projectView,undefined);assert.equal(ambiguous.index,'真实入口');assert.ok(ambiguous.errors.some(x=>x.includes('名称重复')));
 });
 
+test('worker receipt reads reject decoded duplicate member names and safely validate unknown JSON values',async()=>{
+ const main='a'.repeat(40),worker='b'.repeat(40),tree='c'.repeat(40),code='d'.repeat(40);
+ const p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[{name:'研发',branch:'worker',path:'evidence/receipt.json',engineeringBranch:'firmware'}]};
+ let text=JSON.stringify({schema:'project-ai-sys/worker-receipt/1',sequence:4,input_refs:['firmware@'+code],summary:'有效回执',next:'继续验证',artifacts:['project/INDEX.md',{path:'../outside'}]});
+ const read=new GitHubRead(p.repo,async input=>{
+  const u=new URL(String(input)),route=u.pathname.split('/repos/owner/repo')[1];
+  if(route==='/commits/main')return Response.json({sha:main});
+  if(route==='/commits/worker')return Response.json({sha:worker});
+  if(route==='/git/commits/'+main)return Response.json({tree:{sha:tree}});
+  if(route==='/git/trees/'+tree)return Response.json({tree:[{path:p.index,type:'blob',mode:'100644',size:20}],truncated:false});
+  if(route==='/issues')return Response.json([]);
+  if(route==='/contents/'+p.index)return Response.json(contents(Buffer.from('# 真实索引')));
+  if(route==='/contents/evidence/receipt.json')return Response.json(contents(Buffer.from(text)));
+  return new Response('',{status:404});
+ });
+ const valid=await remoteSnapshot(p,read);assert.equal(valid.receipts[0].sequence,4);assert.equal(valid.receipts[0].codeRef,code);assert.equal(valid.receipts[0].summary,'有效回执');assert.deepEqual(valid.receipts[0].artifactPaths,['project/INDEX.md']);
+ text='{"schema":"project-ai-sys/worker-receipt/1","sequence":4,"input_refs":[],"\\u0069nput_refs":["firmware@'+code+'"]}';
+ assert.equal((JSON.parse(text) as {input_refs:string[]}).input_refs.length,1);
+ const duplicate=await remoteSnapshot(p,read);assert.equal(duplicate.receipts[0].sequence,null);assert.match(duplicate.receipts[0].error||'',/名称重复/);
+});
+
 
 test('basis comparison retains bounded actual paths and does not mark a capped list projection-only',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};

@@ -1,21 +1,22 @@
 # C4 集中候选验收
 
 ## 当前约束（2026-12-22）
-负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识口径22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
+负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
-## 当前主线与本机候选
-SSH/fetch核实 GitHub main 为 [ce0d4f09433c5b9ca0e179df3077c9f3d29122fb](https://github.com/ch3758134-prog/Project-AI-Sys/commit/ce0d4f09433c5b9ca0e179df3077c9f3d29122fb)。本机在现有工作树安全合并，未重新克隆、reset、clean、安装或升级依赖。
+## 当前主线与完整候选验证
+SSH/fetch核实GitHub main为[c5f612abce550eccbeddec684ff279e86d9df386](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c5f612abce550eccbeddec684ff279e86d9df386)。本地`cfed28a3dcce0a08b3d3a61f6f6af398ef196819`包含该main，`desktop`及`desktop/package-lock.json`树和远端完全一致。
 
-精确本机候选 93f552ede567f07fd1ba1d80850c7fae57716b78 在 Windows x64、Node v24.14.1通过完整构建与456/456自动测试，失败0、跳过0、sourceVerified=true。锁SHA-256为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。日志、summary和锁在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-ce0d-anchor-fixed-20261222。前一候选455/456因状态CI锚点过期，后续a48ecbb又455/456因knowledge首读未与专业原件首读对齐。两项失败日志均已保存，字段顺序已按现有测试合同修正。精确后续候选4fdb669完整构建与456/456测试通过。
+[CI 51069486066](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066)的scope与runtime成功，knowledge因范围跳过。runtime完整构建及456/456测试通过，失败0。生产依赖audit为0项，完整开发依赖审计报12项high。Actions证据为[runtime evidence artifact](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066/artifacts/17551592064)与[isolated Windows archive](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066/artifacts/17550753450)。本地对精确候选`cfed28a3dcce0a08b3d3a61f6f6af398ef196819`运行`npm run verify:candidate -- cfed28a3dcce0a08b3d3a61f6f6af398ef196819`，Windows x64、Node v24.14.1下环境、构建前置、完整build与456/456全测通过，0失败、0跳过，`sourceVerified=true`。锁SHA-256为`9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。日志、summary与锁在`D:\08_DevCache\Project-AI-Sys Local Evidence\main-c5f-local-cfed28a-20261222`。投影更新后又新鲜执行`npm run build`与`npm test`，仍456/456通过。
 
-GitHub main ce0d4f0 的 [CI 51045891786](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51045891786) scope与knowledge成功，runtime按文档范围跳过。最近完整 Windows runtime [CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) 对 ddc60d8 完成456/456、真实 Desktop Git工作流与隔离Windows归档检查。production audit 0项，完整开发依赖树12项high。
+Electron 45.6.1在固定检出目录缺少本地可执行文件，默认下载失败。复用另一现存目录中版本匹配的Electron后，`npm run launch`进程PID 30552仍存活，窗口标题含隔离profile `D:\08_DevCache\Project-AI-Sys Local Evidence\main-6d153-final-8edae25-20261222\profile-final-8edae25`。副本来自固定用户数据目录，94个文件、11,546,473字节，复制时逐文件SHA-256一致。启动stderr记录`snapshot`读取branch HEAD收到GitHub HTTP 404。profile登记BrakeSync私有仓库与Project-AI-Sys公开仓库，异常日志没有项目ID，原因尚未确定。只核对了进程与窗口标题，没有读取或目视检查页面正文、资料、刷新和重启持久化。原profile未使用。
 
-项目投影解析器通过，实时共享知识预检132项活动引用、85项本仓原件检查、47项范围外、0失败。最新§21固定研究源码SHA-256 89f1e0349ccb3743b64b35faec27d5297e10c2b82e854bd19957234f723eec3a 与本机提取字节一致。当前WSL为Linux 6.18.33.2、Python 3.14.4。原研究脚本立即排空断言失败，本机诊断副本等待10 ms后稳定观察到每批92条缺失及累计快照重复。该环境证据与原研究的Linux 6.18.64、Python 3.13.5不同，不改写原实验，也不能代替CAN、目标MCU、真实波形或Windows驱动验证。
+共享知识预检通过144项活动引用，93项本仓固定原件检查通过，51项范围外引用，0失败。§22 WSL诊断副本三轮通过有界单调快照判据并保持缺探针未知；§23 C/UBSan通过，CAN_ISOTP socket未绑定或发帧。它们不代表真实CAN、MCU或独立执行验收。
 
 ## 本轮集中验收决定
-不宣布C4通过，不发布正式版本。评分维持23/32，严格知识22/32。完整Windows构建和测试支持软件技术结果，仍不能替代真实窗口操作、负责人profile与DPI、另一执行者盲接续、真实第二授权主体及跨任务质量成本证据。本轮未目视检查当前Electron窗口，未声称刷新或重启持久化实测通过。
+当前评分23/32、严格知识22/32，未到28分，不宣布C4通过或正式发布。另一执行者盲接续、真实第二授权主体、负责人原profile/DPI、实际窗口内容与项目资料加载，以及跨任务质量成本仍需相应真实证据。
 
-完整本地执行日志、summary、固定脚本和复现输出见 [本地连续验证记录](LOCAL_RECHECK_20261222.md)。
+完整本地执行日志、summary、锁、启动日志与WSL实验材料见[本地连续验证记录](LOCAL_RECHECK_20261222.md)。
+
 ## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）
 第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。

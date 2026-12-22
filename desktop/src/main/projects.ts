@@ -127,6 +127,7 @@ export async function document(repo:string,sha:string,relative:string,read=reade
 async function jsonDocument(sha:string,relative:string,read:GitHubRead){
  return parseUniqueJson(new TextDecoder('utf-8',{fatal:true}).decode(await documentBytes(sha,relative,read)));
 }
+function isRecord(value:unknown):value is Record<string,unknown>{return value!==null&&typeof value==='object'&&!Array.isArray(value);}
 export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<RemoteSnapshot> {
     const managementSha = await head(p.repo, p.managementRef,read);
     const errors: string[] = [];
@@ -281,14 +282,17 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     for (const r of p.receipts) {
         try {
             const h = await head(p.repo, r.branch,read);
-            // Preserve the existing receipt schema checks after strict JSON decoding.
-            const v = await jsonDocument(h,r.path,read) as Record<string,any>;
-            if (v.schema !== 'project-ai-sys/worker-receipt/1' || !Number.isInteger(v.sequence) || !Array.isArray(v.input_refs))
+            const v = await jsonDocument(h,r.path,read);
+            if (!isRecord(v))
                 throw new Error('回执格式无效');
-            const matches = v.input_refs.filter((x: unknown): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
+            const sequence=v.sequence,inputRefs=v.input_refs;
+            if (v.schema !== 'project-ai-sys/worker-receipt/1' || typeof sequence!=='number' || !Number.isInteger(sequence) || !Array.isArray(inputRefs))
+                throw new Error('回执格式无效');
+            const matches = inputRefs.filter((x): x is string => typeof x === 'string' && x.startsWith(r.engineeringBranch + '@')).map((x: string) => x.match(/^[^@]+@([a-f0-9]{40})(?:\s|$|:)/)?.[1]).filter(Boolean);
             const codeRef = matches.at(-1) ?? null, actual = engines.find(m => m.branch === r.engineeringBranch)?.sha;
-            const artifactPaths:string[]=[];if(Array.isArray(v.artifacts))for(const raw of v.artifacts.slice(0,100)){const f=typeof raw==='string'?raw:raw?.path;if(typeof f==='string'){try{validateRelative(f);artifactPaths.push(f);}catch{/* untrusted receipt path is not opened */}}}
-            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence: v.sequence, aligned: actual && codeRef ? actual === codeRef : null,worker:typeof v.worker==='string'?v.worker.slice(0,120):undefined,assignment:typeof v.assignment==='string'?v.assignment.slice(0,120):undefined,epoch:Number.isSafeInteger(v.epoch)&&v.epoch>0?v.epoch:undefined,revision:Number.isSafeInteger(v.revision)&&v.revision>0?v.revision:undefined,state:['active','blocked','awaiting_decision','submitted'].includes(v.state)?v.state:undefined,recordedAt:typeof v.recorded_at==='string'&&Number.isFinite(Date.parse(v.recorded_at))?v.recorded_at:undefined,artifactPaths });
+            const artifactPaths:string[]=[],artifacts=v.artifacts;if(Array.isArray(artifacts))for(const raw of artifacts.slice(0,100)){const f=typeof raw==='string'?raw:isRecord(raw)?raw.path:undefined;if(typeof f==='string'){try{validateRelative(f);artifactPaths.push(f);}catch{/* untrusted receipt path is not opened */}}}
+            const epoch=v.epoch,revision=v.revision,state=v.state;
+            receipts.push({ name: r.name, head: h, codeRef, summary: String(v.summary ?? ''), next: String(v.next ?? ''), sequence, aligned: actual && codeRef ? actual === codeRef : null,worker:typeof v.worker==='string'?v.worker.slice(0,120):undefined,assignment:typeof v.assignment==='string'?v.assignment.slice(0,120):undefined,epoch:typeof epoch==='number'&&Number.isSafeInteger(epoch)&&epoch>0?epoch:undefined,revision:typeof revision==='number'&&Number.isSafeInteger(revision)&&revision>0?revision:undefined,state:typeof state==='string'&&['active','blocked','awaiting_decision','submitted'].includes(state)?state:undefined,recordedAt:typeof v.recorded_at==='string'&&Number.isFinite(Date.parse(v.recorded_at))?v.recorded_at:undefined,artifactPaths });
         }
         catch (e) {
             receipts.push({ name: r.name, head: '', codeRef: null, summary: '', next: '', sequence: null, aligned: null, error: String(e) });
