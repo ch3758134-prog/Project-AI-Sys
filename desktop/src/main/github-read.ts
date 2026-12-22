@@ -4,6 +4,7 @@ import {githubFetch} from './github-transport.ts';
 export class GitHubRead {
     private auth?:Promise<string|undefined>;
     private token?:string;
+    private rateLimitError?:string;
     constructor(privateRepo:string, privateRequest:typeof fetch=githubFetch, privateCredential:()=>Promise<string|undefined>=async()=>undefined){
         if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(privateRepo)||privateRepo.split('/').some(x=>x==='.'||x==='..'))throw Error('无效仓库');
         this.repo=privateRepo;this.request=privateRequest;this.credential=privateCredential;
@@ -17,13 +18,22 @@ export class GitHubRead {
         const url=new URL('https://api.github.com'+root+endpoint);
         if(url.origin!=='https://api.github.com'||!url.pathname.startsWith(root+'/'))throw Error('读取路径超出仓库范围');
         const send=(token?:string)=>this.request(url.href,{method:'GET',headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys','X-GitHub-Api-Version':'2022-11-28',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(20000),redirect:'error'});
-        let response=await send(this.token);
-        if(!this.token&&[403,404,429].includes(response.status)){
+        // A read session may fan out into many source requests. Once a terminal
+        // limit is observed, do not send more requests from this session.
+        if(this.rateLimitError)throw Error(this.rateLimitError);
+        const primary=(r:Response)=>[403,429].includes(r.status)&&r.headers.get('x-ratelimit-remaining')==='0';
+        const secondary=(r:Response)=>[403,429].includes(r.status)&&(r.headers.has('retry-after')||(r.status===429&&!primary(r)));
+        const usedToken=this.token;
+        let response=await send(usedToken);
+        // A different configured credential may resolve anonymous primary quota
+        // exhaustion or private-repo access, but not an explicit secondary limit.
+        if(!usedToken&&[403,404,429].includes(response.status)&&!secondary(response)&&!this.rateLimitError){
             this.auth??=this.credential();
             const token=await this.auth;
             if(token){
                 this.token=token;
                 await response.body?.cancel();
+                if(this.rateLimitError)throw Error(this.rateLimitError);
                 response=await send(token);
             }
         }
@@ -32,14 +42,22 @@ export class GitHubRead {
             const resetSeconds=resetHeader&&/^\d{1,12}$/.test(resetHeader)?Number(resetHeader):NaN;
             const resetDate=Number.isSafeInteger(resetSeconds)&&resetSeconds>0?new Date(resetSeconds*1000):undefined;
             const resetText=resetDate&&Number.isFinite(resetDate.getTime())?`，预计于 ${resetDate.toISOString()} UTC 重置`:'';
-            const rateLimitExhausted=response.status===403&&response.headers.get('x-ratelimit-remaining')==='0';
+            const rateLimitExhausted=primary(response),rateLimited=secondary(response);
+            const retryHeader=response.headers.get('retry-after');
+            const retryText=retryHeader&&/^\d{1,10}$/.test(retryHeader)?`，Retry-After 为 ${Number(retryHeader)} 秒`:'';
+            const retryAdvice=retryText?'请遵守服务端等待时间':'请至少等待一分钟并核对限流状态';
             const reason=response.status===404?'仓库、分支或文件不存在，或当前身份无权访问仓库':
                 response.status===401?'GitHub 身份验证失败或凭据已过期':
-                rateLimitExhausted?`GitHub API 请求额度已用尽${resetText}。请等待重置，或通过 GitHub CLI 登录后重试`:
+                rateLimited?`GitHub API 请求触发频率限制${retryText}${rateLimitExhausted?resetText:''}。${retryAdvice}`:
+                rateLimitExhausted?`GitHub API 请求额度已用尽${resetText}。${this.token?'请等待重置':'请等待重置，或通过 GitHub CLI 登录后重试'}`:
                 response.status===403?'当前身份无权访问，或 GitHub API 限额已用尽':
-                response.status===429?'GitHub API 请求触发频率限制':
                 response.status>=500?'GitHub 服务暂时不可用':'请求未成功';
-            throw Error('GitHub HTTP '+response.status+'：'+reason);
+            const message='GitHub HTTP '+response.status+'：'+reason;
+            if(rateLimitExhausted||rateLimited){
+                this.rateLimitError??=message+'；本次读取停止后续请求，限流解除后请重新同步。';
+                throw Error(this.rateLimitError);
+            }
+            throw Error(message);
         }
         return response.json();
     }

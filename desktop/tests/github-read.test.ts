@@ -35,7 +35,7 @@ test('authentication failure does not fabricate successful data',async()=>{
     let rateCalls=0;
     const limited=new GitHubRead('owner/repo',async()=>{rateCalls++;return new Response('limited',{status:429});},async()=> 'test-token');
     await assert.rejects(limited.json('/commits/main'),/GitHub HTTP 429：GitHub API 请求触发频率限制/);
-    assert.equal(rateCalls,2);
+    assert.equal(rateCalls,1);
     const unavailable=new GitHubRead('owner/repo',async()=>new Response('unavailable',{status:503}));
     await assert.rejects(unavailable.json('/commits/main'),/GitHub HTTP 503：GitHub 服务暂时不可用/);
 });
@@ -52,8 +52,47 @@ test('repository path escape is rejected before network or credential access',as
 });
 test('rate limiting may use the configured account, not an unrelated host',async()=>{
     let calls=0;
-    const read=new GitHubRead('owner/repo',async(input,init)=>{calls++;assert.equal(new URL(String(input)).hostname,'api.github.com');assert.equal(init?.redirect,'error');return calls===1?new Response('',{status:429}):ok();},async()=> 'test-token');
+    const read=new GitHubRead('owner/repo',async(input,init)=>{calls++;assert.equal(new URL(String(input)).hostname,'api.github.com');assert.equal(init?.redirect,'error');return calls===1?new Response('',{status:429,headers:{'x-ratelimit-remaining':'0'}}):ok();},async()=> 'test-token');
     assert.deepEqual(await read.json('/issues'),{ok:true});assert.equal(calls,2);
+});
+
+test('explicit rate limits stop subsequent source requests in the same read session',async()=>{
+    for(const [status,headers] of [[403,{'retry-after':'120'}],[429,{'retry-after':'120'}],[429,{}]] as [number,Record<string,string>][]) {
+        let calls=0,credentials=0;
+        const read=new GitHubRead('owner/repo',async()=>{calls++;return new Response('limit',{status,headers});},async()=>{credentials++;return 'test-token';});
+        for(const endpoint of ['/commits/main','/issues','/contents/AGENTS.md']) {
+            await assert.rejects(read.json(endpoint),/请求触发频率限制.*停止后续请求/);
+        }
+        assert.equal(calls,1);assert.equal(credentials,0);
+    }
+});
+test('primary quota on an authenticated request stops the session without suggesting a second login',async()=>{
+    let calls=0;
+    const read=new GitHubRead('owner/repo',async()=>++calls===1?new Response('',{status:404}):new Response('',{status:429,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':'1893456000'}}),async()=> 'test-token');
+    for(const endpoint of ['/commits/main','/issues'])await assert.rejects(read.json(endpoint),e=>{
+        assert.ok(e instanceof Error);assert.match(e.message,/请求额度已用尽.*2030-01-01.*停止后续请求/);assert.doesNotMatch(e.message,/CLI 登录/);return true;
+    });
+    assert.equal(calls,2);
+});
+test('snapshot stops later document batches after a confirmed rate limit without inventing an absent source',async()=>{
+    const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'研究',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
+    const seen:string[]=[];let credentials=0;
+    const read=new GitHubRead(p.repo,async input=>{
+        const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];seen.push(route);
+        if(route==='/commits/main')return Response.json({sha:a});
+        if(route==='/git/commits/'+a)return Response.json({tree:{sha:b}});
+        if(route==='/git/trees/'+b)return Response.json({tree:[],truncated:false});
+        if(route==='/contents/docs/INDEX.md')return Response.json(contents(Buffer.from('[原件](RESEARCH.md)')));
+        if(route==='/issues')return new Response('',{status:403,headers:{'retry-after':'120'}});
+        return new Response('',{status:404});
+    },async()=>{credentials++;return undefined;});
+    const s=await remoteSnapshot(p,read);
+    assert.equal(s.managementSha,a);assert.equal(s.issueCoverage,'partial');assert.equal(s.index,'[原件](RESEARCH.md)');
+    assert.ok(s.errors.some(x=>x.includes('Retry-After 为 120 秒')));
+    assert.ok(s.errors.some(x=>x.startsWith('docs/RESEARCH.md')&&x.includes('停止后续请求')));
+    assert.ok(!seen.includes('/contents/docs/RESEARCH.md'));
+    // Concurrent initial reads may already have requested credentials for 404.
+    assert.ok(credentials<=1);
 });
 
  test('fixed remote observation separately reports absent, failed and readable project sources',async()=>{
