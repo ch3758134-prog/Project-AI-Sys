@@ -1,6 +1,8 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**当前综合认识（2026-12-22 UTC）。** 通用人机协同专业生产体系以自身研发检验实际能力。以 main 为共享恢复入口，遵循 [现行实施合同](../design/V1_IMPLEMENTATION_PLAN.md)、[状态](../STATUS.md) 与 [C4实际证据边界](../verification/C4_CONVERGENCE_ACCEPTANCE.md)，正式工作及接受以管理记录为准。
+**当前综合认识（2026-12-22 UTC）。** 通用人机协同专业生产体系以自身研发检验实际能力。以 main 为共享恢复入口，遵循 [现行实施合同](../design/V1_IMPLEMENTATION_PLAN.md)、[状态](../STATUS.md) 与 [C4实际证据边界](../verification/C4_CONVERGENCE_ACCEPTANCE.md)，正式工作及接受以管理记录为准。SSH/fetch核实共享 main 为 8d5b00a，本机候选 d1f9dcf 已安全合并该主线。
+
+**2026-12-22 UTC · 8d5b00a当前候选实测与共享知识闭环。** Windows x64、Node v24.14.1 对精确 d1f9dcf 执行完整候选验证，build及456/456全测通过，失败0、跳过0，sourceVerified=true。锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。日志、summary和锁在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-d1f9-final-20261222。共享知识预检122项活动引用、78项本仓原件检查、44项范围外、0失败；六文件知识专项126/126通过。GitHub ddc60d8 Windows runtime 51032271101完整456/456及真实Desktop Git工作流成功；8d5b00a知识CI 51034203821通过。当前候选的窗口刷新、重启、负责人profile和DPI尚未实测。完整开发依赖审计报告12项high，生产依赖审计0项。评分23/32，严格知识22/32。
 
 **2026-12-22 UTC · W06/W09 共享报告与本机候选边界。** 本轮独立读取 main 1e6d6f6e1d4ee725267f8288e6062c73bb36fba6 入口、认识、正式104事件（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）、实际验证代码及 [知识CI原始失败日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51027459410/job/157542974993)：125/126，runtime跳过；活动来源引用本机a1dbfe9导致完整检出cat-file失败。独立比较a1dbfe9、348ac64及58df899对共享HEAD均返回404，不将本机报告当已共享候选。保留原4个源ID与历史链接，活动引用转向固定报告原件；实际预检列出全部失败来源和各消费者，完整检出回归先运行预检再独立检查对象。基线 f6086d1 的 [CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781) scope/runtime所有步骤独立核对成功。新候选待CI；未独立读取本机日志、原始截图或完成独立模型盲接续、真实第二身份、原profile/DPI及跨任务质量成本对照。评分23/32（严格22）不变。
 

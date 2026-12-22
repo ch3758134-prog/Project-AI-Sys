@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T10:27:53Z",
+  "asOf": "2026-12-22T10:58:00Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "GitHub main f6086d1 的远端完整 Windows CI 51021908781 全部 required jobs 成功，包含完整构建、测试、实际 Desktop Git 工作流、审计与归档；knowledge 按范围跳过。本机合并候选 a1dbfe9 完整构建及 456/456 自动测试通过，0失败/0跳过，sourceVerified=true；证据在 D:\\08_DevCache\\Project-AI-Sys Local Evidence\\main-a1dbfe9-20261222，锁SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。远端修复了专业产出登记URL在实际搜索结果中丢失及测试重复声明。隔离数据副本69/69校验，旧版真实窗口显示BrakeSync与自身项目且管理同步成功；更新后的投影未在窗口复核。评分23/32，严格知识22/32，未达28。 当前1e6d6f6知识CI 125/126失败：未共享本机提交被列为活动原件。已将该类活动引用转向固定共享报告，候选与原始日志仍未独立核验。",
+  "summary": "GitHub main 8d5b00a。ddc60d8 Windows runtime 456/456及真实Desktop Git工作流成功，8d5b00a知识CI通过。本机合并候选d1f9dcf完整build与456/456通过，sourceVerified=true。开发依赖树审计12项high，生产依赖0项。评分23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
@@ -1522,6 +1522,21 @@
       "id": "self-embedded-research-fbe0",
       "title": "专业研究§19：Linux BCM变化通知与复用样本时效反例",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/fbe0762502b1946e5a9f4fd94de88fedd16b36a8/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-main-8d5",
+      "title": "GitHub main 8d5b00a，新增CAN时效专业首读投影",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/8d5b00ae8207974a33d0b35c882ade4756a83846"
+    },
+    {
+      "id": "self-ddc-runtime-ci",
+      "title": "ddc60d8 Windows runtime CI 456/456、Desktop Git工作流和归档通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101"
+    },
+    {
+      "id": "self-8d5-knowledge-ci",
+      "title": "8d5b00a 知识CI通过，runtime按文档范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51034203821"
     }
   ],
   "topics": [
@@ -1533,10 +1548,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "本机a1dbfe9完整build及456/456通过；main f6086d1远端完整Windows CI成功。",
-      "state": "本机和最新远端CI均通过；28分独立接受证据仍缺。",
+      "understanding": "main 8d5b00a；远端与本机Windows完整构建、456/456均通过。",
+      "state": "共享知识CI通过；评分23/32，独立验收缺口仍在。",
       "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
       "evidence": [
+        "self-8d5-knowledge-ci",
+        "self-ddc-runtime-ci",
+        "self-main-8d5",
         "self-1e6-local-reports",
         "self-f608-runtime-ci",
         "self-main-f608",
@@ -1602,10 +1620,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "main f6086d1远端Desktop Git工作流通过；本机较早隔离窗口显示BrakeSync及自身项目。",
-      "state": "新版本远端实际Desktop工作流通过；更新后的本机视图同步未核。",
+      "understanding": "ddc60d8真实Desktop Git工作流通过；本机d1f9dcf构建及456/456通过。",
+      "state": "最新窗口投影刷新、重启、负责人profile与DPI仍待实测。",
       "gap": "本机新投影/重启、负责人原profile和DPI仍待实测。",
       "evidence": [
+        "self-ddc-runtime-ci",
+        "self-8d5-knowledge-ci",
+        "self-main-8d5",
         "self-f608-runtime-ci",
         "self-1e6-local-reports",
         "self-1e6-348-report",
@@ -1676,9 +1697,10 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "main 48c89e3 与本机受测树一致；远端知识 CI 126/126。",
-      "state": "版本和知识证据已同步；跨身份真实往返仍未验证。",
+      "state": "共享知识CI成功；真实双身份往返仍未验证。",
       "gap": "真实两授权主体的往返、冲突、退回及独立接手仍待实测。",
       "evidence": [
+        "self-8d5-knowledge-ci",
         "self-1e6-local-reports",
         "self-48c-knowledge-ci",
         "self-main-48c",
@@ -1709,12 +1731,14 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§19独立核对Linux BCM固定原件并运行Host时序模型：报文到达、内容通知与目标样本新鲜度须区分。登记URL仅作调查线索，实际原件须回读。ddc60d8完整Windows runtime成功。",
-      "state": "ddc60d8 Windows 456/456；§19 Host模型通过，真实CAN socket不可用。",
+      "understanding": "§19 Host模型区分报文到达、内容通知与样本时效；真实CAN不可用。",
+      "state": "8d5b00a知识CI通过；真实CAN与目标MCU未验。",
       "gap": "独立模型盲测、真实 CAN 与目标 MCU、驱动与并发时效仍未验证。",
       "evidence": [
         "self-embedded-firmware-fbe0",
         "self-embedded-research-fbe0",
+        "self-8d5-knowledge-ci",
+        "self-ddc-runtime-ci",
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
         "self-1e6-local-reports",
@@ -1793,10 +1817,12 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "main f6086d1完整Windows runtime CI成功；本机a1dbfe9完整build及456/456通过。",
-      "state": "f6086d1 runtime成功；1e6d6f6知识CI失败，修正候选待验证。",
+      "understanding": "远端ddc60d8及本机d1f9dcf完整构建和456/456通过。",
+      "state": "知识CI通过；最新窗口与负责人环境仍待验。",
       "gap": "新投影本机刷新/重启、独立接续、原profile/DPI和跨任务质量成本仍待验证。",
       "evidence": [
+        "self-ddc-runtime-ci",
+        "self-8d5-knowledge-ci",
         "self-f608-runtime-ci",
         "self-1e6-knowledge-failure",
         "self-1e6-local-reports",
@@ -2147,8 +2173,11 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "本机a1dbfe9完整build与456/456通过；f6086d1远端Windows runtime CI成功。修复专业产出登记URL在实际搜索结果中的丢失。独立接受、原profile/DPI及跨任务质量成本仍缺。",
+      "description": "远端runtime 456/456、真实Desktop Git工作流和本机d1f9dcf全量验证通过；8d5b00a知识CI成功。独立接续、第二身份、负责人profile/DPI及跨任务质量成本仍缺。",
       "sources": [
+        "self-ddc-runtime-ci",
+        "self-8d5-knowledge-ci",
+        "self-main-8d5",
         "self-f608-runtime-ci",
         "self-1e6-local-reports",
         "self-main-f608",
@@ -2230,8 +2259,11 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main f6086d1真实Desktop Git工作流和隔离Windows归档CI成功；本机a1dbfe9完整build与456/456通过。较早隔离窗口显示BrakeSync和自身项目并完成管理同步；新投影的本机同步及重启未验证。",
+      "description": "ddc60d8真实Desktop Git工作流、runtime 456/456与归档通过；本机d1f9dcf完整构建和456/456通过。更新投影刷新、重启与负责人profile/DPI未实测。",
       "sources": [
+        "self-ddc-runtime-ci",
+        "self-8d5-knowledge-ci",
+        "self-main-8d5",
         "self-f608-runtime-ci",
         "self-1e6-local-reports",
         "self-main-f608",
@@ -2306,10 +2338,11 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17格点/枚举、§18 CAN接收合同及§19时效与复用反例保留固定原件、Host实测和适用边界；§19不等于内核运行，真实总线、目标MCU仍未验。ddc60d8完整Windows runtime 456/456。",
+      "description": "§17格点/枚举、§18 CAN接收与§19样本时效研究保留固定原件及Host验证边界；真实总线和目标MCU未验。ddc60d8完整Windows runtime 456/456。",
       "sources": [
         "self-embedded-firmware-fbe0",
         "self-embedded-research-fbe0",
+        "self-ddc-runtime-ci",
         "self-embedded-firmware-19d6",
         "self-embedded-research-19d6",
         "self-embedded-firmware-a899",

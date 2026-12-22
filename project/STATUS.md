@@ -2,18 +2,18 @@
 
 ## 当前接续（2026-12-22 UTC）
 
-**主线与精确候选。** 使用既有 main 工作树 D:\08_DevCache\Project-AI-Sys Desktop main-ed85a8b。SSH/fetch 核实 GitHub main 为 f6086d19e78ab9f6cd2f94d749b787370f02abef。本地候选 a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7 安全合入该远端提交并保留此前本地历史。未 reset、clean、重克隆或改依赖。
+**共享 main 与本机工作树。** SSH 和 git fetch origin main 核实 GitHub main 为 [8d5b00ae8207974a33d0b35c882ade4756a83846](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8d5b00ae8207974a33d0b35c882ade4756a83846)。本机使用已有工作树，安全合并后的候选为 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d，包含本机既有历史和最新远端主线。候选相对远端 main 只有 PROJECT_VIEW、STATUS、C4验收和系统再研究四份项目文件差异，Desktop 源码与 8d5b00a 相同。未重置、清理、重克隆、安装或升级依赖，package-lock 未变。
 
-**最新完整成功：[CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781)** 对精确 f6086d1 的 runtime job 全流程成功，包含完整构建、完整测试、Desktop Git工作流、审计和隔离Windows归档。
-**最新完整远端 Windows runtime CI：[CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781)** 对精确 f6086d1 的 scope、runtime jobs 成功，knowledge按变更范围跳过。runtime job的完整构建、完整测试、实际 Desktop Git 工作流、依赖审计、隔离 Windows 归档和归档检查均成功。上一轮 6a86e96 因测试重复声明失败，f6086d1仅保留已断言的 professional binding；回归已通过。该 CI 对应远端 f6086d1，不等同本地合并候选。
+**远端 Windows runtime。** [CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) 对 ddc60d8 的 scope 与 runtime 全部成功，456/456测试通过，实际 Desktop Git 工作流及隔离 Windows 归档检查通过。生产依赖审计为0项，完整开发依赖树报告12项 high。当前 main 8d5b00a 的 [知识CI 51034203821](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51034203821) scope 与 knowledge 成功，runtime按文档变更范围跳过。
+**最新完整成功：[CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101)** 是当前最新完整 Windows runtime 成功记录，knowledge CI 51034203821 已独立通过。
 
-**本机精确验证。** 对本机合并候选 a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7 执行 npm run verify:candidate -- a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7，Windows x64、Node v24.14.1，完整 build通过，456/456测试通过，失败0、跳过0，sourceVerified=true。日志、summary、package-lock位于 D:\08_DevCache\Project-AI-Sys Local Evidence\main-a1dbfe9-20261222，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。关联 project-view schema检查294来源通过；workspace/project-view专项35/35通过。本机candidate本地状态尚待推送。
+**本机完整候选验证。** 在 Windows x64、Node v24.14.1 对精确提交 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d 执行 npm run verify:candidate -- d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d。环境检查、依赖前置、完整构建和全量测试均通过，456/456通过、失败0、跳过0，sourceVerified=true。实际日志、summary及package-lock保存在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-d1f9-final-20261222。锁 SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。
 
-**实际研发发现。** W06/W08研究接续发现产出来源名命中会丢失登记URL，同名原件也可能遮蔽，导致研究手递交没有完整调查地址。当前main的代码修复在 knowledge-search/search-records 中保留准确URL、保持不同登记来源、明确URL仅是调查线索不构成原文引用；测试覆盖同名、多来源和长链接。远端 f6086d1 runtime CI 与本机456/456均通过。用户真实profile/DPI、专业盲测和跨身份访问范围未由此证明。
+**知识闭环专项。** 合并后的只读共享知识预检为122项活动引用、78项本仓固定原件已检查、44项外部来源未在本项检查范围、失败0项。工作区、认识、资料、管理与接续专项回归为126/126、失败0、跳过0。全量测试的自身项目检查读取当前122项活动引用并成功验证固定历史。合并提交前执行同一专项时因旧 HEAD 不含 fbe0762 与 8d5b00a 历史而有1项失败，合并至共享历史后完整候选456/456及独立专项126/126均通过。
 
-**隔离数据与真实窗口。** 原备份 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0 未改。隔离副本 D:\08_DevCache\Project-AI-Sys Local Evidence\main-58df899-20261222\profile-58df899-from-verified-backup 与备份69/69文件、14,843,043字节、0哈希差异。Electron 45.6.1此前在该副本上成功启动，界面显示BrakeSync和Project-AI-Sys，自身项目管理同步成功、revision104可见；未向BrakeSync写入。该本机窗口是较早58df899构建，不能代表新来源URL代码已本地显示。已修正PROJECT_VIEW摘要及证据顺序。Computer Use在更新视图复测开始时报告物理Escape并停止UI控制，因此新投影刷新、重启持久化尚未核验。
+**Desktop 实测边界。** 远端 runtime 包含真实 Desktop Git 工作流和归档检查。本机当前候选已完整构建并通过自动测试。本轮没有目视复核最新窗口中的投影刷新与重启持久化。先前 58df899 窗口只代表较早候选，负责人原 profile 和 DPI 尚未覆盖，不将旧窗口或自动化测试替代这些验收。
 
-**评分与继续边界。** 原八维23/32，严格知识22/32，未达到28。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量与成本对照仍需独立证据。没有把CI和同一执行者自测计作集中接受或提高评分。
+**评分与后续。** 维持八维23/32，严格知识22/32，未到28分门槛。另一执行者盲接续、第二真实授权主体、负责人原 profile 与 DPI 的真实操作，以及跨任务质量和成本对照仍需独立证据。未宣布C4接受或正式发布。
 ## 前序接续记录（2026-12-22）
 
 **本轮接续及准确候选。** SSH认证及Git fetch核实共享main基线为`d2053c3d9ecdd4e2924f729f0d40e9b14b434635`。本地保留既有main历史并安全合并远端，无重置、清理或重克隆。候选`34659a7e3bc88a6fb7ec04e3c643d166fc504c1b`与该远端main树完全相同。随后记录了当前验证结果，提交`82988156605f68f568dc5cb58cec2034c34f8745`在Windows x64、Node v24.14.1下执行`npm run verify:candidate -- 82988156605f68f568dc5cb58cec2034c34f8745`，环境、依赖前置、完整构建及443/443项测试均通过，0失败、0跳过，`sourceVerified=true`。更新认识投影后`workspace`与`project-view`专项34/34通过。未安装或升级依赖。锁文件SHA-256为`9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整本机日志、summary和锁文件位于`D:\08_DevCache\Project-AI-Sys Local Evidence\main-8298815-20261222`。最新远端Windows真实Desktop Git工作流及归档CI仍固定在9e50afdd，不能将本机构建测试写成真实窗口刷新验收。

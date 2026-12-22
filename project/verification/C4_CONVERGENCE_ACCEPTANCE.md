@@ -4,11 +4,15 @@
 负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识口径22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
 ## 当前主线与候选证据
-SSH/fetch核实GitHub main为 [f6086d19e78ab9f6cd2f94d749b787370f02abef](https://github.com/ch3758134-prog/Project-AI-Sys/commit/f6086d19e78ab9f6cd2f94d749b787370f02abef)。远端 [CI 51021908781](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51021908781) 精确验证f6086d1，scope/runtime成功、knowledge按范围跳过；runtime中的完整构建、测试、实际Desktop Git工作流、依赖审计及隔离归档均成功。错误的workspace测试重复声明已由该候选修正。
-本机合并候选 a1dbfe9064a588f54af18f3e8ae98ad0c0c855a7 在Windows x64、Node v24.14.1完整构建及456/456测试通过，0失败、0跳过，sourceVerified=true。日志和package-lock在 D:\08_DevCache\Project-AI-Sys Local Evidence\main-a1dbfe9-20261222，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。本机候选树含远端修复与四项项目证据变更。
+SSH/fetch 核实 GitHub main 为 [8d5b00ae8207974a33d0b35c882ade4756a83846](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8d5b00ae8207974a33d0b35c882ade4756a83846)。本机已有工程安全合并后的精确候选为 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d，源码树含该远端 main 和保留的本地历史。相对远端 main 的净差异限于 project/PROJECT_VIEW.json、project/STATUS.md、project/research/system-reassessment.md 与本文件。
 
-实际研究发现专业产出名称命中原先不能保留登记URL。同名来源可能被遮蔽，研究上下文缺少完整调查链接。合并候选修复URL传递、不同登记来源展开与合并去重，并区分线索和引用。相关同名、多来源、长链接测试通过。本机GUI没有检视新URL功能。备份 D:\08_DevCache\Project-AI-Sys Local Evidence\PAIS-backup-czP2f0 未改；隔离profile D:\08_DevCache\Project-AI-Sys Local Evidence\main-58df899-20261222\profile-58df899-from-verified-backup 与备份69/69文件、14,843,043字节、0哈希差异。较早Electron实测显示BrakeSync及Project-AI-Sys并同步revision104；不能把该较早源码窗口写成最新来源URL修改的GUI验收。更新project view刷新和重启持久化未完成，因为Computer Use在复测开始时报告物理Escape并停止UI控制。
+远端完整 Windows runtime [CI 51032271101](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51032271101) 验证 ddc60d8，456/456全量测试通过，实际 Desktop Git 工作流及隔离归档成功。完整开发依赖审计报告12项 high，生产依赖审计0项。当前 main 的 [知识CI 51034203821](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51034203821) scope 和 knowledge成功，runtime按范围跳过。
 
+本机对精确候选 d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d 执行 npm run verify:candidate -- d1f9dcf4d15c5dbd8bf66953f7cedc650cac6b3d。Windows x64、Node v24.14.1，完整 build通过，456/456测试通过，失败0、跳过0，sourceVerified=true。完整日志、summary和package-lock位于 D:\08_DevCache\Project-AI-Sys Local Evidence\main-d1f9-final-20261222。锁 SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。合并后共享知识预检122项活动、78项本仓原件检查、44项范围外、0失败；六文件专项126/126通过。
+
+此轮诊断改进的内容已在远端 main 中。共享知识预检将缺失或不可达的固定来源与 topic、output、action、change 的全部实际消费者一并报告，保留原候选历史线索并将活动证据绑定共享报告。远端工作区回归在解析当前自身项目前先运行完整预检，避免首个失败遮蔽其余问题。CAN §19 实际区分帧到达、内容变化和目标样本时效，Host确定性模型通过，环境没有 CAN socket，未验证真实总线、驱动、目标MCU或另一模型盲测。
+
+已有隔离profile备份与副本69/69文件、14,843,043字节、0哈希差异。较早 58df899 窗口显示BrakeSync和Project-AI-Sys并同步management revision104。它不代表当前投影实测。本轮未目视检查最新候选的投影刷新和重启，也未使用负责人原profile或DPI。
 ## 本轮集中验收决定
 不宣布C4通过、不发布正式版本，维持23/32（严格知识22/32）。本机和远端构建/测试支持当前软件技术结果，不能替代负责人环境、真实授权主体、另一执行者盲接续及跨任务质量成本的独立证据。
 ## 早期历史轮次证据
