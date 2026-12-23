@@ -32,7 +32,7 @@ test('observes a registered integration branch separately from the management br
  const result=projectPicture(project,data,state,snapshot);
  assert.deepEqual(result.changed,['main']);assert.deepEqual(result.unknown,[]);assert.deepEqual(result.repositoryRefs,[{repo:p.repo,name:'集成主线',branch:'main',status:'observed',sha:b,managementRef:p.managementRef}]);
  const comparison={managementSha:a,branchSha:b,mergeBaseSha:c,status:'diverged' as const,branchAhead:3,managementAhead:2};snapshot.repositories=[{repo:p.repo,name:'集成主线',branch:'main',sha:b,comparison}];
- assert.deepEqual(projectPicture(project,data,state,snapshot).repositoryRefs[0].comparison,comparison);
+ const compared=projectPicture(project,data,state,snapshot).repositoryRefs[0];assert.deepEqual(compared.comparison,comparison);assert.equal(compared.comparisonUrl,'https://github.com/a/b/compare/'+a+'...'+b);
  snapshot.repositories=[{repo:p.repo,name:'集成主线',branch:'main',sha:b,comparison:{...comparison,managementSha:c}}];
  assert.equal(projectPicture(project,data,state,snapshot).repositoryRefs[0].comparison,undefined,'stale or mismatched management comparison is not surfaced');
  const failed=projectPicture(project,data,state,snapshot,true);assert.deepEqual(failed.repositoryRefs,[{repo:p.repo,name:'集成主线',branch:'main',status:'unavailable'}]);
