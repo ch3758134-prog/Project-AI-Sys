@@ -291,7 +291,7 @@ async function init() {
     register('remoteFiles',async(repo,branch)=>remoteFiles(repo,branch),false);
     register('projects', async () => store.list());
     register('setRepositories',async(pid,rows)=>{
-        const p=store.project(pid),checked=parseAssociatedRepositories(rows,p.repo);
+        const p=store.project(pid),checked=parseAssociatedRepositories(rows,p.repo,p.managementRef);
         const nextRepos=projectRepositories({...p,repositories:checked}),removed=projectRepositories(p).filter(repo=>!nextRepos.includes(repo));
         const w=await workspaces.load(pid);
         for(const repo of removed){

@@ -20,6 +20,11 @@ test('fixed default path is independent of source directory; new install is allo
     assert.equal(prepareProfile(p.root).migrated,false);
     assert.equal(fs.existsSync(path.join(p.root,'workspace','projects.json')),false);
 });
+test('profile validates an integration branch in the project management repository',()=>{
+ const projects=parseRegistry([{...record,repositories:[{repo:'A/B',name:'集成主线',branch:'main'}]}]);
+ assert.deepEqual(projects[0].repositories,[{repo:'a/b',name:'集成主线',branch:'main'}]);
+ assert.throws(()=>parseRegistry([{...record,repositories:[{repo:'a/b',name:'重复管理分支',branch:'management'}]}]));
+});
 test('explicit path selects only the chosen complete profile, including spaces',t=>{
     const base=fixture(t),root=path.join(base,'stable data');
     write(root,'workspace/projects.json',[record]);

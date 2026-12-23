@@ -24,6 +24,14 @@ test('historical view cannot be promoted to current and missing branch is not tr
  const {data,state,snapshot}=fixture();let r=projectPicture(p,data,state,snapshot);assert.equal(r.label,'历史认识');assert.deepEqual(r.changed,['management']);assert.deepEqual(r.unknown,['evidence']);
  data.projectView!.origin='remote';r=projectPicture(p,data,state,snapshot);assert.equal(r.label,'来源版本已变化');snapshot.managementSha=a;r=projectPicture(p,data,state,snapshot);assert.match(r.label,/部分来源未核对/);snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];r=projectPicture(p,data,state,snapshot);assert.match(r.label,/所观测版本一致/);
 });
+test('observes a registered integration branch separately from the management branch in the same repository',()=>{
+ const {data,state,snapshot}=fixture(),project={...p,repositories:[{repo:p.repo,name:'集成主线',branch:'main'}]},view=data.projectView!.value;
+ view.basis.push({repo:p.repo,ref:'main',sha:a});data.projectView!.origin='remote';snapshot.managementSha=a;snapshot.engines[0].sha=b;
+ snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
+ snapshot.repositories=[{repo:p.repo,name:'集成主线',branch:'main',sha:b}];
+ const result=projectPicture(project,data,state,snapshot);
+ assert.deepEqual(result.changed,['main']);assert.deepEqual(result.unknown,[]);
+});
 test('new work observation adds evidence without replacing historical understanding',()=>{
  const {data,state}=fixture();state.works[0].progress={id:'obs',at:'2026-12-07T03:00:00Z',actor:'FW',finding:'完成新的研究',gap:'待复核',next:'验证'};
  let r=projectPicture(p,data,state);assert.equal(r.domains[0].latest?.id,'w');assert.equal(r.domains[0].topic?.understanding,'实际已有工程');assert.match(pictureContext(r,'FW',false),/完成新的研究/);assert.doesNotMatch(pictureContext(r,'FW',false),/历史研究/);assert.match(pictureContext(r,'MGR',true),/历史研究/);assert.match(pictureContext(r,'MGR',true,undefined,true),/其余原件、完整认识/);assert.match(pictureContext(r,'MGR',true,undefined,true),/历史研究/);

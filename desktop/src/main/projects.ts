@@ -86,7 +86,7 @@ export class Projects {
         }finally{this.changingIndex.delete(pid);}
     }
     async setRepositories(pid:string,repositories:Project['repositories']):Promise<Project[]>{
-        const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo);
+        const p=this.project(pid),checked=parseAssociatedRepositories(repositories,p.repo,p.managementRef);
         await this.save(this.records.map(x=>x.id===pid?{...x,repositories:checked}:x));return this.list();
     }
     async setRemoteSources(pid:string,engines:Project['remoteEngines'],receipts:Project['receipts']):Promise<Project[]>{
@@ -103,7 +103,7 @@ export class Projects {
         throw new Error('工作目录已关联，请为另一个工程选择独立工作区'); const origin = (await verifyRoot(real).then(() => git(real, ['config', '--get', 'remote.origin.url'])).catch(() => Buffer.alloc(0))).toString('utf8'); const repo = originRepo(origin); const engine={ id: randomUUID(), name: name.trim(), root: real, candidateBranch: branch, entry, repo };
         // Origin discovery yields; another project may have claimed the same physical directory.
         if (this.records.some(p => p.engines.some(e => path.relative(e.root, real) === ''))) throw new Error('工作目录已关联，请为另一个工程选择独立工作区');
-        await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,repo,engine.name),engines:[...x.engines,engine]}:x)); return this.list(); }
+        await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,repo,engine.name,x.managementRef),engines:[...x.engines,engine]}:x)); return this.list(); }
     async updateEngineering(pid:string,eid:string,name:string,branch:string,entry:string):Promise<Project[]>{
         const current=this.engineering(pid,eid);
         if(typeof name!=='string'||!name.trim()||name.length>120||(branch&&!validBranch(branch)))throw Error('工程名称或候选分支无效');
@@ -113,10 +113,10 @@ export class Projects {
         const repo=originRepo(origin);
         // A removed or replaced engineering record must not be edited using an earlier observation.
         if(this.project(pid).engines.find(e=>e.id===eid)!==current)throw Error('工程登记已经变化；本次修改未保存，请重新核对后重试');
-        await this.save(this.records.map(p=>p.id===pid?{...p,repositories:preserveRepositoryAssociation(preserveRepositoryAssociation(p.repositories,p.repo,current.repo,current.name),p.repo,repo,name.trim()),engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
+        await this.save(this.records.map(p=>p.id===pid?{...p,repositories:preserveRepositoryAssociation(preserveRepositoryAssociation(p.repositories,p.repo,current.repo,current.name,p.managementRef),p.repo,repo,name.trim(),p.managementRef),engines:p.engines.map(e=>e.id===eid?{...e,name:name.trim(),entry,candidateBranch:branch,repo}:e)}:p));
         return this.list();
     }
-    async remove(pid: string, eid: string): Promise<Project[]> { const p=this.project(pid),old=this.engineering(pid,eid); await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,old.repo,old.name),engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
+    async remove(pid: string, eid: string): Promise<Project[]> { const p=this.project(pid),old=this.engineering(pid,eid); await this.save(this.records.map(x=>x.id===p.id?{...x,repositories:preserveRepositoryAssociation(x.repositories,x.repo,old.repo,old.name,x.managementRef),engines:x.engines.filter(e=>e.id!==eid)}:x)); return this.list(); }
     async cached(pid: string): Promise<RemoteSnapshot | null> { this.project(pid); try {
         const snapshot=JSON.parse(await fs.readFile(path.join(this.directory, pid + '.snapshot.json'), 'utf8')) as RemoteSnapshot;
         return snapshot.indexPath!==undefined&&snapshot.indexPath!==this.project(pid).index?null:snapshot;
@@ -358,7 +358,7 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     const registered=(p.repositories||[]).filter(r=>r.branch);
     for(let i=0;i<registered.length;i+=4){
         repositories.push(...await Promise.all(registered.slice(i,i+4).map(async r=>{
-            try{return {...r,sha:await head(r.repo,r.branch)};}
+            try{return {...r,sha:await head(r.repo,r.branch,r.repo.toLowerCase()===p.repo.toLowerCase()?read:reader(r.repo))};}
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }

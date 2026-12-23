@@ -5,7 +5,7 @@ import {parseAssociatedRepositories} from '../shared/associated-repositories.ts'
 
 const registry = 'projects.json';
 const projectId = /^[A-Za-z0-9_-]{1,120}$/;
-type Registry = {id:string;name:string;repo:string;managementRef:string;index:string;engines:unknown[];remoteEngines:unknown[];receipts:unknown[]}[];
+type Registry = {id:string;name:string;repo:string;managementRef:string;index:string;engines:unknown[];remoteEngines:unknown[];receipts:unknown[];repositories?:import('../shared/associated-repositories.ts').AssociatedRepository[]}[];
 
 function exists(file:string):boolean {
     try { fs.lstatSync(file); return true; }
@@ -22,7 +22,7 @@ function readFile(file:string):Buffer {
 export function parseRegistry(raw:unknown):Registry {
     if(!Array.isArray(raw)||raw.some(p=>!p||typeof p.id!=='string'||!projectId.test(p.id)||typeof p.name!=='string'||typeof p.repo!=='string'||typeof p.managementRef!=='string'||typeof p.index!=='string'||!Array.isArray(p.engines)||!Array.isArray(p.remoteEngines)||!Array.isArray(p.receipts))||new Set(raw.map(p=>p.id.toLowerCase())).size!==raw.length)
         throw Error('项目登记文件无效，保留原数据');
-    return raw.map(p=>p.repositories===undefined?p:{...p,repositories:parseAssociatedRepositories(p.repositories,p.repo)}) as Registry;
+    return raw.map(p=>p.repositories===undefined?p:{...p,repositories:parseAssociatedRepositories(p.repositories,p.repo,p.managementRef)}) as Registry;
 }
 function readRegistry(file:string):Registry|undefined {
     return exists(file)?parseRegistry(JSON.parse(readFile(file).toString('utf8'))):undefined;
