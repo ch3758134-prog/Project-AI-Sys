@@ -2,15 +2,17 @@
 
 **当前综合判断 · 2026-12-23 UTC**　系统要让人的长期意图转化成能够检验、移交和持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断与专业生产，桌面体验后移，不用 Computer Use。日常接续先读本段与[当前状态](../STATUS.md)，再按目标展开对应原件；历史案例用于回归，不充当盲测答案。
 
-**当前真实工程工作（main 31af653）**　本机真实工作树观察保护了原 `be56142` 脏树中的7项改动和92个本地独有提交，并将Git可见状态与忽略文件边界说清。继续跟踪到 Monaco 的静态依赖后，把代码阅读器改为按需加载，使 renderer 入口从4.59 MB降至1.24 MB。精确 Windows CI 51302428629、本机候选验证器和476/476测试全过，真实 Electron Git 工作流及隔离归档通过。CI没有明示打开CodeView路径，负责人原profile与实际体验尚未核对。
+**当前真实工程工作（main 68fc4b3；产品候选31af653）**　本机真实工作树观察保护了原 `be56142` 脏树中的7项改动和92个本地独有提交，并将Git可见状态与忽略文件边界说清。继续跟踪到 Monaco 静态依赖后，把代码阅读器改为按需加载，使 renderer 入口从4.59 MB降至1.24 MB。精确 Windows CI 51302428629、本机候选验证器和476/476测试全过。回读烟测日志确认Electron实际打开固定源码、显示正文并加载TypeScript大纲符号。此前记录错误地漏掉这条覆盖，已纠正。负责人原profile和实际体验尚未核对。
 
 **遇到的反例与实际修正**　首轮 Windows CI 的链接工作树测试失败。工作树列表给出的路径与查找路径文本不同，测试也先后被大小写标准化和完整路径字符串相等误导。Windows 仍失败后，从生产代码的 `verifyRoot` 和实际 Git 工作树输出复核，改用 `fs.realpath()` 后完整 Windows CI 通过。随后发现界面“干净”范围隐去了 Git 会忽略私有文件的事实，现显示 Git 可见变化，并通过隔离仓库测试确认被排除的文件保留、不会计入 Git status。最终 [Windows CI 51286519577](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51286519577) 对 main `512c854c324fd29e9fb56f9f42082227eaf357d9` 的构建、476/476、真实 Electron Git 工作流与隔离归档均成功。当前两项措辞及回归修正所在本机 tree 的 build、专项 4/4 和完整测试 476/476 也成功。
 
-**跨任务研究改变了安全判断**　完整 npm audit 报告 12 个 high 路径，皆从锁定 `plist@3.1.1` 展开，production audit 为 0。先前不能据此立即升级或覆盖。检查实际包源码发现 3.1.1 与 4.0.0 都没有公告所指的 binary `parseBinary` 入口；5.0.0 才包含该入口，5.0.1 修复其对象复用与循环检测。实际 Electron 调用点只将文本交给 XML `parse` 并调用 `build`。这说明通用 `<5.0.1` 范围对当前锁定版本过宽。v5 又采用纯 ESM 具名导出，当前部分包装器仍以默认导入方式加载。保留当前锁和完整审计结果，等待公告范围澄清或上游包装器有兼容修复，不声称全审计清零，也不把此项继续列作已确认可利用漏洞。
+**跨任务研究改变了安全判断**　完整 npm audit 报告同一 GHSA 的12条high路径，皆从锁定 `plist@3.1.1` 展开，production audit为0。[GitHub Advisory](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)描述的是binary `parseBinary` 对递归引用失控；[上游5.0.0 release notes](https://github.com/TooTallNate/plist.js/releases/tag/plist%405.0.0)明确binary解析首次在5.0.0加入，5.0.1修复递归消耗。当前3.1.1实际源码只导出XML `parse` / `build`，`@electron/osx-sign@2.7.2`还明确拒绝binary Info.plist；packager/universal调用XML parser。故通用 `<5.0.1` advisory范围包含不存在的实现和不可达输入路径，不是当前锁包可达的该漏洞。5.0.1是ES module，当前包装器源码含默认导入；npm registry显示当前packager/universal仍声明`plist ^3.1.0`。无盲目override，不改锁，不声称全审计清零。
 
 **方法及当前限制**　新工作树观测确实改善了本次对齐现场的判断，避免从原始脏工作树继续开发；Windows 失败被追到真实路径规范化，第一次尝试并未解决。另一项安全调查则拦住了不兼容的盲目覆盖。这些结果证明本执行者在具体案例中利用了状态、原件和反例，不证明另一执行者可以盲接续、跨任务耗时下降、独立质量提升或负责人完成产品验收。八维保持 **23/32**，严格知识 **22/32**。
 
-**下一项实际判断**　主入口改进已由本机与精确 Windows CI 复核。产物仍有3.34 MB的CodeView块和3.60 MB脚本大纲块。源码表明大纲默认开启，JS/TS源码打开后会动态导入TypeScript解析器。下一步测量实际工程源码触发该模块的时机、模块加载与outline解析成本，再判断是否影响编辑器可用性。保持现有大纲默认，除非客观证据支持且有明确产品授权。bundle大小不是启动耗时，也不是人的体验结果。
+**代码阅读成本判断**　Node 24.14.1中，按需模块冷导入751.7 ms；对真实118,798字节 `WorkspaceView.tsx` 首次解析149.6 ms，31次重复解析p50 34.4 ms、p90 42.2 ms。冷导入包含Node运行时模块加载成本，结果不是Electron renderer时长。实际Electron烟测已经证明代码阅读路径和大纲符号可用，但没有延迟基准。没有把Node数字或chunk大小说成实际人机体验，也没有据此改变大纲默认值。
+
+**下一项实际判断**　负责人开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 建议澄清集成主线、专业工作空间与实际交付版本的来源关系。现有系统包含管理引用、关联仓库/本地工程、Git分支与工作树、固定候选、commit/diff、输出来源和验证回执。先沿实际数据owner、读写路径和受保护的本仓工程映射建议，确认是否有核心断点。Issue #3 是待研究建议，不代表新功能已接受；只用Project-AI-Sys和隔离样本，不写入BrakeSync等业务仓库。若核心链路已有，就继续找下一项可证明问题，不为UI一致性增加功能。
 
 **本次复核的前序原件**　[固定原件全文前言（1–50行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md?plain=1#L1-L50)保留 e2fc061 当时的研究全貌与证据范围。
 

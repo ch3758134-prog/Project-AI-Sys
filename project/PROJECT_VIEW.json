@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T10:00:10Z",
+  "asOf": "2026-12-23T10:27:02Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main 31af653 已通过 Windows CI 的构建、476项测试、真实Electron Git工作流及隔离归档检查。本机候选验证器同样通过。CodeView按需加载使renderer入口由4.59 MB降至1.24 MB；实际CodeView阅读路径、负责人原profile和DPI仍待验。八维23/32，严格知识22/32，C4尚未接受。",
+  "summary": "唯一 main 68fc4b3 是31af653产品候选后的证据接续提交。31af Windows CI构建、476项测试和真实Electron烟测通过，烟测实际打开固定源码并加载TypeScript大纲符号。Node基准不能代表Electron体验；负责人原profile、DPI及实际接受仍待验。八维23/32，严格知识22/32，C4尚未接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "31af65373c020c275b56c5261ecb6d2bb66c0bd7"
+      "sha": "68fc4b34f032656739646a65e590a6ef6b947233"
     }
   ],
   "sources": [
@@ -1882,6 +1882,21 @@
       "id": "self-31af-runtime-ci",
       "title": "31af653 Windows runtime CI 476/476、Electron Git 流程与隔离归档全部成功",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51302428629"
+    },
+    {
+      "id": "self-main-68fc",
+      "title": "GitHub唯一main证据接续提交68fc4b34f032656739646a65e590a6ef6b947233",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/68fc4b34f032656739646a65e590a6ef6b947233"
+    },
+    {
+      "id": "self-68fc-knowledge-ci",
+      "title": "68fc4b3 GitHub知识CI 127/127通过；runtime按文档范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51306673729"
+    },
+    {
+      "id": "self-issue-3-practice",
+      "title": "Issue #3 对工程主线、工作空间与版本交付视图的待研究建议",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/issues/3"
     }
   ],
   "topics": [
@@ -1894,7 +1909,7 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "唯一 main 31af653 经完整 Windows CI 核验。多工作树脏状态保护和 Git 可见边界已实际复验；代码阅读器改为按需加载并缩减 renderer 入口。",
+      "state": "唯一 main 68fc4b3 接续31af653的完整Windows证据。固定版本源码、精确正文及TypeScript大纲符号已由Electron烟测实际打开验证。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
         "self-main-31af",
@@ -1999,8 +2014,8 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "31af Windows CI通过 Electron Git工作流及隔离归档。CodeView改为按需加载，renderer入口从4.59降至1.24 MB；本机与CI全测476/476。",
-      "gap": "负责人原档案、DPI和 CodeView 点击路径的真实使用仍未独立验证。",
+      "state": "31af CI构建476/476；烟测实际读取固定源码并显示TS大纲符号。renderer入口1.24 MB（原4.59 MB）。Node冷导入752 ms不代表Electron。",
+      "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
         "self-31af-runtime-ci",
         "self-main-31af",
@@ -2146,8 +2161,8 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
-      "state": "嵌入式资料保留“批内cmsg可递增或缺失”边界。plist@3.1.1无binary parser，未盲目覆盖为5.0.1 ESM。",
-      "gap": "等待安全公告范围澄清或打包消费者提供经实测兼容的安全更新。完整 npm audit 仍非零，独立安全审查未完成。",
+      "state": "GHSA描述parseBinary递归；上游5.0.0首次新增。锁定3.1.1无binary parser，消费者只处理XML。",
+      "gap": "完整npm audit仍报告同一条GHSA的12条high路径，生产依赖审计为0。需保留此版本范围误报与依赖兼容记录；不得把审计字符串当作当前版本存在可达漏洞。",
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
@@ -2260,7 +2275,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "31af Windows CI构建、476/476、Electron Git流程与隔离归档全通过。本机候选验证器同SHA构建及测试通过；用户原profile与CodeView路径仍待验。",
+      "state": "31af Windows CI构建、476/476、Electron固定源码阅读与Git流程、隔离归档全通过。68fc文档续接CI知识检查127/127通过；其runtime按范围跳过。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
         "self-31af-runtime-ci",
@@ -2368,14 +2383,17 @@
   "actions": [
     {
       "id": "self-development-handoff-20261223",
-      "title": "实测代码阅读器后续大块的真实首用负载",
-      "topic": "desktop",
-      "reason": "31af653 的 Windows runtime CI 已证明 renderer 主入口拆分兼容实际 Electron 启动、Git 工作流和隔离归档，本机及 CI 全测均通过。当前 CodeView 独立 JS 块仍为3.34 MB，文件大纲模块约3.60 MB；源码显示大纲默认开启，并在 JS/TS 文件阅读时动态导入 TypeScript parser。下一步测量本机实际 CodeView路径的模块加载/outline耗时及何时触发，再决定是否存在影响可用性的成本。保留大纲现有产品默认，除非证据和负责人决定支持改变。原profile、DPI、负责人接受仍独立待验。",
+      "title": "按 Issue #3 检查工程主线、工作空间和交付关联的实际闭环",
+      "topic": "product",
+      "reason": "Issue #3 是负责人的开放建议，不构成已接受改动。当前系统已有项目管理分支、关联仓库和本地工程、Git branch/commit/diff、固定候选工作树、成果来源和验证回执。先沿数据源和实际代码路径核对这些对象是否能表达建议中的集成基线、工作空间候选与已交付/已接受版本，找出是否有真实核心断点。Desktop视觉和手工体验继续后移，暂不从Node性能基准推断Electron用户问题。只在Project-AI-Sys自身或隔离测试中继续，禁止写入BrakeSync等业务仓库。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-issue-3-practice",
+        "self-main-68fc",
         "self-main-31af",
-        "self-31af-runtime-ci"
+        "self-31af-runtime-ci",
+        "self-68fc-knowledge-ci"
       ]
     }
   ],
@@ -2667,8 +2685,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "唯一 main 31af653 的完整 Windows CI 476/476、Electron Git 流程和隔离归档通过。真实多工作树与 Git 可见状态问题在本机复验，CodeView 主入口分块已验证。八维23/32、严格知识22/32，独立接手、第二身份、原profile/DPI和跨任务质量成本证据仍缺。",
+      "description": "main 68fc4b3 延续31af653产品候选的完整Windows CI证据。CI实际打开固定源码并验证TS大纲符号。Node测量已单独记录，不代表Electron响应。八维23/32、严格知识22/32，独立接手、第二身份、原profile/DPI和跨任务质量成本证据仍缺。",
       "sources": [
+        "self-main-68fc",
+        "self-68fc-knowledge-ci",
         "self-main-31af",
         "self-31af-runtime-ci",
         "self-main-512c",
@@ -2790,7 +2810,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main 31af653 本机候选验证器及 Windows CI 均完成构建与476/476全测；真实 Electron Git工作流和隔离Windows归档检查通过。CodeView按需加载将renderer入口从4.59 MB减至1.24 MB。负责人原profile、DPI与代码阅读路线操作尚未接受。",
+      "description": "main 31af653本机及Windows CI构建、476/476全测通过。CI实际打开精确固定源码，TypeScript大纲生成真实符号，Git操作与隔离Windows归档检查通过。负责人原profile、DPI及体验接受仍待验。",
       "sources": [
         "self-31af-runtime-ci",
         "self-main-31af",
