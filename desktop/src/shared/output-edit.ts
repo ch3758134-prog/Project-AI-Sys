@@ -1,7 +1,7 @@
 import {parseProjectView,projectViewSchema} from './project-view.ts';
-import type {ProjectView,ViewScope,ViewSource,ViewOutput} from './project-view.ts';
+import type {ProjectView,ViewScope,ViewSource,ViewOutput,ViewOutputComparison} from './project-view.ts';
 import {projectGitObject} from './asset-format.ts';
-export type OutputCommand={kind:'put';id?:string;title:string;description:string;sources:string[];newSources:{title:string;url:string}[]}|{kind:'remove';id:string};
+export type OutputCommand={kind:'put';id?:string;title:string;description:string;sources:string[];newSources:{title:string;url:string}[];comparison?:ViewOutputComparison|null}|{kind:'remove';id:string};
 type Scope=ViewScope&{engines:readonly {repo:string}[];repositories?:readonly {repo:string}[]};
 export function editOutputs(raw:unknown,scope:Scope,command:OutputCommand,id:()=>string):{value:ProjectView;raw:Record<string,unknown>}{
  const v=parseProjectView(raw,scope);
@@ -22,14 +22,18 @@ export function editOutputs(raw:unknown,scope:Scope,command:OutputCommand,id:()=
    if(!source){source={id:id(),title:n.title.trim(),url};sources.push(source);}
    chosen.push(source.id);
   }
-  const output:ViewOutput={id:command.id||id(),title:command.title.trim(),description:command.description,sources:[...new Set(chosen)]};
+  const selected=[...new Set(chosen)],prior=command.id?outputs.find(o=>o.id===command.id):undefined;
+  const requestedComparison=command.comparison===undefined?prior?.comparison:command.comparison||undefined;
+  if(command.comparison&&(!selected.includes(command.comparison.baseSource)||!selected.includes(command.comparison.headSource)))throw Error('固定版本比较来源必须包含在产出原件中');
+  const comparison=requestedComparison&&selected.includes(requestedComparison.baseSource)&&selected.includes(requestedComparison.headSource)?requestedComparison:undefined;
+  const output:ViewOutput={id:command.id||id(),title:command.title.trim(),description:command.description,sources:selected,...(comparison?{comparison}:{})};
   outputs=command.id?outputs.map(o=>o.id===command.id?output:o):[...outputs,output];
  }else throw Error('未知产出操作');
  // Preserve all unrelated fields, timestamps and existing raw source objects, including unknown extensions.
  const original=raw as Record<string,unknown>;
  const oldSources=original.sources as unknown[];
  const oldOutputs=(original.outputs||[]) as Record<string,unknown>[];
- const rawOutputs=outputs.map(o=>{const prior=oldOutputs.find(x=>x.id===o.id);return prior?(command.kind==='put'&&command.id===o.id?{...prior,...o}:prior):o;});
+ const rawOutputs=outputs.map(o=>{const prior=oldOutputs.find(x=>x.id===o.id);if(!prior||command.kind!=='put'||command.id!==o.id)return prior||o;const updated={...prior,...o};if(!o.comparison)delete updated.comparison;return updated;});
  const next={...original,sources:[...oldSources,...sources.slice(v.sources.length)],outputs:rawOutputs};
  return {value:parseProjectView(next,scope),raw:next};
 }

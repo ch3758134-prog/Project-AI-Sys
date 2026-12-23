@@ -26,6 +26,17 @@ test('unrelated output extensions and source definitions survive a targeted edit
  assert.deepEqual((updated.raw.outputs as unknown[])[1],raw.outputs[1]);
 });
 
+test('editing an output retains its fixed comparison only while both pinned source refs remain selected',()=>{
+ const baseSha='b'.repeat(40),headSha='c'.repeat(40),baseSource='base',headSource='head';
+ const raw={...view,sources:[...view.sources,{id:baseSource,title:'Earlier',url:`https://github.com/owner/project/commit/${baseSha}`},{id:headSource,title:'Current',url:`https://github.com/owner/project/commit/${headSha}`}],outputs:[{id:'one',title:'One',description:'',sources:[baseSource,headSource],comparison:{baseSource,headSource}}]};
+ const kept=editOutputs(raw,scope,{kind:'put',id:'one',title:'One revised',description:'same fixed pair',sources:[baseSource,headSource],newSources:[]},ids());
+ assert.deepEqual(kept.value.outputs?.[0].comparison,{baseSource,headSource});
+ assert.deepEqual((kept.raw.outputs as Record<string,unknown>[])[0].comparison,{baseSource,headSource});
+ const cleared=editOutputs(raw,scope,{kind:'put',id:'one',title:'One revised',description:'base removed',sources:[headSource],newSources:[]},ids());
+ assert.equal(cleared.value.outputs?.[0].comparison,undefined);
+ assert.equal(Object.hasOwn((cleared.raw.outputs as Record<string,unknown>[])[0],'comparison'),false);
+});
+
 test('initial output registration does not fabricate project knowledge or acceptance',()=>{
  const v=initialOutputView(scope,'2026-12-10T00:00:00Z',sha);
  assert.deepEqual(v.topics,[]);assert.deepEqual(v.actions,[]);assert.deepEqual(v.changes,[]);assert.deepEqual(v.outputs,[]);

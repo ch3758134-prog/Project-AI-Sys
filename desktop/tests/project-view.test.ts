@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { parseProjectView, compareBasis, flattenTopics } from '../src/shared/project-view.ts';
+import { parseProjectView, compareBasis, flattenTopics, outputComparisonUrl } from '../src/shared/project-view.ts';
 import { Workspaces } from '../src/main/workspace.ts';
 import { newItem } from '../src/shared/workspace.ts';
 import type { ProjectView } from '../src/shared/project-view.ts';
@@ -86,6 +86,28 @@ test('major outputs are optional and use explicit existing sources for any proje
   v.outputs[0].sources=['missing'];assert.throws(()=>parseProjectView(v,scope(v)));
   v.outputs[0].sources=[v.sources[0].id];v.outputs.push(v.outputs[0]);assert.throws(()=>parseProjectView(v,scope(v)));
  }
+});
+
+test('fixed output comparison resolves only two distinct pinned commits from the output sources',()=>{
+ const v=fixture(),baseSha='1'.repeat(40),headSha='2'.repeat(40),baseSource='previous-fixed',headSource='current-fixed';
+ v.sources.push({id:baseSource,title:'上一固定版本',url:`https://github.com/${v.repo}/commit/${baseSha}`},{id:headSource,title:'当前固定版本',url:`https://github.com/${v.repo}/commit/${headSha}`});
+ v.outputs=[{id:'candidate',title:'候选',description:'固定版本',sources:[baseSource,headSource],comparison:{baseSource,headSource}}];
+ const parsed=parseProjectView(v,scope(v));
+ assert.deepEqual(parsed.outputs?.[0].comparison,{baseSource,headSource});
+ assert.equal(outputComparisonUrl(parsed,parsed.outputs![0]),`https://github.com/${v.repo}/compare/${baseSha}...${headSha}`);
+ v.sources.find(s=>s.id===headSource)!.url=`https://github.com/${v.repo}/blob/${headSha}/docs/README.md`;
+ const fixedFile=parseProjectView(v,scope(v));
+ assert.equal(outputComparisonUrl(fixedFile,fixedFile.outputs![0]),`https://github.com/${v.repo}/compare/${baseSha}...${headSha}`);
+});
+
+test('fixed output comparison rejects floating, cross-repository, identical or unlinked commit refs',()=>{
+ const make=()=>{const v=fixture(),baseSha='1'.repeat(40),headSha='2'.repeat(40),baseSource='previous-fixed',headSource='current-fixed';
+  v.sources.push({id:baseSource,title:'上一固定版本',url:`https://github.com/${v.repo}/commit/${baseSha}`},{id:headSource,title:'当前固定版本',url:`https://github.com/${v.repo}/commit/${headSha}`});
+  v.outputs=[{id:'candidate',title:'候选',description:'固定版本',sources:[baseSource,headSource],comparison:{baseSource,headSource}}];return {v,baseSha,headSha,baseSource,headSource};};
+ let x=make();x.v.sources.find(s=>s.id===x.headSource)!.url=`https://github.com/${x.v.repo}/tree/main`;assert.throws(()=>parseProjectView(x.v,scope(x.v)));
+ x=make();x.v.sources.find(s=>s.id===x.headSource)!.url=`https://github.com/other/project/commit/${x.headSha}`;assert.throws(()=>parseProjectView(x.v,scope(x.v)));
+ x=make();x.v.sources.find(s=>s.id===x.headSource)!.url=`https://github.com/${x.v.repo}/commit/${x.baseSha}`;assert.throws(()=>parseProjectView(x.v,scope(x.v)));
+ x=make();x.v.outputs![0].sources=[x.headSource];assert.throws(()=>parseProjectView(x.v,scope(x.v)));
 });
 
 test('basis identities distinguish repositories with identical branch names',()=>{

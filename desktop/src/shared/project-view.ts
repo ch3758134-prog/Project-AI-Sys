@@ -16,7 +16,8 @@ export type ViewAction = {
     actor: '研发' | '负责人'; kind: '研究' | '实施' | '审查' | '验证' | '决定' | '资料'; evidence: string[];
 };
 /** Explicit major outputs are a view of actual sources, never an acceptance ledger. */
-export type ViewOutput = {id:string;title:string;description:string;sources:string[]};
+export type ViewOutputComparison = {baseSource:string;headSource:string};
+export type ViewOutput = {id:string;title:string;description:string;sources:string[];comparison?:ViewOutputComparison};
 export type ViewChange = { title: string; detail: string; evidence: string[] };
 export type ProjectView = {
     schema: typeof projectViewSchema; project: string; repo: string; managementRef: string;
@@ -49,6 +50,30 @@ function unique<T extends { id: string }>(rows: T[], field: string): Set<string>
     return ids;
 }
 const actionKinds = ['研究', '实施', '审查', '验证', '决定', '资料'] as const;
+type FixedCommit = {repo:string;key:string;sha:string};
+export type FixedGitHubCommitSource = {repo:string;sha:string};
+function fixedCommit(source: ViewSource | undefined): FixedCommit | undefined {
+    if (!source?.url) return undefined;
+    try {
+        const url = new URL(source.url), match = /^\/([^/]+)\/([^/]+)\/(?:commit\/([a-f0-9]{40})|(?:blob|tree)\/([a-f0-9]{40})\/.+)$/.exec(url.pathname);
+        if (url.protocol !== 'https:' || url.hostname !== 'github.com' || url.username || url.password || url.search || url.hash || !match) return undefined;
+        const repo=`${match[1]}/${match[2]}`;
+        return { repo, key:repo.toLowerCase(), sha: match[3]||match[4] };
+    } catch { return undefined; }
+}
+export function fixedGitHubCommitSource(source: ViewSource | undefined): FixedGitHubCommitSource | undefined {
+    const commit=fixedCommit(source);
+    return commit?{repo:commit.repo,sha:commit.sha}:undefined;
+}
+/** Derive a GitHub compare page only from two included, fixed same-repository commits. */
+export function outputComparisonUrl(view: Pick<ProjectView, 'sources'>, output: ViewOutput): string | undefined {
+    const comparison = output.comparison;
+    if (!comparison || !output.sources.includes(comparison.baseSource) || !output.sources.includes(comparison.headSource)) return undefined;
+    const sourceById = new Map(view.sources.map(source => [source.id, source]));
+    const base = fixedCommit(sourceById.get(comparison.baseSource)), head = fixedCommit(sourceById.get(comparison.headSource));
+    if (!base || !head || base.key !== head.key || base.sha === head.sha) return undefined;
+    return `https://github.com/${base.repo}/compare/${base.sha}...${head.sha}`;
+}
 /** 对全部外来字段重建对象；拒绝跨项目、断链、循环层级和危险 URL。 */
 export function parseProjectView(input: unknown, scope: ViewScope): ProjectView {
     const v = record(input);
@@ -89,7 +114,15 @@ export function parseProjectView(input: unknown, scope: ViewScope): ProjectView 
     });
     unique(actions, 'actions');
     const changes = arr(v.changes, 'changes', 100).map(x => { const r = record(x); return { title: str(r.title, 'title', 250), detail: str(r.detail, 'detail'), evidence: evidence(r.evidence) }; });
-    const outputs:ViewOutput[]|undefined=v.outputs===undefined?undefined:arr(v.outputs,'outputs',200).map(x=>{const r=record(x);return {id:identifier(r.id),title:str(r.title,'output.title',200),description:str(r.description,'output.description',4000,true),sources:evidence(r.sources)};});
+    const sourceById=new Map(sources.map(source=>[source.id,source]));
+    const outputs:ViewOutput[]|undefined=v.outputs===undefined?undefined:arr(v.outputs,'outputs',200).map(x=>{const r=record(x),ids=evidence(r.sources);let comparison:ViewOutputComparison|undefined;
+        if(r.comparison!==undefined){const c=record(r.comparison),baseSource=identifier(c.baseSource),headSource=identifier(c.headSource);
+            if(baseSource===headSource||!ids.includes(baseSource)||!ids.includes(headSource))throw new Error('固定版本比较必须引用该产出的两个来源');
+            const base=fixedCommit(sourceById.get(baseSource)),head=fixedCommit(sourceById.get(headSource));
+            if(!base||!head||base.key!==head.key||base.sha===head.sha)throw new Error('固定版本比较需要同仓库的两个不同GitHub提交');
+            comparison={baseSource,headSource};
+        }
+        return {id:identifier(r.id),title:str(r.title,'output.title',200),description:str(r.description,'output.description',4000,true),sources:ids,...(comparison?{comparison}:{})};});
     if(outputs)unique(outputs,'outputs');
     return { schema: projectViewSchema, project, repo, managementRef, asOf, goal: str(v.goal, 'goal'), summary: str(v.summary, 'summary'), basis, sources, topics, actions, changes, ...(outputs===undefined?{}:{outputs}) };
 }
