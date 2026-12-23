@@ -2,22 +2,21 @@
 
 ## 当前接续（2026-12-23 UTC）
 
-**当前基线与现场。** GitHub `main`、`origin/main` 和当前干净链接工作树均已核为 `68fc4b34f032656739646a65e590a6ef6b947233`。这是31af653产品候选后的证据接续提交。原工作树仍在 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1`，保留7项本地修改和92个本地独有提交，相对远端main落后12项。本轮只读Git元数据和status，没有查看或修改原树文件。实际 `repositoryView` 显示原树dirty/7项/ahead92/behind12，当前树clean/0项。
+**基线与保护现场。** GitHub main、origin/main 与干净接续工作树已核为 587b6fd47860665a8d6b7679fff6adc8a1affa52。当前树位于 D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061，已回读远端提交和全部三个源码 blob，工作区干净。原 main-ed85a8b 工作树仍停在 be56142aae0a5d4f83c20b91afa0c6a074ad50d1，有7项修改，领先远端92个提交、落后17个提交。本轮只读取原树的 Git 状态和 SHA，没有读取或改动原树文件。
 
-**工程结果。** W09 视图会按各个 linked worktree 报告 Git 可见变化与 upstream ahead/behind，不把其他工作树路径列作本目录修改。最初的 Windows 路径字符串比较和大小写规范化均未修复 CI，改用 `fs.realpath()` 后通过。后续隔离回归又证明 Git status 不包括 `.git/info/exclude` 中的文件，故界面明确标为 Git 可见状态。继续从构建入口追踪到 `CodeView` 与 Monaco 的静态依赖，将代码阅读器改为按需加载。入口从 4,589,402 字节、gzip 约 1.25 MB 降至 1,237,999 字节、gzip 382,520 字节；代码阅读器位于独立 3,341,851 字节块，按需加载没有删除阅读功能。
+**工程结果。** b480c590073d22257454aab9448d4c53cb7e60ce 为登记的同仓工程引用增加精确比较数据，保留分支 HEAD，并在比较不可用时明确报告。后续提交 587b6fd47860665a8d6b7679fff6adc8a1affa52 在已有项目图增加到固定 SHA 差异页的入口，改动限定于项目图、比较模型与对应测试，没有改变依赖锁。
 
-**依赖审计纠偏。** 完整审计因 [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) 的 `<5.0.1` 版本范围报告 12 条 high 路径，均落到锁定 `plist@3.1.1`。该公告描述的是 `parseBinary` 的无限制递归，而上游 [5.0.0 release notes](https://github.com/TooTallNate/plist.js/releases/tag/plist%405.0.0) 记载 `parseBinary` 在5.0.0首次加入。当前安装的3.1.1入口仅导出XML `parse` / `build`，没有binary parser。已安装 Electron 打包消费者通过 `parse` / `build` 处理XML；`@electron/osx-sign@2.7.2` 明确拒绝binary Info.plist。故审计范围包含了不存在的易受攻击实现和不可达解析路径，不能解释为该锁定版本存在可达的CVE-2026-124078漏洞。生产审计为0项。升级到5.0.1不能用盲目override：上游是ES module；当前依赖消费者仍默认导入plist，packager/universal也仍声明plist 3.x范围。本轮未改锁，锁SHA-256仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。
+**真实固定引用关系。** GitHub 当前 work/1-controlled-orchestration 为 6c7d0b2dd8e46825eb8010d09dd869115335f5be。实时比较它与 main 的 587b6fd47860665a8d6b7679fff6adc8a1affa52 得到共同祖先为管理引用，main领先353、反向提交为0。旧 C4 候选 21bf89d62aa204289c3ed2415696f9c90a4c901a 与当前 main 比较时领先354、反向提交为0，共同祖先为该候选。这些是精确 Git 历史关系，不表示分支已交付或负责人已验收。
 
-**本机与远端验证。** 产品候选 `31af65373c020c275b56c5261ecb6d2bb66c0bd7` 的 Windows [runtime CI 51302428629](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51302428629) 构建及476/476全测、真实Electron工作流、依赖审查和隔离Windows归档检查全部成功。该CI烟测不仅操作Git，还实际打开精确固定源码、显示正文并加载TypeScript大纲符号。此前“CodeView路径未覆盖”的记录已纠正。Node 24.14.1 研究基准在真实118,798字节TSX上测到模块冷导入751.7 ms，首次解析149.6 ms，31次同文件解析p50 34.4 ms；它不是Electron或显示环境计时，不能据此更改产品行为。本机候选验证器同一SHA精确来源、类型检查、build及全测通过。自用workspace 24/24；project-view 5主题/377来源，shared-knowledge 194活动/128本仓固定/66范围外/0失败通过。负责人原profile与DPI未验。证据日志在本机独立目录。
+**构建和回归。** 固定差异入口后的本地 npm run build 成功，npm test 为481/481通过。Windows runtime CI 51329642391 对587b6fd精确检出、受控锁安装、完整构建、全部测试、Electron Git 工作流、依赖审计和隔离Windows归档全部成功。前置提交 b480c59 的 runtime CI 51327113707 也成功。Vite仍报告大于500 KB的chunk，入口约1.24 MB；未将构建警告或chunk尺寸解释为实际用户体验提升。此次未用Computer Use，也没有实测负责人原profile或新入口点击。
 
-**下一步判断。** 当前系统具备项目管理引用、多个工程仓库/目录、Git分支/工作树/历史差异、固定候选工作树、产出来源与验证回执等实体。负责人开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 建议把集成主线、专业工作空间和实际交付版本关系给负责人看清。先沿数据与真实操作实现对照其尚未接受的建议，确认是否存在核心模型断点。只用 Project-AI-Sys 自身和隔离测试，不写入 BrakeSync 等项目仓库。CodeView源码路线已有Electron smoke验证；Node模块计时不足以证明当前实际体验需改，桌面体验继续后移。
-
+**下一项判断。** 开放的 Issue #3 还要求查看固定交付之间的差异和实际验收证据。当前共享 PROJECT_MANAGEMENT.json 的106条事件没有 delivery 或 acceptance 命令种类，不能据此推断本机资料也没有交付记录。下一步沿实际本地交付模型、固定版本及验证回执核对是否共享同一来源，再决定最小产品工作；不会以分支比较替代交付，也不写入其他项目仓库。
 ## 核实过的版本
 
-- **最新完整成功：[CI 51302428629](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51302428629)。** 验证提交 `31af65373c020c275b56c5261ecb6d2bb66c0bd7` 完成构建、476/476测试、真实Electron Git与固定源码阅读工作流、依赖审查及隔离Windows归档检查。
-- **最新接续提交。** `68fc4b34f032656739646a65e590a6ef6b947233` 只刷新证据并经 [knowledge CI 51306673729](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51306673729) 127/127通过。runtime因改动为文档范围而跳过，不能扩展为源码或软件运行验证。
-- **最新本机候选。** `31af65373c020c275b56c5261ecb6d2bb66c0bd7`，`npm run verify:candidate` 精确来源检查、环境检查、类型检查、build、476/476全测均通过。当前构建入口1.24 MB，CodeView按需加载。没有负责人原profile或DPI验收。完整日志、summary和锁文件副本保存在本机外置证据目录。
-- **原工作树证据。** [`be56142` 复核记录](verification/LOCAL_RECHECK_20261223_FINAL.md#L3-L11)和当前实际 `repositoryView` 输出分别保留旧隔离运行和当前工作树状态。旧测试不能扩展为本轮原用户档案验收。
+- **最新完整Windows候选。** 587b6fd47860665a8d6b7679fff6adc8a1affa52 的 Windows runtime CI 51329642391 全部成功，包含精确SHA、锁文件、干净安装、build、全测、Electron Git流程、依赖审计及隔离归档检查。
+- **本机全量回归。** 同一提交工作区源码通过 npm run build 及 npm test 481/481。无依赖安装或锁文件改动。完整原始日志保存在本机独立证据目录 D:\08_DevCache\Project-AI-Sys Local Evidence\main-branch-ref-compare-20261223，该本机目录未纳入共享来源。
+- **前置工程引用变化。** b480c590073d22257454aab9448d4c53cb7e60ce 增加同仓管理 SHA 与登记分支 SHA 的关系数据，CI 51327113707 成功。587b6fd增加固定差异入口，CI 51329642391成功。
+- **本地工作树保护。** 当前链接工作树干净并与远端 main 完全相同。独立旧工作树 be56142 的7项未提交修改及92个本地独有提交均保留，未与其17个落后提交进行合并。
 
 ## 未取得的证据
 

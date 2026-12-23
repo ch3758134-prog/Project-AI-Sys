@@ -1,22 +1,16 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**当前综合判断 · 2026-12-23 UTC**　系统要让人的长期意图转化成能够检验、移交和持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断与专业生产，桌面体验后移，不用 Computer Use。日常接续先读本段与[当前状态](../STATUS.md)，再按目标展开对应原件；历史案例用于回归，不充当盲测答案。
+**当前综合判断 · 2026-12-23 UTC**　系统应让人的长期目标转化成可检验、可移交、能继续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以本项目真实研发检验整体判断和专业生产，桌面体验后移，不用 Computer Use。历史反例继续作为回归依据，不能充当新的独立验证。
 
-**当前真实工程工作（main 68fc4b3；产品候选31af653）**　本机真实工作树观察保护了原 `be56142` 脏树中的7项改动和92个本地独有提交，并将Git可见状态与忽略文件边界说清。继续跟踪到 Monaco 静态依赖后，把代码阅读器改为按需加载，使 renderer 入口从4.59 MB降至1.24 MB。精确 Windows CI 51302428629、本机候选验证器和476/476测试全过。回读烟测日志确认Electron实际打开固定源码、显示正文并加载TypeScript大纲符号。此前记录错误地漏掉这条覆盖，已纠正。负责人原profile和实际体验尚未核对。
+**当前实际工程变化（main 587b6fd）**　前一提交 b480c59 让已登记的同仓分支与管理 SHA 产生固定关系、ahead/behind及共同祖先，并明确比较失败状态。587b6fd增加精确 GitHub 比较入口。真实远端 work/1-controlled-orchestration 的6c7d0b2与main的587b6fd比较得到main领先353、落后0，共同祖先为6c7d0b2。旧候选21bf89d与当前main比较得到领先354、落后0，共同祖先为21bf89d。直接比较了另一组真实固定引用，关系与基线方向一致，但这只证明 Git 历史关系。
 
-**遇到的反例与实际修正**　首轮 Windows CI 的链接工作树测试失败。工作树列表给出的路径与查找路径文本不同，测试也先后被大小写标准化和完整路径字符串相等误导。Windows 仍失败后，从生产代码的 `verifyRoot` 和实际 Git 工作树输出复核，改用 `fs.realpath()` 后完整 Windows CI 通过。随后发现界面“干净”范围隐去了 Git 会忽略私有文件的事实，现显示 Git 可见变化，并通过隔离仓库测试确认被排除的文件保留、不会计入 Git status。最终 [Windows CI 51286519577](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51286519577) 对 main `512c854c324fd29e9fb56f9f42082227eaf357d9` 的构建、476/476、真实 Electron Git 工作流与隔离归档均成功。当前两项措辞及回归修正所在本机 tree 的 build、专项 4/4 和完整测试 476/476 也成功。
+**产出与反例边界**　固定入口建立在保存的精确比较SHA之上，不把刷新后的分支HEAD伪装成交付版本；比较API失败时保留已观察的SHA并报告比较不可用。ProjectPicture与共享模型的本机481/481全测和build通过。Windows [runtime CI 51329642391](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51329642391) 的受控安装、构建、全测、真实Electron Git操作、审计和隔离归档全部通过。没有用Computer Use实际点击新按钮，负责人原profile和DPI也未验。Vite大chunk告警尚存，Node或bundle指标都不代表Electron使用体验。
 
-**跨任务研究改变了安全判断**　完整 npm audit 报告同一 GHSA 的12条high路径，皆从锁定 `plist@3.1.1` 展开，production audit为0。[GitHub Advisory](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)描述的是binary `parseBinary` 对递归引用失控；[上游5.0.0 release notes](https://github.com/TooTallNate/plist.js/releases/tag/plist%405.0.0)明确binary解析首次在5.0.0加入，5.0.1修复递归消耗。当前3.1.1实际源码只导出XML `parse` / `build`，`@electron/osx-sign@2.7.2`还明确拒绝binary Info.plist；packager/universal调用XML parser。故通用 `<5.0.1` advisory范围包含不存在的实现和不可达输入路径，不是当前锁包可达的该漏洞。5.0.1是ES module，当前包装器源码含默认导入；npm registry显示当前packager/universal仍声明`plist ^3.1.0`。无盲目override，不改锁，不声称全审计清零。
+**方法效果与自评**　这一轮从待研究建议中先验证数据owner和真实分支关系，之后又用另一固定候选比较验证方向，没有因一个fixture通过就宣称交付闭环完成。下一项任务应穿过实际交付与接受证据，不继续叠加同类分支显示。该实际验证改善了对 Issue #3 的定位，但仍没有另一执行者盲接续、第二真实授权主体、跨任务成本对照或负责人实机接受。八维保持 **23/32**，严格知识口径保持 **22/32**。
 
-**方法及当前限制**　新工作树观测确实改善了本次对齐现场的判断，避免从原始脏工作树继续开发；Windows 失败被追到真实路径规范化，第一次尝试并未解决。另一项安全调查则拦住了不兼容的盲目覆盖。这些结果证明本执行者在具体案例中利用了状态、原件和反例，不证明另一执行者可以盲接续、跨任务耗时下降、独立质量提升或负责人完成产品验收。八维保持 **23/32**，严格知识 **22/32**。
+**下一项实际工作**　开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 还覆盖固定交付之间的差异和真实验收证据。共享 PROJECT_MANAGEMENT.json 有106条事件，但事件类型未登记delivery或acceptance命令；不能推断桌面本地数据没有记录。下一步检查实际delivery对象、固定来源、构建与测试回执消费链是否保留同一SHA，并核对C4文档及应用读取行为。若实际闭环已存在则不重复建设；若有缺口则修最小真实消费者，并用一个独立固定交付输入验证。不得把CI通过写成负责人接受。
 
-**代码阅读成本判断**　Node 24.14.1中，按需模块冷导入751.7 ms；对真实118,798字节 `WorkspaceView.tsx` 首次解析149.6 ms，31次重复解析p50 34.4 ms、p90 42.2 ms。冷导入包含Node运行时模块加载成本，结果不是Electron renderer时长。实际Electron烟测已经证明代码阅读路径和大纲符号可用，但没有延迟基准。没有把Node数字或chunk大小说成实际人机体验，也没有据此改变大纲默认值。
-
-**下一项实际判断**　负责人开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 建议澄清集成主线、专业工作空间与实际交付版本的来源关系。现有系统包含管理引用、关联仓库/本地工程、Git分支与工作树、固定候选、commit/diff、输出来源和验证回执。先沿实际数据owner、读写路径和受保护的本仓工程映射建议，确认是否有核心断点。Issue #3 是待研究建议，不代表新功能已接受；只用Project-AI-Sys和隔离样本，不写入BrakeSync等业务仓库。若核心链路已有，就继续找下一项可证明问题，不为UI一致性增加功能。
-
-**本次复核的前序原件**　[固定原件全文前言（1–50行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md?plain=1#L1-L50)保留 e2fc061 当时的研究全貌与证据范围。
-
-**上一完整接续原件**：[固定原件全文前言（1–70行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md?plain=1#L1-L70)。此前逐轮实现、复验、反例、证据边界及链接均按此固定正文复核，不用旧结论代替新HEAD。
+**本次复核的前序原件**　[587b6fd提交前的完整研究前言](https://github.com/ch3758134-prog/Project-AI-Sys/blob/587b6fd47860665a8d6b7679fff6adc8a1affa52/project/research/system-reassessment.md#L1-L45)保留此前综合判断和证据范围。更早研究仍可从 [e2fc061固定原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md#L1-L50) 与 [a597881完整接续原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md#L1-L70) 回查。
 
 **首次应用中的失败**　[906922f 的知识检查](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51260666530/job/158341829708)中，过长的验证状态影响了项目认识预检和两条实际恢复路径，另一项检查发现历史入口未按原约定保留。仅能读回同样的文字不足以证明接手可用。保留固定原件入口，精简状态，把范围放在直接证据中。后续更新先检查实际读取约束和历史定位，再从远端复验。
 

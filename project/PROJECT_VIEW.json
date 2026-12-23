@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T10:27:02Z",
+  "asOf": "2026-12-23T12:28:32.896Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main 68fc4b3 是31af653产品候选后的证据接续提交。31af Windows CI构建、476项测试和真实Electron烟测通过，烟测实际打开固定源码并加载TypeScript大纲符号。Node基准不能代表Electron体验；负责人原profile、DPI及实际接受仍待验。八维23/32，严格知识22/32，C4尚未接受。",
+  "summary": "main 587b6fd 增加同仓固定工程引用的精确比较入口。真实 work/1-controlled-orchestration 6c7d0b2 与 main 587b6fd 比较为main领先353、落后0，旧C4候选21bf89d与main比较领先354、落后0。该关系只代表Git历史，不代表交付或接受。587b6fd Windows runtime CI完整成功，本机build和481/481测试通过。负责人原profile、DPI、真实按钮点击、独立接续与正式C4验收仍未验证。八维23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
-      "sha": "68fc4b34f032656739646a65e590a6ef6b947233"
+      "sha": "587b6fd47860665a8d6b7679fff6adc8a1affa52"
     }
   ],
   "sources": [
@@ -1897,6 +1897,21 @@
       "id": "self-issue-3-practice",
       "title": "Issue #3 对工程主线、工作空间与版本交付视图的待研究建议",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/issues/3"
+    },
+    {
+      "id": "self-main-587-branch-comparison",
+      "title": "587b6fd 同仓固定工程引用比较入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/587b6fd47860665a8d6b7679fff6adc8a1affa52"
+    },
+    {
+      "id": "self-main-587-runtime-ci",
+      "title": "587b6fd Windows runtime CI 全量构建测试、Electron Git流程及隔离归档成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51329642391"
+    },
+    {
+      "id": "self-management-6c-branch",
+      "title": "work/1-controlled-orchestration 固定工程分支提交6c7d0b2",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/6c7d0b2dd8e46825eb8010d09dd869115335f5be"
     }
   ],
   "topics": [
@@ -2382,18 +2397,17 @@
   ],
   "actions": [
     {
-      "id": "self-development-handoff-20261223",
-      "title": "按 Issue #3 检查工程主线、工作空间和交付关联的实际闭环",
+      "id": "self-follow-fixed-delivery-path-20261223",
+      "title": "核实固定交付与验收证据是否沿用同一版本来源",
       "topic": "product",
-      "reason": "Issue #3 是负责人的开放建议，不构成已接受改动。当前系统已有项目管理分支、关联仓库和本地工程、Git branch/commit/diff、固定候选工作树、成果来源和验证回执。先沿数据源和实际代码路径核对这些对象是否能表达建议中的集成基线、工作空间候选与已交付/已接受版本，找出是否有真实核心断点。Desktop视觉和手工体验继续后移，暂不从Node性能基准推断Electron用户问题。只在Project-AI-Sys自身或隔离测试中继续，禁止写入BrakeSync等业务仓库。",
+      "reason": "分支级精确比较已能显示共同祖先和ahead/behind，但不能证明源码交付、构建回执、测试回执与负责人接受指向同一固定SHA。共享PROJECT_MANAGEMENT.json的106条事件没有delivery或acceptance命令。沿应用实际delivery对象、读取路径、固定来源与C4证据检查是否存在断点。若模型已有完整关系则不重复建设；若存在断点则修最小实际消费者，并用不同固定交付输入验证。只在本项目与隔离测试工作，不写入其他业务仓库。",
       "actor": "研发",
-      "kind": "实施",
+      "kind": "研究",
       "evidence": [
-        "self-issue-3-practice",
-        "self-main-68fc",
-        "self-main-31af",
-        "self-31af-runtime-ci",
-        "self-68fc-knowledge-ci"
+        "self-main-587-branch-comparison",
+        "self-main-587-runtime-ci",
+        "self-management-6c-branch",
+        "self-issue-3-practice"
       ]
     }
   ],
@@ -2678,6 +2692,15 @@
       "evidence": [
         "self-current-main-4729",
         "self-4729-runtime-ci"
+      ]
+    },
+    {
+      "title": "同仓工程引用可按固定SHA查看相对关系及差异",
+      "detail": "项目图现有登记同仓分支会与管理SHA比较，显示共同祖先、ahead/behind，并提供固定SHA差异入口。比较失败保留已观察分支SHA且显式标记状态。真实GitHub对照显示6c7d0b2到587b6fd为main领先353且无反向提交。此结果只描述Git历史，不构成交付或验收。",
+      "evidence": [
+        "self-main-587-branch-comparison",
+        "self-main-587-runtime-ci",
+        "self-management-6c-branch"
       ]
     }
   ],
