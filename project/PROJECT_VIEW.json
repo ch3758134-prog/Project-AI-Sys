@@ -3,16 +3,41 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T05:56:54Z",
+  "asOf": "2026-12-23T06:56:34Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "本地 Codex 在唯一 main 上用本项目真实研发检验选题、专业生产和接续。网页可选，桌面体验后移，不使用 Computer Use。先用本轮对齐核查实际版本与交接判断，已一致则直接开展可复用的专业工作。隔离副本实测已完成，原用户环境未验。c067a02 完整 Windows 475/475，e2fc061 知识检查 127/127。八维 23/32，严格 22/32，C4 尚未接受。",
+  "summary": "唯一 main 的真实接续显示本地干净工作树精确对齐 260e666，原分叉工作树和七项本地改动均保留。W09 版本与交接判断一致。本轮复核嵌入式 §25–26 后发现项目知识产出仍停在 §24，已纳入当前固定专业原件及适用边界。260e666 的 scope 和 knowledge CI 通过，runtime 跳过；c067a02 的完整 Windows runtime 为 475/475。桌面体验后移，不使用 Computer Use；原用户环境未验。八维 23/32，严格 22/32，C4 尚未接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "f19e3b629a2bad18850c52d3afcbd7ca10e68f2a"
+      "sha": "260e666569616d1a6b38fc665942efb32949f54e"
     }
   ],
   "sources": [
+    {
+      "id": "self-260e666-status",
+      "title": "260e666 接管前状态、受测范围和待执行顺序",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/260e666569616d1a6b38fc665942efb32949f54e/project/STATUS.md"
+    },
+    {
+      "id": "self-260e666-research",
+      "title": "260e666 接管前综合认识与专业研究入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/260e666569616d1a6b38fc665942efb32949f54e/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-260e666-embedded-firmware",
+      "title": "260e666 当前嵌入式固件方法 §5.5–5.6",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/260e666569616d1a6b38fc665942efb32949f54e/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-260e666-embedded-review",
+      "title": "260e666 嵌入式研究 §25–26 RSA 签名与预摘要接口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/260e666569616d1a6b38fc665942efb32949f54e/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-260e666-knowledge-ci",
+      "title": "260e666 Actions scope 与 knowledge 通过，runtime 跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51260940390"
+    },
     {
       "id": "self-f19e3b6-research",
       "title": "f19e3b6 自身研发复核、首轮失败及历次固定研究入口",
@@ -2082,12 +2107,12 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§21–23保留真实UDP、时效、累计丢包及ISO-TP纳秒合同；§24明确批内cmsg可递增或缺失，有独立序号和两个尾部探针时仍可确认受控批次损失，缺必要探针或矛盾则未知。",
-      "state": "§24 的 WSL 诊断及 Linux 重建保留各自范围。公开案例只用于回归。研究应能改变下一项实际取舍。",
-      "gap": "需要一项新专业工作实际采用原件、检验反例并交出可复用结论。受控实验不能证明真实 CAN、MCU 或目标内核时序。",
+      "understanding": "§21–23保留真实UDP、时效、累计丢包及ISO-TP纳秒合同；§24明确批内cmsg可递增或缺失，有独立序号和两个尾部探针时仍可确认受控批次损失，缺必要探针或矛盾则未知。§25 保留 RSA 签名的模数长度字节合同并完整验证；§26 区分原消息与二进制预摘要的验签入口，算法标识必须一致。",
+      "state": "这些是专业方法，不证明产品存在 RSA 缺陷。当前项目源码没有找到对应 RSA 产品实现；也没有目标固件、批准算法或库接口证据。真实 CAN、MCU 与独立盲接续仍未验证。",
+      "gap": "仅在真实产品确用 RSA 签名时，按获准协议、镜像范围和目标库核对消息/预摘要接口。Host 反例不构成产品实现或硬件验收。",
       "evidence": [
-        "self-current-ea6b-firmware",
-        "self-current-ea6b-embedded-review",
+        "self-260e666-embedded-firmware",
+        "self-260e666-embedded-review",
         "self-current-bdf8-firmware",
         "self-current-bdf8-embedded-review",
         "self-current-a215-firmware",
@@ -2196,7 +2221,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "c067a02 完整 Windows 475/475，e2fc061 知识 127/127。隔离重启已核，原档案未验。",
+      "state": "c067a02 完整 Windows 475/475，e2fc061 知识 127/127。260e666 scope/knowledge CI 通过，runtime 跳过。隔离重启已核，原档案未验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
         "self-41ce154-runtime",
@@ -2304,12 +2329,15 @@
   "actions": [
     {
       "id": "self-development-handoff-20261223",
-      "title": "从本轮实际对齐检验接手判断，接着完成真实专业工作",
+      "title": "用下一项不同的真实工程任务检验知识接续",
       "topic": "product",
-      "reason": "用本地主线、工作树与实际受测范围核对首次选择。入口冲突就解决共因，若已一致则直接用本仓原件完成能改变工程取舍的研究和工程改进或失败复核。回读后用下一项工作检验方法，不再重做隔离副本验证。",
+      "reason": "260e666 的实际 W09 对齐判断一致，§25–26 已用于修正滞后的专业认识和产出入口。不得重做 W09 或把 Host 结果当产品证据。下一项从未解决的真实系统工程路径中找可验证问题，核对首读是否带到相关权威原件、是否改变优先级与专业结果；未发现根因时不制造源码改动。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
+        "self-260e666-status",
+        "self-260e666-research",
+        "self-260e666-embedded-review",
         "self-41ce154-status",
         "self-41ce154-plan",
         "self-41ce154-management",
@@ -2610,8 +2638,11 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "现行架构以项目事实、可修正的判断、实际成果和下一次复用为核心。已撤下完成的隔离副本动作，方法收益留待新工作检验。八维 23/32，严格知识 22/32。",
+      "description": "现行架构以项目事实、可修正的判断、实际成果和下一次复用为核心。260e666 W09 接续判断一致；专业结论已用于修复 §25–26 研究与项目认识入口的断层。真实产品适用性和另一任务的收益仍待验证。八维 23/32，严格知识 22/32。",
       "sources": [
+        "self-260e666-knowledge-ci",
+        "self-260e666-status",
+        "self-260e666-research",
         "self-f19e3b6-research",
         "self-41ce154-research",
         "self-41ce154-status",
@@ -2831,8 +2862,10 @@
     {
       "id": "embedded-engineering-evidence",
       "title": "嵌入式专业研发方法与可复现实验",
-      "description": "§17–23真实专业实验与历史原件保留。§24 WSL反例及Linux重建：批内累计快照可递增或缺失，受控批次仍需唯一序号、两个有效尾部探针及计数一致；缺必要证据或冲突仍未知。真实CAN、MCU与独立盲接续未验。",
+      "description": "§24界定受控 UDP 批次的必要丢失证据。§25–26补充 RSA 签名字节长度、原消息与二进制预摘要接口合同。仅作匹配协议的工程方法，不证明本仓或真实固件存在相应缺陷；真实 CAN、MCU 与独立盲接续未验。",
       "sources": [
+        "self-260e666-embedded-firmware",
+        "self-260e666-embedded-review",
         "self-current-ea6b-firmware",
         "self-current-ea6b-embedded-review",
         "self-current-bdf8-firmware",
