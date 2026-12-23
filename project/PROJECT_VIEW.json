@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T02:16:56Z",
+  "asOf": "2026-12-23T04:50:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "本机安全接续远端 main 9d1b223 后，8bc8e85 完整构建及474/474项测试通过，并以真实隔离profile启动。既有自身项目仍登记旧索引，界面修复流程和数据保护回归已存在，但当前窗口尚未操作确认、同步与重启。BrakeSync HEAD 返回404且缓存保留。原八维23/32，严格22/32，尚未正式接受。",
+  "summary": "Windows 本机工作树 be56142 的 Desktop 构建及 475/475 项测试通过，并以既有资料的隔离副本完成真实窗口操作。将自身项目旧索引修正为 project/INDEX.md，刷新后管理快照 104 项且 0 错误；在隔离副本关联当前检出工程并正常重启，项目、资料、HEAD 和工程路径仍可读取。BrakeSync 私有仓库因本机无 gh 凭据无法读 HEAD，新增明确诊断。npm run launch 的 Electron 下载失败，改用已安装 Electron 45.6.1 启动成功。原用户档案与业务仓库未改，评分仍为 23/32，严格 22/32，尚不满足 28 分门槛。",
   "basis": [
     {
       "ref": "main",
@@ -13,6 +13,11 @@
     }
   ],
   "sources": [
+    {
+      "id": "self-local-be56142-ui-selftest",
+      "title": "be56142 本机 Desktop 自项目索引、工程关联与重启实测",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c067a02bf1fd246b0dcd19c8e6208cdf83211cd5/project/verification/LOCAL_RECHECK_20261223_FINAL.md"
+    },
     {
       "id": "self-current-ea6b-status",
       "title": "ea6bfea 当前研发状态与 f8ec4d2 完整验证",
@@ -2238,7 +2243,7 @@
       "id": "self-desktop-index-repair-20261223",
       "title": "实测自身项目旧入口修正与隔离资料持久化",
       "topic": "validation",
-      "reason": "已发现既有Project-AI-Sys登记仍使用docs/INDEX.md。候选设置流程含完整文件核对、用户确认、HEAD复查、正式登记验证和本地原资料保留。自动化覆盖入口修正及历史快照保护，但当前实际窗口尚未操作。下一步在隔离profile完成真实同步及重启检查，同时确认不改原profile。",
+      "reason": "本轮已在既有资料的隔离 profile 中，将自身项目索引从 docs/INDEX.md 调整为 project/INDEX.md，刷新实际管理快照成功，104 项且 0 错误；为现有 main 工作树建立工程关联后正常关闭并重启，项目、索引、工程路径、仓库与 HEAD 仍可读取。原用户档案保持未启动、未修改。BrakeSync 私有仓库的本机读取因缺 gh 凭据无法继续，界面已给出可执行诊断。负责人原 profile/DPI、第二授权主体和独立盲接续仍未验证，因此评分不变。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
@@ -2253,11 +2258,19 @@
         "self-current-87e-firmware",
         "self-current-87e-embedded",
         "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-c5f-runtime-ci",
+        "self-local-be56142-ui-selftest"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "be56142 Desktop 自身项目真实流程与 GitHub 凭据诊断",
+      "detail": "隔离资料副本内修正本项目索引并刷新 104 项管理记录，0 错误；关联现有检出目录后正常重启，工程路径、repo、HEAD 与文件树保持可读。缺少本机 GitHub CLI 凭据时，私有仓库 404 现在提示安装/登录及 gh auth status。窗口使用既有安装 Electron 成功启动；npm run launch 因 Electron 包无二进制且网络下载失败。完整构建及 475/475 测试通过，原用户数据与业务仓库未改。",
+      "evidence": [
+        "self-local-be56142-ui-selftest"
+      ]
+    },
     {
       "title": "现行专业首读与实际主线证据对齐",
       "detail": "保留所有旧source ID；固定复核旧依据后的21个变化路径，专业领域及主要产出优先§24现行方法和研究原件。完整Windows失败与知识复验分开。",
@@ -2631,7 +2644,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "f8ec4d2本机完整Windows构建及474/474测试通过。实际8bc8e85隔离窗口仍运行，Desktop源码与f8ec4d2相同。BrakeSync 404上下文可定位且缓存保留；自身项目旧入口和确认式修复界面已识别，实际修正、同步和重启仍待窗口实测。未修改业务源码，未声称CI、C4或正式接受。",
+      "description": "be56142 Windows 本机工作树完整构建及 475/475 自动测试通过。源码版 Desktop 在真实项目资料的独立副本中完成 project/INDEX.md 读取、管理快照刷新、工程目录关联及关闭重启持久化。项目、104 条管理记录、工程路径、repo 与 HEAD 可见，0 项同步错误。BrakeSync 私有仓库因本机未安装/登录 GitHub CLI 而返回 404，应用现显示具体诊断。npm run launch 下载 Electron 失败，使用既有 Electron 45.6.1 和相同隔离数据目录成功启动。原 profile 与 BrakeSync 仓库未改，评分 23/32、严格 22/32，非 C4 接受证据。",
       "sources": [
         "self-current-af568-runtime",
         "self-local-8bc8e85-verification",
@@ -2726,7 +2739,8 @@
         "self-13f-knowledge-ci",
         "self-main-13f",
         "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-c5f-runtime-ci",
+        "self-local-be56142-ui-selftest"
       ]
     },
     {
@@ -2780,3 +2794,4 @@
     }
   ]
 }
+
