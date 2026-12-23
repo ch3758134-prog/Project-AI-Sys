@@ -1297,3 +1297,59 @@ for s,m,expected in cases:
 ~~~
 
 **消费与限制。** 当前投影的专业首读固定于 87e93bd（含§24，不含本节）；不为新增实验擅自重置全局认识 basis。e41f8d0 的 portablePictureContext 已将实际比较及关联变化路径带入便携接续；下一次同步应提示固件 Skill 和研究原件的变化，从当前固定版本按需读本节，而非把旧版本解释为最新。实际独立回读 87e93bd...e41f8d0 为7个提交、9个净变化路径；[a8f1ed95 完整 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51186665277/job/158095007120) 473/473、0失败/跳过、两次 W09 剪贴板与归档成功；e41f8d0 的 runtime 在核对时已通过构建、全测、实际桌面 Git，归档仍运行。正式104事件原件 ab7b616e 不动。当前研究不是目标 MCU、实际签名工具或另一独立模型的验收；原八维23/32（严格22/32）不变。
+
+## 26. RSA message versus prehashed digest API contract（2026-12-23 UTC）
+
+**独立消费和问题。** 固定 main [a829e406](https://github.com/ch3758134-prog/Project-AI-Sys/commit/a829e4068eff8e69a72392a940766518a90bf777)，回读 AGENTS、STATUS、INDEX、W01–W12、C4、实际管理104条（blob ab7b616e96294264e82e061647ce4299ab9ca8dc）及 §10/§25 与 FIRMWARE §5.2/5.5。完整Git树376项、未截断。选择签名工具与内存受限固件常见的接口边界：先流式计算 SHA-256 再调用验签库时，32字节摘要不是原始消息，不能交给会再次计算 SHA-256 的接口。摘要长度相同也不能替代算法身份或签名编码检查。参考实际阅读的 [RFC 8017 §8.2.2](https://datatracker.ietf.org/doc/html/rfc8017#section-8.2.2)、[§9.2](https://datatracker.ietf.org/doc/html/rfc8017#section-9.2) 及 [cryptography 46.0.4 RSA verify](https://cryptography.io/en/46.0.4/hazmat/primitives/asymmetric/rsa/#cryptography.hazmat.primitives.asymmetric.rsa.RSAPublicKey.verify)（原始消息与 Prehashed 入口）。不将 Host API 名称推定为实际 MCU 库的接口。
+
+**固定原件复跑。** 从当前 §25 回读公钥、签名及合成消息，实际核对签名、消息 SHA-256 与该节记录一致，无私钥、未生成新密钥。Linux 6.18.64、Python 3.13.5、cryptography 46.0.4、OpenSSL backend 3.5.5。原七项验证逐项重跑，正常通过、其余六项拒绝（7/7）。在同一变量 pub、sig、msg 上追加以下代码（不修改原向量；本次合并运行脚本 SHA-256 90460da7ca040c64ce3671bbd980ff4c69e7a4bd414b737e683a301fb6cc77dd，含新增 utils import 和下列追加段）。实际退出码0：
+
+~~~python
+from cryptography.hazmat.primitives.asymmetric import utils
+digest=hashlib.sha256(msg).digest()
+for step in (1,2,7,64):
+    h=hashlib.sha256()
+    for pos in range(0,len(msg),step): h.update(msg[pos:pos+step])
+    assert h.digest()==digest
+    pub.verify(sig,h.digest(),padding.PKCS1v15(),utils.Prehashed(hashes.SHA256()))
+    print('stream',step,'valid')
+for label,data,alg,expected in [
+    ('raw',msg,hashes.SHA256(),'valid'),
+    ('prehashed',digest,utils.Prehashed(hashes.SHA256()),'valid'),
+    ('double-hash',digest,hashes.SHA256(),'invalid'),
+    ('raw-as-digest',msg,utils.Prehashed(hashes.SHA256()),'length'),
+    ('hex-digest',digest.hex().encode(),utils.Prehashed(hashes.SHA256()),'length'),
+    ('wrong-algorithm-same-length',digest,utils.Prehashed(hashes.SHA3_256()),'invalid'),
+    ('wrong-digest',hashlib.sha256(msg+b'!').digest(),utils.Prehashed(hashes.SHA256()),'invalid'),
+]:
+    try:
+        pub.verify(sig,data,padding.PKCS1v15(),alg)
+        result='valid'
+    except InvalidSignature: result='invalid'
+    except ValueError: result='length'
+    assert result==expected,(label,result,expected)
+    print(label,result)
+~~~
+
+实际追加 stdout：
+
+~~~text
+stream 1 valid
+stream 2 valid
+stream 7 valid
+stream 64 valid
+raw valid
+prehashed valid
+double-hash invalid
+raw-as-digest length
+hex-digest length
+wrong-algorithm-same-length invalid
+wrong-digest invalid
+~~~
+
+**可复用工程合同。** 在签名工具、Boot SHA 计算、验签函数边界明确输入是原始字节流还是已完成的二进制摘要；同一镜像不同分块必须与单次哈希相同，且两种正确接口的验签结果一致。SHA-256 摘要为32字节而非64字节十六进制文本，已摘要入口仍必须使用正确算法标识及完整签名验证；不要以验签失败后自动换算法、自动重新哈希或忽略长度作为兼容策略。按实际批准的镜像范围、库及验签时机实现。本例不证明任何实际产品错误。
+
+**实际接续核对。** 当前 PROJECT_VIEW blob 16665014171967c12c162d39dc12ed23671f1788 的 basis 仍为87e93bd；实际 PROJECT_STRUCTURE 的 knowledge 关联 v1-w02、v1-w06、s2-assets。阅读 a829e406 的 project-picture.ts 两类接续消费者与 changedEvidenceTargets，再用实际 [固定比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86...a829e4068eff8e69a72392a940766518a90bf777)（10提交、11净变化路径）及真实投影的数据级重算，不是 Desktop 执行：整项目前三个终点依次为 system-reassessment、FIRMWARE、embedded-capability-review；W06 范围前三个为 FIRMWARE、embedded-capability-review、STATUS。实际固定回读两个专业终点（blob a5d4a4512fd852c97701f3cbe391286a4c9da9ab / 8a45e079fa07777e6f0742f69233ff334471b8fb）含§25，而旧首读原件（82c4643ae69b30c7e7ebdfcdbe55b79d9b20f384 / d9e607ca5a6c944a7f7e292d8709afcad0f0638d）没有。依该新定位路径得到向量并实际验证了新增接口反例，证明专业原件可复用；并非本轮真实剪贴板输出或另一模型盲测。不得因比较提示而擅自变更整个认识 basis，后续应从新固定 HEAD 实际回读本节。
+
+**独立CI及边界。** [e41f8d0 Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51196127666/job/158127463765) 473/473、0失败/跳过、两次W09及归档成功；[9bd2c17 knowledge 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51197754253/job/158132856993) 126/126、runtime跳过。af3797c runtime 已取消；[a829e406 runtime](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51207212224/job/158164751821) 核对时已通过构建、全测、实际桌面 Git 工作流及审计，归档进行中。本轮容器直接 GitHub DNS 仍失败，固定资料通过连接器获得；未运行完整新版 Desktop、实际 MCU/CAN、真实第二授权主体或另一模型盲接续。保持原八维23/32（严格22/32），不视为正式接受。正式104事件与其他项目未修改。
+
