@@ -1,6 +1,6 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**2026-12-23 本机候选实用复核。** d1541aa79ef66c73f6d712e50e7afedd5b02c570在Windows x64、Node v24.14.1下受控完整构建与474/474项测试通过，锁文件SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。实际窗口仍为8bc8e85构建，复用机器已有Electron 45.6.1，以原始用户数据副本启动并保持运行，94个源文件的复制清单逐项匹配。自项目登记仍指向旧 `docs/INDEX.md`，当前实际项目入口为 `project/INDEX.md`；候选有用户确认式入口修正，保留ID、缓存和关联，但未在当前窗口完成修正与重启。BrakeSync收到HTTP 404，保留旧缓存，原因未判明。没有独立接续、真实第二身份或负责人原profile的使用证据。综合评分仍23/32，严格22/32，低于28分集中验收门槛。详见[前轮固定版本实机复核](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)及本轮 [d1541aa完整验证记录](../verification/LOCAL_RECHECK_20261223_FINAL.md)。
+**2026-12-23 本机候选实用复核。** f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a 在Windows x64、Node v24.14.1下受控完整构建及474/474测试通过，锁文件SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。实际窗口仍为8bc8e85构建，使用已有Electron 45.6.1加载原始用户数据隔离副本，94个源文件逐项SHA匹配。自项目登记仍指向旧 `docs/INDEX.md`，当前入口为 `project/INDEX.md`，确认式修正与重启尚未实测。BrakeSync收到HTTP 404并保留缓存，原因未判明。综合评分23/32，严格22/32，未到28分。完整结果见[本轮本机验证记录](../verification/LOCAL_RECHECK_20261223_FINAL.md)。
 
 **实际自项目首读回归。** 将认识 basis 推进到共享 a21524f 后，现有回归发现 embedded 输出仍引用87e93bd旧 `FIRMWARE.md` 与研究文件。首次将本机报告置于验证首读还暴露运行证据顺序合同。保留旧来源身份，新增固定 a21524f 当前状态、系统再研究及专业原件，修正知识主题与 embedded 产出的首读，并将本机报告放在验证补充证据中。`project-view` / `workspace` 最终35/35通过，投影检查通过，共享知识预检159项活动、102项本仓固定原件已核、57项范围外、失败0项。它解决了检测出的固定原件与 basis 错配及排序问题，不能证明独立AI接续或真实窗口入口修复已通过。
 

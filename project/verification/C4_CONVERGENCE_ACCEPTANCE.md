@@ -1,21 +1,19 @@
 # C4 集中候选验收
 
-## 当前约束（2026-12-22）
+## 当前约束（2026-12-23）
 负责人要求达到28分并具备相应独立证据后再集中验收。当前八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
 ## 最新本机候选实测（2026-12-23）
 
-SSH/fetch核实当前共享main为 `bd7e9eb535c1d76cf59cff22da10aa39a655bafe`。本机完整候选 `d1541aa79ef66c73f6d712e50e7afedd5b02c570` 合入该 main 后精确执行受控验证，Windows x64、Node v24.14.1 完整构建及474/474项测试通过，失败、取消、跳过均为0，sourceVerified与passed均为true。lock SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。这是本机验证，不能冒充该本机提交的GitHub CI。
+本机现有main安全合入共享main `bdf8ef76dced808f127d959fce21294c557c8569` 后，对完整候选HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行 `npm run verify:candidate -- f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a`。Windows x64、Node v24.14.1 环境检查、npm检查、构建前置、完整构建和全量测试全部通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。没有依赖变化或业务源码变更。当前提交没有对应的GitHub CI。
 
-本地 npm launch 的 Electron 45.6.1 可执行文件缺失，自动下载失败。本机复用已存在的同版本Electron启动8bc8e85候选dist，窗口和进程仍运行。d1541aa与该运行候选的desktop目录无源码差异。数据来自固定用户目录的隔离副本，复制时94个文件、11,546,473字节逐项SHA-256匹配，原目录复核仍匹配94/94。没有重建空白数据，没有改写原始profile。
+f8ec4d2 的完整日志、summary、锁文件副本和控制台记录保存在本机独立证据目录。verification.log SHA-256为 `9fc919eb82f9f3df011128920601a346087d1e3fcde26e7a565ade059221986b`，summary SHA-256为 `6a45777436c3b82feb15b84a8bf0ab40e316cc9fa75d4757d130643835862bb1`。
 
-自项目现有登记仍是 `main` 与 `docs/INDEX.md`，实际管理索引为 `project/INDEX.md`。桌面设置入口和全量测试已覆盖显式修正、同一项目身份保留、旧资料保护，当前实际窗口尚未操作确认、同步及重启闭环。BrakeSync 的 `management` HEAD 在实际启动日志中返回 GitHub HTTP 404，候选显示未取得固定 HEAD、没有继续读后续原件并保留缓存；响应没有确定仓库、分支或权限根因。
+本地 `npm run launch` 的Electron自动下载失败。机器已有Electron 45.6.1启动8bc8e85候选dist，隔离窗口保持运行，Desktop源码与f8ec4d2一致。用户数据取自固定原始目录的隔离副本，复制清单94个文件、11,546,473字节逐项SHA-256匹配，原目录复核仍为94/94。自身项目仍登记 `main` 与旧 `docs/INDEX.md`，当前实际索引为 `project/INDEX.md`。确认式修正、同步及重启没有在实际窗口执行。BrakeSync HEAD返回HTTP 404并保留旧缓存，根因未确定。
 
-原八维仍为23/32，严格知识口径22/32。当前证据不足以开始集中C4或正式接受。下一项是在隔离副本实际操作自身项目入口修正并复核关联与重启，同时单独诊断 BrakeSync 404。完整本机记录见 [固定版本2026-12-23复核报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)。
+PROJECT_VIEW以共享bdf8ef7为basis。basis合入后，project-view/workspace专项35/35通过，schema检查通过。共享知识预检164项活动引用，107项本仓固定对象通过检查，57项范围外，失败0项。合并前一次接续测试因固定basis不在本地Git历史而失败，合入远端后同一合同通过。投影包含347个source、5个topic、1个action和4个output。
 
-当前 PROJECT_VIEW 以已共享 a21524f 为 basis。35/35 项 project-view/workspace回归以及 `--project-view` 检查通过；实际回归曾发现旧 FIRMWARE 与 §24 原件不等于新 basis 的字节，已增加该 basis 下固定原件并保留历史 source 链接。共享知识预检通过159项活动引用，其中102项本仓固定对象、57项范围外，失败0项。该项是知识投影修正，不替代完整Windows CI或实际 UI 修正流程。
-
-d1541aa 的 `verify:candidate` 完整日志、summary与锁副本已保留在本机独立验证证据目录。完整过程与启动边界见[最终本机验证记录](LOCAL_RECHECK_20261223_FINAL.md)。
+综合评分维持23/32，严格知识22/32。独立身份、盲接续、负责人原profile/DPI与跨任务质量成本证据尚未取得，不进入集中C4或正式接受。
 
 ## 前序 main 与完整 CI（2026-12-22）
 GitHub main 为 [502fd238e64bae11772a13a867169671d2d6d2fc](https://github.com/ch3758134-prog/Project-AI-Sys/commit/502fd238e64bae11772a13a867169671d2d6d2fc)，精确Windows CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git操作、audit和Windows archive全部成功。该提交补强管理HEAD失败诊断和项目登记并发写拒绝。

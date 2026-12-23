@@ -1,4 +1,4 @@
-# Project-AI-Sys d1541aa 本机完整验证（2026-12-23 UTC）
+# Project-AI-Sys d1541aa、b9094de 与 f8ec4d2 本机完整验证（2026-12-23 UTC）
 
 ## 候选与执行
 
@@ -25,3 +25,24 @@ BrakeSync启动时管理HEAD请求返回HTTP 404，日志明确未取得固定HE
 ## 接受边界
 
 八维评分仍为23/32，严格知识口径22/32。没有另一执行者盲接续、真实第二授权主体或负责人原profile/DPI证据，未到28/32，不宣布C4通过或正式发布。下一步在隔离副本中实际完成自身项目入口修正、刷新、重启与工程及对话关联检查，并分别诊断BrakeSync 404。
+
+
+## 合并后最终候选 b9094de
+
+远端main已安全快进至bdf8ef76dced808f127d959fce21294c557c8569。本地保留原有历史并执行普通合并，没有reset或clean，最终精确HEAD为b9094de367487a25eacb4dff94d1379f661c66c1。随后对该完整SHA执行 `npm run verify:candidate -- b9094de367487a25eacb4dff94d1379f661c66c1`。summary确认Windows x64、Node v24.14.1，Environment、npm version、Build prerequisites、Full build和Full tests全部退出0，sourceVerified=true、passed=true。全量测试474/474，0失败、0取消、0跳过。锁SHA仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。
+
+最终证据副本位于本机独立目录。verification.log SHA-256为 `0f07a73b3487c61b9442f14dda117b357796dfb342532d8ad75506cd760d0117`，summary.json SHA-256为 `6493534a3dfdd3220d9239e7ddce68ee03a870b813e410996c30aec8f7484830`，package-lock.json SHA-256与锁SHA一致。验证器控制台日志另行保存，SHA-256为 `64ef76f69c6ec71cec67d4cbff24426dc7a3c19ebecc40ee7701615e2f51e4fe`。
+
+将PROJECT_VIEW basis指向已共享的bdf8ef7后，第一次自项目接续回归为34/35。失败来自bdf8尚未进入本地候选的Git历史，工作区固定对象检查因此拒绝把它当共享历史。正常合并origin/main后，没有放宽断言。同一专项重新得到35/35，project-view schema通过。共享知识预检报告164项活动引用，107项本仓固定来源已核、57项外部来源不在该检查范围内，失败0。投影覆盖5个topic、347个source、1个action和4个output。完整专项日志与共享来源输出单独留在本机证据目录。
+
+没有业务源码差异、依赖更新或实际项目仓库写入。实际窗口仍由8bc8e85构建并使用隔离用户资料副本，窗口数据路径保持不变。窗口实际入口修正、同步与重启没有操作。BrakeSync的404根因未确定。原始用户资料、负责人DPI、真实第二授权主体及独立盲接续未用本轮隔离测试替代。八维评分仍23/32，严格22/32，未达到28分门槛。
+
+## 最终受控候选 f8ec4d2
+
+在b9094de记录修订后，精确提交 `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 通过 `npm run verify:candidate -- f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a`。验证summary显示Windows x64、Node v24.14.1，环境检查、npm、构建前置、完整构建和完整测试全部通过，474/474，失败、取消、跳过均为0，sourceVerified=true、passed=true。依赖锁未变，SHA-256仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。
+
+此候选的独立日志目录保留verification.log、summary.json、package-lock.json和完整控制台记录。verification.log SHA-256为 `9fc919eb82f9f3df011128920601a346087d1e3fcde26e7a565ade059221986b`，summary.json SHA-256为 `6a45777436c3b82feb15b84a8bf0ab40e316cc9fa75d4757d130643835862bb1`，锁文件SHA-256与上述锁摘要一致。
+
+本机知识基线检查遇到的34/35失败在正常合入bdf8ef7后恢复为35/35，规则保持不变。项目视图schema与共享来源预检均通过，164项活动引用、107项本仓固定来源通过、57项外部来源范围外、0失败。该证据仍不替代范围外来源检查。
+
+实际Electron窗口为8bc8e85，隔离数据副本来源与94/94校验见前文。入口修复UI及持久化未实际操作，BrakeSync 404根因未定。评分23/32、严格知识22/32，未达到28分集中验收门槛。没有业务源码或依赖改动。
