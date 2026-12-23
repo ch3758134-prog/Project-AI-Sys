@@ -1,22 +1,31 @@
 # C4 集中候选验收
 
 ## 当前约束（2026-12-22）
-负责人要求达到28分并具备相应独立证据后再集中验收。原八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
+负责人要求达到28分并具备相应独立证据后再集中验收。当前八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
-## 当前主线与完整候选验证
-SSH/fetch核实GitHub main为[c5f612abce550eccbeddec684ff279e86d9df386](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c5f612abce550eccbeddec684ff279e86d9df386)。本地`cfed28a3dcce0a08b3d3a61f6f6af398ef196819`包含该main，`desktop`及`desktop/package-lock.json`树和远端完全一致。
+## 最新本机候选实测（2026-12-23）
 
-[CI 51069486066](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066)的scope与runtime成功，knowledge因范围跳过。runtime完整构建及456/456测试通过，失败0。生产依赖audit为0项，完整开发依赖审计报12项high。Actions证据为[runtime evidence artifact](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066/artifacts/17551592064)与[isolated Windows archive](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51069486066/artifacts/17550753450)。本地对精确候选`cfed28a3dcce0a08b3d3a61f6f6af398ef196819`运行`npm run verify:candidate -- cfed28a3dcce0a08b3d3a61f6f6af398ef196819`，Windows x64、Node v24.14.1下环境、构建前置、完整build与456/456全测通过，0失败、0跳过，`sourceVerified=true`。锁SHA-256为`9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。日志、summary与锁在`D:\08_DevCache\Project-AI-Sys Local Evidence\main-c5f-local-cfed28a-20261222`。投影更新后又新鲜执行`npm run build`与`npm test`，仍456/456通过。
+SSH/fetch 核实共享 main 为 `9d1b22358aacaa0069f95dedcb0818407fade367`。本机 `8bc8e85b831d1ffa5316334a0018aafda067efd5` 包含该远端提交。Windows x64、Node v24.14.1 完整构建及 474/474 项测试通过，失败、取消、跳过均为0。该候选的 lock SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。这是本机验证，不代表新增候选已经有同一提交的 GitHub CI。
 
-Electron 45.6.1在固定检出目录缺少本地可执行文件，默认下载失败。复用另一现存目录中版本匹配的Electron后，`npm run launch`进程PID 30552仍存活，窗口标题含隔离profile `D:\08_DevCache\Project-AI-Sys Local Evidence\main-6d153-final-8edae25-20261222\profile-final-8edae25`。副本来自固定用户数据目录，94个文件、11,546,473字节，复制时逐文件SHA-256一致。启动stderr记录`snapshot`读取branch HEAD收到GitHub HTTP 404。profile登记BrakeSync私有仓库与Project-AI-Sys公开仓库，异常日志没有项目ID，原因尚未确定。只核对了进程与窗口标题，没有读取或目视检查页面正文、资料、刷新和重启持久化。原profile未使用。
+本地 npm launch 的 Electron 45.6.1 可执行文件缺失，自动下载失败。本机复用已存在的同版本 Electron 启动候选 dist，窗口和进程仍运行。数据来自固定用户目录的隔离副本，复制时94个文件、11,546,473字节逐项 SHA-256 匹配，原目录复核仍匹配94/94。没有重建空白数据，没有改写原始 profile。
 
-共享知识预检通过144项活动引用，93项本仓固定原件检查通过，51项范围外引用，0失败。§22 WSL诊断副本三轮通过有界单调快照判据并保持缺探针未知；§23 C/UBSan通过，CAN_ISOTP socket未绑定或发帧。它们不代表真实CAN、MCU或独立执行验收。
+自项目现有登记仍是 `main` 与 `docs/INDEX.md`，实际管理索引为 `project/INDEX.md`。桌面设置入口和全量测试已覆盖显式修正、同一项目身份保留、旧资料保护，当前实际窗口尚未操作确认、同步及重启闭环。BrakeSync 的 `management` HEAD 在实际启动日志中返回 GitHub HTTP 404，候选显示未取得固定 HEAD、没有继续读后续原件并保留缓存；响应没有确定仓库、分支或权限根因。
 
-## 本轮集中验收决定
-当前评分23/32、严格知识22/32，未到28分，不宣布C4通过或正式发布。另一执行者盲接续、真实第二授权主体、负责人原profile/DPI、实际窗口内容与项目资料加载，以及跨任务质量成本仍需相应真实证据。
+原八维仍为23/32，严格知识口径22/32。当前证据不足以开始集中C4或正式接受。下一项是在隔离副本实际操作自身项目入口修正并复核关联与重启，同时单独诊断 BrakeSync 404。完整本机记录见 [2026-12-23 复核报告](LOCAL_RECHECK_20261223.md)。
 
-完整本地执行日志、summary、锁、启动日志与WSL实验材料见[本地连续验证记录](LOCAL_RECHECK_20261222.md)。
+## 前序 main 与完整 CI（2026-12-22）
+GitHub main 为 [502fd238e64bae11772a13a867169671d2d6d2fc](https://github.com/ch3758134-prog/Project-AI-Sys/commit/502fd238e64bae11772a13a867169671d2d6d2fc)，精确Windows CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git操作、audit和Windows archive全部成功。该提交补强管理HEAD失败诊断和项目登记并发写拒绝。
 
+## 前序本机受测树及实际结果（2026-12-22）
+本机将502fd安全并入现有main，合并提交为7417ba40a5aa1a3df63a23dc635a4a7416cfc052。完整build成功，首轮462项测试461通过、1失败。失败为自身 PROJECT_VIEW 的professional first-read旧原件b7e1与当前 basis 502fd对应文件blob不同。保留旧证据，新增502fd固定方法与研究来源，将其设为当前首读。project-view/workspace专项35/35通过，shared-knowledge为158活动、97固定本仓、61范围外、0失败。修正后的完整候选重试尚待。
+
+## 前序 Desktop、安全与数据边界（2026-12-22）
+旧候选隔离profile副本94个文件、11,546,473字节逐文件SHA-256与来源一致。旧窗口PID 2380和启动日志确认使用副本，曾报未归属项目的HTTP404。最新源码为失败HEAD增加项目ID、仓库、管理分支诊断，并明确缓存不更新。最新本机软件尚未重新启动和目视核对。原profile、实际DPI和重启持久化未验。
+
+生产依赖审计0项，全依赖树12个high影响项来自plist公告沿Electron Forge开发/打包树传播。当前三个Electron上游依赖仍使用plist 3.x，plist 5.0.1为ESM具名导出而调用方用默认导入。没有经验证的安全override或兼容更新路径，未运行audit fix、未改锁。投影解析为5 topics、341 sources、1 action、4 outputs。
+
+## 前序验收决定（2026-12-22）
+八维维持23/32，严格知识22/32，未到28分。本轮继续完成完整候选测试和Desktop实际窗口验证，不宣布C4通过或正式发布。独立执行、第二真实身份、负责人原profile/DPI、真实页面和跨任务质量成本仍须独立实证。完整日志、summary、锁及profile校验见[本地连续验证记录](LOCAL_RECHECK_20261222.md)。
 ## 早期历史轮次证据
 ## 第35–37轮实际证据（当前，不触发验收）
 第31/32/33轮完整CI 358/360/362项；第35轮364/364，0失败/跳过，生产及全部依赖审计0。源码和独立打包程序均实际解析当前自身5领域3产出74事件，并验证隔离旧登记正确入口可见、取消保留身份。原48事件远端逐项一致；无正式接受。第35轮 [fd5d9399](https://github.com/ch3758134-prog/Project-AI-Sys/commit/fd5d9399b5773be0ddef49b89f84973c5c6304f8) / [CI 49755095457](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755095457)：364/364 全流程成功；第36轮 [8ff68f90](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ff68f90ca6d3d2e98125cb3de1efe45164a63b2) / [CI 49755406573](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755406573)：构建、全量测试、源码运行及审计成功；核对时打包中；第37轮 [8872cce9](https://github.com/ch3758134-prog/Project-AI-Sys/commit/8872cce923e855ca2902196520c56d39ce6aec8a) / [CI 49755914534](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49755914534)：核对时构建中。未验证真实授权远端入口修正、用户原数据及DPI，原现场反证继续有效。仍22/32，不作集中验收；以下旧候选为历史证据。

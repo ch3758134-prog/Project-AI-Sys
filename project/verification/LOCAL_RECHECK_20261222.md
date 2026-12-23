@@ -1,6 +1,19 @@
 # 2026-12-22 本地连续验证记录
 
-## 检出与 Windows 候选
+## 最新 main、全量测试故障及认识修正
+
+- SSH/fetch核实GitHub main为502fd238e64bae11772a13a867169671d2d6d2fc，tree 8d8bea33e08bb43f34d5f9975b70ddaa5947a526。精确CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git工作流、audit、Windows archive均成功。
+- 本机安全合并后的7417ba40a5aa1a3df63a23dc635a4a7416cfc052完整build成功，首轮全测461/462。错误在tests/workspace.test.ts:365，self-embedded-firmware-stmin固定b7e1的路径blob为8552e531，但PROJECT_VIEW当前basis 502fd同一路径blob为c479091。日志明确 professional first-read original differs from recognition basis。
+- 修复只更新自身项目知识投影：保留旧固定来源，加入502fd方法和研究两个确切来源，作为professional first-read与knowledge首读。无源码或实际业务仓库改动。最新投影解析5 topics、341 sources、1 action、4 outputs。专项project-view/workspace测试35/35通过。
+- shared-knowledge对502fd预检158项活动引用、97项本仓固定原件、61项范围外、0失败。锁文件SHA-256仍为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。
+- 首轮失败原始verification.log、summary.json和package-lock.json已完整复制校验到外部本机证据目录main-7417-firstread-stale-failure-20261222。修正后的精确候选完整build与全测尚待重跑。
+- 只读npm审计：生产0项，全依赖12个high影响项，同一plist公告从Forge打包链传播。当前上游依赖范围和plist 5 ESM导出形态不兼容，未运行audit fix或依赖升级。官方公告、Forge release与固定包清单已登记在PROJECT_VIEW。
+- 隔离profile旧副本94文件、11,546,473字节逐项一致，旧PID 2380使用副本。其404错误未标项目ID，最新提交已增加上下文与缓存保持。新候选尚未本机重启、查看UI正文或验证持久化，未碰原profile。
+- 评分保持23/32，严格知识22/32。独立执行者、第二真实授权主体、负责人原profile/DPI和跨任务质量成本证据仍缺。
+
+## 历史候选记录
+
+
 
 - 仓库为 `ch3758134-prog/Project-AI-Sys`，工作分支为既有本地 `main`。SSH 与 fetch 确认共享 main 为 `ce0d4f09433c5b9ca0e179df3077c9f3d29122fb`。本地保留原工作树并安全合并，未重克隆、reset、clean、安装或升级依赖。
 - 精确本机候选 `93f552ede567f07fd1ba1d80850c7fae57716b78` 执行 `npm run verify:candidate -- 93f552ede567f07fd1ba1d80850c7fae57716b78`。Windows x64、Node v24.14.1，环境及构建前置通过，完整 build 通过，456/456 自动测试通过，失败0、跳过0，`sourceVerified=true`。
