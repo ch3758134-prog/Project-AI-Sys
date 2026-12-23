@@ -1696,6 +1696,33 @@
         "boundary": "方案 B，PAIS-MGR 在本项目唯一 main 内研究、设计、改源码、验证并维护知识和桌面。长任务由本地 Codex 连续承担，按有效范围提交并回读 GitHub。网页可选，不等待网页审批。其他获准工具可接替，同一时间一方写入。单独委派验证时只验证。保护用户资料及其他项目固定版本，重大设计、共享协议变化、正式接受及发布仍按原治理确认。",
         "start": true
       }
+    },
+    {
+      "id": "self-research-first-20261223",
+      "at": "2026-12-23T05:50:41.761Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "用本项目的持续研发检验自主判断与专业生产，桌面体验迭代后移",
+        "note": "沿用方案 B、唯一 main 及 ai-environment-neutrality-20261220。依现有委派由本地 Codex 在当前工作窗口连续推进。按目标差距和现场反例自主选题，交付实际成果，核对证据是否改变下一步，用另一项工作验证方法效果。先验证接管与专业生产，再验证跨工具代价，桌面体验后移。详见 project/design/V1_CONVERGENCE_PLAN.md 第 1 节。"
+      }
+    },
+    {
+      "id": "self-research-first-20261223-accepted",
+      "at": "2026-12-23T05:50:41.762Z",
+      "actor": {
+        "name": "项目负责人明确指示（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "self-research-first-20261223",
+        "approved": true,
+        "note": "负责人已确认上述方案并要求落实到 GitHub main，本地 Codex 拉取对齐后直接以自身研发检验系统、连续自主迭代，桌面端后移，不使用 Computer Use。仅确认本项目的研发策略与次序，保留原工作、授权边界和验收标准。未启用滚动规划，未作软件接受或发布决定。"
+      }
     }
   ]
 }

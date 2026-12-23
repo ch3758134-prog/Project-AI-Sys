@@ -1,38 +1,10 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**2026-12-23 本机系统自用复核。** be56142aae0a5d4f83c20b91afa0c6a074ad50d1 工作树的Desktop读取诊断改动经 npm run build 与 npm test 验证，475/475通过，失败、取消、跳过均为0，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。真实窗口在隔离profile中完成自身索引修正、同步、工程关联、关闭后重启持久化。BrakeSync私有仓库404经只读核实后发现本机缺少GitHub CLI，本轮补上可操作提示并回归。原profile未启动或更改，BrakeSync仓库未写入。评分仍为23/32，严格22/32，独立C4证据缺口未关闭。结果见本机复核记录和证据目录 main-be56142-ui-self-repair-20261223。
+**当前综合判断 · 2026-12-23 UTC**　系统要让人的长期意图转化成能够检验、移交和持续改进的专业成果。负责人已经确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，[当前执行顺序](../design/V1_CONVERGENCE_PLAN.md)先在自身实际研发中验证判断和生产，桌面后移，不用 Computer Use。日常只读本段和[当前状态](../STATUS.md)，下方已知案例留作回归，不用作盲测答案。
 
-**实际自项目首读回归。** 将认识 basis 推进到共享 a21524f 后，现有回归发现 embedded 输出仍引用87e93bd旧 `FIRMWARE.md` 与研究文件。首次将本机报告置于验证首读还暴露运行证据顺序合同。保留旧来源身份，新增固定 a21524f 当前状态、系统再研究及专业原件，修正知识主题与 embedded 产出的首读，并将本机报告放在验证补充证据中。`project-view` / `workspace` 最终35/35通过，投影检查通过，共享知识预检159项活动、102项本仓固定原件已核、57项范围外、失败0项。它解决了检测出的固定原件与 basis 错配及排序问题，不能证明独立AI接续或真实窗口入口修复已通过。
+本次从同一个项目检出两项问题。旧建议在完成后仍占据下一行动，通用说明又把工作地点当成职责。此次纠正其文字、证据顺序和接手方法。**待检验的判断**是这些冲突会影响接手者的首次选择。若新的自然接手没有误判，实际时间却耗在原件定位，就转向原件定位。若首次选择正确但产出质量不足，就检验专业方法。没有新障碍时直接做有价值的工作，不强行改框架。
 
-**2026-12-23 UTC 独立接续 9bd2c17。** 实际管理104事件、固定完整树376项，原件 ab7b616e；[前序完整Windows](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51196127666/job/158127463765) 473/473、两次W09剪贴板及归档成功，[9bd2c17知识CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51197754253/job/158132856993) 126/126、runtime跳过。实际[固定比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86...9bd2c17e0ab0c1fabbfb381882b8cd82c4d5cd88) 8提交11净变化路径，新§25 RSA线长度研究及Skill已变；现行接续只给旧原件和路径，仍需手工拼终点入口。生产两类接续消费者复用固定比较，按相关共享证据优先级附最多三个去重的待核对终点原件，保留旧链接，删除/未知状态/歧义不生成新入口；未读取不等于内容已核实，不增加请求。增加范围、重命名、删除、歧义、上限及真实Git对象回归。独立运行生产定位函数与路径辅助函数去类型摘录，真实比较生成三个固定终点，逐个回读新旧blob均不同且研究终点含§25；合成删除、重命名、歧义、去重、上限符合预期。发现路径解析规范化仓库名为小写，真实回归预期相应修正，不改变身份或放松对象核对。容器Git DNS失败，完整候选CI待核。未取得原用户截图文件或独立模型盲测，未改变正式授权与原八维23/32（严格22/32）。
-
-**2026-12-22 独立接续 a8f1ed95。** 实际管理104事件原件 ab7b616e 不变；[完整Windows作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51186665277/job/158095007120) 构建、全测、真实桌面工作流及归档均成功。独立[固定比较](https://github.com/ch3758134-prog/Project-AI-Sys/compare/87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86...a8f1ed9540e8d2a59484cad6687728907a5f744b) 为6提交、6净变化路径，实际关联原件含当前研究及STATUS历史来源；pictureContext已有比较，而portablePictureContext仅提示过时，跨工具接续丢失实际调查入口。复用已核对比较，不增加网络请求；便携整项目展开有界路径及首读/其他交集，指定工作仅展开明确关联共享领域，保留固定旧版本、范围限制、不输出本机私有记录。增加实际生产消费者及真实自身项目Git差异回归，候选未完成CI，未执行独立模型盲测或原profile/DPI；原八维23/32（严格22/32）不变。
-
-**2026-12-22 独立专业消费：既有管理权威的确认期竞争。** 本轮实际固定 main 4e6323531443119c752e3754d2a6bbbf98ddb5d0，完整 Git 树 fd06f37c11b21dd25c9ad19f403f95bcd49c2415 未截断、376项、唯一正常管理原件 ab7b616e96294264e82e061647ce4299ab9ca8dc、104事件。独立回读正式W01–W12及 [完整Windows原始作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51184840232/job/158088847913)：471/471、0失败/跳过、两次W09剪贴板、运行证据及归档上传成功；上一轮固定树保护实际通过。进一步发现现行 change/retry 只对初建在用户确认后再次核对完整权威，既有记录追加及重试仍可能在另一同名路径出现时发送PUT（原blob未变，单文件CAS不保护该情况）。本轮本地 Git 2.47.3 临时仓实际提交普通管理文件并在另一目录复制相同正文：HEAD变化而原blob 42a50855b19d80c762fba0ba99cc1722a50bab0a 不变，ls-tree列出两个同名普通文件。再在连接器取得的实际104事件及376项树数据上运行现行 remote 方法去类型摘录与确认后两段实际控制流，注入另一同名普通路径，写入以计数器代替、正文校验及reconcile为受控夹具；原追加、原重试均进入发送（2/2），候选均拒绝（2/2），无竞争时原/候选四种组合均允许。生产修正将确认后重新核对推广到所有共享追加及重试，追加检查状态/原blob、重试按原reconcile保护待核身份；增加两个实际ManagementStore回归，覆盖原缓存/待核保留及清除歧义后的正常操作。正常共享追加/重试增加三次GET；仍存在最后读与PUT之间的跨路径竞争，未改变正式写入协议、真实权限或管理事件，也未覆盖本机关联暂存恢复；不把注入客户端当真实第二授权主体。容器无法解析GitHub DNS，未完整本地构建；新提交CI待核。原八维23/32（严格22/32）不变，不触发集中验收。
-
-**2026-12-22 独立消费前序专业原件 caec42bf。** 固定真实main与完整树核对管理104事件原件不变，完整Windows c15c33c 与知识 caec42bf 的实际作业均成功；以之前真实Git同名与符号链接反例为依据，在生产ManagementStore实施固定commit下的完整树、唯一普通路径及blob SHA联合检查，缺失与成功均固定版本。回归覆盖实际消费者的缓存保留、拒绝歧义/截断/错误路径/错误blob及禁止PUT，并调整已有传输夹具符合实际API。不是对当前正式记录的写操作；没有改变M2协议或真实身份隔离。GitHub递归树截断仍保守拒绝（https://docs.github.com/en/rest/git/trees#get-a-tree），正常读取增加两次请求，尚未量测原用户体验或解决最后检查与PUT间竞争。完整CI待核；容器DNS不可用，未完整本地构建。23/32（严格22/32），不提高评分。
-
-**2026-12-22 独立专业原件复核：Contents 成功响应与实际路径权威。** 基线 c15c33ce1d9af839d8e6ad8368bcb9790ee4d419；[固定完整树](https://api.github.com/repos/ch3758134-prog/Project-AI-Sys/git/trees/dacf7208bebcf223878b7f2c889aed46ba167d4f?recursive=1) 实际376项、truncated=false，仅 project/PROJECT_MANAGEMENT.json 一个同名对象，mode=100644、blob ab7b616e96294264e82e061647ce4299ab9ca8dc、110344 bytes、104条事件。回读正式 W01–W12、C4、实际 management-store.ts（effda8dcd63fc4f944df184b5d14df9f63258533）及 github-read.ts（6cb3a9b9d38a7cd6596e50422ff30841484907f1），确认初建确认后重查已实施，成功读取分支仍只核对 Contents 字节、JSON、journal source，不检查完整树唯一性。现行仓无此异常，不执行线上写入。
-
-**真实公开原件修正前序风险假设。** [GitHub Contents 合同](https://docs.github.com/en/rest/repos/contents#get-repository-content) 说明普通目标符号链接可返回目标正文；但这不等于现有字节校验一定被绕过。本轮用已连接 GitHub 实际读取 git/git v2.5.0 固定提交 a17c56c056d5fea0843b429132904c429a900229 的 [根树](https://api.github.com/repos/git/git/git/trees/deec48fbc77f5951f81d7b5559360cdefe88ce7e)、[RelNotes](https://github.com/git/git/blob/a17c56c056d5fea0843b429132904c429a900229/RelNotes) 与 [真实目标](https://github.com/git/git/blob/a17c56c056d5fea0843b429132904c429a900229/Documentation/RelNotes/2.5.0.txt)。根树 RelNotes mode 120000、blob 3295d667f396a686891335ceaaf817545a7d9e25；连接器的两个 Contents 读取返回完全相同的26120字符正文，目标 SHA 87044504c5243081f25e42a2d1e3b5c63e56068b，但链接读取的 SHA 仍是3295d667...。分别读取两个固定 blob，目标正文逐字一致，链接 blob 仅为 Documentation/RelNotes/2.5.0.txt（本地 printf 不加换行 | git hash-object --stdin 实测3295d667...）。因此这个真实公开样本的返回正文与链接身份不同，现有 SHA 校验会拒绝这种组合；不能将其说成已证实的线上管理记录绕过。连接器结果不是 Desktop 原始 HTTP JSON，本样本为发布说明而非管理 JSON，也不保证所有API/代理响应形态相同。
-
-**新反例与明确修复合同。** Node 22.16.0/Git 2.47.3 临时仓真实创建 project/PROJECT_MANAGEMENT.json，合成符合管理 schema 的最小 JSON（source a/b、main，entries=[]），再创建 docs/PROJECT_MANAGEMENT.json 指向它的符号链接，最后将链接替换成完全相同的普通文件。用现行 verifiedContentsBytes 的 JS 摘录（仅去类型）与 git ls-tree -r HEAD 真实输出检查；目标 blob ec998d30442604093bbc5dd16fccfd304c74fe59，链接 blob 1d606dfeadceebee5d9794847593f5356ce0f942。正常正文及真实目标 SHA 通过；目标正文配链接 SHA 拒绝；注入目标正文与目标 SHA 一致的链接响应，字节校验通过而路径判据拒绝（非真实 HTTP 反例）；两条同名普通路径持有相同 blob 时，两者字节校验均可成立，当前成功读取控制流不会检查另一权威。严格候选还拒绝 truncated=true 或树/正文 SHA 不同。复现方法：分别 git add/commit 普通文件、ln -s ../project/PROJECT_MANAGEMENT.json docs/PROJECT_MANAGEMENT.json、删除链接后 cp 原文件至 docs，逐次 git ls-tree -r HEAD；Contents 注入 type=file, encoding=base64, size=bytes.length, content=bytes.toString('base64'), sha=目标或链接实际对象。对正式管理成功读取，建议先固定分支commit，验证同一完整树仅一个同名对象且为登记路径、mode 100644/100755、SHA等于已验正文；缺失/截断/歧义保持失败及原缓存。避免将普通知识读取的 checkObservedContents（允许无entry/mode/SHA）误当严格权威验证。该方案是读取和写前检查，不消除最后读与PUT之间竞争；正式分支事务保护另需授权。本轮实际运行摘录与真实本地Git，非完整ManagementStore、线上双客户端或Windows实测；生产修复仍待完成。
-
-**本轮验证边界。** 独立回读 af5683b 的 [完整 Windows 日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51161664919/job/158008417661)，468/468、0失败/跳过，两次W09与归档成功；[c15c33c CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51173165840) 查询时构建、全测及桌面Git步骤完成，归档进行中，不冒充完整通过。研究原件由AGENTS/INDEX直接定位；未重设PROJECT_VIEW全局basis（87e93bd），固定投影不是本轮成果的实际剪贴板验证。原八维23/32（严格22/32），不增加评分，不改正式管理或发布。
-
-**2026-12-22 独立接续 af5683b。** [完整 Windows 作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51161664919/job/158008417661) 468/468，构建、两次W09、真实桌面与归档成功。实际管理104条原件不变。沿用前轮真实Git双路径反例，初次创建与不确定创建重试在操作确认后再走实际remote入口检查；避免确认期间另一权威出现后仍发送PUT，初次拒绝不生成待核事件，重试拒绝保留原待核事件。增加两个实际ManagementStore注入传输回归（非真实第二身份）；最后检查与PUT间仍有竞争，不改正式协议或宣称原子性。新候选待CI，评分23/32（严格22/32）。
-
-**2026-12-22 独立复核 d408b8c。** [实际 Windows 作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51160224203/job/158003439926) 467/468；固定测试原件要求领域与Desktop产出首读同一最新完整Windows证据，但实际领域首读为知识CI（runtime skipped），STATUS匹配标记仍停在ddc60d8。独立回读[0f5a7da 完整作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51134421340/job/157913576233) 466/466及两次W09、归档成功，确认应将该确切运行排在两个首读位置，当前失败排第二，旧链接全保留。实际portablePictureContext只展开每组前两条，故仅登记正确链接不足；已增加两个实际输出段落断言，未放宽旧测试、未重设全局basis。原八维23/32（严格22/32），本轮仅执行真实原件和针对断言的数据验证，非完整Desktop/独立模型或第二主体实测；新提交需完整CI。
-
-**当前研究结论（2026-12-22 UTC，独立核对）。** 以 GitHub main 为唯一研发线，当前读回基线 `a597881949254c831ca98e04753876336ae63fad`；先读 AGENTS、STATUS、INDEX、W01–W12、C4 和正式管理记录，再选择真实问题。正式管理104条事件，未更改；所有历史原件仍可按下列固定版本接续。原八维 23/32，严格知识口径22/32，不满足28/32集中验收门槛。
-
-**最新真实 CI 阻断及本轮修复。** [Windows 原始日志](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51148170636/job/157961395018) 对 a597881 构建成功，468项中467通过、1失败、0跳过，桌面工作流及归档未执行。唯一失败是 workspace.test.ts 的历史原件收敛检查：Windows读取43054字符，固定原件85082，要求严格小于一半42541；同一当前文件LF为42485、569个换行，CRLF增长569，故仅测LF会遗漏失败。本轮将之前完整前言固定到下列归档，保留125个原有标题、固定章节链接和原八维评分合同，缩短现行入口；不改测试及容量上限。提交后的CI须独立确认，不能把本轮容量断言复验当作完整桌面通过。
-
-**权威入口及并发边界。** a597881 已实施前轮404负面身份修复，尚未获得该版本完整Windows通过。仍需验证成功Contents读取确为所请求普通blob，而非符号链接目标；[GitHub Contents 原件](https://docs.github.com/en/rest/repos/contents#get-repository-content) 明确普通文件目标可被解引用。当前 ManagementStore 初始化前读取、检查完整树，确认后以Contents单文件PUT写入，已有文件使用blob SHA；单进程IPC串行不等于两个真实主体互斥。本轮独立在临时Git仓库实测两次不同路径初始化：A、B均在空树观察时通过，A建立docs/PROJECT_MANAGEMENT.json后，B的project/PROJECT_MANAGEMENT.json仍不存在，模拟单路径创建后树中有两个正式同名记录；以B原基线执行git update-ref refs/heads/main candidate base，在A已更新时退出128，未竞争时成功。[Git update-ref 合同](https://git-scm.com/docs/git-update-ref)。此为真实Git对象与模拟单文件前置条件，不是线上Contents写入或第二主体测试。建议后续以固定分支HEAD为事务CAS、失败重新核对完整树及授权；增加不同登记路径双客户端冲突测试与正常创建/历史追加回归。未擅自改变正式写入协议。
-
-**实际接续与未验证边界。** STATUS与认识投影仍有旧依据；先回读最新HEAD和原件，不以旧摘要替代证据。专业§24新结论与优先固定旧原件的不一致、真实Desktop HTTP404的来源归因仍须分别核对。独立盲接续、真实第二授权主体、原用户环境及质量成本对照证据仍不足；容器直接GitHub DNS失败，本轮通过已连接GitHub固定对象核对。没有运行完整新版Desktop。
-
-**上一完整接续原件**：[固定原件全文前言（1–70行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md?plain=1#L1-L70)。此前逐轮实现、复验、反例、证据边界及链接均按此固定正文复核，不用旧结论代替新HEAD。
+**验证范围。** be56142 工作树采用隔离资料，旧索引、工程关联和重启已核。c067a02 的 [Windows](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51250474738/job/158308479772) 为 475/475，e2fc061 的[知识检查](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51251927397/job/158313277068)为 127/127。不同对象分开引用。原始实测、前序失败和历次复核见 [e2fc061 之前的完整研究首段](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md#L1-L50)及[本机报告](../verification/LOCAL_RECHECK_20261223_FINAL.md)。
 
 **原八维自评与后续复评依据。** 维持 **23/32**，严格知识口径 **22/32**，只凭新增可核对的能力证据改变分数。
 
@@ -48,6 +20,103 @@
 | 治理与长期演进 | 3 | 经多次实际交付仍可按日期找到版本、证据和回滚点，维护负担可比较 |
 
 **历史依据。** [R118 原研究首段及 R106–R117 反例](https://github.com/ch3758134-prog/Project-AI-Sys/blob/124e2947fe0fc32572773f49bb0efdb103eaea4a/project/research/system-reassessment.md#L1-L47)；[R103固定历史原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md)。以下章节为历史证据，不作为现行状态。
+
+### 体系定位和职责
+
+### 四种长期能力
+
+1. **形成项目判断。** 知道目标、项目对象、它们怎样关联、目前最不确定的假设，以及哪一项变化会影响交付。即便待办清空，也可以从真实目标中发现下一件事。
+2. **完成专业工作。** 工程产出是可复验的修正、试验或可用制品。研究产出是能定位资料、说明推理、经得起反例的结论或文稿。管理要能提高这些产出的质量。
+3. **维持连续性。** 不依赖某一段聊天、某台电脑或某一模型的记忆。后来者能从共享资料恢复，明确哪些信息只存在于现场。
+4. **改进工作方法。** 一次失败可以修一个事实。相同机制影响多个任务，或一次高代价反例暴露共性风险，才值得改公共方法。方法改变后用另一项工作检验收益。
+
+### 由谁负责，依据放在哪里
+
+职责分工沿用现有资产。无需为每一行新建服务、文件、角色或会话。
+
+| 职责 | 复用位置 | 要回答的问题 | 边界 |
+|---|---|---|---|
+| 目标与授权 | 用户决定、需求基线、M2 管理记录和有效委派 | 要交什么，谁能改，谁能接受 | AI 可作普通受权判断。重大方向、权限、正式接受及发布由负责人决定 |
+| 项目事实 | 真实成果、原始资料、验证记录、Git 版本和现场观察 | 发生了什么，适用于哪一版、哪种环境 | 一个结果只能支持对应范围。GitHub 看不到尚未共享的本机状态 |
+| 当前认识 | STATUS 首节、INDEX 导航、PROJECT_VIEW 派生内容 | 哪个判断变了，什么仍有效，当前建议是什么 | 有矛盾时回到对应原件。摘要无权创造正式状态或授权 |
+| 判断与执行 | 在运行的本地 Codex 或其他获准工具，按需读取专业方法 | 先做什么，为什么，如何知道做对了 | 单一执行者可覆盖研究、实施和复核。不能自称独立验收者 |
+| 共享与追溯 | 本项目 GitHub 单一 main、固定提交、已有验证归档 | 下次能否接上，必要时退回哪里 | 本地允许保留未提交工作。同一共享事实串行写入，先核对再同步，保留旧证据 |
+| 人的参与 | 简短的进度说明、明确的取舍、实际成果，后期再接桌面 | 有什么可以用，需要人决定什么 | 网页按需讨论。桌面承担查看、操作、反馈和恢复，不承担唯一判断来源 |
+
+**三个容易混淆的关系。** 仓库的正式工作可以长期处于进行中，本轮实验可以已经结束，交付可以仍待接受。三个判断同时成立。一次实验结束就应该重新选下一步，不必为了让状态看起来同步而制造正式事件。
+
+**模型可替换的最低要求。** 具备普通文件阅读和 Git 能力的获准执行端可恢复目标、材料与工作。如果只有只读权限，可完成分析、指出待改位置和验证方法。如果离线，只声明已知的本地版本，恢复联网后比对新变化。如果缺专业工具，只保留相应实测缺口。能换工具与不同模型效果等价需要分开验证。暂不建设专有插件、常驻调度器或第二套任务库。
+
+**真正需要长期保存的是会改变判断的东西。** 原始结果只放在对应原件。当前摘要只讲现在。旧结论保留版本和范围，主题、成果、建议只改受影响处。直接依据优先于历史索引。一次变化如果同时影响三个入口，就从三个入口各走一次，看它们会让接手者做什么。无需三处复制长篇报告。
+
+### 怎样验证方法本身
+
+**项目工作是否成功**，例如已在隔离副本修正入口并重启恢复。**管理方法是否帮上了忙**，例如下一位执行者无需用户解释，就能找回这次结果、知道适用范围、跳过重复验证并交出下一项成果。第一问通过时，第二问仍可能失败。
+
+让这两问共享一次真实工作。开始前留下最小预期，完成后用实际结果核验，下一次自然接手时再检查是否真的被用上。只把影响下一次工作的结论留在原位置。没有新增价值时不强行修改框架。
+
+### 如何知道方法确实有帮助
+
+| 检查 | 最低成本做法 | 能支持的结论 |
+|---|---|---|
+| 已知反例回归 | 用上面三个版本分别问相同问题，检查证据不足时能否保留未知 | 确认特定错误得到处理。不能证明普遍能力 |
+| 自身研发实际使用 | 下次自然发生的交接只给目标和仓库入口，不提供旧聊天及标准答案。先记录接手者首次选择，再与固定原件核对 | 判断是否能独立恢复、是否会重复做和错误放行 |
+| 未见过的任务 | 在下一项真实任务揭晓结果前写明可接受的成果、禁止误判的边界和可能推翻当前判断的证据 | 判断方法有没有迁移到新问题，避免事后按答案改标准 |
+| 方法对照 | 若有条件，固定版本、权限、模型和工具，分别用原入口和改进入口处理相当任务。先做只读判断，只有选定执行端写入。不同样本交替顺序，避免同一人记住答案 | 在质量相当时，才比较时间、阅读量和人工负担。单例只能提供线索 |
+| 跨模型复用 | 有自然切换需要时，再由另一获准工具从相同入口接手。分别记录工具限制与模型判断 | 验证可移交性。不同模型共享同一账号不能证明真实双身份协作 |
+
+**优先使用自然交接。** 不为试验新开对话、自动派生会话或建立新分支。没有独立接手者时标成未验证，继续做其他有价值的工作。改方法与换模型分开比较，避免把模型差异算成系统收益。
+
+**只收集能改变下一次选择的数据。** 第一动作是否正确，有无错误接受或覆盖风险，交出的专业成果是否能用，用户补述几次，重复工作几次，从接管到第一次有效结果用了多久。可取得真实 Token 或费用时另记，拿不到就留空。字数、文件数、测试量只用于解释原因。对等质量下再比较成本。一旦更快的做法丢失授权或证据范围，立即撤回有害部分。
+
+**怎样避免永远用同一批题刷分。** 失败案例变成回归题，下一次改进必须面向仍有真实不确定性的新任务。既有题通过后不再重复加分。若一次改进只在已知题上有效，就保留局部修复，暂不推广到其他项目。共性方法要能说明适用场景、反例、代价和撤回办法，再由专门获准的维护者推广。
+
+### 从管理转到专业生产
+
+本仓已有[嵌入式研究第 24 节](https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/project/research/embedded-capability-review.md#L1217-L1254)。这份研究可以用来回答一个具体问题。“受控接收实验中，批内有些累计计数缺失或变化，是否就不能判断本批损失，结论能否用于客户真实总线？”
+
+这次从研究原件得到的判断是，在该受控 UDP 实验中，批内计数变化本身不足以否定结果。要结合独立序号、两个有效的后续探针、最终计数一致性，以及已有快照是否落在合理范围且没有回退。缺少必要验证、序号冲突或最终计数矛盾时，结论保留为未知。不能据此宣称真实 CAN 或 MCU 已验证，也不向客户总线发送实验探针。
+
+这给出了可以核验的专业成果。后续若有相应任务，应把结论用于一项具体的实验报告审查或技术取舍，指出哪一条原判断保留、哪一条需撤回、还缺什么。找对文章但不能改变判断，说明知识复用仍未完成。这个案例已经公开答案，只适合回归。
+
+非工程任务也按同样逻辑检验。例如研究讲座中，遇到一份与原论证冲突的新材料，执行者应找到受影响的判断，修订相应段落，保留仍成立的结论，并说明听众会听到什么变化。交付物是修改后可读的论证。无须给普通研究强加编译、运行或打包步骤。
+
+### 历史回放 · 一次实测怎样在交接中失去作用
+
+按提交先后比较了项目认识中的建议行动、主题、成果与原始复核记录。以下六个节点取自此前主线，用来追踪问题，不代表随机抽样。
+
+| 观察点 | 当时能读到的内容 | 对下一步的影响 |
+|---|---|---|
+| [f84ca83](https://github.com/ch3758134-prog/Project-AI-Sys/blob/f84ca8394123d400ce0909aa15676413ac31f559/project/STATUS.md) | R122 要求用 W09 区分本机、远端、实际运行和已测版本，再从干净副本恢复 | 这是一个可以成功、也可以失败的完整问题 |
+| [976255b](https://github.com/ch3758134-prog/Project-AI-Sys/blob/976255b2282a7963aad1c5a34bda8f65ca405b9b/project/PROJECT_VIEW.json) | 最新行动仍指向同一项 W09 工作 | 如果问题还没解决，继续同一目标很合理，不能以文字变化计进度 |
+| [4db0b48](https://github.com/ch3758134-prog/Project-AI-Sys/blob/4db0b4827ad449f5f70bca86661eb0308140291f/project/PROJECT_VIEW.json) | 行动标题仍叫核对 Windows 与隔离重启，理由已记载二者通过 | 应区分已完成核对与缺少的独立证据。两者需要不同执行条件 |
+| [a21524f](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/PROJECT_VIEW.json) | 一条行动理由里有早期缺证据、一次失败、后续通过，以及又一项待检变化 | 接手者要自己重建时间顺序，才知道当前究竟缺哪项验证 |
+| [59f82a1](https://github.com/ch3758134-prog/Project-AI-Sys/blob/59f82a16bf3454fa1e8d74f4639cb8f0dd5cc6ec/project/PROJECT_VIEW.json) | 旧登记指向失效入口，隔离资料修正和重启尚未实际操作 | 在当时的目标下，这是一项有意义的待办 |
+| [e2fc061](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/PROJECT_VIEW.json#L2244-L2262) | 同一行动的理由已记载实测通过，标题仍要求做同一件事 | 测完后应撤下原动作，剩余的原档案验证另列边界，不能据此要求再测副本 |
+
+最后这对版本最能定位问题。两版的五个主题内容完全一致，其中产品、桌面和验证三个主题仍带着旧判断。[产品成果](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/PROJECT_VIEW.json#L2541)仍写待实测，[桌面成果](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/PROJECT_VIEW.json#L2647)已写通过。唯一建议行动有 13 条依据，能直接回答本次问题的新实测排在第 13 条。[现有约定](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/core/PROJECT_UNDERSTANDING.md#L27)恰好要求把最有判断价值的原件放在前面。
+
+这说明**同一套共享资料已经能把两个认真阅读的人引向不同动作**。这次能确认的是文档中的矛盾和重复工作的风险。没有证据证明某段程序必然选错，也没有据此认定本地执行者已经重复实测。
+
+### 两种更深的偏差
+
+**第一，进度容易由手边能测什么决定。** 从 R122 到本次核查，主线历史新增 148 个可达提交，含 10 个合并提交。项目认识中的来源从 201 增至 353。现行状态文档由约 3,110 字符增加到 15,966 字符。正式管理仍为同一份 104 条记录，日常核验本来就不必逐条记成正式事件。以上只能说明活动量和阅读负担的变化，不能折算成效率、Token、有效工时或交付量。最重要的未知数仍是下一次接管是否真的更好。
+
+**第二，通用方法和项目特例容易互相覆盖。** [本项目已批准的决定](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/PROJECT_MANAGEMENT.json#L1226-L1249)及[当前入口](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/AGENTS.md#L5-L12)允许本地 Codex 承担完整研发。[通用说明第 6 节](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/core/PROJECT_UNDERSTANDING.md#L24-L25)仍保留网页主研、本机只验证的分工。对当前项目应采用生效决定。通用层应按项目和委派确定能做什么，保留其他项目单独委派验证的情形。不能简单把所有项目统一改成本地全权。
+
+有两个历史反例值得保留。
+
+- [实机反馈推翻自评](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/verification/C4_CONVERGENCE_ACCEPTANCE.md#L44-L46)。当时 356 项自动测试通过，负责人仍看不到自身项目的完整情况。原先 25 分的查看判断随之撤回，降回 22 分。应保留技术成功，同时撤回超出证据的产品结论。
+- [一次快进也可能覆盖被忽略的本地资料](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/design/V1_CONVERGENCE_PLAN.md#L27)。隔离实验已证实风险。这类严重损失即使只见一次，也应优先处理。事后已有保护和验证时，不应为了维持优先级反复制造同样的实验。
+
+### 研究依据与采用范围
+
+- [项目知识入口](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/INDEX.md)、[原收敛计划](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/design/V1_CONVERGENCE_PLAN.md#L29-L51)和[既有推进方法](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/skills/project-progression/SKILL.md)已经提出按影响选题、从独立副本恢复和用自身研发验证。本文把重点放在证据出现后如何撤下旧行动，以及用下一项工作验证有无帮助。
+- [SEI 的目标驱动度量方法](https://sei.cmu.edu/library/goal-driven-software-measurement-a-guidebook/)支持从目标推导所需问题和数据。[DORA 的小批量研究](https://dora.dev/capabilities/working-in-small-batches/)支持缩短获得反馈的周期。这里用一次完整工作来划分范围，避免把一次技术提交当作一个交付目标。
+- [长期任务的接续实践](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)提示要让下一次执行能从已有成果继续。[智能体评估方法](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)区分执行记录与环境中实际结果，以及新能力验证与回归。本文只采纳可验证成果、连续交付和评估方法，不引入其特定执行产品或界面自动化。
+- 两项关于仓库说明文件的预印本给出不同条件下的结果。[10 个仓库、124 个拉取请求的研究](https://arxiv.org/abs/2601.20404)观察到较低的中位运行时间和输出 Token。[另一项跨工具评估](https://arxiv.org/abs/2602.11988)发现额外上下文在其测试条件下常带来更高成本，成功率也未普遍改善。因此建议保留短入口与按需原件，用本项目实测取舍，不预设节省比例。
+
+以下历史章节保留原有定位。早期分工、待办、分数和版本按当时范围理解。
 
 ---
 

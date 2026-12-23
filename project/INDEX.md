@@ -1,7 +1,8 @@
 # Project-AI-Sys 自身项目知识入口
 
 ## 当前有效入口（先读本节）
-- [自主迭代与 Windows 桌面实施方案](design/V1_CONVERGENCE_PLAN.md) 供本地 Codex 首次对齐、独立研发、验证回写及换工具接手。按状态首节选当前工作，做完继续。
+- [本地接管与自主迭代](design/V1_CONVERGENCE_PLAN.md) 第 1 节是当前执行顺序。先用本仓实际研发验证判断与专业产出，桌面后移，不使用 Computer Use。按目标和证据重选下一步，不反复套用历史首项。
+- [生效决定](PROJECT_MANAGEMENT.json) `self-research-first-20261223` 只调整本仓研发方法与顺序。[对照与反例](research/system-reassessment.md) 按需查询，已知答案只用于回归，独立接手另行取证。
 - [AGENTS.md](../AGENTS.md)：自身接续、治理与条件加载；唯一 main。
 - [STATUS.md](STATUS.md)：唯一当前接续摘要、最新已核对验证及真实差距；历史从固定原件按需查。
 - [PROJECT_VIEW.json](PROJECT_VIEW.json)：当前综合认识、专业领域与主要产出；不是授权或接受。旧全量认识及历史来源从现行投影内固定历史原件取得。
