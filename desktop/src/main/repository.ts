@@ -1,5 +1,6 @@
 import {git,verifyRoot,parseChanges} from './git.ts';
 import {createHash} from 'node:crypto';
+import path from 'node:path';
 import {validateRelative,readSource} from './files.ts';
 import {untrackedDirectory} from '../shared/repository.ts';
 import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,RepositoryDiffTarget,RepositoryDiff,RepositoryWorktree} from '../shared/repository.ts';
@@ -7,6 +8,7 @@ import type {RepositoryView,RepositoryRef,RepositoryCommit,RepositoryHistory,Rep
 const shaPattern=/^[a-f0-9]{40}$/;
 const run=(root:string,args:string[],limit=8*1024*1024)=>git(root,['--no-replace-objects',...args],limit);
 const text=async(root:string,args:string[]) => (await run(root,args)).toString('utf8').trimEnd();
+const samePath=(left:string,right:string)=>{const a=path.resolve(left),b=path.resolve(right);return process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;};
 async function commit(root:string,sha:string){
  if(typeof sha!=='string'||!shaPattern.test(sha))throw Error('请选择确切的 Git 提交');
  const actual=await text(root,['rev-parse','--verify',sha+'^{commit}']);
@@ -16,7 +18,7 @@ async function commit(root:string,sha:string){
 export function parseWorktrees(raw:string):RepositoryWorktree[]{
  const rows:RepositoryWorktree[]=[];let current:RepositoryWorktree|undefined;
  for(const field of raw.split('\0')){
-  if(field.startsWith('worktree ')){if(current)rows.push(current);current={path:field.slice(9),head:null,branch:'',detached:false,bare:false,locked:false,prunable:false};}
+  if(field.startsWith('worktree ')){if(current)rows.push(current);current={path:field.slice(9),head:null,branch:'',detached:false,bare:false,locked:false,prunable:false,workingTree:'unknown',changeCount:null};}
   else if(current){if(field.startsWith('HEAD ')&&shaPattern.test(field.slice(5)))current.head=field.slice(5);
    else if(field.startsWith('branch '))current.branch=field.slice(7).replace(/^refs\/heads\//,'');
    else if(field==='detached')current.detached=true;
@@ -26,6 +28,23 @@ export function parseWorktrees(raw:string):RepositoryWorktree[]{
   }
  }
  if(current)rows.push(current);return rows;
+}
+async function observeWorktree(worktree:RepositoryWorktree,currentRoot:string,currentHead:string|null,currentChangeCount:number,currentTracking:RepositoryView['tracking']):Promise<RepositoryWorktree>{
+ if(worktree.bare||worktree.prunable)return worktree;
+ try{
+  const root=await verifyRoot(worktree.path),sameRoot=samePath(root,currentRoot);
+  if(sameRoot)return {...worktree,workingTree:currentChangeCount?'dirty':'clean',changeCount:currentChangeCount,...(currentTracking?{tracking:currentTracking}:{})};
+  if(!worktree.head)return worktree;
+  const before=await text(root,['rev-parse','--verify','HEAD']).catch(()=>null);
+  if(before!==worktree.head)return worktree;
+  const raw=(await run(root,['status','--porcelain=v1','-z','--no-renames','--untracked-files=all','--ignore-submodules=none'])).toString('utf8');
+  let count=0;
+  if(raw){const fields=raw.split('\0');if(fields.pop()!=='')return worktree;count=fields.length;}
+  const upstream=await text(root,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']).catch(()=>''),counts=upstream?await text(root,['rev-list','--left-right','--count','HEAD...@{upstream}']).catch(()=>''):'';
+  const match=/^(\d+)\s+(\d+)$/.exec(counts),after=await text(root,['rev-parse','--verify','HEAD']).catch(()=>null);
+  if(after!==before)return worktree;
+  return {...worktree,workingTree:count?'dirty':'clean',changeCount:count,...(match?{tracking:{ref:upstream,ahead:Number(match[1]),behind:Number(match[2])}}:{})};
+ }catch{return worktree;}
 }
 export async function repositoryView(directory:string):Promise<RepositoryView>{
  const root=await verifyRoot(directory);
@@ -50,7 +69,9 @@ export async function repositoryView(directory:string):Promise<RepositoryView>{
  const upstream=await text(root,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']).catch(()=>'');
  let tracking:RepositoryView['tracking'];
  if(head&&upstream){const counts=await text(root,['rev-list','--left-right','--count','HEAD...@{upstream}']).catch(()=>'');const m=/^(\d+)\s+(\d+)$/.exec(counts);if(m)tracking={ref:upstream,ahead:Number(m[1]),behind:Number(m[2])};}
- const worktrees=parseWorktrees((await run(root,['worktree','list','--porcelain','-z'])).toString('utf8'));
+ const listedWorktrees=parseWorktrees((await run(root,['worktree','list','--porcelain','-z'])).toString('utf8'));
+ const worktrees=[] as RepositoryWorktree[];
+ for(const worktree of listedWorktrees)worktrees.push(await observeWorktree(worktree,root,head,changes.length,tracking));
  return {worktrees,head,branch,refs,refsLimited:rows.length>300,changes,indexToken,tracking,observedAt:new Date().toISOString()};
 }
 export async function repositoryHistory(directory:string,sha:string,offset=0):Promise<RepositoryHistory>{
