@@ -3,16 +3,21 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T05:54:36Z",
+  "asOf": "2026-12-23T05:56:54Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
   "summary": "本地 Codex 在唯一 main 上用本项目真实研发检验选题、专业生产和接续。网页可选，桌面体验后移，不使用 Computer Use。先用本轮对齐核查实际版本与交接判断，已一致则直接开展可复用的专业工作。隔离副本实测已完成，原用户环境未验。c067a02 完整 Windows 475/475，e2fc061 知识检查 127/127。八维 23/32，严格 22/32，C4 尚未接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "41ce1543e5095dcdc6eaecb80ce0c3d0cf76ced2"
+      "sha": "f19e3b629a2bad18850c52d3afcbd7ca10e68f2a"
     }
   ],
   "sources": [
+    {
+      "id": "self-f19e3b6-research",
+      "title": "f19e3b6 自身研发复核、首轮失败及历次固定研究入口",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f19e3b629a2bad18850c52d3afcbd7ca10e68f2a/project/research/system-reassessment.md"
+    },
     {
       "id": "self-41ce154-status",
       "title": "41ce154 本仓当前接续与受测范围",
@@ -1838,6 +1843,7 @@
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
         "self-41ce154-status",
+        "self-f19e3b6-research",
         "self-41ce154-research",
         "self-41ce154-plan",
         "self-41ce154-management",
@@ -2190,7 +2196,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "c067a02 远端完整 Windows 475/475 及归档成功。be56142 工作树 475/475 和隔离副本重启已核。e2fc061 知识 127/127 通过，未执行完整 Windows。",
+      "state": "c067a02 完整 Windows 475/475，e2fc061 知识 127/127。隔离重启已核，原档案未验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
         "self-41ce154-runtime",
@@ -2310,6 +2316,7 @@
         "self-local-be56142-ui-selftest",
         "self-41ce154-runtime",
         "self-41ce154-knowledge",
+        "self-f19e3b6-research",
         "self-41ce154-research",
         "self-current-ea6b-embedded-review"
       ]
@@ -2605,6 +2612,7 @@
       "title": "系统再研究与综合产品定义",
       "description": "现行架构以项目事实、可修正的判断、实际成果和下一次复用为核心。已撤下完成的隔离副本动作，方法收益留待新工作检验。八维 23/32，严格知识 22/32。",
       "sources": [
+        "self-f19e3b6-research",
         "self-41ce154-research",
         "self-41ce154-status",
         "self-41ce154-plan",
@@ -2698,6 +2706,7 @@
       "sources": [
         "self-41ce154-rules",
         "self-41ce154-plan",
+        "self-f19e3b6-research",
         "self-41ce154-research",
         "self-41ce154-management",
         "self-current-87e-review",
