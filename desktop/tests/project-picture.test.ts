@@ -270,9 +270,28 @@ test('actual basis paths help locate changed evidence without substituting the o
  const result=projectPicture(p,data,state,snapshot);assert.equal(result.basisChanges?.affected[0].sourceSha,a);assert.match(result.basisChanges!.affected[0].url,new RegExp(a+'/src/old.ts'));
  const packet=pictureContext(result,'MGR',true,undefined,true);assert.match(packet,/src\/old.ts → src\/new.ts/);assert.match(packet,/路径与变化相交（保留原版本/);assert.match(packet,/不推定语义或验收/);assert.ok(packet.includes('https://github.com/a/b/compare/'+a+'...'+b));assert.match(packet,/other\/file.ts/);
  const focused=pictureContext(result,'FW',false,'w');assert.match(focused,/src\/old.ts → src\/new.ts/);assert.doesNotMatch(focused,/other\/file.ts/);assert.match(focused,/指定责任范围/);
+ const newUrl='https://github.com/a/b/blob/'+b+'/src/new.ts',oldUrl='https://github.com/a/b/blob/'+a+'/src/old.ts';
+ for(const context of [focused,portablePictureContext(result,'FW',false,'w')]){
+  assert.ok(context.includes(oldUrl));assert.ok(context.includes('比较终点原件入口（待回读，不替代旧依据）：'+newUrl));
+  assert.doesNotMatch(context,/other\/file.ts/);assert.ok(!context.includes('https://github.com/a/b/blob/'+b+'/src/old.ts'));
+ }
  assert.equal(projectPicture(p,data,state,snapshot,true).basisChanges,undefined);snapshot.indexPath='other/INDEX.md';assert.equal(projectPicture(p,data,state,snapshot).basisChanges,undefined);
 });
 
+
+test('changed evidence endpoint pointers are bounded, deduplicated and never fabricated for removed or ambiguous paths',()=>{
+ const {data,state,snapshot}=fixture(),v=data.projectView!.value;data.projectView!.origin='remote';
+ const names=['removed.md','renamed old.md','duplicate.md','duplicate.md','ambiguous.md','third.md','fourth.md'];
+ v.topics[0].evidence=names.map((path,i)=>{const id='fixed-'+i;v.sources.push({id,title:id,url:'https://github.com/a/b/blob/'+a+'/'+encodeURIComponent(path)});return id;});
+ snapshot.indexPath=p.index;snapshot.viewObservation='available';snapshot.projectView=v;
+ snapshot.viewBasisChanges={base:a,head:b,limited:false,files:[{path:'removed.md',status:'removed'},{path:'renamed new.md',previous:'renamed old.md',status:'renamed'},{path:'duplicate.md',status:'modified'},{path:'ambiguous.md',status:'added'},{path:'moved.md',previous:'ambiguous.md',status:'renamed'},{path:'third.md',status:'modified'},{path:'fourth.md',status:'modified'}]};
+ const picture=projectPicture(p,data,state,snapshot);
+ for(const context of [portablePictureContext(picture,'FW',false,'w'),pictureContext(picture,'FW',false,'w')]){
+  const links=context.split('\n').filter(line=>line.startsWith('比较终点原件入口'));
+  assert.equal(links.length,3);assert.ok(links.some(l=>l.endsWith('/renamed%20new.md')));assert.ok(links.some(l=>l.endsWith('/duplicate.md')));assert.ok(links.some(l=>l.endsWith('/third.md')));
+  assert.ok(!links.some(l=>/removed\.md|ambiguous\.md|moved\.md|fourth\.md/.test(l)));assert.match(context,/其余比较终点原件从固定比较定位/);
+ }
+});
 
 test('converging active domain evidence must preserve existing saved source identities and fixed links',()=>{
  const {data,state}=fixture(),v=data.projectView!.value,url='https://github.com/a/b/blob/'+a+'/history.md';

@@ -354,6 +354,15 @@ test('checked-out self project refreshes stale understanding while preserving no
    assert.ok(portable.includes(comparisonUrl));assert.match(portable,/仅路径级观察，不推定语义或验收/);
    for(const url of expected.slice(0,5))assert.ok(portable.includes(url),'Missing actual first-read intersection '+url);
    for(const url of independentOther.slice(0,7))assert.ok(portable.includes(url),'Missing actual secondary intersection '+url);
+   // New pointers must resolve at the observed endpoint; the historical evidence remains separately present.
+   const targetPrefix='比较终点原件入口（待回读，不替代旧依据）：';
+   const targets=portable.split('\n').filter(line=>line.startsWith(targetPrefix)).map(line=>line.slice(targetPrefix.length));
+   const expectedTargets=[...new Set([...expected,...independentOther].flatMap(url=>{
+    const o=projectGitObject(url,project);const matches=files.slice(0,80).filter(f=>f.path===o?.path);
+    return matches.length===1&&['added','modified','renamed','copied'].includes(matches[0].status)?[matches[0].path]:[];
+   }))].slice(0,3);
+   assert.deepEqual(targets,expectedTargets.map(path=>'https://github.com/'+source.repo+'/blob/'+head+'/'+path.split('/').map(encodeURIComponent).join('/')));
+   for(const path of expectedTargets)git('cat-file','-e',head+':'+path);
    assert.doesNotMatch(portable,/隔离研究记录|本机独立资料/);
   }
   console.log('PAIS_SELF_BASIS_EVIDENCE '+JSON.stringify({head,basis:basis.sha,actualChangedPaths:files.length,projectionOnly:projection,firstReadIntersections:reviewed.basisChanges?.affected.length||0,secondaryIntersections:reviewed.basisChanges?.otherAffected.length||0}));

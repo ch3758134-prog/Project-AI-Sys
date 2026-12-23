@@ -160,6 +160,23 @@ export function narrativeExcerpt(value:string,max:number):string{
  const head=Math.ceil((max-size)/2),tail=max-size-head;
  return chars.slice(0,head).join('')+marker+chars.slice(-tail).join('');
 }
+/** A comparison locates possible new originals, not a verified replacement for historical evidence. */
+function changedEvidenceTargets(comparison:BasisChange,repo:string,sources:BasisIntersection[],limit=3):string[]{
+ if(!repo)return [];
+ const urls=new Set<string>();
+ for(const source of sources){
+  const matches=comparison.files.filter(f=>f.path===source.path||f.previous===source.path);
+  if(matches.length!==1)continue;
+  const f=matches[0];
+  // Removed files and unknown/type-change statuses do not establish a readable endpoint.
+  if(!['added','modified','renamed','copied'].includes(f.status))continue;
+  const target=parseFixedAssetRoute('source:file:'+comparison.head+':'+encodeURIComponent(f.path),repo);
+  if(target)urls.add(fixedAssetUrl(target));
+ }
+ const rows=[...urls];
+ return [...rows.slice(0,limit).map(url=>'比较终点原件入口（待回读，不替代旧依据）：'+url),rows.length>limit?'其余比较终点原件从固定比较定位。':''].filter(Boolean);
+}
+
 /** Clipboard continuation is narrower than in-app pictureContext.
  * Only the shared projection contributes prose and evidence, never private local records. */
 export function portablePictureContext(picture:Picture,role:string,manager:boolean,workId?:string):string{
@@ -188,6 +205,7 @@ export function portablePictureContext(picture:Picture,role:string,manager:boole
   !whole?'仅展开当前共享领域关联的证据变化路径；其余从固定比较按需核对。':'',
   ...first.slice(0,5).map(s=>'优先证据路径与变化相交（保留原版本，须核对实际内容）：'+narrativeExcerpt(s.title,200)+' · '+s.url),
   ...other.slice(0,7).map(s=>'其他关联证据路径与变化相交（不推定结论已失效）：'+narrativeExcerpt(s.title,200)+' · '+s.url),
+  ...changedEvidenceTargets(comparison,v.repo,[...first,...other]),
   comparison.limited||files.length>12||first.length>5||other.length>7?'差异清单或关联证据未完整呈现；需从固定比较及共享认识原件继续核对。':''
  ].filter(Boolean).join('\n'):'';
  const topicLimit=whole?8:5,outputLimit=8;
@@ -232,7 +250,7 @@ export function pictureContext(picture:Picture,role:string,manager:boolean,workI
  const scopedOtherAffected=comparison?.otherAffected.filter(s=>globalComparison||relatedUrls.has(s.url))||[];
  const scopedPaths=new Set([...scopedAffected,...scopedOtherAffected].map(s=>s.path));
  const scopedFiles=comparison?.files.filter(f=>globalComparison||scopedPaths.has(f.path)||!!f.previous&&scopedPaths.has(f.previous))||[];
- const compareText=comparison?['实际管理分支净差异（固定依据 '+comparison.base+' → '+comparison.head+'；仅路径级观察，不推定语义或验收）：',comparison.compareUrl,...scopedFiles.slice(0,concise?12:30).map(f=>f.status+' '+(f.previous?f.previous+' → ':'')+f.path),!globalComparison?'指定责任范围只展开关联原件的变化路径；其他变化从固定比较按需核对。':'',comparison.limited||scopedFiles.length>(concise?12:30)?'差异清单未完整呈现；需从固定比较原件继续核对。':'',...scopedAffected.slice(0,concise?5:15).map(s=>'优先证据路径与变化相交（保留原版本，须核对实际内容）：'+s.title+' · '+s.url),...scopedOtherAffected.slice(0,concise?7:20).map(s=>'其他关联证据路径与变化相交（不推定结论已失效）：'+s.title+' · '+s.url),scopedAffected.length>(concise?5:15)||scopedOtherAffected.length>(concise?7:20)?'其余相交证据从项目认识原件核对。':''].filter(Boolean).join('\n'):'';
+ const compareText=comparison?['实际管理分支净差异（固定依据 '+comparison.base+' → '+comparison.head+'；仅路径级观察，不推定语义或验收）：',comparison.compareUrl,...scopedFiles.slice(0,concise?12:30).map(f=>f.status+' '+(f.previous?f.previous+' → ':'')+f.path),!globalComparison?'指定责任范围只展开关联原件的变化路径；其他变化从固定比较按需核对。':'',comparison.limited||scopedFiles.length>(concise?12:30)?'差异清单未完整呈现；需从固定比较原件继续核对。':'',...scopedAffected.slice(0,concise?5:15).map(s=>'优先证据路径与变化相交（保留原版本，须核对实际内容）：'+s.title+' · '+s.url),...scopedOtherAffected.slice(0,concise?7:20).map(s=>'其他关联证据路径与变化相交（不推定结论已失效）：'+s.title+' · '+s.url),...changedEvidenceTargets(comparison,view?.repo||'',[...scopedAffected,...scopedOtherAffected]),scopedAffected.length>(concise?5:15)||scopedOtherAffected.length>(concise?7:20)?'其余相交证据从项目认识原件核对。':''].filter(Boolean).join('\n'):'';
  const domainText=(d:Domain)=>{
   // Explicit recognition evidence is ordered by relevance to this judgment.
   // A browse group's current association must not silently substitute for its fixed evidence.
