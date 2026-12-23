@@ -45,7 +45,9 @@ test('actual linked worktrees report independent dirty and upstream state withou
  await run('worktree','add','-b','topic',other,base);await run('remote','add','origin','https://github.com/example/research.git');await run('update-ref','refs/remotes/origin/topic',base);await run('branch','--set-upstream-to=origin/topic','topic');
  await fs.writeFile(path.join(other,'tracked.md'),'topic commit\n');await git(other,['add','--','tracked.md']);await git(other,['commit','-m','topic change']);
  await fs.writeFile(path.join(other,'tracked.md'),'uncommitted topic change\n');await fs.writeFile(path.join(other,'new notes.md'),'untracked\n');
- const view=await repositoryView(root),main=view.worktrees.find(w=>path.resolve(w.path)===path.resolve(root)),topic=view.worktrees.find(w=>path.resolve(w.path)===path.resolve(other));
+ const samePath=(left:string,right:string)=>process.platform==='win32'?path.resolve(left).toLowerCase()===path.resolve(right).toLowerCase():path.resolve(left)===path.resolve(right);
+ const rootLookup=process.platform==='win32'?root.toUpperCase():root;
+ const view=await repositoryView(root),main=view.worktrees.find(w=>samePath(w.path,rootLookup)),topic=view.worktrees.find(w=>samePath(w.path,other));
  assert.ok(main);assert.equal(main.workingTree,'clean');assert.equal(main.changeCount,0);
  assert.ok(topic);assert.equal(topic.head,await git(other,['rev-parse','HEAD']).then(b=>b.toString().trim()));assert.equal(topic.workingTree,'dirty',JSON.stringify(topic));assert.equal(topic.changeCount,2);assert.deepEqual(topic.tracking,{ref:'origin/topic',ahead:1,behind:0});
  assert.equal(view.changes.length,0);
