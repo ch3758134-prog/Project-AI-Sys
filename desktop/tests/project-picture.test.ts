@@ -30,7 +30,8 @@ test('observes a registered integration branch separately from the management br
  snapshot.receipts=[{name:'研发',head:c,codeRef:b,summary:'',next:'',sequence:1,aligned:true}];
  snapshot.repositories=[{repo:p.repo,name:'集成主线',branch:'main',sha:b}];
  const result=projectPicture(project,data,state,snapshot);
- assert.deepEqual(result.changed,['main']);assert.deepEqual(result.unknown,[]);
+ assert.deepEqual(result.changed,['main']);assert.deepEqual(result.unknown,[]);assert.deepEqual(result.repositoryRefs,[{repo:p.repo,name:'集成主线',branch:'main',status:'observed',sha:b}]);
+ const failed=projectPicture(project,data,state,snapshot,true);assert.deepEqual(failed.repositoryRefs,[{repo:p.repo,name:'集成主线',branch:'main',status:'unavailable'}]);
 });
 test('new work observation adds evidence without replacing historical understanding',()=>{
  const {data,state}=fixture();state.works[0].progress={id:'obs',at:'2026-12-07T03:00:00Z',actor:'FW',finding:'完成新的研究',gap:'待复核',next:'验证'};

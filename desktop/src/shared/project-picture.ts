@@ -13,7 +13,7 @@ export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;are
 type BasisIntersection={title:string;path:string;sourceSha:string;url:string;relations:string[]};
 type BasisChange={base:string;head:string;compareUrl:string;files:{path:string;status:string;previous?:string}[];limited:boolean;affected:BasisIntersection[];otherAffected:BasisIntersection[]};
 type LinkedObject={workId:string;responsible:string;title:string;url?:string;revision?:string;location?:string;local:boolean;missing?:boolean};
-export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];projectionOnly?:string;basisChanges?:BasisChange;label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean;entryAlternatives?:string[];managementProblem?:string};localGoal?:string;goalSource?:'management'|'historical-management'|'local';rootRecords?:Item[];ordinaryWorks?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];repositoryRefs:{repo:string;name:string;branch:string;status:'observed'|'unavailable'|'failed'|'ambiguous';sha?:string}[];projectionOnly?:string;basisChanges?:BasisChange;label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean;entryAlternatives?:string[];managementProblem?:string};localGoal?:string;goalSource?:'management'|'historical-management'|'local';rootRecords?:Item[];ordinaryWorks?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
 const fullSha=/^[a-f0-9]{40}$/;
 /** An observed historical result remains readable but cannot establish current acceptance. */
 export function pictureSubmissionLabel(status:SubmissionStatus,managementProblem?:string):string{
@@ -97,6 +97,14 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   for(const r of snapshot.receipts){const matches=p.receipts.filter(x=>x.name===r.name);if(matches.length===1&&!r.error)observe(matches[0].branch,r.head);}
  }
  if(snapshot&&!syncFailed)for(const r of snapshot.repositories||[]){if(!r.error&&p.repositories?.some(x=>x.repo===r.repo&&x.branch===r.branch))observe(basisKey({repo:r.repo,ref:r.branch,sha:r.sha},p.repo),r.sha);}
+ const repositoryRefs=(p.repositories||[]).filter(r=>r.branch).map(r=>{
+  const base={repo:r.repo,name:r.name,branch:r.branch};
+  if(syncFailed)return {...base,status:'unavailable' as const};
+  const matches=(snapshot?.repositories||[]).filter(x=>x.repo.toLowerCase()===r.repo.toLowerCase()&&x.branch===r.branch);
+  if(matches.length>1)return {...base,status:'ambiguous' as const};
+  const found=matches[0];if(!found)return {...base,status:'unavailable' as const};
+  return found.error||!fullSha.test(found.sha)?{...base,status:'failed' as const}:{...base,status:'observed' as const,sha:found.sha};
+ });
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const proof=snapshot?.viewProjectionOnly;
  const basis=view?.value.basis.find(b=>basisKey(b,p.repo)===p.managementRef);
@@ -140,7 +148,7 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
  for(const error of (snapshot?.errors||[]).slice(0,20))notices.push(error);
  if((snapshot?.errors.length||0)>20)notices.push('其余读取异常请查看来源同步详情');
  const label=!view?'':view.origin==='archive'?'历史认识':view.origin==='local'?'本地认识':syncFailed?'共享认识 · 最近同步失败，保留历史资料':viewIncomplete?'共享认识 · 本次认识未完整核对':substantiveChange?'来源版本已变化':unknown.length?'共享认识 · 部分来源未核对':projectionOnly?'共享认识 · 仅认识投影文件变化（Git 差异已核对）':'共享认识 · 所观测版本一致';
- return {view,domains,unassigned,changed,unknown,projectionOnly,basisChanges,label,observation:{at:snapshot?.at,failed:syncFailed,notices,viewIncomplete,entryAlternatives:snapshot?.entryAlternatives,managementProblem},localGoal:s?.definition?.purpose||data.localPlan?.value.purpose||data.description,goalSource:s?.definition?(managementProblem?'historical-management':'management'):'local',rootRecords,ordinaryWorks,pendingActions,linkedObjects,submissionStates,closed};
+ return {view,domains,unassigned,changed,unknown,repositoryRefs,projectionOnly,basisChanges,label,observation:{at:snapshot?.at,failed:syncFailed,notices,viewIncomplete,entryAlternatives:snapshot?.entryAlternatives,managementProblem},localGoal:s?.definition?.purpose||data.localPlan?.value.purpose||data.description,goalSource:s?.definition?(managementProblem?'historical-management':'management'):'local',rootRecords,ordinaryWorks,pendingActions,linkedObjects,submissionStates,closed};
 }
 export function domainsForWork(picture:Picture,id:string){return picture.domains.filter(d=>d.works.some(w=>w.id===id));}
 export function understandingTitle(picture:Picture):string{
