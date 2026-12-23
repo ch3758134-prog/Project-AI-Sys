@@ -9,10 +9,60 @@
   "basis": [
     {
       "ref": "main",
-      "sha": "a21524fe8bd9238f1b905357d55b27d651c066b3"
+      "sha": "ea6bfea92be5d8f37623074fd165378a1f16bae8"
     }
   ],
   "sources": [
+    {
+      "id": "self-current-ea6b-status",
+      "title": "ea6bfea 当前研发状态与 f8ec4d2 完整验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/project/STATUS.md"
+    },
+    {
+      "id": "self-current-ea6b-system-research",
+      "title": "ea6bfea 当前系统再研究与评价",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-current-ea6b-firmware",
+      "title": "ea6bfea 当前专业方法原件 FIRMWARE.md",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-current-ea6b-embedded-review",
+      "title": "ea6bfea 当前嵌入式能力研究与§24反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-local-f8ec4d2-verification",
+      "title": "f8ec4d2 本机受控完整构建、474项测试与桌面边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/ea6bfea92be5d8f37623074fd165378a1f16bae8/project/verification/LOCAL_RECHECK_20261223_FINAL.md"
+    },
+    {
+      "id": "self-current-bdf8-status",
+      "title": "bdf8ef7 当前研发状态与本机候选边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bdf8ef76dced808f127d959fce21294c557c8569/project/STATUS.md"
+    },
+    {
+      "id": "self-current-bdf8-system-research",
+      "title": "bdf8ef7 当前系统再研究与评价",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bdf8ef76dced808f127d959fce21294c557c8569/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-current-bdf8-firmware",
+      "title": "bdf8ef7 当前专业方法原件 FIRMWARE.md",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bdf8ef76dced808f127d959fce21294c557c8569/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-current-bdf8-embedded-review",
+      "title": "bdf8ef7 当前嵌入式能力研究与§24反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bdf8ef76dced808f127d959fce21294c557c8569/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-local-d1541aa-verification",
+      "title": "d1541aa 本机受控完整构建、474项测试与桌面边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/bdf8ef76dced808f127d959fce21294c557c8569/project/verification/LOCAL_RECHECK_20261223_FINAL.md"
+    },
     {
       "id": "self-current-a215-embedded-review",
       "title": "a21524f 当前嵌入式能力研究与§24反例",
@@ -1733,10 +1783,16 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "当前固定 main 基线 a21524f。系统围绕真实共享知识、来源身份、权限与接续能力持续演进。8bc8e85本机完整验证和真实隔离profile复核已留固定证据，旧项目入口修正UI仍待实操。",
-      "state": "本机完整构建及474/474测试通过；八维23/32、严格知识22/32；未正式接受。",
-      "gap": "另一执行者盲接续、真实第二授权主体、负责人原profile/DPI及跨任务质量成本仍待独立证据。当前隔离副本的自身项目入口修正及重启持久化尚未完成UI实测。",
+      "understanding": "当前固定 main 基线 ea6bfea。f8ec4d2本机完整Windows构建与474/474测试通过，8bc8e85隔离桌面窗口仍运行。系统持续校准共享来源、项目接续和实际产品证据。",
+      "state": "f8ec4d2本机完整构建及474/474测试通过；八维23/32、严格知识22/32；未正式接受。",
+      "gap": "另一执行者盲接续、真实第二授权主体、负责人原profile/DPI及跨任务质量成本仍待独立证据。自身项目入口修正与重启持久化尚未在窗口实测。",
       "evidence": [
+        "self-current-ea6b-status",
+        "self-current-ea6b-system-research",
+        "self-local-f8ec4d2-verification",
+        "self-current-bdf8-status",
+        "self-current-bdf8-system-research",
+        "self-local-d1541aa-verification",
         "self-current-a215-status",
         "self-current-a215-system-research",
         "self-local-8bc8e85-verification",
@@ -1822,11 +1878,13 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "8bc8e85完整Windows本机验证474/474并保持真实隔离profile启动。自身项目旧登记为docs/INDEX.md而当前入口位于project/INDEX.md，项目设置具备需用户确认的修正路径并保留旧资料；尚未在窗口实操。BrakeSync HEAD收到404，旧缓存保留。",
-      "state": "本机完整构建及474/474测试通过，隔离实例运行中；自项目入口修正和重启尚未目视闭环。",
-      "gap": "实测自项目设置、固定入口确认、同步、原项目与资料关系保持、冷启动恢复；分离诊断BrakeSync 404。负责人原profile、DPI和真实完整旅程仍须负责人环境证据。",
+      "understanding": "f8ec4d2完整Windows候选验证474/474通过。实际隔离窗口由8bc8e85产物启动，候选间desktop源码相同。自身项目仍登记旧docs/INDEX.md，确认式修正路径尚未在窗口实操。BrakeSync HEAD收到404，旧缓存保留。",
+      "state": "f8ec4d2本机完整构建及474/474测试通过；8bc8e85隔离实例仍运行，自项目入口修正和重启未实测。",
+      "gap": "实测自身项目设置、入口确认、同步、原项目资料关系保持与冷启动恢复，并分别诊断BrakeSync 404。负责人原profile、DPI和真实完整旅程需负责人环境证据。",
       "evidence": [
         "self-local-8bc8e85-verification",
+        "self-local-f8ec4d2-verification",
+        "self-local-d1541aa-verification",
         "self-current-a597-runtime-failure",
         "self-current-0f5-runtime",
         "self-current-87e-knowledge",
@@ -1960,6 +2018,10 @@
       "state": "WSL前序诊断与Linux重建结果分开；真实CAN、MCU与独立主体未验。",
       "gap": "不同内核的计数语义、ISO-TP真实驱动/总线时序、目标平台、独立盲测和真实现场仍未验证。",
       "evidence": [
+        "self-current-ea6b-firmware",
+        "self-current-ea6b-embedded-review",
+        "self-current-bdf8-firmware",
+        "self-current-bdf8-embedded-review",
         "self-current-a215-firmware",
         "self-current-a215-embedded-review",
         "self-current-87e-firmware",
@@ -2065,11 +2127,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "8bc8e85 Windows x64、Node v24.14.1完成完整build及474/474测试，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。共享知识预检对当时main 9d1b223为154活动、97项本仓固定来源通过、57项范围外、0失败。",
-      "state": "本机完整验证通过；当前没有该本机候选的新增GitHub完整CI或C4正式接受。",
-      "gap": "窗口内容、项目资料、刷新、重启、原profile/DPI、独立接续及跨任务质量成本仍待验证。",
+      "understanding": "f8ec4d2 Windows x64、Node v24.14.1完成受控完整构建及474/474测试，lock SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。共享知识预检对main ea6bfea为164项活动、107项本仓固定来源检查通过、57项范围外、0失败。",
+      "state": "f8ec4d2本机完整验证通过；没有该本机候选的GitHub完整CI或C4正式接受。",
+      "gap": "当前运行窗口为8bc8e85，需实际验证自身项目入口确认、同步及冷启动资料恢复。负责人原profile/DPI、独立接续与跨任务质量成本仍缺证据。",
       "evidence": [
         "self-current-af568-runtime",
+        "self-local-f8ec4d2-verification",
+        "self-local-d1541aa-verification",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
         "self-current-87e-knowledge",
@@ -2179,6 +2243,8 @@
       "kind": "验证",
       "evidence": [
         "self-local-8bc8e85-verification",
+        "self-local-f8ec4d2-verification",
+        "self-local-d1541aa-verification",
         "self-current-af568-runtime",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
@@ -2459,8 +2525,14 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "当前依据已推进至main a21524fe的固定复核报告。8bc8e85本机Windows完整构建及474/474测试通过，实际使用发现旧项目入口及待实测的确认式修正路径；八维23/32、严格22/32，独立接续、第二授权主体、原profile/DPI与质量成本证据仍不足。",
+      "description": "当前认识依据已推进至main ea6bfea。f8ec4d2本机Windows完整构建及474/474测试通过，实际隔离窗口仍为8bc8e85，旧项目入口的确认式修正路径尚待实测。评分23/32、严格22/32，独立接续、第二授权主体、负责人原profile/DPI与质量成本证据仍不足。",
       "sources": [
+        "self-current-ea6b-system-research",
+        "self-current-ea6b-status",
+        "self-local-f8ec4d2-verification",
+        "self-current-bdf8-system-research",
+        "self-current-bdf8-status",
+        "self-local-d1541aa-verification",
         "self-current-a215-system-research",
         "self-current-a215-status",
         "self-local-8bc8e85-verification",
@@ -2559,9 +2631,12 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "本机8bc8e85完整Windows构建及474/474测试通过，并以真实旧用户数据副本启动。BrakeSync 404上下文可定位且缓存保留；自身项目旧入口和现有修复UI已识别，实际修正、同步和重启仍待窗口实测。未修改业务源码，未声称CI、C4或正式接受。",
+      "description": "f8ec4d2本机完整Windows构建及474/474测试通过。实际8bc8e85隔离窗口仍运行，Desktop源码与f8ec4d2相同。BrakeSync 404上下文可定位且缓存保留；自身项目旧入口和确认式修复界面已识别，实际修正、同步和重启仍待窗口实测。未修改业务源码，未声称CI、C4或正式接受。",
       "sources": [
         "self-current-af568-runtime",
+        "self-local-8bc8e85-verification",
+        "self-local-f8ec4d2-verification",
+        "self-local-d1541aa-verification",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
         "self-current-a597-runtime-failure",
@@ -2651,8 +2726,7 @@
         "self-13f-knowledge-ci",
         "self-main-13f",
         "self-main-c5f",
-        "self-c5f-runtime-ci",
-        "self-local-8bc8e85-verification"
+        "self-c5f-runtime-ci"
       ]
     },
     {
@@ -2660,6 +2734,10 @@
       "title": "嵌入式专业研发方法与可复现实验",
       "description": "§17–23真实专业实验与历史原件保留。§24 WSL反例及Linux重建：批内累计快照可递增或缺失，受控批次仍需唯一序号、两个有效尾部探针及计数一致；缺必要证据或冲突仍未知。真实CAN、MCU与独立盲接续未验。",
       "sources": [
+        "self-current-ea6b-firmware",
+        "self-current-ea6b-embedded-review",
+        "self-current-bdf8-firmware",
+        "self-current-bdf8-embedded-review",
         "self-current-a215-firmware",
         "self-current-a215-embedded-review",
         "self-current-87e-firmware",
