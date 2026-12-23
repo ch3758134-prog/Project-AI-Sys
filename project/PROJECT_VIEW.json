@@ -3,16 +3,41 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-22T20:32:30Z",
+  "asOf": "2026-12-23T02:16:56Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "已独立核对 main af5683b：完整 Windows 468/468、两次W09剪贴板及归档成功，关闭 d408b8c 首读断层；该候选不是正式接受。原profile/DPI、独立模型盲接续、真实第二授权主体、跨任务质量成本仍未验。当前专业§24及固定首读保留。新改进：初次管理创建及不确定创建重试在用户确认后重新检查管理入口，不等同跨路径原子事务。原八维23/32，严格22/32。",
+  "summary": "本机安全接续远端 main 9d1b223 后，8bc8e85 完整构建及474/474项测试通过，并以真实隔离profile启动。既有自身项目仍登记旧索引，界面修复流程和数据保护回归已存在，但当前窗口尚未操作确认、同步与重启。BrakeSync HEAD 返回404且缓存保留。原八维23/32，严格22/32，尚未正式接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "87e93bd1162e2d86b4bcf1bfd0e811de38ad8f86"
+      "sha": "a21524fe8bd9238f1b905357d55b27d651c066b3"
     }
   ],
   "sources": [
+    {
+      "id": "self-current-a215-embedded-review",
+      "title": "a21524f 当前嵌入式能力研究与§24反例",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/research/embedded-capability-review.md"
+    },
+    {
+      "id": "self-current-a215-firmware",
+      "title": "a21524f 当前专业方法原件 FIRMWARE.md",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/skills/embedded-engineering/FIRMWARE.md"
+    },
+    {
+      "id": "self-current-a215-system-research",
+      "title": "a21524f 当前系统再研究与评价",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/research/system-reassessment.md"
+    },
+    {
+      "id": "self-current-a215-status",
+      "title": "a21524f 当前研发状态与候选实测边界",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/STATUS.md"
+    },
+    {
+      "id": "self-local-8bc8e85-verification",
+      "title": "8bc8e85 本机完整Windows验证与Desktop自项目接续复核",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md"
+    },
     {
       "id": "self-current-87e-review",
       "title": "87e93bd 固定当前再研究：实际缺口及原八维评价",
@@ -1708,10 +1733,13 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "固定核对87e93bd的实际主线：共享知识入口、来源身份及正式管理入口保护有新增源码，仍按原方案B；研究历史保持125个固定章节入口。",
-      "state": "知识CI通过；23/32，严格知识22/32，非正式接受。",
-      "gap": "另一执行者盲接续、真实第二授权主体、负责人原 profile/DPI 及跨任务质量成本仍待实证。",
+      "understanding": "当前固定 main 基线 a21524f。系统围绕真实共享知识、来源身份、权限与接续能力持续演进。8bc8e85本机完整验证和真实隔离profile复核已留固定证据，旧项目入口修正UI仍待实操。",
+      "state": "本机完整构建及474/474测试通过；八维23/32、严格知识22/32；未正式接受。",
+      "gap": "另一执行者盲接续、真实第二授权主体、负责人原profile/DPI及跨任务质量成本仍待独立证据。当前隔离副本的自身项目入口修正及重启持久化尚未完成UI实测。",
       "evidence": [
+        "self-current-a215-status",
+        "self-current-a215-system-research",
+        "self-local-8bc8e85-verification",
         "self-current-87e-review",
         "self-current-87e-knowledge",
         "self-current-87e-basis",
@@ -1794,10 +1822,11 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "0f5a7da完整Windows runtime 466/466；后续a597881管理缺失判定新增保护但容量断言失败。87e93bd已收敛入口，最新完整Windows仍未复验。",
-      "state": "本机旧隔离启动404归因未确认；新候选完整runtime未验。",
-      "gap": "确认实际项目与资料加载、定位snapshot 404所涉项目、验证刷新和重启；真实profile及DPI仍需负责人环境证据。",
+      "understanding": "8bc8e85完整Windows本机验证474/474并保持真实隔离profile启动。自身项目旧登记为docs/INDEX.md而当前入口位于project/INDEX.md，项目设置具备需用户确认的修正路径并保留旧资料；尚未在窗口实操。BrakeSync HEAD收到404，旧缓存保留。",
+      "state": "本机完整构建及474/474测试通过，隔离实例运行中；自项目入口修正和重启尚未目视闭环。",
+      "gap": "实测自项目设置、固定入口确认、同步、原项目与资料关系保持、冷启动恢复；分离诊断BrakeSync 404。负责人原profile、DPI和真实完整旅程仍须负责人环境证据。",
       "evidence": [
+        "self-local-8bc8e85-verification",
         "self-current-a597-runtime-failure",
         "self-current-0f5-runtime",
         "self-current-87e-knowledge",
@@ -1931,6 +1960,8 @@
       "state": "WSL前序诊断与Linux重建结果分开；真实CAN、MCU与独立主体未验。",
       "gap": "不同内核的计数语义、ISO-TP真实驱动/总线时序、目标平台、独立盲测和真实现场仍未验证。",
       "evidence": [
+        "self-current-a215-firmware",
+        "self-current-a215-embedded-review",
         "self-current-87e-firmware",
         "self-current-87e-embedded",
         "self-current-87e-knowledge",
@@ -2034,8 +2065,8 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "0f5a7da完整Windows 466/466；a597881 467/468因CRLF容量断言失败、未执行归档；87e93bd知识126/126并保留125个标题及固定链接，runtime跳过。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 af5683b 已从实际完整作业核对468/468、两次W09及归档成功，关闭上述首读失败。",
-      "state": "af5683b 完整Windows成功；新候选及原用户环境、独立证据仍待核。",
+      "understanding": "8bc8e85 Windows x64、Node v24.14.1完成完整build及474/474测试，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。共享知识预检对当时main 9d1b223为154活动、97项本仓固定来源通过、57项范围外、0失败。",
+      "state": "本机完整验证通过；当前没有该本机候选的新增GitHub完整CI或C4正式接受。",
       "gap": "窗口内容、项目资料、刷新、重启、原profile/DPI、独立接续及跨任务质量成本仍待验证。",
       "evidence": [
         "self-current-af568-runtime",
@@ -2133,19 +2164,21 @@
         "self-main-04cc",
         "self-04cc-knowledge-ci",
         "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-c5f-runtime-ci",
+        "self-local-8bc8e85-verification"
       ]
     }
   ],
   "actions": [
     {
-      "id": "self-c4-desktop-evidence-20261222",
-      "title": "复核现行完整Windows候选与独立专业接续",
+      "id": "self-desktop-index-repair-20261223",
+      "title": "实测自身项目旧入口修正与隔离资料持久化",
       "topic": "validation",
-      "reason": "87e93bd知识CI确认收敛后的历史容量断言通过，但runtime跳过；a597881仍无完整Windows成功证据。继续核对本次专业首读修复的实际剪贴板、完整候选和真实使用边界，不将旧成功当新验收。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 修正当前证据优先级后须重新执行完整Windows CI。 af5683b 已完整通过，后续创建竞争保护需独立CI。",
+      "reason": "已发现既有Project-AI-Sys登记仍使用docs/INDEX.md。候选设置流程含完整文件核对、用户确认、HEAD复查、正式登记验证和本地原资料保留。自动化覆盖入口修正及历史快照保护，但当前实际窗口尚未操作。下一步在隔离profile完成真实同步及重启检查，同时确认不改原profile。",
       "actor": "研发",
       "kind": "验证",
       "evidence": [
+        "self-local-8bc8e85-verification",
         "self-current-af568-runtime",
         "self-current-0f5-runtime",
         "self-current-d408-runtime-failure",
@@ -2426,8 +2459,11 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "87e93bd当前再研究保留125个历史章节固定入口，原八维23/32、严格22/32；知识CI通过，独立盲接续、原用户环境及第二授权主体仍不足。",
+      "description": "当前依据已推进至main a21524fe的固定复核报告。8bc8e85本机Windows完整构建及474/474测试通过，实际使用发现旧项目入口及待实测的确认式修正路径；八维23/32、严格22/32，独立接续、第二授权主体、原profile/DPI与质量成本证据仍不足。",
       "sources": [
+        "self-current-a215-system-research",
+        "self-current-a215-status",
+        "self-local-8bc8e85-verification",
         "self-current-87e-review",
         "self-current-87e-knowledge",
         "self-current-87e-basis",
@@ -2523,7 +2559,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "0f5a7da完整Windows 466/466及实际桌面工作流、归档成功。a597881完整Windows容量断言失败（467/468）；87e93bd仅知识CI通过。前序本机隔离启动404归因不明，原用户profile/DPI及新版窗口正文、刷新与重启尚未复验。 d408b8c Windows构建成功、467/468；实际失败为验证领域首读把知识CI置于完整Windows之前，STATUS机器匹配标记仍停在ddc60d8。 af5683b 完整Windows 468/468、桌面及归档成功，关闭前述失败；后续源码变化需复验。",
+      "description": "本机8bc8e85完整Windows构建及474/474测试通过，并以真实旧用户数据副本启动。BrakeSync 404上下文可定位且缓存保留；自身项目旧入口和现有修复UI已识别，实际修正、同步和重启仍待窗口实测。未修改业务源码，未声称CI、C4或正式接受。",
       "sources": [
         "self-current-af568-runtime",
         "self-current-0f5-runtime",
@@ -2615,7 +2651,8 @@
         "self-13f-knowledge-ci",
         "self-main-13f",
         "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-c5f-runtime-ci",
+        "self-local-8bc8e85-verification"
       ]
     },
     {
@@ -2623,6 +2660,8 @@
       "title": "嵌入式专业研发方法与可复现实验",
       "description": "§17–23真实专业实验与历史原件保留。§24 WSL反例及Linux重建：批内累计快照可递增或缺失，受控批次仍需唯一序号、两个有效尾部探针及计数一致；缺必要证据或冲突仍未知。真实CAN、MCU与独立盲接续未验。",
       "sources": [
+        "self-current-a215-firmware",
+        "self-current-a215-embedded-review",
         "self-current-87e-firmware",
         "self-current-87e-embedded",
         "self-current-87e-knowledge",

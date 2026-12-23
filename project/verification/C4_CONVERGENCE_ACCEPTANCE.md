@@ -11,7 +11,9 @@ SSH/fetch 核实共享 main 为 `9d1b22358aacaa0069f95dedcb0818407fade367`。本
 
 自项目现有登记仍是 `main` 与 `docs/INDEX.md`，实际管理索引为 `project/INDEX.md`。桌面设置入口和全量测试已覆盖显式修正、同一项目身份保留、旧资料保护，当前实际窗口尚未操作确认、同步及重启闭环。BrakeSync 的 `management` HEAD 在实际启动日志中返回 GitHub HTTP 404，候选显示未取得固定 HEAD、没有继续读后续原件并保留缓存；响应没有确定仓库、分支或权限根因。
 
-原八维仍为23/32，严格知识口径22/32。当前证据不足以开始集中C4或正式接受。下一项是在隔离副本实际操作自身项目入口修正并复核关联与重启，同时单独诊断 BrakeSync 404。完整本机记录见 [2026-12-23 复核报告](LOCAL_RECHECK_20261223.md)。
+原八维仍为23/32，严格知识口径22/32。当前证据不足以开始集中C4或正式接受。下一项是在隔离副本实际操作自身项目入口修正并复核关联与重启，同时单独诊断 BrakeSync 404。完整本机记录见 [固定版本2026-12-23复核报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)。
+
+当前 PROJECT_VIEW 以已共享 a21524f 为 basis。35/35 项 project-view/workspace回归以及 `--project-view` 检查通过；实际回归曾发现旧 FIRMWARE 与 §24 原件不等于新 basis 的字节，已增加该 basis 下固定原件并保留历史 source 链接。共享知识预检通过159项活动引用，其中102项本仓固定对象、57项范围外，失败0项。该项是知识投影修正，不替代完整Windows CI或实际 UI 修正流程。
 
 ## 前序 main 与完整 CI（2026-12-22）
 GitHub main 为 [502fd238e64bae11772a13a867169671d2d6d2fc](https://github.com/ch3758134-prog/Project-AI-Sys/commit/502fd238e64bae11772a13a867169671d2d6d2fc)，精确Windows CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git操作、audit和Windows archive全部成功。该提交补强管理HEAD失败诊断和项目登记并发写拒绝。
