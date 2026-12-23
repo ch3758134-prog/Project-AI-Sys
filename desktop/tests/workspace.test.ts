@@ -361,7 +361,7 @@ test('checked-out self project refreshes stale understanding while preserving no
     const o=projectGitObject(url,project);const matches=files.slice(0,80).filter(f=>f.path===o?.path);
     return matches.length===1&&['added','modified','renamed','copied'].includes(matches[0].status)?[matches[0].path]:[];
    }))].slice(0,3);
-   assert.deepEqual(targets,expectedTargets.map(path=>'https://github.com/'+source.repo+'/blob/'+head+'/'+path.split('/').map(encodeURIComponent).join('/')));
+   assert.deepEqual(targets,expectedTargets.map(path=>'https://github.com/'+source.repo.toLowerCase()+'/blob/'+head+'/'+path.split('/').map(encodeURIComponent).join('/')));
    for(const path of expectedTargets)git('cat-file','-e',head+':'+path);
    assert.doesNotMatch(portable,/隔离研究记录|本机独立资料/);
   }
