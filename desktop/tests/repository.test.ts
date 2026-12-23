@@ -39,9 +39,10 @@ test('working comparison includes untracked text files and previews real content
  assert.equal((await run('ls-files','--stage')).toString(),'');assert.equal(await fs.readFile(path.join(root,'new [1].md'),'utf8'),'first\r\nsecond');
  await fs.writeFile(path.join(root,'binary.dat'),Buffer.from([0,1,2]));assert.match(await repositoryPatch(root,{kind:'working'},'binary.dat'),/无法预览文本/);
 });
-test('actual linked worktrees report independent dirty and upstream state without exposing their paths as file changes',async t=>{
+test('actual linked worktrees report Git-visible status and upstream state without exposing their paths as file changes',async t=>{
  const {root,run}=await fixture(t);const parent=await fs.mkdtemp(path.join(os.tmpdir(),'pais-linked-worktree-')),other=path.join(parent,'topic');t.after(async()=>{await fs.rm(parent,{recursive:true,force:true});await fs.rm(root,{recursive:true,force:true});});
  await fs.writeFile(path.join(root,'tracked.md'),'base\n');await run('add','--','tracked.md');await run('commit','-m','base');const base=(await repositoryView(root)).head!;
+ await fs.writeFile(path.join(root,'.git','info','exclude'),'local-private.txt\n');await fs.writeFile(path.join(root,'local-private.txt'),'preserve outside Git status\n');
  await run('worktree','add','-b','topic',other,base);await run('remote','add','origin','https://github.com/example/research.git');await run('update-ref','refs/remotes/origin/topic',base);await run('branch','--set-upstream-to=origin/topic','topic');
  await fs.writeFile(path.join(other,'tracked.md'),'topic commit\n');await git(other,['add','--','tracked.md']);await git(other,['commit','-m','topic change']);
  await fs.writeFile(path.join(other,'tracked.md'),'uncommitted topic change\n');await fs.writeFile(path.join(other,'new notes.md'),'untracked\n');
@@ -49,7 +50,7 @@ test('actual linked worktrees report independent dirty and upstream state withou
  const rootLookup=process.platform==='win32'?root.toUpperCase():root,view=await repositoryView(root);
  const roots=await Promise.all(view.worktrees.map(async w=>({worktree:w,realPath:await fs.realpath(w.path)}))),mainRoot=await fs.realpath(rootLookup),topicRoot=await fs.realpath(other);
  const main=roots.find(w=>samePath(w.realPath,mainRoot))?.worktree,topic=roots.find(w=>samePath(w.realPath,topicRoot))?.worktree;
- assert.ok(main,JSON.stringify({root,rootLookup,worktrees:roots.map(w=>({path:w.worktree.path,realPath:w.realPath}))}));assert.equal(main.workingTree,'clean');assert.equal(main.changeCount,0);
+ assert.ok(main,JSON.stringify({root,rootLookup,worktrees:roots.map(w=>({path:w.worktree.path,realPath:w.realPath}))}));assert.equal(main.workingTree,'clean');assert.equal(main.changeCount,0);assert.equal(await fs.readFile(path.join(root,'local-private.txt'),'utf8'),'preserve outside Git status\n');
  assert.ok(topic);assert.equal(topic.head,await git(other,['rev-parse','HEAD']).then(b=>b.toString().trim()));assert.equal(topic.workingTree,'dirty',JSON.stringify(topic));assert.equal(topic.changeCount,2);assert.deepEqual(topic.tracking,{ref:'origin/topic',ahead:1,behind:0});
  assert.equal(view.changes.length,0);
 });

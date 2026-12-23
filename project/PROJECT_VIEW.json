@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T06:56:34Z",
+  "asOf": "2026-12-23T09:36:41Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main 的真实接续显示本地干净工作树精确对齐 260e666，原分叉工作树和七项本地改动均保留。W09 版本与交接判断一致。本轮复核嵌入式 §25–26 后发现项目知识产出仍停在 §24，已纳入当前固定专业原件及适用边界。260e666 的 scope 和 knowledge CI 通过，runtime 跳过；c067a02 的完整 Windows runtime 为 475/475。桌面体验后移，不使用 Computer Use；原用户环境未验。八维 23/32，严格 22/32，C4 尚未接受。",
+  "summary": "唯一 main 512c854 及完整 Windows CI 已核，多工作树状态在本机真实仓库复验。当前工程将 Monaco 延至打开代码时加载，入口由4.59 MB降至1.24 MB；本机类型检查、build与476项测试通过。当前修订 Windows CI、实机 CodeView 操作和负责人接受仍待验。八维23/32，严格知识22/32，C4尚未接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "260e666569616d1a6b38fc665942efb32949f54e"
+      "sha": "512c854c324fd29e9fb56f9f42082227eaf357d9"
     }
   ],
   "sources": [
@@ -1852,6 +1852,26 @@
       "id": "self-current-af568-runtime",
       "title": "af5683b 完整 Windows 468/468、真实桌面工作流与归档成功",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51161664919"
+    },
+    {
+      "id": "self-main-512c",
+      "title": "GitHub main 512c854c324fd29e9fb56f9f42082227eaf357d9 与 Windows 工作树验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/512c854c324fd29e9fb56f9f42082227eaf357d9"
+    },
+    {
+      "id": "self-512c-windows-ci",
+      "title": "512c854 Windows CI 476/476、Electron Git 流程与隔离归档验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51286519577"
+    },
+    {
+      "id": "self-512c-plist-advisory",
+      "title": "GitHub 安全公告 GHSA-rwwr-mcmf-whxp",
+      "url": "https://github.com/advisories/GHSA-rwwr-mcmf-whxp"
+    },
+    {
+      "id": "self-512c-plist-fix",
+      "title": "plist 上游 binary parser 对象复用与循环引用修复",
+      "url": "https://github.com/TooTallNate/plist.js/commit/ac871e6"
     }
   ],
   "topics": [
@@ -1863,10 +1883,12 @@
         "desktop"
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
-      "understanding": "以可复核的专业成果检验自主判断、跨工具接续和方法改进。正式管理、项目原件与当前认识各有职责，结果变化时重新选择行动。",
-      "state": "已确认先用自身研发检验系统。隔离副本的旧索引、工程关联与重启已核。当前按目标差距选择下一个可用成果，桌面体验后移。",
+      "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
+      "state": "唯一 main 512c854 的多工作树观测与 Windows CI 已核。真实本机改进修正了忽略文件导致的“干净”误解，并用首启代码拆分将 Monaco 延至实际阅读时加载。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
+        "self-main-512c",
+        "self-512c-windows-ci",
         "self-41ce154-status",
         "self-f19e3b6-research",
         "self-41ce154-research",
@@ -1964,10 +1986,12 @@
         "validation"
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
-      "understanding": "be56142 本机带变化的工作树在 94 文件隔离资料中完成旧索引修正，刷新时 104 条管理记录、0 错误，工程关联重启后保留。此数量限当时的快照。",
-      "state": "常规启动下载失败，改用已有 Electron 45.6.1 完成隔离实测。私有库读取缺本机凭据，仅验证提示。远端 c067a02 完整 Windows 验证另列。",
-      "gap": "负责人原档案、DPI、实际完整体验及私有库本机凭据路径仍未验证。桌面交互后移，不重复派发已完成的副本操作。",
+      "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
+      "state": "CodeView改为按需加载，初始 renderer JS从4.59降至1.24 MB。本机 build和476项全测通过，当前修订 Windows CI与负责人操作仍待验。",
+      "gap": "完整 Windows CI 需复核本次代码分块，负责人原 profile、DPI、操作体验及第二真实授权主体仍待独立验证。",
       "evidence": [
+        "self-main-512c",
+        "self-512c-windows-ci",
         "self-local-be56142-ui-selftest",
         "self-41ce154-runtime",
         "self-41ce154-acceptance",
@@ -2107,18 +2131,18 @@
         "collaboration"
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
-      "understanding": "§21–23保留真实UDP、时效、累计丢包及ISO-TP纳秒合同；§24明确批内cmsg可递增或缺失，有独立序号和两个尾部探针时仍可确认受控批次损失，缺必要探针或矛盾则未知。§25 保留 RSA 签名的模数长度字节合同并完整验证；§26 区分原消息与二进制预摘要的验签入口，算法标识必须一致。",
-      "state": "这些是专业方法，不证明产品存在 RSA 缺陷。当前项目源码没有找到对应 RSA 产品实现；也没有目标固件、批准算法或库接口证据。真实 CAN、MCU 与独立盲接续仍未验证。",
-      "gap": "仅在真实产品确用 RSA 签名时，按获准协议、镜像范围和目标库核对消息/预摘要接口。Host 反例不构成产品实现或硬件验收。",
+      "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
+      "state": "嵌入式资料保留“批内cmsg可递增或缺失”边界。plist@3.1.1无binary parser，未盲目覆盖为5.0.1 ESM。",
+      "gap": "等待安全公告范围澄清或打包消费者提供经实测兼容的安全更新。完整 npm audit 仍非零，独立安全审查未完成。",
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
+        "self-main-512c",
+        "self-512c-plist-advisory",
+        "self-512c-plist-fix",
         "self-current-bdf8-firmware",
-        "self-current-bdf8-embedded-review",
         "self-current-a215-firmware",
-        "self-current-a215-embedded-review",
         "self-current-87e-firmware",
-        "self-current-87e-embedded",
         "self-current-87e-knowledge",
         "self-current-87e-basis",
         "self-embedded-firmware-stmin",
@@ -2221,12 +2245,12 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "c067a02 完整 Windows 475/475，e2fc061 知识 127/127。260e666 scope/knowledge CI 通过，runtime 跳过。隔离重启已核，原档案未验。",
+      "state": "512c854 Windows CI 476/476及 Electron Git/归档通过。本机延迟加载 renderer build 与476项全测通过；当前修订 Windows CI尚待完成。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
-        "self-41ce154-runtime",
+        "self-512c-windows-ci",
+        "self-main-512c",
         "self-local-be56142-ui-selftest",
-        "self-41ce154-knowledge",
         "self-41ce154-acceptance",
         "self-current-af568-runtime",
         "self-local-f8ec4d2-verification",
@@ -2329,24 +2353,14 @@
   "actions": [
     {
       "id": "self-development-handoff-20261223",
-      "title": "用下一项不同的真实工程任务检验知识接续",
-      "topic": "product",
-      "reason": "260e666 的实际 W09 对齐判断一致，§25–26 已用于修正滞后的专业认识和产出入口。不得重做 W09 或把 Host 结果当产品证据。下一项从未解决的真实系统工程路径中找可验证问题，核对首读是否带到相关权威原件、是否改变优先级与专业结果；未发现根因时不制造源码改动。",
+      "title": "验证延迟代码阅读器的产物与使用路径",
+      "topic": "desktop",
+      "reason": "工程追踪确认 WorkspaceView、Engineering、AssetView、Reader 与 CsvReader 原先通过静态依赖把 Monaco 带入初始 renderer。React.lazy 已把 CodeView 拆成按需块，renderer 入口由4.59 MB降至1.24 MB。本机 build 与476/476完整测试通过，完整测试还复用了真实自身 PROJECT_VIEW 与历史入口。当前精确修订的 Windows CI 和实际 Electron 代码阅读路径仍未核实，原profile/DPI及负责人的接受不能由此代替。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-260e666-status",
-        "self-260e666-research",
-        "self-260e666-embedded-review",
-        "self-41ce154-status",
-        "self-41ce154-plan",
-        "self-41ce154-management",
-        "self-local-be56142-ui-selftest",
-        "self-41ce154-runtime",
-        "self-41ce154-knowledge",
-        "self-f19e3b6-research",
-        "self-41ce154-research",
-        "self-current-ea6b-embedded-review"
+        "self-main-512c",
+        "self-512c-windows-ci"
       ]
     }
   ],
@@ -2638,8 +2652,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "现行架构以项目事实、可修正的判断、实际成果和下一次复用为核心。260e666 W09 接续判断一致；专业结论已用于修复 §25–26 研究与项目认识入口的断层。真实产品适用性和另一任务的收益仍待验证。八维 23/32，严格知识 22/32。",
+      "description": "现行方向以真实项目、已核原件、可复核实施和后续任务应用为准。512c854 的工作树修正经本机与完整 Windows CI 检验。独立接手、第二真实身份、负责人原profile/DPI和跨任务质量成本对照仍缺，维持八维23/32、严格知识22/32。",
       "sources": [
+        "self-main-512c",
+        "self-512c-windows-ci",
         "self-260e666-knowledge-ci",
         "self-260e666-status",
         "self-260e666-research",
@@ -2759,6 +2775,8 @@
       "title": "Desktop V0.15 实际软件候选",
       "description": "c067a02 远端 Windows 475/475、真实 Git 工作流和归档成功。be56142 工作树在隔离副本完成索引修正、同步、工程关联和重启。e2fc061 只做知识检查。原用户环境未验，桌面体验后移。",
       "sources": [
+        "self-512c-windows-ci",
+        "self-main-512c",
         "self-41ce154-runtime",
         "self-local-be56142-ui-selftest",
         "self-41ce154-knowledge",

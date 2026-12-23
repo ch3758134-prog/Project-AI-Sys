@@ -8,7 +8,7 @@ import {relativeResource,activeOriginal} from '../shared/document-reading.ts';
 import {assetFormat} from '../shared/asset-format.ts';
 import {errorMessage} from './error-message';
 import {useCallback} from 'react';
-import {CodeView} from './CodeView';
+import {DeferredCodeView} from './DeferredCodeView';
 import {CsvReader} from './CsvReader';
 const PdfReader=lazy(()=>import('./PdfReader'));
 
@@ -74,7 +74,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
    if(compareError)return <p className="inline-error">{compareError}</p>;
    if(!old)return <p className="v6-muted">正在读取比较版本…</p>;
    if(['code','markdown','text'].includes(asset.kind)&&asset.kind===old.kind&&'source' in asset&&'source' in old){
-    return <><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><CodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>;
+    return <><div className="asset-version"><span>旧版 {old.revision.slice(0,12)} → 当前 {asset.revision.slice(0,12)}</span></div><DeferredCodeView before={old.source} source={asset.source} identity={key+':'+old.revision}/></>;
    }
    return <p>仅同一文本原件的明确版本支持差异对照。</p>;
   }
@@ -85,7 +85,7 @@ export function AssetView({onObserved,loadImage,onRelative,tools,identity,name,s
    return <ImageReader key={key} bytes={asset.bytes} mime={asset.mime} name={name}/>;
   }
   if(asset.kind==='code'&&/\.csv$/i.test(asset.source.path||name))return <CsvReader key={key} source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
-  if(asset.kind==='code'||asset.kind==='text')return <CodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
+  if(asset.kind==='code'||asset.kind==='text')return <DeferredCodeView source={asset.source} identity={key} line={initialLine} onExcerpt={quote}/>;
   if(asset.kind==='html')return <HtmlReader key={key} text={asset.source.text} identity={key} source={source} onError={onError} follow={follow} excerpt={quote} initialHeading={initialHeading} initialLine={initialLine} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
   return <Reader key={key} text={asset.source.text} identity={key} source={source} onError={onError} onDocument={follow} onExcerpt={quote} initialHeading={initialHeading} initialLine={initialLine} rawSource={asset.source} loadImage={loadImage} onRelative={onRelative}/>;
  }
