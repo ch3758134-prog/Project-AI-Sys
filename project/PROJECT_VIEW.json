@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T09:36:41Z",
+  "asOf": "2026-12-23T10:00:10Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "唯一 main 512c854 及完整 Windows CI 已核，多工作树状态在本机真实仓库复验。当前工程将 Monaco 延至打开代码时加载，入口由4.59 MB降至1.24 MB；本机类型检查、build与476项测试通过。当前修订 Windows CI、实机 CodeView 操作和负责人接受仍待验。八维23/32，严格知识22/32，C4尚未接受。",
+  "summary": "唯一 main 31af653 已通过 Windows CI 的构建、476项测试、真实Electron Git工作流及隔离归档检查。本机候选验证器同样通过。CodeView按需加载使renderer入口由4.59 MB降至1.24 MB；实际CodeView阅读路径、负责人原profile和DPI仍待验。八维23/32，严格知识22/32，C4尚未接受。",
   "basis": [
     {
       "ref": "main",
-      "sha": "512c854c324fd29e9fb56f9f42082227eaf357d9"
+      "sha": "31af65373c020c275b56c5261ecb6d2bb66c0bd7"
     }
   ],
   "sources": [
@@ -1872,6 +1872,16 @@
       "id": "self-512c-plist-fix",
       "title": "plist 上游 binary parser 对象复用与循环引用修复",
       "url": "https://github.com/TooTallNate/plist.js/commit/ac871e6"
+    },
+    {
+      "id": "self-main-31af",
+      "title": "GitHub main 31af65373c020c275b56c5261ecb6d2bb66c0bd7 精确提交",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/31af65373c020c275b56c5261ecb6d2bb66c0bd7"
+    },
+    {
+      "id": "self-31af-runtime-ci",
+      "title": "31af653 Windows runtime CI 476/476、Electron Git 流程与隔离归档全部成功",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51302428629"
     }
   ],
   "topics": [
@@ -1884,9 +1894,11 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "唯一 main 512c854 的多工作树观测与 Windows CI 已核。真实本机改进修正了忽略文件导致的“干净”误解，并用首启代码拆分将 Monaco 延至实际阅读时加载。",
+      "state": "唯一 main 31af653 经完整 Windows CI 核验。多工作树脏状态保护和 Git 可见边界已实际复验；代码阅读器改为按需加载并缩减 renderer 入口。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
+        "self-main-31af",
+        "self-31af-runtime-ci",
         "self-main-512c",
         "self-512c-windows-ci",
         "self-41ce154-status",
@@ -1987,9 +1999,11 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "CodeView改为按需加载，初始 renderer JS从4.59降至1.24 MB。本机 build和476项全测通过，当前修订 Windows CI与负责人操作仍待验。",
-      "gap": "完整 Windows CI 需复核本次代码分块，负责人原 profile、DPI、操作体验及第二真实授权主体仍待独立验证。",
+      "state": "31af Windows CI通过 Electron Git工作流及隔离归档。CodeView改为按需加载，renderer入口从4.59降至1.24 MB；本机与CI全测476/476。",
+      "gap": "负责人原档案、DPI和 CodeView 点击路径的真实使用仍未独立验证。",
       "evidence": [
+        "self-31af-runtime-ci",
+        "self-main-31af",
         "self-main-512c",
         "self-512c-windows-ci",
         "self-local-be56142-ui-selftest",
@@ -2137,7 +2151,8 @@
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
-        "self-main-512c",
+        "self-main-31af",
+        "self-31af-runtime-ci",
         "self-512c-plist-advisory",
         "self-512c-plist-fix",
         "self-current-bdf8-firmware",
@@ -2245,11 +2260,11 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "512c854 Windows CI 476/476及 Electron Git/归档通过。本机延迟加载 renderer build 与476项全测通过；当前修订 Windows CI尚待完成。",
+      "state": "31af Windows CI构建、476/476、Electron Git流程与隔离归档全通过。本机候选验证器同SHA构建及测试通过；用户原profile与CodeView路径仍待验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
-        "self-512c-windows-ci",
-        "self-main-512c",
+        "self-31af-runtime-ci",
+        "self-main-31af",
         "self-local-be56142-ui-selftest",
         "self-41ce154-acceptance",
         "self-current-af568-runtime",
@@ -2353,14 +2368,14 @@
   "actions": [
     {
       "id": "self-development-handoff-20261223",
-      "title": "验证延迟代码阅读器的产物与使用路径",
+      "title": "实测代码阅读器后续大块的真实首用负载",
       "topic": "desktop",
-      "reason": "工程追踪确认 WorkspaceView、Engineering、AssetView、Reader 与 CsvReader 原先通过静态依赖把 Monaco 带入初始 renderer。React.lazy 已把 CodeView 拆成按需块，renderer 入口由4.59 MB降至1.24 MB。本机 build 与476/476完整测试通过，完整测试还复用了真实自身 PROJECT_VIEW 与历史入口。当前精确修订的 Windows CI 和实际 Electron 代码阅读路径仍未核实，原profile/DPI及负责人的接受不能由此代替。",
+      "reason": "31af653 的 Windows runtime CI 已证明 renderer 主入口拆分兼容实际 Electron 启动、Git 工作流和隔离归档，本机及 CI 全测均通过。当前 CodeView 独立 JS 块仍为3.34 MB，文件大纲模块约3.60 MB；源码显示大纲默认开启，并在 JS/TS 文件阅读时动态导入 TypeScript parser。下一步测量本机实际 CodeView路径的模块加载/outline耗时及何时触发，再决定是否存在影响可用性的成本。保留大纲现有产品默认，除非证据和负责人决定支持改变。原profile、DPI、负责人接受仍独立待验。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
-        "self-main-512c",
-        "self-512c-windows-ci"
+        "self-main-31af",
+        "self-31af-runtime-ci"
       ]
     }
   ],
@@ -2652,8 +2667,10 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "现行方向以真实项目、已核原件、可复核实施和后续任务应用为准。512c854 的工作树修正经本机与完整 Windows CI 检验。独立接手、第二真实身份、负责人原profile/DPI和跨任务质量成本对照仍缺，维持八维23/32、严格知识22/32。",
+      "description": "唯一 main 31af653 的完整 Windows CI 476/476、Electron Git 流程和隔离归档通过。真实多工作树与 Git 可见状态问题在本机复验，CodeView 主入口分块已验证。八维23/32、严格知识22/32，独立接手、第二身份、原profile/DPI和跨任务质量成本证据仍缺。",
       "sources": [
+        "self-main-31af",
+        "self-31af-runtime-ci",
         "self-main-512c",
         "self-512c-windows-ci",
         "self-260e666-knowledge-ci",
@@ -2773,10 +2790,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "c067a02 远端 Windows 475/475、真实 Git 工作流和归档成功。be56142 工作树在隔离副本完成索引修正、同步、工程关联和重启。e2fc061 只做知识检查。原用户环境未验，桌面体验后移。",
+      "description": "main 31af653 本机候选验证器及 Windows CI 均完成构建与476/476全测；真实 Electron Git工作流和隔离Windows归档检查通过。CodeView按需加载将renderer入口从4.59 MB减至1.24 MB。负责人原profile、DPI与代码阅读路线操作尚未接受。",
       "sources": [
-        "self-512c-windows-ci",
-        "self-main-512c",
+        "self-31af-runtime-ci",
+        "self-main-31af",
         "self-41ce154-runtime",
         "self-local-be56142-ui-selftest",
         "self-41ce154-knowledge",
