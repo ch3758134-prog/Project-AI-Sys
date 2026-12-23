@@ -207,11 +207,13 @@ test('checked-out self project refreshes stale understanding while preserving no
  assert.ok(latestMatch,'Missing a distinct, verified latest full Windows CI identity');
  assert.equal(latestMatch[1],latestMatch[2],'Latest full CI label and actual run differ');
  const latestCI='https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/'+latestMatch[1];
- const viewForStatus=JSON.parse(viewText) as {sources:{id:string;url?:string}[];topics:{id:string;evidence:string[]}[];outputs?:{id:string;sources:string[]}[]};
+ const viewForStatus=JSON.parse(viewText) as {basis:{sha:string}[];sources:{id:string;url?:string}[];topics:{id:string;evidence:string[]}[];outputs?:{id:string;sources:string[]}[]};
  const latestSource=(id:string|undefined)=>viewForStatus.sources.find(x=>x.id===id)?.url;
- // Historical membership alone is insufficient: both current consumers must prioritize the same full runtime evidence.
+ // Both current consumers lead with full runtime evidence, followed by the exact source commit it validated.
  assert.equal(latestSource(viewForStatus.topics.find(x=>x.id==='validation')?.evidence[0]),latestCI,'Validation first-read evidence differs from latest verified full Windows CI');
- assert.equal(latestSource((viewForStatus.outputs||[]).find(x=>x.id==='desktop-candidate')?.sources[0]),latestCI,'Desktop candidate first-read evidence differs from latest verified full Windows CI');
+ const desktopCandidate=(viewForStatus.outputs||[]).find(x=>x.id==='desktop-candidate');
+ assert.equal(latestSource(desktopCandidate?.sources[0]),latestCI,'Desktop candidate first-read evidence differs from latest verified full Windows CI');
+ assert.equal(latestSource(desktopCandidate?.sources[1]),'https://github.com/ch3758134-prog/Project-AI-Sys/commit/'+viewForStatus.basis[0]?.sha,'Desktop candidate source does not point at the exact commit beside its runtime evidence');
  const journal=parseJournal(JSON.parse(journalText)),source=journal.source!;
  assert.ok(source&&source.ref==='main');
  const project:Project={id:'self',name:journal.name,repo:source.repo,managementRef:source.ref,index:'project/INDEX.md',engines:[],remoteEngines:[],receipts:[]};

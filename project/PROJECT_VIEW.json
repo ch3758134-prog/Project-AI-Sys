@@ -2856,9 +2856,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main 587b6fd Windows runtime CI与本机build、481/481测试通过。CI执行精确候选检出、Electron Git实际流程、依赖审计和隔离Windows归档。固定比较入口的真实窗口点击、负责人原profile、DPI及正式接受仍待验。",
+      "description": "精确候选源码为587b6fd，紧邻来源为同SHA的Windows runtime CI 51329642391。本机build与481/481测试通过。CI完成Electron Git流程、依赖审计和隔离归档；入口真实点击、负责人原profile、DPI及正式接受仍待验。",
       "sources": [
         "self-main-587-runtime-ci",
+        "self-main-587-branch-comparison",
         "self-31af-runtime-ci",
         "self-main-31af",
         "self-41ce154-runtime",
@@ -2956,8 +2957,7 @@
         "self-ac19-knowledge-ci",
         "self-main-ac19",
         "self-13f-knowledge-ci",
-        "self-main-13f",
-        "self-main-c5f"
+        "self-main-13f"
       ]
     },
     {
