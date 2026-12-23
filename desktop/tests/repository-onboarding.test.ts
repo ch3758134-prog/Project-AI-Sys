@@ -12,6 +12,7 @@ function session(filesAvailable=true){
   const url=new URL(String(input)),endpoint=url.pathname.replace('/repos/'+p.repo,'');requests.push(endpoint);
   if(endpoint==='/commits/study')return Response.json({sha});
   if(endpoint==='/commits/main')return Response.json({sha:integrationSha});
+   if(endpoint==='/compare/'+sha+'...'+integrationSha)return Response.json({status:'ahead',base_commit:{sha},head_commit:{sha:integrationSha},merge_base_commit:{sha},ahead_by:2,behind_by:0});
   if(endpoint==='/git/commits/'+sha)return Response.json({tree:{sha:tree}});
   if(endpoint==='/git/trees/'+tree&&filesAvailable)return Response.json({tree:[{type:'blob',mode:'100644',path:'paper.md',size:20}],truncated:false});
   if(endpoint==='/issues')return new Response('',{status:403});
@@ -28,7 +29,7 @@ test('an ordinary Git repository is a usable project even without management doc
 test('a second branch of the management repository is sampled as its own exact ref',async()=>{
  const {read,requests}=session(),project={...p,repositories:[{repo:p.repo,name:'Integration baseline',branch:'main'}]};
  const snapshot=await remoteSnapshot(project,read);
- assert.deepEqual(snapshot.repositories,[{repo:p.repo,name:'Integration baseline',branch:'main',sha:'c'.repeat(40)}]);
+ assert.deepEqual(snapshot.repositories,[{repo:p.repo,name:'Integration baseline',branch:'main',sha:'c'.repeat(40),comparison:{managementSha:sha,branchSha:'c'.repeat(40),mergeBaseSha:sha,status:'ahead',branchAhead:2,managementAhead:0}}]);
  assert.equal(requests.filter(x=>x==='/commits/main').length,1);
 });
 test('retain prior snapshot when neither project materials, issues nor directory could be read',async()=>{

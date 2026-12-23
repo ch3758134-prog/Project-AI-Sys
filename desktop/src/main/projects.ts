@@ -153,6 +153,21 @@ export async function head(repo: string, ref: string, read=reader(repo)): Promis
     sha: string;
 }; if (!shaPattern.test(r.sha))
     throw new Error('GitHub 未返回有效 SHA'); return r.sha; }
+type ObservedRefComparison=NonNullable<NonNullable<RemoteSnapshot['repositories']>[number]['comparison']>;
+async function compareObservedRef(read:GitHubRead,managementSha:string,branchSha:string):Promise<ObservedRefComparison>{
+    if(!shaPattern.test(managementSha)||!shaPattern.test(branchSha))throw Error('比较需要两个确切提交');
+    if(managementSha===branchSha)return {managementSha,branchSha,mergeBaseSha:managementSha,status:'identical',branchAhead:0,managementAhead:0};
+    const raw=await read.json('/compare/'+managementSha+'...'+branchSha+'?per_page=1&page=1');
+    if(!isRecord(raw))throw Error('GitHub 分支比较格式无效');
+    const base=isRecord(raw.base_commit)?raw.base_commit:undefined,mergeBase=isRecord(raw.merge_base_commit)?raw.merge_base_commit:undefined;
+    const rawStatus=raw.status,branchAhead=raw.ahead_by,managementAhead=raw.behind_by;
+    if(base?.sha!==managementSha||!mergeBase||typeof mergeBase.sha!=='string'||!shaPattern.test(mergeBase.sha)||typeof branchAhead!=='number'||!Number.isSafeInteger(branchAhead)||branchAhead<0||typeof managementAhead!=='number'||!Number.isSafeInteger(managementAhead)||managementAhead<0)
+        throw Error('GitHub 未返回完整且固定的分支比较依据');
+    const expected=branchAhead&&managementAhead?'diverged':branchAhead?'ahead':managementAhead?'behind':'identical';
+    if(!['identical','ahead','behind','diverged'].includes(String(rawStatus))||rawStatus!==expected)throw Error('GitHub 分支比较状态与提交数量不一致');
+    if(raw.head_commit!==null&&raw.head_commit!==undefined&&(!isRecord(raw.head_commit)||raw.head_commit.sha!==branchSha))throw Error('GitHub 分支比较目标提交不一致');
+    return {managementSha,branchSha,mergeBaseSha:mergeBase.sha,status:rawStatus as ObservedRefComparison['status'],branchAhead,managementAhead};
+}
 type CheckDocumentEntry=(relative:string,token:string)=>Promise<void>;
 async function documentBytes(sha:string,relative:string,read:GitHubRead,checkEntry?:CheckDocumentEntry):Promise<Buffer>{
  if(!shaPattern.test(sha))throw Error('文档需固定 SHA');
@@ -358,7 +373,13 @@ export async function remoteSnapshot(p: Project,read=reader(p.repo)): Promise<Re
     const registered=(p.repositories||[]).filter(r=>r.branch);
     for(let i=0;i<registered.length;i+=4){
         repositories.push(...await Promise.all(registered.slice(i,i+4).map(async r=>{
-            try{return {...r,sha:await head(r.repo,r.branch,r.repo.toLowerCase()===p.repo.toLowerCase()?read:reader(r.repo))};}
+            const sameManagementRepository=r.repo.toLowerCase()===p.repo.toLowerCase(),repositoryRead=sameManagementRepository?read:reader(r.repo);
+            try{
+                const sha=await head(r.repo,r.branch,repositoryRead);
+                if(!sameManagementRepository)return {...r,sha};
+                try{return {...r,sha,comparison:await compareObservedRef(repositoryRead,managementSha,sha)};}
+                catch(e){const comparisonError=String(e);errors.push('工程分支 '+r.repo+' / '+r.branch+' 的 HEAD 已取得，但相对管理分支 '+p.managementRef+' 的固定提交关系未核对：'+comparisonError);return {...r,sha,comparisonError};}
+            }
             catch(e){return {...r,sha:'',error:String(e)};}
         })));
     }

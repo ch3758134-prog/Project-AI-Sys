@@ -13,7 +13,7 @@ export type Domain={route:string;title:string;parent:string;topic?:ViewTopic;are
 type BasisIntersection={title:string;path:string;sourceSha:string;url:string;relations:string[]};
 type BasisChange={base:string;head:string;compareUrl:string;files:{path:string;status:string;previous?:string}[];limited:boolean;affected:BasisIntersection[];otherAffected:BasisIntersection[]};
 type LinkedObject={workId:string;responsible:string;title:string;url?:string;revision?:string;location?:string;local:boolean;missing?:boolean};
-export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];repositoryRefs:{repo:string;name:string;branch:string;status:'observed'|'unavailable'|'failed'|'ambiguous';sha?:string}[];projectionOnly?:string;basisChanges?:BasisChange;label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean;entryAlternatives?:string[];managementProblem?:string};localGoal?:string;goalSource?:'management'|'historical-management'|'local';rootRecords?:Item[];ordinaryWorks?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
+export type Picture={view?:StoredProjectView;domains:Domain[];unassigned:Work[];changed:string[];unknown:string[];repositoryRefs:{repo:string;name:string;branch:string;status:'observed'|'unavailable'|'failed'|'ambiguous';sha?:string;managementRef?:string;comparison?:NonNullable<NonNullable<RemoteSnapshot['repositories']>[number]['comparison']>;comparisonError?:string}[];projectionOnly?:string;basisChanges?:BasisChange;label:string;observation?:{at?:string;failed:boolean;notices?:string[];viewIncomplete?:boolean;entryAlternatives?:string[];managementProblem?:string};localGoal?:string;goalSource?:'management'|'historical-management'|'local';rootRecords?:Item[];ordinaryWorks?:Item[];pendingActions?:ViewAction[];linkedObjects?:LinkedObject[];submissionStates?:Record<string,SubmissionStatus>;closed?:boolean};
 const fullSha=/^[a-f0-9]{40}$/;
 /** An observed historical result remains readable but cannot establish current acceptance. */
 export function pictureSubmissionLabel(status:SubmissionStatus,managementProblem?:string):string{
@@ -103,7 +103,10 @@ export function projectPicture(p:Project,data:Workspace,s?:State,snapshot?:Remot
   const matches=(snapshot?.repositories||[]).filter(x=>x.repo.toLowerCase()===r.repo.toLowerCase()&&x.branch===r.branch);
   if(matches.length>1)return {...base,status:'ambiguous' as const};
   const found=matches[0];if(!found)return {...base,status:'unavailable' as const};
-  return found.error||!fullSha.test(found.sha)?{...base,status:'failed' as const}:{...base,status:'observed' as const,sha:found.sha};
+   if(found.error||!fullSha.test(found.sha))return {...base,status:'failed' as const};
+   const sameManagementRepository=r.repo.toLowerCase()===p.repo.toLowerCase();
+   const comparison=found.comparison&&found.comparison.managementSha===snapshot?.managementSha&&found.comparison.branchSha===found.sha?found.comparison:undefined;
+   return {...base,status:'observed' as const,sha:found.sha,...(sameManagementRepository?{managementRef:p.managementRef,...(comparison?{comparison}:{}),...(found.comparisonError?{comparisonError:found.comparisonError}:{})}:{})};
  });
  const {changed,unknown}=view?compareBasis(view.value,observed):{changed:[],unknown:[]};
  const proof=snapshot?.viewProjectionOnly;

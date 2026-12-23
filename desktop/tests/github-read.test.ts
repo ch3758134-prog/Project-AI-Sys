@@ -109,6 +109,31 @@ test('snapshot stops later document batches after a confirmed rate limit without
     assert.ok(credentials<=1);
 });
 
+test('project snapshot compares exact registered branch heads with the exact management head',async()=>{
+ const management='a'.repeat(40),branch='b'.repeat(40),ancestor='c'.repeat(40),p:Project={id:'p',name:'项目',repo:'owner/repo',managementRef:'management',index:'',engines:[],remoteEngines:[],receipts:[],repositories:[{repo:'owner/repo',name:'集成主线',branch:'integration'}]};
+ const comparison={status:'diverged',base_commit:{sha:management},head_commit:{sha:branch},merge_base_commit:{sha:ancestor},ahead_by:3,behind_by:2,total_commits:5,files:[]};
+ let branchHead=branch,payload:unknown=comparison;const seen:string[]=[];
+ const read=new GitHubRead(p.repo,async input=>{
+  const route=new URL(String(input)).pathname.split('/repos/owner/repo')[1];seen.push(route);
+  if(route==='/commits/management')return Response.json({sha:management});
+  if(route==='/commits/integration')return Response.json({sha:branchHead});
+  if(route==='/compare/'+management+'...'+branch)return Response.json(payload);
+  if(route==='/git/commits/'+management)return Response.json({tree:{sha:ancestor}});
+  if(route==='/git/trees/'+ancestor)return Response.json({tree:[],truncated:false});
+  if(route==='/issues')return Response.json([]);
+  return new Response('',{status:404});
+ });
+ const observed=await remoteSnapshot(p,read);
+ assert.deepEqual(observed.repositories?.[0],{...p.repositories![0],sha:branch,comparison:{managementSha:management,branchSha:branch,mergeBaseSha:ancestor,status:'diverged',branchAhead:3,managementAhead:2}});
+ assert.ok(seen.includes('/compare/'+management+'...'+branch));
+ payload={...comparison,base_commit:{sha:ancestor}};
+ const rejected=await remoteSnapshot(p,read);
+ assert.equal(rejected.repositories?.[0].sha,branch);assert.equal(rejected.repositories?.[0].comparison,undefined);assert.match(rejected.repositories?.[0].comparisonError||'',/完整且固定的分支比较依据/);assert.ok(rejected.errors.some(e=>e.includes('固定提交关系未核对')));
+ branchHead=management;const identical=await remoteSnapshot(p,read);
+ assert.deepEqual(identical.repositories?.[0].comparison,{managementSha:management,branchSha:management,mergeBaseSha:management,status:'identical',branchAhead:0,managementAhead:0});
+ assert.equal(seen.filter(x=>x==='/compare/'+management+'...'+management).length,0);
+});
+
  test('fixed remote observation separately reports absent, failed and readable project sources',async()=>{
  const a='a'.repeat(40),b='b'.repeat(40),p:Project={id:'p',name:'项目',repo:'owner/repo',managementRef:'main',index:'docs/INDEX.md',engines:[],remoteEngines:[],receipts:[]};
  const json=(v:unknown)=>new Response(JSON.stringify(v));const file=(text:string)=>json(contents(Buffer.from(text)));
