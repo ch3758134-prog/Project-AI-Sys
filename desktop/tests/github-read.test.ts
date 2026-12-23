@@ -35,13 +35,23 @@ test('authentication failure does not fabricate successful data',async()=>{
     const read=new GitHubRead('owner/repo',async()=>new Response('denied',{status:403}),async()=> 'test-token');
     await assert.rejects(read.json('/commits/main'),/GitHub HTTP 403：当前身份无权访问，或 GitHub API 限额已用尽/);
     const missing=new GitHubRead('owner/repo',async()=>new Response('missing',{status:404}));
-    await assert.rejects(missing.json('/contents/docs/INDEX.md?ref=main'),/GitHub HTTP 404：仓库、分支或文件不存在，或当前身份无权访问仓库/);
+    await assert.rejects(missing.json('/contents/docs/INDEX.md?ref=main'),/GitHub HTTP 404：仓库、分支或文件不存在，或当前身份无权访问仓库。当前未取得本机 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status/);
     let rateCalls=0;
     const limited=new GitHubRead('owner/repo',async()=>{rateCalls++;return new Response('limited',{status:429});},async()=> 'test-token');
     await assert.rejects(limited.json('/commits/main'),/GitHub HTTP 429：GitHub API 请求触发频率限制/);
     assert.equal(rateCalls,1);
     const unavailable=new GitHubRead('owner/repo',async()=>new Response('unavailable',{status:503}));
     await assert.rejects(unavailable.json('/commits/main'),/GitHub HTTP 503：GitHub 服务暂时不可用/);
+});
+test('private repository 404 distinguishes unavailable local GitHub CLI credentials from a rejected available credential',async()=>{
+    let missingCredentialLookups=0;
+    const missingCredential=new GitHubRead('owner/private',async()=>new Response('missing',{status:404}),async()=>{missingCredentialLookups++;return undefined;});
+    await assert.rejects(missingCredential.json('/commits/management'),/当前未取得本机 GitHub CLI 凭据，私有仓库可能因此返回 404/);
+    assert.equal(missingCredentialLookups,1);
+    const authorization:(string|null)[]=[];
+    const availableCredential=new GitHubRead('owner/private',async(_input,init)=>{authorization.push(new Headers(init?.headers).get('Authorization'));return new Response('missing',{status:404});},async()=> 'test-token');
+    await assert.rejects(availableCredential.json('/commits/management'),error=>error instanceof Error&&error.message==='GitHub HTTP 404：仓库、分支或文件不存在，或当前身份无权访问仓库');
+    assert.deepEqual(authorization,[null,'Bearer test-token']);
 });
 test('exhausted GitHub API quota reports the reset time and a local recovery path',async()=>{
     let credentialLookups=0;
@@ -514,3 +524,4 @@ test('snapshot rejects Contents dereferencing or a conflicting blob using the al
   }
  }
 });
+

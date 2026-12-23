@@ -3,18 +3,21 @@
 ## 当前约束（2026-12-23）
 负责人要求达到28分并具备相应独立证据后再集中验收。当前八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
-## 最新本机候选实测（2026-12-23）
+## 最新本机自用复核（2026-12-23）
 
-本机现有main安全合入共享main `ea6bfea92be5d8f37623074fd165378a1f16bae8` 后，对完整候选HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行 `npm run verify:candidate -- f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a`。Windows x64、Node v24.14.1 环境检查、npm检查、构建前置、完整构建和全量测试全部通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。没有依赖变化或业务源码变更。当前提交没有对应的GitHub CI。
+本机 HEAD 为 be56142aae0a5d4f83c20b91afa0c6a074ad50d1，本轮 source/test 工作区仅涉及 desktop/src/main/github-read.ts 与 desktop/tests/github-read.test.ts。执行 npm run build 和 npm test，完整测试475/475，通过475，失败、取消、跳过均为0。package-lock SHA-256 为 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。未运行 verify:candidate，因此本机结果没有 sourceVerified 摘要。远端提交后的 GitHub CI 尚待核验。
 
-f8ec4d2 的完整日志、summary、锁文件副本和控制台记录保存在本机独立证据目录。verification.log SHA-256为 `9fc919eb82f9f3df011128920601a346087d1e3fcde26e7a565ade059221986b`，summary SHA-256为 `6a45777436c3b82feb15b84a8bf0ab40e316cc9fa75d4757d130643835862bb1`。
+实际 Desktop 窗口使用现有检出内的 desktop app-path 和隔离 profile。原 profile 复制94个文件、11,546,473字节，逐文件SHA-256匹配。界面把 Project-AI-Sys 索引由 docs/INDEX.md 修正为 project/INDEX.md，刷新后管理记录available、104条、快照错误0项。已有工作区项目ID保留。测试期间在隔离副本添加本地工程关联，项目ID、仓库和本地目录均已核对。正常关闭并重启后，工程关联仍被选中，文件树显示本地源码目录。
 
-本地 `npm run launch` 的Electron自动下载失败。机器已有Electron 45.6.1启动8bc8e85候选dist，隔离窗口保持运行，Desktop源码与f8ec4d2一致。用户数据取自固定原始目录的隔离副本，复制清单94个文件、11,546,473字节逐项SHA-256匹配，原目录复核仍为94/94。自身项目仍登记 `main` 与旧 `docs/INDEX.md`，当前实际索引为 `project/INDEX.md`。确认式修正、同步及重启没有在实际窗口执行。BrakeSync HEAD返回HTTP 404并保留旧缓存，根因未确定。
+npm run launch 从当前检出目录启动失败。该目录的Electron包没有本地二进制，启动时尝试下载并报 fetch failed 与 Electron failed to install correctly。本机未安装或更新依赖。改用已经存在的Electron 45.6.1可执行文件直接启动当前 desktop app-path，实际窗口恢复隔离profile并通过工程关联持久化检查。启动错误及回退路径记入本机证据。
 
-PROJECT_VIEW以共享ea6bfea为basis。basis合入后，project-view/workspace专项35/35通过，schema检查通过。共享知识预检169项活动引用，112项本仓固定对象通过检查，57项范围外，失败0项。合并前一次接续测试因固定basis不在本地Git历史而失败，合入远端后同一合同通过。投影包含352个source、5个topic、1个action和4个output。
+BrakeSync 的私有仓库与 management 分支由GitHub只读连接核实存在，本机没有GitHub CLI。界面改为清楚提示私有仓库可能因缺少凭据返回404并建议运行 gh auth status。未改BrakeSync仓库、凭据、代理或证书配置。
 
-综合评分维持23/32，严格知识22/32。独立身份、盲接续、负责人原profile/DPI与跨任务质量成本证据尚未取得，不进入集中C4或正式接受。
+原八维23/32、严格知识22/32保持不变。盲接续、第二真实授权主体、负责人原profile与DPI、跨任务质量和成本对照仍缺证据，尚未达到28分集中验收门槛。完整本机日志、profile校验、窗口截图和结果清单保存在本机证据目录 main-be56142-ui-self-repair-20261223。
 
+## 历史候选记录
+
+前序f8ec4d2完整候选、474/474及旧窗口状态保留在下方历史记录和本机复核证据中。本节状态不再代表本轮工作树。
 ## 前序 main 与完整 CI（2026-12-22）
 GitHub main 为 [502fd238e64bae11772a13a867169671d2d6d2fc](https://github.com/ch3758134-prog/Project-AI-Sys/commit/502fd238e64bae11772a13a867169671d2d6d2fc)，精确Windows CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git操作、audit和Windows archive全部成功。该提交补强管理HEAD失败诊断和项目登记并发写拒绝。
 
@@ -182,3 +185,4 @@ C0/C1/C2/C3 的未执行实机或共享验证与 C4 一次集中执行，不将�
 
 ### 构建安全收敛第二轮：实际双审计清零
 2026-12-16 UTC：针对 node-gyp 的 tar 依赖采用精确 override 8.0.2，保留已验证的 Forge 8.1.1/Vite 6.4.6 与其余直接依赖。独立 Windows 试验基于 2ce32f3d4042d3a6cddb03081aac56a3514e942d：npm ci、完整构建、308/308、源码及打包EXE各59/59、零渲染异常；实际 npm audit --omit=dev 与全部依赖审计均为0（两份 JSON 已回读）。真实 package.json blob 31fe3c8917ea9362bfe381a8e9d9b4901dcf8454、lock blob af48e985b1b02fc5742dbcf66ea115dc59dcaa51、lock SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。证据 https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/49707751692，artifact 16958446784；试验 ZIP artifact 16957274225，内部 ZIP SHA-256 5607b03d21d91d5b50b6c06ec1d45601e59a5b2feabf136cb7873dd5d0cd0c9d。纳入原始验证文件。另有 c39f77b 标签导航保护修正，未包含在上述试验源码中，最终候选需整仓复验。真实共享往返、原数据副本和正式接受仍独立验证。
+

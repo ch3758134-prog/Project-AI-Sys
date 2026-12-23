@@ -5,6 +5,7 @@ import {parseUniqueJson} from '../shared/strict-json.ts';
 export class GitHubRead {
     private auth?:Promise<string|undefined>;
     private token?:string;
+    private credentialUnavailable=false;
     private rateLimitError?:string;
     constructor(privateRepo:string, privateRequest:typeof fetch=githubFetch, privateCredential:()=>Promise<string|undefined>=async()=>undefined){
         if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(privateRepo)||privateRepo.split('/').some(x=>x==='.'||x==='..'))throw Error('无效仓库');
@@ -36,7 +37,7 @@ export class GitHubRead {
                 await response.body?.cancel();
                 if(this.rateLimitError)throw Error(this.rateLimitError);
                 response=await send(token);
-            }
+            }else this.credentialUnavailable=true;
         }
         if(!response.ok){
             const resetHeader=response.headers.get('x-ratelimit-reset');
@@ -47,7 +48,7 @@ export class GitHubRead {
             const retryHeader=response.headers.get('retry-after');
             const retryText=retryHeader&&/^\d{1,10}$/.test(retryHeader)?`，Retry-After 为 ${Number(retryHeader)} 秒`:'';
             const retryAdvice=retryText?'请遵守服务端等待时间':'请至少等待一分钟并核对限流状态';
-            const reason=response.status===404?'仓库、分支或文件不存在，或当前身份无权访问仓库':
+            const reason=response.status===404?'仓库、分支或文件不存在，或当前身份无权访问仓库'+(this.credentialUnavailable?'。当前未取得本机 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status':''):
                 response.status===401?'GitHub 身份验证失败或凭据已过期':
                 rateLimited?`GitHub API 请求触发频率限制${retryText}${rateLimitExhausted?resetText:''}。${retryAdvice}`:
                 rateLimitExhausted?`GitHub API 请求额度已用尽${resetText}。${this.token?'请等待重置':'请等待重置，或通过 GitHub CLI 登录后重试'}`:
@@ -89,3 +90,4 @@ export function checkObservedContents(entry:ObservedTreeEntry|undefined,token:st
  if(entry.type!=='blob'||(entry.mode!==undefined&&!['100644','100755'].includes(entry.mode)))throw Error(label+'：固定文件树所列路径不是普通文件，拒绝将链接或其他对象内容当作原件');
  if(entry.sha!==undefined&&entry.sha!==token)throw Error(label+'：Contents blob SHA 与固定文件树不一致，拒绝作为原件');
 }
+

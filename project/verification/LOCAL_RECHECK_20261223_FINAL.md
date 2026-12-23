@@ -1,5 +1,16 @@
 # Project-AI-Sys d1541aa、b9094de 与 f8ec4d2 本机完整验证（2026-12-23 UTC）
 
+## 本轮后续实测（2026-12-23 UTC）
+
+本机检出HEAD为 be56142aae0a5d4f83c20b91afa0c6a074ad50d1。仅修改 desktop/src/main/github-read.ts 和 desktop/tests/github-read.test.ts。npm run build 成功，npm test 为475/475通过，失败、取消、跳过均为0。package-lock未改，SHA-256为9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。本机完整命令输出位于 main-be56142-ui-self-repair-20261223/github-cli-guidance-build-test.log。
+
+以逐文件SHA-256匹配的94文件隔离副本运行实际Desktop。Project-AI-Sys原项目ID不变，旧索引docs/INDEX.md经界面改为project/INDEX.md。同步后管理记录available、104条、快照错误0项，已有工作区项目ID保留。在同一隔离副本添加本地检出工程关联，项目仍关联ch3758134-prog/Project-AI-Sys。正常关闭并再次启动后，工程选择、仓库和源码路径恢复，文件树正常显示。
+
+本机 npm run launch 尝试失败，Electron包因缺少本地二进制触发下载，随后报告fetch failed与Electron failed to install correctly。未安装或升级依赖。使用机器已有Electron 45.6.1可执行文件和相同数据参数启动当前desktop app-path，窗口正常启动并完成关联持久化复核。过程日志、实际截图、profile校验及工作区数据均保存在上述本机证据目录。
+
+BrakeSync是私有仓库且management分支存在。本机没有GitHub CLI。只读UI复测确认无凭据时的404提示增加了可执行的gh auth status建议。有可用凭据时仍保留原权限诊断。未登录新账号、未改变代理或证书、未写入BrakeSync仓库。
+
+原始用户profile保持未启动和未修改。工程关联结果只存在隔离副本。正式M2事件记录没有新增事件。评分仍为23/32，严格知识口径22/32。完整候选CI、独立身份、负责人实际环境和跨任务比较仍待验证。
 ## 候选与执行
 
 SSH/fetch确认远端 main 为 `bd7e9eb535c1d76cf59cff22da10aa39a655bafe`。本机现有 main 安全合入该提交，完整候选 SHA 为 `d1541aa79ef66c73f6d712e50e7afedd5b02c570`。候选树相对远端只有既存嵌入式研究文件末尾一个空行差异，桌面源码没有业务差异。没有重克隆、reset、clean、重置配置或覆盖本地有效历史。

@@ -1,6 +1,6 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**2026-12-23 本机候选实用复核。** f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a 在Windows x64、Node v24.14.1下受控完整构建及474/474测试通过，锁文件SHA-256 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。实际窗口仍为8bc8e85构建，使用已有Electron 45.6.1加载原始用户数据隔离副本，94个源文件逐项SHA匹配。自项目登记仍指向旧 `docs/INDEX.md`，当前入口为 `project/INDEX.md`，确认式修正与重启尚未实测。BrakeSync收到HTTP 404并保留缓存，原因未判明。综合评分23/32，严格22/32，未到28分。完整结果见[本轮本机验证记录](../verification/LOCAL_RECHECK_20261223_FINAL.md)。
+**2026-12-23 本机系统自用复核。** be56142aae0a5d4f83c20b91afa0c6a074ad50d1 工作树的Desktop读取诊断改动经 npm run build 与 npm test 验证，475/475通过，失败、取消、跳过均为0，锁SHA-256 9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0。真实窗口在隔离profile中完成自身索引修正、同步、工程关联、关闭后重启持久化。BrakeSync私有仓库404经只读核实后发现本机缺少GitHub CLI，本轮补上可操作提示并回归。原profile未启动或更改，BrakeSync仓库未写入。评分仍为23/32，严格22/32，独立C4证据缺口未关闭。结果见本机复核记录和证据目录 main-be56142-ui-self-repair-20261223。
 
 **实际自项目首读回归。** 将认识 basis 推进到共享 a21524f 后，现有回归发现 embedded 输出仍引用87e93bd旧 `FIRMWARE.md` 与研究文件。首次将本机报告置于验证首读还暴露运行证据顺序合同。保留旧来源身份，新增固定 a21524f 当前状态、系统再研究及专业原件，修正知识主题与 embedded 产出的首读，并将本机报告放在验证补充证据中。`project-view` / `workspace` 最终35/35通过，投影检查通过，共享知识预检159项活动、102项本仓固定原件已核、57项范围外、失败0项。它解决了检测出的固定原件与 basis 错配及排序问题，不能证明独立AI接续或真实窗口入口修复已通过。
 
@@ -550,3 +550,4 @@
 ## R103. 真实Windows既有登记修复窗口的操作可见性
 
 [当时的完整章节 · 837–839行](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e29b5174770cee4e9f8b002b0c288b45d8e36796/project/research/system-reassessment.md?plain=1#L837-L839)
+
