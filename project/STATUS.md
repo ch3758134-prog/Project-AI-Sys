@@ -2,24 +2,23 @@
 
 ## 当前接续（2026-12-23 UTC）
 
-**基线与保护现场。** GitHub main、origin/main 与干净接续工作树已核为 587b6fd47860665a8d6b7679fff6adc8a1affa52。当前树位于 D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061，已回读远端提交和全部三个源码 blob，工作区干净。原 main-ed85a8b 工作树仍停在 be56142aae0a5d4f83c20b91afa0c6a074ad50d1，有7项修改，领先远端92个提交、落后17个提交。本轮只读取原树的 Git 状态和 SHA，没有读取或改动原树文件。
+**基线与保护现场。** SSH实时回读GitHub main与安全检出均为2b852691bfd3bdbad8da1333078599f8f79f08bf。安全树位于D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061。本轮覆盖固定版本比较的远端读回测试、真实项目回归、Windows Electron smoke及必要认识同步。原main-ed85a8b工作树仍为be56142aae0a5d4f83c20b91afa0c6a074ad50d1并保留7项修改，没有触碰它。远端比较接口没有提供该SHA的ahead/behind结果，因此不复述过期计数。
 
-**工程结果。** b480c590073d22257454aab9448d4c53cb7e60ce 为登记的同仓工程引用增加精确比较数据，保留分支 HEAD，并在比较不可用时明确报告。后续提交 587b6fd47860665a8d6b7679fff6adc8a1affa52 在已有项目图增加到固定 SHA 差异页的入口，改动限定于项目图、比较模型与对应测试，没有改变依赖锁。
+**工程结果。** 当前远端2b85269已让主要产出能绑定两个同仓、不同且固定的提交来源，生成精确GitHub差异地址。编辑只可从该产出引用的固定来源中选择端点，移除端点会连带移除关系。ProjectPicture与产出维护页使用同一个共享模型，远端保存需通过原子更新和精确读回。此次继续补充真实自身项目的来源关系断言、远端读回专项和Windows Electron界面检查；没有改动依赖锁。
 
-**真实固定引用关系。** GitHub 当前 work/1-controlled-orchestration 为 6c7d0b2dd8e46825eb8010d09dd869115335f5be。实时比较它与 main 的 587b6fd47860665a8d6b7679fff6adc8a1affa52 得到共同祖先为管理引用，main领先353、反向提交为0。旧 C4 候选 21bf89d62aa204289c3ed2415696f9c90a4c901a 与当前 main 比较时领先354、反向提交为0，共同祖先为该候选。这些是精确 Git 历史关系，不表示分支已交付或负责人已验收。
+**固定版本比较的边界。** 新入口只报告GitHub所示的精确代码差异。它不推导候选是否构建、测试是否通过或负责人是否接受。自身项目记录保留旧C4提交21bf89d62aa204289c3ed2415696f9c90a4c901a与当前受测源码2b852691bfd3bdbad8da1333078599f8f79f08bf两端。当前完整Windows CI 51349024188验证的是2b85269，并已在候选和验证主题首读位置同步登记。
 
-**构建和回归。** 固定差异入口后的本地 npm run build 成功，npm test 为481/481通过。Windows runtime CI 51329642391 对587b6fd精确检出、受控锁安装、完整构建、全部测试、Electron Git 工作流、依赖审计和隔离Windows归档全部成功。前置提交 b480c59 的 runtime CI 51327113707 也成功。Vite仍报告大于500 KB的chunk，入口约1.24 MB；未将构建警告或chunk尺寸解释为实际用户体验提升。此次未用Computer Use，也没有实测负责人原profile或新入口点击。
+**构建和回归。** Windows [runtime CI 51349024188](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51349024188) 精确检出2b85269，484/484测试、完整构建、Electron Git流程、依赖审计和隔离Windows归档检查均成功。本机在2b85269源码上重跑build、类型检查和485/485全量测试均通过，51/51项跨层专项也通过。此本机证据不覆盖新增的Electron smoke执行，新runtime CI仍待验证。没有将CI或Git差异称为负责人接受。原profile、负责人DPI和C4现场体验仍未验证。
 
-**知识消费回归。** 首次文档更新提交 4b0c5efe37ddf58b2cb71fabd19a884596220906 的 knowledge CI 51332743819 为126/128。它发现 STATUS 没有保留完整Windows CI的原有可解析标记，认识投影的验证/交付首读仍指向旧CI，且研究前言删掉了固定完整前序入口。没有修改或放宽测试。随后恢复旧原件定位、更新首读顺序及版本事实，本机 workspace 专项回归24/24通过，认识结构和130项本仓共享引用预检通过。
+**知识消费回归。** 4b0c5ef文档首轮知识CI 51332743819为126/128，暴露状态、认识首读和固定研究前序没有一起维护。没有放宽测试。72ed3a8恢复固定前序和CI首读后，knowledge CI 51336309298成功。当前专项再次发现完整CI标记未同步及一个验证主题状态超出schema既有100字符边界。已保持schema不变，修正实际记录并复验。51/51针对测试和485/485全测通过，Windows smoke脚本语法通过；下一次runtime CI会执行真实Electron smoke。
 
-**下一项判断。** 开放的 Issue #3 还要求查看固定交付之间的差异和实际验收证据。当前共享 PROJECT_MANAGEMENT.json 的106条事件没有 delivery 或 acceptance 命令种类，不能据此推断本机资料也没有交付记录。下一步沿实际本地交付模型、固定版本及验证回执核对是否共享同一来源，再决定最小产品工作；不会以分支比较替代交付，也不写入其他项目仓库。
+**下一项判断。** 开放的Issue #3仍涉及固定交付之间的差异与真实验收材料。共享PROJECT_MANAGEMENT.json中没有delivery或acceptance命令种类，不能据此推断本机资料无记录。下一项先追踪应用现有交付对象、固定来源、验证回执和接受事实的读取/写入路径，核查是否能围绕同一SHA形成可回查链条。只有发现真实缺口才改相应生产路径，并用已有实际记录验证。不得用分支关系、CI成功或新增测试数冒充交付接受。
 ## 核实过的版本
 
-- **最新完整成功：[CI 51329642391](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51329642391)。** 精确验证提交587b6fd47860665a8d6b7679fff6adc8a1affa52，包含锁文件、干净安装、build、全测、Electron Git流程、依赖审计及隔离归档检查。
-- **本机全量回归。** 同一提交工作区源码通过 npm run build 及 npm test 481/481。无依赖安装或锁文件改动。完整原始日志保存在本机独立证据目录 D:\08_DevCache\Project-AI-Sys Local Evidence\main-branch-ref-compare-20261223，该本机目录未纳入共享来源。
-- **文档消费回归。** 4b0c5ef 首次文档接续的 knowledge CI 51332743819 为126/128，定位到当前验证首读和固定研究前序引用未随摘要一同维护。恢复消费者合同后，本机 workspace.test.ts 24/24通过，project-view结构检查及共享引用预检130/130通过。
-- **前置工程引用变化。** b480c590073d22257454aab9448d4c53cb7e60ce 增加同仓管理 SHA 与登记分支 SHA 的关系数据，CI 51327113707 成功。587b6fd增加固定差异入口，CI 51329642391成功。
-- **本地工作树保护。** 当前链接工作树干净并与远端 main 完全相同。独立旧工作树 be56142 的7项未提交修改及92个本地独有提交均保留，未与其17个落后提交进行合并。
+- **最新完整成功：[CI 51349024188](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51349024188)。** 精确验证提交2b852691bfd3bdbad8da1333078599f8f79f08bf，含受控依赖、build、484/484全测、Electron Git流程、依赖审计和隔离Windows归档检查。
+- **本机全量回归。** 2b85269源码npm run build成功，npm test 485/485，固定比较专项51/51，smoke脚本node --check成功。日志保存在本机独立证据目录D:\08_DevCache\Project-AI-Sys Local Evidence\fixed-candidate-evidence-20261223，不属于共享来源。Electron smoke的真实运行尚待Windows CI。
+- **知识消费纠偏。** 4b0c5ef首次文档接续知识CI失败于2/128。72ed3a8恢复最新完整Windows CI首读和固定完整研究前序后，knowledge CI 51336309298成功。86ff7c3的全量runtime CI随后验证候选提交和运行证据首读断言。
+- **旧工作树保护。** 独立main-ed85a8b仍保留be56142及7项修改，没有覆盖或合并。安全工作树从SSH确认的main继续研发，更新通过正常快进写回唯一main。
 
 ## 未取得的证据
 

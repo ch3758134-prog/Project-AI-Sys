@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {saveRemoteOutputs} from '../src/main/output-store.ts';
-import {parseProjectView} from '../src/shared/project-view.ts';
+import {outputComparisonUrl,parseProjectView} from '../src/shared/project-view.ts';
 import type {Project} from '../src/shared/types.ts';
 import type {OutputCommand} from '../src/shared/output-edit.ts';
 const sha='a'.repeat(40),blob='b'.repeat(40),tree='c'.repeat(40);
@@ -11,8 +11,8 @@ const original={schema:'project-ai-sys/project-view/1',project:p.name,repo:p.rep
 const cmd:OutputCommand={kind:'put',title:'Report',description:'',sources:['paper'],newSources:[]};
 const blobSha=(bytes:Buffer)=>createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 const contents=(bytes:Buffer)=>({type:'file',sha:blobSha(bytes),encoding:'base64',size:bytes.length,content:bytes.toString('base64')});
-function transport(mode:'ok'|'conflict'|'lost'|'unreadable'|'corrupt-before'|'corrupt-after'='ok'){
- let raw:Record<string,unknown>=structuredClone(original),bytes=Buffer.from(JSON.stringify(raw)),writes=0,reads=0;
+function transport(mode:'ok'|'conflict'|'lost'|'unreadable'|'corrupt-before'|'corrupt-after'='ok',seed:Record<string,unknown>=original){
+ let raw:Record<string,unknown>=structuredClone(seed),bytes=Buffer.from(JSON.stringify(raw)),writes=0,reads=0;
  const request:typeof fetch=async(input,init)=>{
   if(String(input).endsWith('/git/commits/'+sha))return Response.json({sha,tree:{sha:tree}});
   if(String(input).endsWith('/git/trees/'+tree))return Response.json({sha:tree,tree:[{path:'paper.md',type:'blob',mode:'100644',sha:blob}]});
@@ -34,6 +34,14 @@ const save=(t:ReturnType<typeof transport>,confirm=async()=>true)=>saveRemoteOut
 test('remote output edit uses exact file SHA, preserves unrelated fields, and confirms by reading back',async()=>{
  const t=transport();assert.equal(await save(t),true);assert.equal(t.writes(),1);assert.deepEqual(t.raw().extension,original.extension);
  assert.equal((t.raw().outputs as {id:string}[])[0].id,'new-output');
+});
+test('shared fixed comparison survives a confirmed write and exact remote readback',async()=>{
+ const baseSha='d'.repeat(40),headSha='e'.repeat(40),baseSource='base-version',headSource='head-version';
+ const seed={...original,sources:[...original.sources,{id:baseSource,title:'Earlier fixed source',url:`https://github.com/owner/project/commit/${baseSha}`},{id:headSource,title:'Current fixed source',url:`https://github.com/owner/project/blob/${headSha}/README.md`}],outputs:[{id:'candidate',title:'Candidate',description:'Fixed versions',sources:[baseSource,headSource],comparison:{baseSource,headSource}}]};
+ const expectedView=parseProjectView(seed,p),command:OutputCommand={kind:'put',id:'candidate',title:'Candidate reviewed',description:'Retain exact comparison',sources:[baseSource,headSource],newSources:[]};
+ const t=transport('ok',seed);assert.equal(await saveRemoteOutputs(p,expectedView,command,'fake',()=> 'unused',async()=>true,t.request),true);assert.equal(t.writes(),1);
+ const readback=parseProjectView(t.raw(),p);assert.deepEqual(readback.outputs?.[0].comparison,{baseSource,headSource});
+ assert.equal(outputComparisonUrl(readback,readback.outputs![0]),`https://github.com/owner/project/compare/${baseSha}...${headSha}`);
 });
 test('cancel and stale expected view never write',async()=>{
  const t=transport();assert.equal(await save(t,async()=>false),false);assert.equal(t.writes(),0);

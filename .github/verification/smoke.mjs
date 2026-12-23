@@ -240,7 +240,13 @@ try{
  await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));
  await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
  await check('desktop starts maximized in available screen','outerWidth>=screen.availWidth-18&&outerHeight>=screen.availHeight-18');
- await act('Git','.sidebar-modes button');
+ await check('actual self project overview exposes fixed candidate comparison','(()=>{const a=[...document.querySelectorAll(".workspace-shell[data-active=true] .picture-outputs article")].find(x=>x.textContent.includes("Desktop V0.15 实际软件候选"));return !!a&&[...a.querySelectorAll("button")].some(x=>x.textContent.includes("比较固定版本"));})()');
+ await act('项目管理');
+ await act('主要产出');
+ await until('select actual self candidate output',()=>evaluate('(()=>{const e=[...document.querySelectorAll(".workspace-shell[data-active=true] .output-index-row")].find(x=>x.textContent.includes("Desktop V0.15 实际软件候选"));if(!e)return false;e.click();return true;})()'));
+ await check('actual self output detail preserves its fixed comparison action','document.querySelector(".workspace-shell[data-active=true] .output-detail button")?.textContent.includes("比较固定版本")');
+ await capture('01-self-fixed-output-compare');
+ await act('Git');
  await check('actual Git history and selected revision','!!document.querySelector(".repo-history-layout .repo-selected-commit strong")&&!!document.querySelector(".repo-history-layout .repo-diff-files button.chosen")');
  const reviewHead=git('log','-2','--format=%H','--','desktop/src/renderer/RepositoryWorkspace.tsx').split(/\r?\n/).at(-1);
  if(!/^[a-f0-9]{40}$/.test(reviewHead||''))throw Error('Actual source change not found');

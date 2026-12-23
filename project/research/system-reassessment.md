@@ -1,16 +1,16 @@
 # 系统再研究：从管理记录到知识生产与实际能力
 
-**当前综合判断 · 2026-12-23 UTC**　系统应让人的长期目标转化成可检验、可移交、能继续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以本项目真实研发检验整体判断和专业生产，桌面体验后移，不用 Computer Use。历史反例继续作为回归依据，不能充当新的独立验证。
+**当前综合判断 · 2026-12-23 UTC**　系统要让人的长期目标转化为可检验、可移交且能持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断、专业生产和交接能力，桌面体验后移，不用 Computer Use。保留历史反例作回归，不把它们算作独立接手证据。
 
-**当前实际工程变化（main 587b6fd）**　前一提交 b480c59 让已登记的同仓分支与管理 SHA 产生固定关系、ahead/behind及共同祖先，并明确比较失败状态。587b6fd增加精确 GitHub 比较入口。真实远端 work/1-controlled-orchestration 的6c7d0b2与main的587b6fd比较得到main领先353、落后0，共同祖先为6c7d0b2。旧候选21bf89d与当前main比较得到领先354、落后0，共同祖先为21bf89d。直接比较了另一组真实固定引用，关系与基线方向一致，但这只证明 Git 历史关系。
+**当前工程与受测版本（main 2b85269）**　管理引用比较和固定差异入口已在前序完成。此次以自身候选产出继续真实使用，发现其多个来源虽能说明CI和固定提交，却不能直接给负责人查看两者差异。当前主线候选同时保存CI 51349024188、受测提交2b85269和上一C4提交21bf89d，产出页可打开固定SHA比较。项目图、产出编辑、远端原子保存及精确读回共用同一关系模型。Windows runtime CI对2b85269完成484/484测试、构建、Electron Git流程、依赖审计及隔离归档；后续验证当前工作区新增的写回读回与Electron烟测后再报告。
 
-**产出与反例边界**　固定入口建立在保存的精确比较SHA之上，不把刷新后的分支HEAD伪装成交付版本；比较API失败时保留已观察的SHA并报告比较不可用。ProjectPicture与共享模型的本机481/481全测和build通过。Windows [runtime CI 51329642391](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51329642391) 的受控安装、构建、全测、真实Electron Git操作、审计和隔离归档全部通过。没有用Computer Use实际点击新按钮，负责人原profile和DPI也未验。Vite大chunk告警尚存，Node或bundle指标都不代表Electron使用体验。
+**固定工程关系实测**　work/1-controlled-orchestration的6c7d0b2与main 86ff7c3比较为main ahead 356、behind 0、merge-base 6c7d0b2。上轮C4候选21bf89d对86ff7c3为main ahead 357、behind 0、merge-base 21bf89d。两个确切SHA对照都沿各自候选向前。这能支撑源码差异定位，不能判断交付接受，也不能取代实际材料审阅。
 
-**方法效果与自评**　这一轮从待研究建议中先验证数据owner和真实分支关系，之后又用另一固定候选比较验证方向，没有因一个fixture通过就宣称交付闭环完成。首次文档接续提交4b0c5ef触发的 knowledge CI 51332743819为126/128。原状态和投影中的验证首读仍指向旧CI，研究历史入口也未保留固定完整前序；这是本次自身生产链的真实失败。根据workspace.test.ts定位消费合同，恢复完整前序链接并同步最新全Windows CI首读，随后本机专项24/24及共享引用预检130/130通过。该纠偏只证明已知接续场景恢复，不证明独立执行者能够正确接手。下一项任务应穿过实际交付与接受证据，不继续叠加同类分支显示。八维保持 **23/32**，严格知识口径保持 **22/32**。
+**知识接续中的真实失败和改正**　前序文档工作暴露状态CI标记、认识首读和原件引用没有同步维护。当前新增自用断言又指出状态主题超过schema的100字符边界。已保留schema，并压缩状态到现有边界，同时将完整CI回执同步到Status和ProjectView。另在检查smoke实际控制函数后发现测试步骤错误地把CSS selector当作按钮文字，已改为既有精确文字操作。上述是执行和资料链真实错误，必须由复验和下一次runtime CI确认改正。
 
-**下一项实际工作**　开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 还覆盖固定交付之间的差异和真实验收证据。共享 PROJECT_MANAGEMENT.json 有106条事件，但事件类型未登记delivery或acceptance命令；不能推断桌面本地数据没有记录。下一步检查实际delivery对象、固定来源、构建与测试回执消费链是否保留同一SHA，并核对C4文档及应用读取行为。若实际闭环已存在则不重复建设；若有缺口则修最小真实消费者，并用一个独立固定交付输入验证。不得把CI通过写成负责人接受。
+**方法效果与自评**　固定比较让现有候选产出可直接把旧候选和当前源码差异交给实际负责人审阅，来源仍由已登记提交支撑。CI只作技术验证，未标成产品接受。新增本机验证纠正了一条错误smoke操作和一项越界状态，并未改变独立接手、负责人授权或产品接受的证据缺口。开放Issue #3还要求核查正式交付与接受事实的实际数据流。下一步沿现有生产代码查明交付对象、构建/测试回执与接受记录是否对齐同一固定SHA，只在真实缺口上改动。八维仍为 **23/32**，严格知识 **22/32**，没有独立接续、第二真实授权主体、跨任务成本对照、负责人原profile/DPI验收或C4接受证据。
 
-**本次复核的前序原件**　[587b6fd提交前的完整研究前言](https://github.com/ch3758134-prog/Project-AI-Sys/blob/587b6fd47860665a8d6b7679fff6adc8a1affa52/project/research/system-reassessment.md#L1-L45)保留此前综合判断和证据范围。更早研究仍可从 [e2fc061固定原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md#L1-L50) 与 [a597881完整接续原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md#L1-L70) 回查。
+**本次复核的前序原件**　[72ed3a8前言及纠偏记录](https://github.com/ch3758134-prog/Project-AI-Sys/blob/72ed3a81e81da63ebfb0fee78ff5d585c0dc30b9/project/research/system-reassessment.md)保留前轮实测与失败修复。
 
 **上一完整接续原件**：[固定原件全文前言（1–70行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md?plain=1#L1-L70)。此前逐轮实现、复验、反例、证据边界及链接均按此固定正文复核，不用旧结论代替新HEAD。
 
