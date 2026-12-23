@@ -5,13 +5,13 @@
 
 ## 最新本机候选实测（2026-12-23）
 
-本机现有main安全合入共享main `bdf8ef76dced808f127d959fce21294c557c8569` 后，对完整候选HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行 `npm run verify:candidate -- f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a`。Windows x64、Node v24.14.1 环境检查、npm检查、构建前置、完整构建和全量测试全部通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。没有依赖变化或业务源码变更。当前提交没有对应的GitHub CI。
+本机现有main安全合入共享main `ea6bfea92be5d8f37623074fd165378a1f16bae8` 后，对完整候选HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行 `npm run verify:candidate -- f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a`。Windows x64、Node v24.14.1 环境检查、npm检查、构建前置、完整构建和全量测试全部通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。没有依赖变化或业务源码变更。当前提交没有对应的GitHub CI。
 
 f8ec4d2 的完整日志、summary、锁文件副本和控制台记录保存在本机独立证据目录。verification.log SHA-256为 `9fc919eb82f9f3df011128920601a346087d1e3fcde26e7a565ade059221986b`，summary SHA-256为 `6a45777436c3b82feb15b84a8bf0ab40e316cc9fa75d4757d130643835862bb1`。
 
 本地 `npm run launch` 的Electron自动下载失败。机器已有Electron 45.6.1启动8bc8e85候选dist，隔离窗口保持运行，Desktop源码与f8ec4d2一致。用户数据取自固定原始目录的隔离副本，复制清单94个文件、11,546,473字节逐项SHA-256匹配，原目录复核仍为94/94。自身项目仍登记 `main` 与旧 `docs/INDEX.md`，当前实际索引为 `project/INDEX.md`。确认式修正、同步及重启没有在实际窗口执行。BrakeSync HEAD返回HTTP 404并保留旧缓存，根因未确定。
 
-PROJECT_VIEW以共享bdf8ef7为basis。basis合入后，project-view/workspace专项35/35通过，schema检查通过。共享知识预检164项活动引用，107项本仓固定对象通过检查，57项范围外，失败0项。合并前一次接续测试因固定basis不在本地Git历史而失败，合入远端后同一合同通过。投影包含347个source、5个topic、1个action和4个output。
+PROJECT_VIEW以共享ea6bfea为basis。basis合入后，project-view/workspace专项35/35通过，schema检查通过。共享知识预检169项活动引用，112项本仓固定对象通过检查，57项范围外，失败0项。合并前一次接续测试因固定basis不在本地Git历史而失败，合入远端后同一合同通过。投影包含352个source、5个topic、1个action和4个output。
 
 综合评分维持23/32，严格知识22/32。独立身份、盲接续、负责人原profile/DPI与跨任务质量成本证据尚未取得，不进入集中C4或正式接受。
 

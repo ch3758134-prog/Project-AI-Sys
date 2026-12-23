@@ -2,9 +2,9 @@
 
 ## 当前接续（2026-12-23 UTC）
 
-**最新本机完整候选 f8ec4d2。** SSH/fetch核实共享main为 bdf8ef76dced808f127d959fce21294c557c8569。本地保留原有main历史并正常合入远端，针对精确HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行仓库受控候选验证。Windows x64、Node v24.14.1下环境、npm、构建前置、完整构建和全量测试均通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁文件SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary、锁副本与控制台结果保存在独立本机证据目录。本候选没有业务源码差异或依赖变化。
+**最新本机完整候选 f8ec4d2。** SSH/fetch核实共享main为 ea6bfea92be5d8f37623074fd165378a1f16bae8。本地保留原有main历史并正常合入远端，针对精确HEAD `f8ec4d2d588a195d1abb8a80f60c0239bbceeb1a` 执行仓库受控候选验证。Windows x64、Node v24.14.1下环境、npm、构建前置、完整构建和全量测试均通过，474/474，失败、取消、跳过均为0，sourceVerified和passed均为true。锁文件SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整日志、summary、锁副本与控制台结果保存在独立本机证据目录。本候选没有业务源码差异或依赖变化。
 
-**自研知识接续。** PROJECT_VIEW basis固定为已共享bdf8ef7。对齐该basis后，合并前接续测试识别到basis尚未进入本地历史，35项中34项通过。正常合入远端后，工作区固定来源检查通过，project-view/workspace 35/35通过。投影预检为5个topic、347个source、1个action和4个output。共享知识预检为164项活动引用，其中107项本仓固定原件通过检查，57项其他来源不在该检查范围，失败0项。该预检不表示范围外对象已核验。
+**自研知识接续。** PROJECT_VIEW basis固定为已共享ea6bfea。对齐该basis后，合并前接续测试识别到basis尚未进入本地历史，35项中34项通过。正常合入远端后，工作区固定来源检查通过，project-view/workspace 35/35通过。投影预检为5个topic、352个source、1个action和4个output。共享知识预检为169项活动引用，其中112项本仓固定原件通过检查，57项其他来源不在该检查范围，失败0项。该预检不表示范围外对象已核验。
 
 **Desktop运行与资料。** 完整构建已对f8ec4d2受控执行。实际窗口仍由8bc8e85构建产物启动，因为候选间Desktop源码相同。机器已有Electron 45.6.1加载原始用户目录的隔离副本，原目录与副本初始清单94/94匹配。自身项目仍登记旧 `docs/INDEX.md`，界面确认式修正与重启持久化没有实际操作。BrakeSync管理HEAD返回HTTP 404并保留旧缓存，根因未判定。
 
