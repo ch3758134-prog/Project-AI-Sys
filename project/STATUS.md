@@ -2,19 +2,20 @@
 
 ## 当前接续（2026-12-23 UTC）
 
-**本机完整候选 8bc8e85。** 本地 main 安全合入并包含已核对远端 main `9d1b22358aacaa0069f95dedcb0818407fade367`，候选完整 SHA 为 `8bc8e85b831d1ffa5316334a0018aafda067efd5`，工作树本轮开始时干净。Windows x64、Node v24.14.1 对该候选完成环境与前置检查、完整构建和全部 474/474 项测试，0失败、0取消、0跳过。依赖锁 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。完整原始日志、summary、锁副本和只读预检结果留在本机独立证据目录，没有把机器路径或 profile 文件上传到仓库。
+**本机完整候选 d1541aa。** 远端 main 已回读至 `bd7e9eb535c1d76cf59cff22da10aa39a655bafe`，本地 main 合入该提交后的完整候选为 `d1541aa79ef66c73f6d712e50e7afedd5b02c570`。精确执行仓库受控 `npm run verify:candidate`，Windows x64、Node v24.14.1下环境、依赖前置、完整构建及全部474/474项测试通过，0失败、0取消、0跳过，`sourceVerified=true`、`passed=true`。依赖锁 SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。d1541aa的Desktop目录与实际运行候选8bc8e85之间无源码变化。当前本地tree相对远端仅有既存嵌入式研究文件末尾一个空行差异，没有业务代码差异。完整原始日志、summary、锁副本、预检和复制清单留在本机独立证据目录，没有把 profile 文件上传到仓库。
 
-**实际桌面启动。** `desktop/node_modules/electron` 为 45.6.1，但当前工作树未包含可执行 Electron；`npm run launch` 的自动下载遇到 `TypeError: fetch failed`。未安装或升级依赖。随后以机器已有的同版本 Electron 直接加载该候选的 `desktop` 构建产物，进程仍运行且具有正常窗口句柄，标题指向隔离数据副本。数据副本从固定原始用户目录复制而来，复制前清单 94/94 文件与 11,546,473 字节均匹配 SHA-256，既有 BrakeSync 与 Project-AI-Sys 登记仍在。原始用户目录复核仍与副本初始清单 94/94 匹配，没有被候选改写。
+**实际桌面启动。** `desktop/node_modules/electron` 为 45.6.1，但当前工作树未包含可执行 Electron；`npm run launch` 的自动下载遇到 `TypeError: fetch failed`。未安装或升级依赖。随后以机器已有的同版本 Electron 直接加载8bc8e85的 `desktop` 构建产物，PID 11836进程和窗口仍运行，标题指向隔离数据副本。d1541aa完整验证随后确认Desktop源码与8bc8e85相同。数据副本从固定原始用户目录复制而来，复制前清单94/94文件与11,546,473字节均匹配SHA-256，既有BrakeSync与Project-AI-Sys登记仍在。原始用户目录复核仍与副本初始清单94/94匹配，没有被候选改写。
 
 **自身项目及资料边界。** 实际副本中 Project-AI-Sys 仍登记 `main` 和历史入口 `docs/INDEX.md`，缓存管理 SHA 为 `3bfc58ad33246f087662a3b0f54217c7e7f00e09`，旧快照有两条 `docs/INDEX.md` 与 `docs/STATUS.md` 的404错误。当前仓库的实际入口位于 `project/INDEX.md` 与 `project/STATUS.md`。候选包含项目设置中的入口核对与修正流程，先完整读取候选文件，再经本机确认，重新核对远端 SHA，并通过既有登记验证后保留同一项目 ID、关联和历史资料。自动化测试包含既有自项目修复及旧快照身份保护，但本轮没有实际点击该 UI 修复流程，隔离副本当前登记仍未改动。
 
 **BrakeSync 与启动观察。** 启动期间 BrakeSync 的管理 HEAD 读取返回 GitHub HTTP 404，窗口日志明确未取得固定 HEAD、未继续读取后续原件并保留旧缓存。这不能区分仓库、分支或权限原因，本轮没有向 BrakeSync 写入或改变配置。桌面窗口保持运行。候选界面内的自身项目同步、确认修正后持久化及重启恢复仍待实测，不能把静态路径和自动化测试称为已完成的实际 UI 闭环。
 
-**自身认识的实际原件顺序。** 将 basis 固定到已共享的 a21524f 后，真实自项目接续回归揭示专业首读仍指向87e93bd的旧 `FIRMWARE.md` 和研究原件。首轮把本机复核放到验证首位也被既有断言拒绝，要求完整Windows CI继续保持首读。随后保留所有旧 source 身份，增加 a21524f 下当前 `STATUS.md`、系统再研究、`FIRMWARE.md` 与 §24 研究原件，并调整产品及专业输出的首读，同时把本机运行复核留作补充证据。`project-view` 和 `workspace` 回归最终35/35通过，项目认识预检通过，当前共享知识预检159项活动、102项本仓固定原件、57项范围外、失败0项。该知识投影变更不是本机全套测试的替代，也不增加独立消费者证据或评分。
+**自身认识的实际原件顺序。** 将 basis 固定到已共享的 a21524f 后，真实自项目接续回归揭示专业首读仍指向87e93bd的旧 `FIRMWARE.md` 和研究原件。首轮把本机复核放到验证首位也被既有断言拒绝，要求完整Windows CI继续保持首读。随后保留所有旧 source 身份，增加 a21524f 下当前 `STATUS.md`、系统再研究、`FIRMWARE.md` 与 §24 研究原件，并调整产品及专业输出的首读，同时把本机运行复核留作补充证据。`project-view` 和 `workspace` 回归最终35/35通过，项目认识预检通过，共享知识预检159项活动、102项本仓固定原件、57项范围外、失败0项。随后对d1541aa重新执行受控完整验证，474/474全部通过。该知识投影变更不是独立消费者证据，也不增加评分。
 
-**验证与接受。** 完整候选通过不等于 C4 或正式接受。本轮没有修改业务源码、安装依赖、打包、改变原始 profile 或写入其他业务仓库。综合评分维持 23/32，严格知识口径 22/32。上一时点的真实差距与历史证据继续见 [9d1b223 前序状态](https://github.com/ch3758134-prog/Project-AI-Sys/blob/9d1b22358aacaa0069f95dedcb0818407fade367/project/STATUS.md) 的历史段落和 [本轮详细记录](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)。
+**验证与接受。** 完整候选通过不等于 C4 或正式接受。本轮没有修改业务源码、安装依赖、打包、改变原始 profile 或写入其他业务仓库。综合评分维持23/32，严格知识口径22/32。上一时点的真实差距见 [9d1b223前序状态](https://github.com/ch3758134-prog/Project-AI-Sys/blob/9d1b22358aacaa0069f95dedcb0818407fade367/project/STATUS.md) 与 [本机候选复核](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)。d1541aa的最终验证详情见 [本轮完整验证记录](verification/LOCAL_RECHECK_20261223_FINAL.md)。
 
 **下一项。** 在现有隔离副本中沿 Desktop 项目设置的真实入口修复流程完成一次自项目同步、负责人确认、资料保留和重启检查，重点核对旧项目 ID、历史资料、工程与对话关联。单独保留 BrakeSync 的 HTTP 404 诊断，不推断根因。继续取得满足原评分标准的独立接续、第二授权主体和负责人环境证据，未达到28/32前不启动集中验收。
+
 
 ## 当前接续（2026-12-22 UTC）
 

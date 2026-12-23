@@ -5,15 +5,17 @@
 
 ## 最新本机候选实测（2026-12-23）
 
-SSH/fetch 核实共享 main 为 `9d1b22358aacaa0069f95dedcb0818407fade367`。本机 `8bc8e85b831d1ffa5316334a0018aafda067efd5` 包含该远端提交。Windows x64、Node v24.14.1 完整构建及 474/474 项测试通过，失败、取消、跳过均为0。该候选的 lock SHA-256 为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。这是本机验证，不代表新增候选已经有同一提交的 GitHub CI。
+SSH/fetch核实当前共享main为 `bd7e9eb535c1d76cf59cff22da10aa39a655bafe`。本机完整候选 `d1541aa79ef66c73f6d712e50e7afedd5b02c570` 合入该 main 后精确执行受控验证，Windows x64、Node v24.14.1 完整构建及474/474项测试通过，失败、取消、跳过均为0，sourceVerified与passed均为true。lock SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。这是本机验证，不能冒充该本机提交的GitHub CI。
 
-本地 npm launch 的 Electron 45.6.1 可执行文件缺失，自动下载失败。本机复用已存在的同版本 Electron 启动候选 dist，窗口和进程仍运行。数据来自固定用户目录的隔离副本，复制时94个文件、11,546,473字节逐项 SHA-256 匹配，原目录复核仍匹配94/94。没有重建空白数据，没有改写原始 profile。
+本地 npm launch 的 Electron 45.6.1 可执行文件缺失，自动下载失败。本机复用已存在的同版本Electron启动8bc8e85候选dist，窗口和进程仍运行。d1541aa与该运行候选的desktop目录无源码差异。数据来自固定用户目录的隔离副本，复制时94个文件、11,546,473字节逐项SHA-256匹配，原目录复核仍匹配94/94。没有重建空白数据，没有改写原始profile。
 
 自项目现有登记仍是 `main` 与 `docs/INDEX.md`，实际管理索引为 `project/INDEX.md`。桌面设置入口和全量测试已覆盖显式修正、同一项目身份保留、旧资料保护，当前实际窗口尚未操作确认、同步及重启闭环。BrakeSync 的 `management` HEAD 在实际启动日志中返回 GitHub HTTP 404，候选显示未取得固定 HEAD、没有继续读后续原件并保留缓存；响应没有确定仓库、分支或权限根因。
 
 原八维仍为23/32，严格知识口径22/32。当前证据不足以开始集中C4或正式接受。下一项是在隔离副本实际操作自身项目入口修正并复核关联与重启，同时单独诊断 BrakeSync 404。完整本机记录见 [固定版本2026-12-23复核报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a21524fe8bd9238f1b905357d55b27d651c066b3/project/verification/LOCAL_RECHECK_20261223.md)。
 
 当前 PROJECT_VIEW 以已共享 a21524f 为 basis。35/35 项 project-view/workspace回归以及 `--project-view` 检查通过；实际回归曾发现旧 FIRMWARE 与 §24 原件不等于新 basis 的字节，已增加该 basis 下固定原件并保留历史 source 链接。共享知识预检通过159项活动引用，其中102项本仓固定对象、57项范围外，失败0项。该项是知识投影修正，不替代完整Windows CI或实际 UI 修正流程。
+
+d1541aa 的 `verify:candidate` 完整日志、summary与锁副本已保留在本机独立验证证据目录。完整过程与启动边界见[最终本机验证记录](LOCAL_RECHECK_20261223_FINAL.md)。
 
 ## 前序 main 与完整 CI（2026-12-22）
 GitHub main 为 [502fd238e64bae11772a13a867169671d2d6d2fc](https://github.com/ch3758134-prog/Project-AI-Sys/commit/502fd238e64bae11772a13a867169671d2d6d2fc)，精确Windows CI [51095758659](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51095758659) build、462/462测试、真实Desktop Git操作、audit和Windows archive全部成功。该提交补强管理HEAD失败诊断和项目登记并发写拒绝。
