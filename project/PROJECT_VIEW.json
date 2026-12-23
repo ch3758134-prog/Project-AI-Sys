@@ -3,7 +3,7 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T14:06:14.000Z",
+  "asOf": "2026-12-23T14:43:09Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
   "summary": "Project-AI-Sys自身桌面产出现在把固定上一候选21bf89d与精确候选2b85269关联，可从产出页生成同仓固定比较。2b85269完整Windows runtime CI 51349024188在受控锁、构建、484/484全测、Electron Git流程、审计及隔离归档全部成功。本机另完成485/485回归，新增共享保存后精确读回比较关系验证。CI和Git差异不代表负责人接受。原profile、独立接续、第二真实授权主体、跨任务成本和C4仍未验。八维23/32，严格知识22/32。",
   "basis": [
@@ -13,6 +13,11 @@
     }
   ],
   "sources": [
+    {
+      "id": "self-main-0ff-runtime-smoke-failure",
+      "title": "0ff39cd runtime CI：build与485/485通过，Electron详情断言失败",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51356487734"
+    },
     {
       "id": "self-260e666-status",
       "title": "260e666 接管前状态、受测范围和待执行顺序",
@@ -2333,10 +2338,11 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "2b85269 runtime CI 51349024188通过。共享写回读回专项通过，隔离Electron smoke待新CI。原profile、独立接续、负责人接受未验证。",
+      "state": "0ff39cd构建与485测试通过，详情smoke误查首按钮。已修正断言，待CI复验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
         "self-main-2b-runtime-ci",
+        "self-main-0ff-runtime-smoke-failure",
         "self-main-2b-candidate",
         "self-main-86-runtime-ci",
         "self-main-86-candidate",
@@ -2434,8 +2440,7 @@
         "self-ac19-knowledge-ci",
         "self-main-ac19",
         "self-13f-knowledge-ci",
-        "self-main-13f",
-        "self-main-6d153"
+        "self-main-13f"
       ]
     }
   ],
