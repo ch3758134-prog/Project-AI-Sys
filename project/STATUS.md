@@ -2,21 +2,22 @@
 
 ## 当前接续（2026-12-23 UTC）
 
-**基线与保护现场。** SSH及GitHub回读main为0ff39cd7016f559ae8d17716dae4abd761ee9ca6。安全树位于D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061，已同步相同tree。本轮覆盖固定版本比较的远端读回测试、真实项目回归、Windows Electron smoke及必要认识同步。原main-ed85a8b仍为be56142aae0a5d4f83c20b91afa0c6a074ad50d1并保留7项修改，没有触碰它。远端比较接口没有提供该SHA的ahead/behind结果，因此不复述过期计数。
+**基线与保护现场。** 本轮起点时 SSH 和 GitHub 回读 main 均为 `421a6c01e317c2768ae171965cdb7c6b7599ba9c`。安全工作树位于 `D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061`，起点 HEAD 与远端一致。原工作树 `main-ed85a8b` 仍停在 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 并保留 7 项修改，未触碰。没有创建分支，也没有把原工作树改动带入本次提交。
 
-**工程结果。** 当前远端2b85269已让主要产出能绑定两个同仓、不同且固定的提交来源，生成精确GitHub差异地址。编辑只可从该产出引用的固定来源中选择端点，移除端点会连带移除关系。ProjectPicture与产出维护页使用同一个共享模型，远端保存需通过原子更新和精确读回。此次继续补充真实自身项目的来源关系断言、远端读回专项和Windows Electron界面检查；没有改动依赖锁。
+**实际工程结果。** `2b85269` 增加主要产出绑定两个同仓、不同且固定的提交来源，并生成精确 GitHub 差异地址。端点只可选自该产出已登记来源，移除端点会一并移除关系。ProjectPicture 和产出维护页使用同一共享模型，保存路径有原子更新及精确读回。`421a6c0` 修正了 Electron 验证脚本，当前精确 SHA 的 Windows runtime CI 51360497997 通过构建、485/485 测试、Electron 总览与详情比较入口、Git 操作路径及隔离 Windows 归档检查。
 
-**固定版本比较的边界。** 新入口只报告GitHub所示的精确代码差异。它不推导候选是否构建、测试是否通过或负责人是否接受。自身项目记录保留旧C4提交21bf89d62aa204289c3ed2415696f9c90a4c901a与当前受测源码2b852691bfd3bdbad8da1333078599f8f79f08bf两端。当前完整Windows CI 51349024188验证的是2b85269，并已在候选和验证主题首读位置同步登记。
+**版本比较的边界。** UI 只展示 GitHub 上两个固定提交的代码差异，不推导构建、测试或负责人接受。自身项目记录保留上一 C4 固定候选 `21bf89d62aa204289c3ed2415696f9c90a4c901a` 与当前源码 `421a6c01e317c2768ae171965cdb7c6b7599ba9c`。CI 通过证明特定 SHA 的技术路径，不证明负责人已经接受产品。
 
-**构建和回归。** Windows [runtime CI 51356487734](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51356487734) 精确检出0ff39cd，受控安装、完整构建和485/485测试成功。Electron启动、实际项目总览和总览差异入口通过。详情页断言失败的根因已确认是smoke只检查首个“编辑”按钮，没有搜索后续的“比较固定版本”按钮；应用现有详情实现中比较入口在同一按钮列表。已将断言改为检查所有详情按钮，等待下一次完整runtime CI复验。依赖审计完成，打包因smoke未通过而跳过。
+**安全复核。** 421a 精确 CI 的完整 `npm audit` 将 12 个开发依赖包标为 high，均来自同一项 [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp)，影响 plist `<5.0.1` 的二进制解析器。`npm audit --omit=dev` 为 0。根据 Electron 官方 2.7.3 发布说明，此版本通过 namespace import 迁移到 plist 5。安全工作树中的锁文件已按现有范围仅将 `@electron/osx-sign` 从 2.7.2 更新至 2.7.3，并添加其专属 plist 5.2.2 锁项。只读锁审计从 12 个 high 包路径降至 11 个，omit-dev 仍为 0。`@electron/packager` 20.3.1 与 `@electron/universal` 3.0.6 仍声明 plist `^3.1.0`，所以完整公告风险未清除。当前工作树的完整 npm ci、构建、全测和 Windows smoke 尚待 CI 复验。
 
-**知识消费回归。** 4b0c5ef文档首轮知识CI 51332743819为126/128，暴露状态、认识首读和固定研究前序没有一起维护。没有放宽测试。72ed3a8恢复固定前序和CI首读后，knowledge CI 51336309298成功。当前专项再次发现完整CI标记未同步及一个验证主题状态超出schema既有100字符边界。已保持schema不变，修正实际记录并复验。新runtime CI又发现详情按钮检查只查首个按钮，已修正为列表内搜索。51/51针对测试和485/485全测通过；详情修正的远端实测尚待完成。
+**知识纠偏与验证。** 先前 PROJECT_VIEW 曾将锁定的 plist 3.1.1 表述为不含受影响解析器，这与当前公告和包源码不一致，已撤回该判断。此前 runtime CI 51356487734 的详情断言失败，是 smoke 只读取首个“编辑”按钮；改为遍历所有详情按钮后，51360497997 对相同产品路径实测通过。旧工作树所链接的 `node_modules` 不是本工作树的隔离安装，故本次以受控锁的 GitHub CI 作为完整构建与测试证据，不把共享依赖上的本机命令冒充隔离复验。
 
-**下一项判断。** 开放的Issue #3仍涉及固定交付之间的差异与真实验收材料。共享PROJECT_MANAGEMENT.json中没有delivery或acceptance命令种类，不能据此推断本机资料无记录。下一项先追踪应用现有交付对象、固定来源、验证回执和接受事实的读取/写入路径，核查是否能围绕同一SHA形成可回查链条。只有发现真实缺口才改相应生产路径，并用已有实际记录验证。不得用分支关系、CI成功或新增测试数冒充交付接受。
+**下一项判断。** 先对 `osx-sign` 2.7.3 的最小锁变更执行受控 npm ci、完整 build/test 和 Windows Electron smoke，并读回更新后的 audit。若通过，保留其已修复路径，再等待或评估 Forge、Packager、universal 对 plist 5 的兼容发布，不用不兼容 override 清零报告。随后继续沿正式提交、验证和负责人接受数据流查缺，不填造接受事件。
 ## 核实过的版本
 
-- **最新完整成功：[CI 51349024188](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51349024188)。** 精确验证提交2b852691bfd3bdbad8da1333078599f8f79f08bf，含受控依赖、build、484/484全测、Electron Git流程、依赖审计和隔离Windows归档检查。后续0ff39cd的build与485/485通过，但smoke断言失败，不能替代该完整成功。
-- **本机全量回归。** 2b85269源码npm run build成功，npm test 485/485，固定比较专项51/51，smoke脚本语法通过。日志保存在本机独立证据目录D:\08_DevCache\Project-AI-Sys Local Evidence\fixed-candidate-evidence-20261223，不属于共享来源。真实Electron运行已覆盖到详情定位，修正后的按钮断言尚待CI复验。
+- **最新完整成功：[CI 51360497997](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51360497997)。** 精确验证提交 `421a6c01e317c2768ae171965cdb7c6b7599ba9c`，受控依赖、build、485/485 全测、Electron 总览及详情固定比较、Git 流程、依赖审计和隔离 Windows 归档 smoke 全部通过。当前 osx-sign 锁更新尚未纳入此完整证据。
+- **本机专项结果。** 在 0ff39cd 内容上，固定比较专项 51/51、ProjectView 与 workspace 回归 37/37。本机安全工作树使用指向保留旧工作树的 `node_modules` 链接，不能作为隔离安装证据。完整构建和 485/485 的当前依据是精确 SHA 的受控 Windows CI。
+- **安全审计。** 421a CI 的 omit-dev 审计为 0；全树存在 12 个 high 包路径，归并为单一 plist 公告。本轮锁文件候选只更新 osx-sign 路径，lock-only audit 实际变为 11 个 high，仍属未验证候选。没有运行 `npm audit fix`。上一轮 0ff39cd 详情 smoke 首次失败及 421a6c0 修复通过的过程保留在两次 CI 记录中。
 - **知识消费纠偏。** 4b0c5ef首次文档接续知识CI失败于2/128。72ed3a8恢复最新完整Windows CI首读和固定完整研究前序后，knowledge CI 51336309298成功。86ff7c3的全量runtime CI随后验证候选提交和运行证据首读断言。
 - **旧工作树保护。** 独立main-ed85a8b仍保留be56142及7项修改，没有覆盖或合并。安全工作树从SSH确认的main继续研发，更新通过正常快进写回唯一main。
 

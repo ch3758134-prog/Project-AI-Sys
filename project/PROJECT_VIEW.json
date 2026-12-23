@@ -3,16 +3,66 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T14:43:09Z",
+  "asOf": "2026-12-23T15:30:26Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Project-AI-Sys自身桌面产出现在把固定上一候选21bf89d与精确候选2b85269关联，可从产出页生成同仓固定比较。2b85269完整Windows runtime CI 51349024188在受控锁、构建、484/484全测、Electron Git流程、审计及隔离归档全部成功。本机另完成485/485回归，新增共享保存后精确读回比较关系验证。CI和Git差异不代表负责人接受。原profile、独立接续、第二真实授权主体、跨任务成本和C4仍未验。八维23/32，严格知识22/32。",
+  "summary": "Project-AI-Sys自身桌面候选421a6c0可比较上一C4固定候选21bf89d与当前固定源码。Windows runtime CI 51360497997在受控锁、构建、485/485测试、实际Electron总览/详情比较、Git流程和隔离归档全部成功。差异及CI仍不代表负责人接受。依赖审计为生产0、开发12项high，均由plist 3.1.1依赖链报告。原profile、独立接续、第二真实授权主体、跨任务成本和C4仍未验。八维23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
-      "sha": "2b852691bfd3bdbad8da1333078599f8f79f08bf"
+      "sha": "421a6c01e317c2768ae171965cdb7c6b7599ba9c"
     }
   ],
   "sources": [
+    {
+      "id": "self-electron-universal-plist-text-3.0.6",
+      "title": "@electron/universal plist parse call sites read UTF-8 text",
+      "url": "https://github.com/electron/universal/tree/v3.0.6/src"
+    },
+    {
+      "id": "self-electron-osx-sign-plist-text-2.7.3",
+      "title": "@electron/osx-sign 2.7.3 reads plist contents as text",
+      "url": "https://github.com/electron/osx-sign/blob/v2.7.3/src/util-entitlements.ts"
+    },
+    {
+      "id": "self-electron-packager-plist-text-20.3.1",
+      "title": "@electron/packager plist parse call sites read UTF-8 text",
+      "url": "https://github.com/electron/packager/tree/v20.3.1/src"
+    },
+    {
+      "id": "self-electron-universal-3.0.6",
+      "title": "@electron/universal 3.0.6 package manifest still resolves plist ^3.1.0",
+      "url": "https://github.com/electron/universal/blob/v3.0.6/package.json"
+    },
+    {
+      "id": "self-electron-osx-sign-manifest-2.7.3",
+      "title": "@electron/osx-sign 2.7.3 package manifest resolves plist ^5.0.1",
+      "url": "https://github.com/electron/osx-sign/blob/v2.7.3/package.json"
+    },
+    {
+      "id": "self-electron-osx-sign-2.7.3",
+      "title": "Official osx-sign v2.7.3 release adopts plist v5 namespace import",
+      "url": "https://github.com/electron/osx-sign/releases/tag/v2.7.3"
+    },
+    {
+      "id": "self-electron-packager-20.3.1",
+      "title": "@electron/packager 20.3.1 still requires plist ^3.1.0",
+      "url": "https://github.com/electron/packager/blob/v20.3.1/package.json"
+    },
+    {
+      "id": "self-ghsa-plist-2026",
+      "title": "GHSA-rwwr-mcmf-whxp：plist binary parser fixed in 5.0.1",
+      "url": "https://github.com/advisories/GHSA-rwwr-mcmf-whxp"
+    },
+    {
+      "id": "self-main-421a-candidate",
+      "title": "GitHub main 固定候选 421a6c01e317c2768ae171965cdb7c6b7599ba9c",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/421a6c01e317c2768ae171965cdb7c6b7599ba9c"
+    },
+    {
+      "id": "self-main-421a-runtime-ci",
+      "title": "421a6c0 Windows runtime CI 51360497997：485/485、Electron smoke与隔离归档通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51360497997"
+    },
     {
       "id": "self-main-0ff-runtime-smoke-failure",
       "title": "0ff39cd runtime CI：build与485/485通过，Electron详情断言失败",
@@ -1959,9 +2009,10 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "2b85269固定桌面候选及Windows完整CI成功。产出可比较固定提交，但交付与接受仍分开。",
+      "state": "固定版本差异已由Windows Electron总览和详情实测。技术验证与负责人接受分开记录。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
+        "self-main-421a-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
         "self-main-86-candidate",
@@ -2071,9 +2122,10 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "2b85269构建与484/484全测通过。主要产出可维护同仓固定版本比较，CI含Electron Git流程和隔离归档；负责人现场点击、原profile、DPI及正式接受未验。",
+      "state": "421a6c0 runtime CI 485/485、Electron smoke与归档成功。生产依赖audit为0，开发树有12项high。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
+        "self-main-421a-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
         "self-main-86-runtime-ci",
@@ -2224,11 +2276,20 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
-      "state": "GHSA描述parseBinary递归；上游5.0.0首次新增。锁定3.1.1无binary parser，消费者只处理XML。",
-      "gap": "完整npm audit仍报告同一条GHSA的12条high路径，生产依赖审计为0。需保留此版本范围误报与依赖兼容记录；不得把审计字符串当作当前版本存在可达漏洞。",
+      "state": "候选锁将osx-sign升至2.7.3与plist 5.2.2；审计由12降至11个high包路径，剩余路径待CI验证。",
+      "gap": "packager和universal仍依赖plist 3。当前源码调用传入文本，但完整二进制解析触发面与安全锁未解决。",
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
+        "self-main-421a-runtime-ci",
+        "self-ghsa-plist-2026",
+        "self-electron-packager-20.3.1",
+        "self-electron-universal-3.0.6",
+        "self-electron-osx-sign-2.7.3",
+        "self-electron-osx-sign-manifest-2.7.3",
+        "self-electron-packager-plist-text-20.3.1",
+        "self-electron-osx-sign-plist-text-2.7.3",
+        "self-electron-universal-plist-text-3.0.6",
         "self-main-31af",
         "self-31af-runtime-ci",
         "self-512c-plist-advisory",
@@ -2317,16 +2378,7 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote",
-        "self-current-main-4729",
-        "self-4729-runtime-ci",
-        "self-03551-runtime-ci",
-        "self-current-main-03551",
-        "self-6fb876-runtime-ci",
-        "self-main-6fb876",
-        "self-07b4-main",
-        "self-07b4-knowledge-ci",
-        "self-ac19-knowledge-ci"
+        "self-current-9c-remote"
       ]
     },
     {
@@ -2338,9 +2390,10 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "0ff39cd构建与485测试通过，详情smoke误查首按钮。已修正断言，待CI复验。",
+      "state": "421a6c0 CI构建与485/485通过。锁候选审计为11项high，omit-dev为0，完整runtime CI待验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
+        "self-main-421a-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-0ff-runtime-smoke-failure",
         "self-main-2b-candidate",
@@ -2439,17 +2492,35 @@
         "self-60a-knowledge-ci",
         "self-ac19-knowledge-ci",
         "self-main-ac19",
-        "self-13f-knowledge-ci",
-        "self-main-13f"
+        "self-13f-knowledge-ci"
       ]
     }
   ],
   "actions": [
     {
+      "id": "self-audit-plist-remediation-path-20261223",
+      "title": "核查 Electron 打包链 plist 高危依赖的安全修复路径",
+      "topic": "validation",
+      "reason": "421a完整审计有12个开发依赖high包路径，omit-dev为0。官方osx-sign 2.7.3采用plist v5 namespace import，候选锁只更新此包并分离plist 5.2.2，lock-only audit减少为11条high包路径。packager 20.3.1和universal 3.0.6仍要求plist ^3.1.0，整树公告风险未消除。已检查源码调用传入文本，尚未证明所有触发面。先完成受控CI，再核实其余上游兼容更新。",
+      "actor": "研发",
+      "kind": "研究",
+      "evidence": [
+        "self-main-421a-runtime-ci",
+        "self-ghsa-plist-2026",
+        "self-electron-osx-sign-2.7.3",
+        "self-electron-osx-sign-manifest-2.7.3",
+        "self-electron-packager-20.3.1",
+        "self-electron-universal-3.0.6",
+        "self-electron-packager-plist-text-20.3.1",
+        "self-electron-osx-sign-plist-text-2.7.3",
+        "self-electron-universal-plist-text-3.0.6"
+      ]
+    },
+    {
       "id": "self-follow-fixed-delivery-path-20261223",
       "title": "继续核对固定产出差异与实际验证及接受记录",
       "topic": "product",
-      "reason": "ProjectPicture与主要产出现在能在两项同仓固定提交来源间生成Git compare，并能在产出维护中设置、保留或解绑。它解决了版本差异定位，但不会带入或推断构建、实际测试或负责人接受。下一步检查工作提交、验证回执和C4接受原件是否能沿同一个准确SHA追溯，以及负责人从候选页能否核对三者的不同状态。若现有路径已经足够就不新增概念，若来源断点阻止核验再修最小消费者。只用本仓和隔离测试，不写其他业务仓库。",
+      "reason": "固定比较路径已经在Windows Electron总览和产出详情验证。正式管理模型要求提交引用确切版本并单独记录接受，当前自身PROJECT_MANAGEMENT只有106条历史事件，没有submit或accept事件。现有OutputWorkspace把真实工作提交与主要产出分开展示，不应凭空补接受。后续须沿实际有授权的正式提交记录验证此路径；没有真实接受事实时保持未验。",
       "actor": "研发",
       "kind": "研究",
       "evidence": [
@@ -2773,10 +2844,10 @@
     },
     {
       "title": "固定候选比较进入主要产出维护",
-      "detail": "完整候选引用此前受测的精确commit SHA，既有资料可直接比较，不把branch HEAD或CI成功当交付接受。模型仅接受两个同仓不同固定commit来源；产出编辑在端点仍关联时保留比较，撤下端点时清除关系。2b85269精确Windows runtime CI 484/484通过，本机485/485另涵盖共享输出保存与精确读回。CI已验证产品源码，隔离Electron UI smoke和更新的实际项目来源将在下一提交复核。",
+      "detail": "精确候选引用此前C4提交与当前固定commit SHA，产出页显示同仓固定比较。Windows runtime CI 51360497997对421a6c0完成485/485测试、Electron总览与详情入口、Git流程、依赖审计和隔离归档；该证据不等于负责人接受。",
       "evidence": [
-        "self-main-2b-runtime-ci",
-        "self-main-2b-candidate",
+        "self-main-421a-runtime-ci",
+        "self-main-421a-candidate",
         "self-previous-c4-candidate-21bf"
       ]
     }
@@ -2915,10 +2986,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "精确Desktop候选为main 2b85269，首个来源为验证此SHA的Windows runtime CI 51349024188，484/484测试、Electron Git流程、依赖审计及隔离归档成功。产出页可比较上一C4固定候选21bf89d与当前固定提交。CI及源码差异均不代表负责人接受；原profile、DPI和现场体验待人验证。",
+      "description": "精确Desktop候选为main 421a6c0。首个来源是验证此SHA的Windows runtime CI 51360497997，485/485测试、Electron总览和详情比较、Git流程、依赖审计及隔离归档全部成功。可比较上一C4固定候选21bf89d与当前固定提交。CI和源码差异不代表负责人接受。原profile、DPI和现场体验待人验证。",
       "sources": [
-        "self-main-2b-runtime-ci",
-        "self-main-2b-candidate",
+        "self-main-421a-runtime-ci",
+        "self-main-421a-candidate",
         "self-previous-c4-candidate-21bf",
         "self-main-587-runtime-ci",
         "self-31af-runtime-ci",
@@ -3020,7 +3091,7 @@
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "self-main-2b-candidate"
+        "headSource": "self-main-421a-candidate"
       }
     },
     {
