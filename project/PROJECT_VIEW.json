@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T12:28:32.896Z",
+  "asOf": "2026-12-23T12:44:43.957Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "main 587b6fd 增加同仓固定工程引用的精确比较入口。真实 work/1-controlled-orchestration 6c7d0b2 与 main 587b6fd 比较为main领先353、落后0，旧C4候选21bf89d与main比较领先354、落后0。该关系只代表Git历史，不代表交付或接受。587b6fd Windows runtime CI完整成功，本机build和481/481测试通过。负责人原profile、DPI、真实按钮点击、独立接续与正式C4验收仍未验证。八维23/32，严格知识22/32。",
+  "summary": "main 587b6fd 的同仓固定引用比较入口经Windows runtime CI完整验证，分支关系不冒充交付或接受。4b0c5ef文档接续的knowledge CI首次126/128，定位最新CI首读及研究原件入口未同步，已恢复并以workspace专项24/24和共享预检130/130复核。负责人原profile、DPI、新入口点击、独立接续与C4仍未验。八维23/32，严格知识22/32。",
   "basis": [
     {
       "ref": "main",
@@ -1912,6 +1912,11 @@
       "id": "self-management-6c-branch",
       "title": "work/1-controlled-orchestration 固定工程分支提交6c7d0b2",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/6c7d0b2dd8e46825eb8010d09dd869115335f5be"
+    },
+    {
+      "id": "self-4b0c5ef-knowledge-regression",
+      "title": "4b0c5ef 文档接续知识CI首次126/128并定位实际消费断点",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51332743819"
     }
   ],
   "topics": [
@@ -1924,9 +1929,12 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "唯一 main 68fc4b3 接续31af653的完整Windows证据。固定版本源码、精确正文及TypeScript大纲符号已由Electron烟测实际打开验证。",
+      "state": "main 587b6fd完整Windows CI成功。固定同仓SHA关系可核对，交付和接受仍分开。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
+        "self-main-587-branch-comparison",
+        "self-management-6c-branch",
+        "self-main-587-runtime-ci",
         "self-main-31af",
         "self-31af-runtime-ci",
         "self-main-512c",
@@ -2029,9 +2037,11 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "31af CI构建476/476；烟测实际读取固定源码并显示TS大纲符号。renderer入口1.24 MB（原4.59 MB）。Node冷导入752 ms不代表Electron。",
+      "state": "587b6fd build与481项测试通过。Windows CI验证Electron Git流程及归档。新入口点击、原profile、DPI和正式接受未验。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
+        "self-main-587-runtime-ci",
+        "self-main-587-branch-comparison",
         "self-31af-runtime-ci",
         "self-main-31af",
         "self-main-512c",
@@ -2290,9 +2300,13 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "31af Windows CI构建、476/476、Electron固定源码阅读与Git流程、隔离归档全通过。68fc文档续接CI知识检查127/127通过；其runtime按范围跳过。",
+      "state": "587b6fd Windows runtime CI完整成功，精确SHA、全测、Electron Git流程和归档均过。原profile、DPI、按钮点击及正式接受未验。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
+        "self-main-587-runtime-ci",
+        "self-4b0c5ef-knowledge-regression",
+        "self-main-587-branch-comparison",
+        "self-management-6c-branch",
         "self-31af-runtime-ci",
         "self-main-31af",
         "self-local-be56142-ui-selftest",
@@ -2388,10 +2402,7 @@
         "self-main-efa4",
         "self-efa4-knowledge-ci",
         "self-main-04cc",
-        "self-04cc-knowledge-ci",
-        "self-main-c5f",
-        "self-c5f-runtime-ci",
-        "self-local-8bc8e85-verification"
+        "self-04cc-knowledge-ci"
       ]
     }
   ],
@@ -2702,6 +2713,15 @@
         "self-main-587-runtime-ci",
         "self-management-6c-branch"
       ]
+    },
+    {
+      "title": "文档接续知识CI暴露真实消费契约并完成纠偏",
+      "detail": "4b0c5ef的知识CI有126/128通过。失败显示STATUS的最新完整Windows CI标记、PROJECT_VIEW的验证与桌面首读、研究原件前序链接仍被实际工作流消费，单独通过投影解析不足以证明接续正确。恢复固定研究前序、同步运行证据优先级并按真实测试合同复核。本机workspace专项24/24及共享预检130/130通过，远端回归在纠正提交上继续验证。",
+      "evidence": [
+        "self-4b0c5ef-knowledge-regression",
+        "self-main-587-runtime-ci",
+        "self-main-587-branch-comparison"
+      ]
     }
   ],
   "outputs": [
@@ -2710,6 +2730,9 @@
       "title": "系统再研究与综合产品定义",
       "description": "main 68fc4b3 延续31af653产品候选的完整Windows CI证据。CI实际打开固定源码并验证TS大纲符号。Node测量已单独记录，不代表Electron响应。八维23/32、严格知识22/32，独立接手、第二身份、原profile/DPI和跨任务质量成本证据仍缺。",
       "sources": [
+        "self-4b0c5ef-knowledge-regression",
+        "self-main-587-runtime-ci",
+        "self-main-587-branch-comparison",
         "self-main-68fc",
         "self-68fc-knowledge-ci",
         "self-main-31af",
@@ -2833,8 +2856,9 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "main 31af653本机及Windows CI构建、476/476全测通过。CI实际打开精确固定源码，TypeScript大纲生成真实符号，Git操作与隔离Windows归档检查通过。负责人原profile、DPI及体验接受仍待验。",
+      "description": "main 587b6fd Windows runtime CI与本机build、481/481测试通过。CI执行精确候选检出、Electron Git实际流程、依赖审计和隔离Windows归档。固定比较入口的真实窗口点击、负责人原profile、DPI及正式接受仍待验。",
       "sources": [
+        "self-main-587-runtime-ci",
         "self-31af-runtime-ci",
         "self-main-31af",
         "self-41ce154-runtime",
@@ -2933,8 +2957,7 @@
         "self-main-ac19",
         "self-13f-knowledge-ci",
         "self-main-13f",
-        "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-main-c5f"
       ]
     },
     {

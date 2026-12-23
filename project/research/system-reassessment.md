@@ -6,11 +6,13 @@
 
 **产出与反例边界**　固定入口建立在保存的精确比较SHA之上，不把刷新后的分支HEAD伪装成交付版本；比较API失败时保留已观察的SHA并报告比较不可用。ProjectPicture与共享模型的本机481/481全测和build通过。Windows [runtime CI 51329642391](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51329642391) 的受控安装、构建、全测、真实Electron Git操作、审计和隔离归档全部通过。没有用Computer Use实际点击新按钮，负责人原profile和DPI也未验。Vite大chunk告警尚存，Node或bundle指标都不代表Electron使用体验。
 
-**方法效果与自评**　这一轮从待研究建议中先验证数据owner和真实分支关系，之后又用另一固定候选比较验证方向，没有因一个fixture通过就宣称交付闭环完成。下一项任务应穿过实际交付与接受证据，不继续叠加同类分支显示。该实际验证改善了对 Issue #3 的定位，但仍没有另一执行者盲接续、第二真实授权主体、跨任务成本对照或负责人实机接受。八维保持 **23/32**，严格知识口径保持 **22/32**。
+**方法效果与自评**　这一轮从待研究建议中先验证数据owner和真实分支关系，之后又用另一固定候选比较验证方向，没有因一个fixture通过就宣称交付闭环完成。首次文档接续提交4b0c5ef触发的 knowledge CI 51332743819为126/128。原状态和投影中的验证首读仍指向旧CI，研究历史入口也未保留固定完整前序；这是本次自身生产链的真实失败。根据workspace.test.ts定位消费合同，恢复完整前序链接并同步最新全Windows CI首读，随后本机专项24/24及共享引用预检130/130通过。该纠偏只证明已知接续场景恢复，不证明独立执行者能够正确接手。下一项任务应穿过实际交付与接受证据，不继续叠加同类分支显示。八维保持 **23/32**，严格知识口径保持 **22/32**。
 
 **下一项实际工作**　开放的 [Issue #3](https://github.com/ch3758134-prog/Project-AI-Sys/issues/3) 还覆盖固定交付之间的差异和真实验收证据。共享 PROJECT_MANAGEMENT.json 有106条事件，但事件类型未登记delivery或acceptance命令；不能推断桌面本地数据没有记录。下一步检查实际delivery对象、固定来源、构建与测试回执消费链是否保留同一SHA，并核对C4文档及应用读取行为。若实际闭环已存在则不重复建设；若有缺口则修最小真实消费者，并用一个独立固定交付输入验证。不得把CI通过写成负责人接受。
 
 **本次复核的前序原件**　[587b6fd提交前的完整研究前言](https://github.com/ch3758134-prog/Project-AI-Sys/blob/587b6fd47860665a8d6b7679fff6adc8a1affa52/project/research/system-reassessment.md#L1-L45)保留此前综合判断和证据范围。更早研究仍可从 [e2fc061固定原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/e2fc06111774efed4ef8d88db998f15f4eab03b8/project/research/system-reassessment.md#L1-L50) 与 [a597881完整接续原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md#L1-L70) 回查。
+
+**上一完整接续原件**：[固定原件全文前言（1–70行）](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a597881949254c831ca98e04753876336ae63fad/project/research/system-reassessment.md?plain=1#L1-L70)。此前逐轮实现、复验、反例、证据边界及链接均按此固定正文复核，不用旧结论代替新HEAD。
 
 **首次应用中的失败**　[906922f 的知识检查](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51260666530/job/158341829708)中，过长的验证状态影响了项目认识预检和两条实际恢复路径，另一项检查发现历史入口未按原约定保留。仅能读回同样的文字不足以证明接手可用。保留固定原件入口，精简状态，把范围放在直接证据中。后续更新先检查实际读取约束和历史定位，再从远端复验。
 
