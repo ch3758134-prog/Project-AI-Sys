@@ -55,6 +55,16 @@ export class AssetReader{
   if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)||repo.split('/').some(x=>x==='.'||x==='..')||! /^[a-f0-9]{40}$/.test(sha))throw Error('资料必须属于明确仓库与固定提交');
   validateRelative(file);const format=assetFormat(file);if(format==='external')throw Error('此格式请打开原件');
   const limit=assetLimit(format),key=digest(Buffer.from(JSON.stringify([repo.toLowerCase(),sha,file]))),dir=path.join(this.root,'remote'),name=path.join(dir,key+'.asset');
+  let remoteToken:string|undefined,credentialChecked=false,credentialUnavailable=false;
+  const credentialAdvice='；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status';
+  const readCredential=async()=>{
+   if(credentialChecked)return remoteToken;
+   credentialChecked=true;remoteToken=await this.credential();credentialUnavailable=!remoteToken;return remoteToken;
+  };
+  const confirmFixedBlob=async(endpoint:string,data:Buffer,token?:string)=>{
+   try{await this.confirmRemoteBlob(endpoint,data,token,readCredential);}
+   catch(e){const message=e instanceof Error?e.message:String(e);if(credentialUnavailable&&message.includes('HTTP 404'))throw Error(message+credentialAdvice);throw e;}
+  };
   try{const data=await limitedFile(name,limit),hash=(await fs.readFile(name+'.sha256','utf8')).trim();if(digest(data)!==hash)throw Error('缓存校验失败，保留原缓存；可打开原件');
    let blob:string|undefined;try{blob=(await fs.readFile(name+'.blob','utf8')).trim();}catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
    if(blob&&(!/^[a-f0-9]{40}$/.test(blob)||blob!==gitBlob(data)))throw Error('缓存原件版本核验失败，保留缓存但不作为固定原件');
@@ -74,7 +84,7 @@ export class AssetReader{
    }
    if(!blob&&reverify){
     const endpoint='https://api.github.com/repos/'+repo+'/contents/'+file.split('/').map(encodeURIComponent).join('/')+'?ref='+sha;
-    await this.confirmRemoteBlob(endpoint,data);
+    await confirmFixedBlob(endpoint,data);
     blob=gitBlob(data);
     try{await fs.writeFile(name+'.blob',blob,{flag:'wx'});}catch(e){if((e as NodeJS.ErrnoException).code!=='EEXIST'||(await fs.readFile(name+'.blob','utf8')).trim()!==blob)throw e;}
    }
@@ -86,12 +96,7 @@ export class AssetReader{
   const encoded=file.split('/').map(encodeURIComponent).join('/');
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
   const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
-  let response:Response|undefined,rawProblem='',remoteToken:string|undefined,credentialChecked=false,credentialUnavailable=false;
-  const credentialAdvice='；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status';
-  const readCredential=async()=>{
-   if(credentialChecked)return remoteToken;
-   credentialChecked=true;remoteToken=await this.credential();credentialUnavailable=!remoteToken;return remoteToken;
-  };
+  let response:Response|undefined,rawProblem='';
   try{response=await this.request(url,{redirect:'error',signal:AbortSignal.timeout(15000)});}
   catch(e){rawProblem=githubFailure(e);}
   if(!response||[403,404,429].includes(response.status)||response.status>=500){
@@ -113,15 +118,14 @@ export class AssetReader{
   }
   if(!response)throw Error('无法获取原件：'+rawProblem);
   const data=await limitedResponse(response,limit),asset=parseAsset(file,data,sha);
-  try{await this.confirmRemoteBlob(endpoint,data,remoteToken,readCredential);}
-  catch(e){const message=e instanceof Error?e.message:String(e);if(credentialUnavailable&&message.includes('HTTP 404'))throw Error(message+credentialAdvice);throw e;}
+  await confirmFixedBlob(endpoint,data,remoteToken);
   await this.storeRemote(dir,name,data);
   return {...asset,proof:'verified' as const};
  }
- private async confirmRemoteBlob(endpoint:string,data:Buffer,token?:string,credential?:()=>Promise<string|undefined>):Promise<void>{
+ private async confirmRemoteBlob(endpoint:string,data:Buffer,token:string|undefined,credential:()=>Promise<string|undefined>):Promise<void>{
   const send=(auth?:string)=>this.request(endpoint,{headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys',...(auth?{Authorization:'Bearer '+auth}:{})},redirect:'error',signal:AbortSignal.timeout(20000)});
   let response:Response;
-  try{response=await send(token);if(!token&&[403,404,429].includes(response.status)){const auth=await (credential?credential():this.credential());if(auth){await response.body?.cancel().catch(()=>{});response=await send(auth);}}}
+  try{response=await send(token);if(!token&&[403,404,429].includes(response.status)){const auth=await credential();if(auth){await response.body?.cancel().catch(()=>{});response=await send(auth);}}}
   catch(e){throw Error('无法核对固定Git原件字节：'+githubFailure(e));}
   if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法核对固定Git原件：'+problem);}
   const meta=await response.json() as {type?:unknown;sha?:unknown;size?:unknown};

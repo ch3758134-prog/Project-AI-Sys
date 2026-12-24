@@ -183,6 +183,15 @@ test('manual online recheck upgrades exact older offline text without redownload
  const value=await reader.remote(repo,sha,'README.md',undefined,true);assert.equal(value.proof,'verified');assert.equal(calls,1);
  assert.ok('source' in value&&value.source.text==='old original');assert.equal((await new AssetReader(root,async()=>{throw Error('offline');}).remote(repo,sha,'README.md')).proof,'verified');
 });
+test('failed online cache recheck gives the same GitHub CLI recovery guidance as a fresh read',async t=>{
+ const root=await fixture(t);let calls=0,credentials=0;
+ const original=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('cached original'):new Response('cached original'));
+ await original.remote(repo,sha,'README.md');
+ const dir=path.join(root,'remote'),names=await fs.readdir(dir);await fs.rm(path.join(dir,names.find(n=>n.endsWith('.blob'))!));
+ const reader=new AssetReader(root,async(_input,init)=>{calls++;assert.equal(new Headers(init?.headers).get('Accept'),'application/vnd.github+json');return new Response('not found',{status:404});},async()=>{credentials++;return undefined;});
+ await assert.rejects(reader.remote(repo,sha,'README.md',undefined,true),/固定Git原件.*404.*本机未取得 GitHub CLI 凭据.*gh auth status/);
+ assert.equal(calls,1);assert.equal(credentials,1);
+});
 test('mismatched recheck never replaces an older offline original',async t=>{
  const root=await fixture(t),first=new AssetReader(root,async(_input,init)=>new Headers(init?.headers).get('Accept')==='application/vnd.github+json'?proof('saved legacy'):new Response('saved legacy'));
  await first.remote(repo,sha,'README.md');
