@@ -44,4 +44,6 @@ The stored profile index is `docs/INDEX.md`. That path is absent from the checke
 
 A1 read-only checks passed for all temporary Windows samples and for the actual observed repository/profile fields listed above. The initial A2 checks passed for the actual retained workspace, the current and historical M2 journals, and invalid journal data. Missing data, access denial, read failure, corrupt data, and confirmed absence remained distinct. No test data was written to a business repository or the real profile.
 
+M2 event `r0-submit-20261224-c7be250` was replayed from active to submitted at `2026-12-24T09:59:14Z`. Its fixed candidate version is `c7be250c10683b1016a3c2b647d347608a379fe3`, which contains this evidence file. The M2 event and report are included in the following fast-forward commit.
+
 This evidence does not establish live remote freshness, Windows service isolation, enforced process stopping, controlled GitHub writes, candidate attestation, or product/UI acceptance. The profile index conflict remains an observed issue. R0 is submitted for owner review. R0-A is a separate conditional work item and is not covered by this evidence. R1–R4 remain unauthorized and unstarted.

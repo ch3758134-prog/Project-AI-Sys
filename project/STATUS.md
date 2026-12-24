@@ -4,7 +4,7 @@
 
 | 工作 | 真实状态与下一步 |
 |---|---|
-| 原 R0（`r0-baseline-observation-20261224`） | **本地必需证据已完成，准备真实 submit 并回读 main**。经过远端 `a8f9ece` 新设计/M2 前缀复核后，在最新 main 基线上重新运行 R0 构建、样本、既有解析器及 profile 对照。|
+| 原 R0（`r0-baseline-observation-20261224`） | **已真实 submit，固定候选 `c7be250c10683b1016a3c2b647d347608a379fe3`**。M2 事件 `r0-submit-20261224-c7be250` 将工作从 active 提交待验收。此记录与证据等待 main 回读。|
 | R0-A（`r0a-github-account-binding-20261224`） | **设计已完成、条件分配、尚未开始**；等 R0 的实际 submit 和证据回读 main 后再核对条件。|
 | R1–R4 及旧 W/S 工作 | 未授权或暂缓；不得自动执行，R0-A 结束后等待负责人。|
 
