@@ -2053,6 +2053,20 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/c7be250c10683b1016a3c2b647d347608a379fe3/project/verification/R0_READ_ONLY_CONTROL_20261224.md",
         "version": "c7be250c10683b1016a3c2b647d347608a379fe3"
       }
+    },
+    {
+      "id": "r0a-start-20261224-1019",
+      "at": "2026-12-24T10:19:22.000Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0a-github-account-binding-20261224",
+        "action": "start",
+        "note": "前置核对通过。原 R0 的实际 submit 事件 r0-submit-20261224-c7be250、固定候选 c7be250c10683b1016a3c2b647d347608a379fe3 与对应证据已在 main 回读。设计决定 design-ready-account-binding-20261224 已批准，D01-D09 记录存在。两份冻结设计按 Git blob 实际字节计算的 SHA-256 与 M2 合同一致，设计提交 a8f9ece58a935bb4e3a1e6058aeab3d6694d3351，R0-A 实际源码基线 fb7d2236ee8b42cb34330c0eca3e0abf45e0f308。此前 main 的 M2 blob 不完整，已从与 c7be250 父版本 128 项历史严格前缀一致的本地 129 项候选恢复并提交 fb7d223，真实 M2 reader/replay 恢复为 R0 submitted、R0-A assigned。常见位置未发现 gh.exe，未安装替代工具；B08 保留为实际验证阻塞。现在按固定合同开始独立 90 分钟 R0-A，先做 R0 核心兼容核对，再执行合同内实现与测试，不作架构决策、不进入 R1。"
+      }
     }
   ]
 }
