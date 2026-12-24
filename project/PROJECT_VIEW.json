@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-24T02:12:16Z",
+  "asOf": "2026-12-24T02:25:41Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 产品源码候选5c0f2ec的Windows runtime CI为486/486；Electron smoke、双 audit、隔离归档成功。文档证据提交7b45584的knowledge CI为130/130，runtime按范围跳过。ProjectView首轮本机回归拒绝把文档SHA冒充产品候选，恢复精确5c0f来源后37/37通过。仍23/32，独立接续、第二授权主体、原profile/DPI、跨任务质量成本与C4接受未验。",
+  "summary": "Desktop 产品源码候选5c0f2ec的Windows runtime CI为486/486，Electron smoke、双 audit、隔离归档成功。最新文档提交7a525bc的knowledge CI为130/130，runtime按范围跳过。ProjectView/workspace回归曾拒绝把文档SHA冒充产品候选；恢复精确5c0f来源后37/37通过。仍23/32，独立接续、第二授权主体、原profile/DPI、跨任务质量成本与C4接受未验。",
   "basis": [
     {
       "ref": "main",
@@ -2042,6 +2042,16 @@
       "id": "self-main-7b455-candidate-binding-test",
       "title": "ProjectView/workspace 固定产品候选与runtime来源绑定回归",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7b4558487dcada706064478d414e9629a94130fc/desktop/tests/workspace.test.ts#L201-L217"
+    },
+    {
+      "id": "self-main-7a525-docs",
+      "title": "GitHub main 项目认识与验收边界证据提交 7a525bc",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7a525bc4d30f7e51d6bc1e88a418ff302f642a3f"
+    },
+    {
+      "id": "self-main-7a525-knowledge-ci",
+      "title": "7a525bc 文档接续 knowledge CI 51490726949：130/130，runtime按范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949"
     }
   ],
   "topics": [
@@ -2336,7 +2346,7 @@
         "self-electron-osx-sign-plist-text-2.7.3",
         "self-electron-universal-plist-text-3.0.6",
         "self-lock-df1c-plist",
-        "self-main-7b455-knowledge-ci",
+        "self-main-7a525-knowledge-ci",
         "self-electron-universal-pr-251",
         "self-plist-512-release",
         "self-current-bdf8-firmware",
@@ -2899,7 +2909,7 @@
     },
     {
       "title": "项目认识保留产品源码候选身份",
-      "detail": "7b45584为文档接续提交，knowledge CI 130/130、runtime按范围跳过。更新ProjectView时首次本机workspace回归发现把文档SHA写成产品basis会与runtime所验证的候选不一致；恢复basis与固定比较head到5c0f2ec后，project-view及workspace专项37/37通过。此修正只记录候选身份，不代表独立接续或用户接受。",
+      "detail": "7b45584为文档接续提交，knowledge CI 130/130、runtime按范围跳过。更新ProjectView时首次本机workspace回归发现把文档SHA写成产品basis会与runtime所验证的候选不一致；恢复basis与固定比较head到5c0f2ec后，project-view及workspace专项37/37通过。7a525bc精确文档提交再次通过knowledge CI 130/130。此修正只记录候选身份，不代表独立接续或用户接受。",
       "evidence": [
         "self-main-7b455-docs",
         "self-main-7b455-knowledge-ci",
@@ -2913,14 +2923,16 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "Desktop产品源码候选5c0f2ec的Windows runtime CI为486/486；文档提交7b45584的knowledge CI为130/130且runtime按范围跳过。ProjectView回归拒绝将文档SHA混作产品候选，恢复5c0f2ec后本机project-view/workspace专项37/37。Windows ignored alias回归保护candidate apply。评分23/32，原profile/DPI、独立接续、第二授权主体、跨任务质量成本与C4接受仍未验证。",
+      "description": "Desktop产品源码候选5c0f2ec的Windows runtime CI为486/486；最新文档提交7a525bc的knowledge CI为130/130且runtime按范围跳过。ProjectView回归拒绝将文档SHA混作产品候选，恢复5c0f2ec后本机project-view/workspace专项37/37。Windows ignored alias回归保护candidate apply。评分23/32，原profile/DPI、独立接续、第二授权主体、跨任务质量成本与C4接受仍未验证。",
       "sources": [
+        "self-main-7a525-knowledge-ci",
+        "self-main-7a525-docs",
         "self-main-7b455-candidate-binding-test",
-        "self-main-7b455-knowledge-ci",
-        "self-main-7b455-docs",
         "self-main-5c0f-runtime-ci",
         "self-main-5c0f-candidate",
         "self-lock-df1c-plist",
+        "self-main-7b455-knowledge-ci",
+        "self-main-7b455-docs",
         "self-main-86-runtime-ci",
         "self-main-86-candidate",
         "self-4b0c5ef-knowledge-regression",
@@ -3012,9 +3024,7 @@
         "self-latest-knowledge-508163",
         "self-main-6fb876",
         "self-03551-runtime-ci",
-        "self-current-main-03551",
-        "self-4729-runtime-ci",
-        "self-current-main-4729"
+        "self-current-main-03551"
       ]
     },
     {

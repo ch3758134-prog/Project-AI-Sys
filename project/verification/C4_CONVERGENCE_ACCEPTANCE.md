@@ -5,7 +5,7 @@
 
 ## 最新已完整验证的产品候选与本机保护现场（2026-12-24 UTC）
 
-**提交与工作树。** `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e` 是最新已完整验证的 Desktop 产品源码候选，精确 runtime CI 通过。证据文档提交 [`7b45584`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7b4558487dcada706064478d414e9629a94130fc) 以5c0f2ec为父提交并回读一致；其知识专项 [CI 51488898207](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51488898207) 130/130通过、runtime按范围跳过。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 和7项未提交修改，未读写、合并或覆盖。安全工作树只在远端核对后快进；没有创建分支。
+**提交与工作树。** `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e` 是最新已完整验证的 Desktop 产品源码候选，精确 runtime CI 通过。最新证据文档提交 [`7a525bc`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7a525bc4d30f7e51d6bc1e88a418ff302f642a3f) 以7b45584为父提交并回读一致；其知识专项 [CI 51490726949](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949) 130/130通过、runtime按范围跳过。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 和7项未提交修改，未读写、合并或覆盖。安全工作树只在远端核对后快进；没有创建分支。
 
 **实际工程行为。** `core.test.ts` 增加 Windows-only case-only ignored alias 回归：候选目标与 ignored 本地文件名只差大小写时，预览和 apply 都拒绝覆盖；原文件字节与 HEAD 保持。此测试锁定实际 candidate-apply 风险，不能外推为通用 pull/merge 或所有 Windows 文件系统设置均已验证。项目认识回归还拒绝把文档 SHA `7b45584` 误标为产品候选；恢复固定候选 `5c0f2ec` 后，project-view/workspace 专项37/37通过。更早的 worktree 状态观察、Git 可见状态边界与 React.lazy 体积证据仍保留在下方历史记录，不再作为本轮最新工程结果。
 

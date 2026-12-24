@@ -2,7 +2,7 @@
 
 ## 当前接续（2026-12-24 UTC）
 
-**基线与保护现场。** 安全工作树 `D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061` 先从远端 `af282821` 快进到完整测试的产品候选 `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e`，随后证据文档提交 `7b4558487dcada706064478d414e9629a94130fc` 以非强制快进写入唯一 `main`，GitHub 文件 blob 与本机提交树逐项一致。原工作树 `main-ed85a8b` 保持在 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1`，7 项修改仍在，未写入或合并。
+**基线与保护现场。** 安全工作树 `D:\08_DevCache\Project-AI-Sys Desktop main-e2fc061` 先从远端 `af282821` 快进到完整测试的产品候选 `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e`，随后两次文档证据提交 `7b4558487dcada706064478d414e9629a94130fc` 和 `7a525bc4d30f7e51d6bc1e88a418ff302f642a3f` 以非强制快进写入唯一 `main`；各次回读的 GitHub 文件 blob 与本机提交树一致。原工作树 `main-ed85a8b` 保持在 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1`，7 项修改仍在，未写入或合并。
 
 **实际工程结果。** 固定产出比较仍绑定上一 C4 提交和当前精确源码。针对已知 Windows 数据保护风险，`5c0f2ec` 增加大小写别名忽略文件测试；候选预览及应用都会在写入前重新检查，新文件命中本地别名时拒绝应用。Windows 本机 `core.test.ts` 22/22，精确候选 [runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成类型检查、构建、486/486 全测、Electron Git/项目/阅读/工作流程 smoke、双审计和隔离 Windows 归档构建及检查。
 
@@ -18,11 +18,11 @@
 ## 核实过的版本
 
 - **最新完整成功：[CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915)。** 精确验证 `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e`，受控锁安装、typecheck/build、486/486 全测、真实 Electron 流程、依赖审计和隔离 Windows 归档全部通过，审计全树/生产均为0。
-- **最新知识专项：[CI 51488898207](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51488898207)。** 文档提交 `7b4558487dcada706064478d414e9629a94130fc` 的 scope 成功，knowledge 130/130、失败0、跳过0；runtime 按文档范围跳过。这是项目认识与历史来源验证，不替代候选 5c0f2ec 的完整 Windows CI。
+- **最新知识专项：[CI 51490726949](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949)。** 文档提交 `7a525bc4d30f7e51d6bc1e88a418ff302f642a3f` 的 scope 成功，knowledge 130/130、失败0、跳过0；runtime 按文档范围跳过。这是项目认识与历史来源验证，不替代候选 5c0f2ec 的完整 Windows CI。
 - **本机专项结果。** Windows `core.test.ts` 22/22，包括新增 case-only ignored alias：预览和应用拒绝、原文件内容和 HEAD 不变。safe worktree 的 `node_modules` 仍指向保留旧 worktree，不把它用于隔离构建证明；全量依据来自精确 SHA 的 GitHub Windows CI。
 - **安全审计。** 当前本机与 5c0f CI 对相同锁做的全树及生产审计均为0。af282 旧 CI 的11条 high 仍作为历史原日志；不再代表当前公告范围或锁版本。
 - **知识消费纠偏。** 4b0c5ef首次文档接续知识CI失败于2/128。72ed3a8恢复最新完整Windows CI首读和固定完整研究前序后，knowledge CI 51336309298成功。86ff7c3的全量runtime CI随后验证候选提交和运行证据首读断言。
-- **旧工作树保护。** 独立 `main-ed85a8b` 仍保留 `be56142` 及7项修改，没有覆盖或合并。产品源码受测版本仍为 `5c0f2ec`；其后的 `7b45584` 是文档证据提交，已回读并通过知识专项。
+- **旧工作树保护。** 独立 `main-ed85a8b` 仍保留 `be56142` 及7项修改，没有覆盖或合并。产品源码受测版本仍为 `5c0f2ec`；其后的 `7a525bc` 是文档证据提交，已回读并通过知识专项。
 
 ## 未取得的证据
 

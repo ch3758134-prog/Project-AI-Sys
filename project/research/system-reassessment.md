@@ -2,7 +2,7 @@
 
 **当前综合判断 · 2026-12-24 UTC**　系统要让人的长期目标转化为可检验、可移交且能持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断、专业生产和交接能力，桌面体验后移，不用 Computer Use。保留历史反例作回归，不把它们算作独立接手证据。
 
-**当前工程与受测版本（产品候选 5c0f2ec）**　针对 Windows candidate-apply 的本地保护路径，源码复核确认预览和应用前已有忽略文件冲突检查；本轮增加了 Windows-only case-only alias 回归，证明该边界不会覆盖本地文件。精确提交 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控构建、486/486测试、Electron Git/项目/阅读/工作流程 smoke、双依赖审计及隔离 Windows 归档。其后的文档证据提交 [`7b45584`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7b4558487dcada706064478d414e9629a94130fc) 的 [knowledge CI 51488898207](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51488898207) 为130/130，失败与跳过均为0，runtime按文档范围跳过。代码变化是新增回归证据，不声称这轮新增运行时功能。技术结果不代表负责人产品接受或原profile/DPI验收。
+**当前工程与受测版本（产品候选 5c0f2ec）**　针对 Windows candidate-apply 的本地保护路径，源码复核确认预览和应用前已有忽略文件冲突检查；本轮增加了 Windows-only case-only alias 回归，证明该边界不会覆盖本地文件。精确提交 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控构建、486/486测试、Electron Git/项目/阅读/工作流程 smoke、双依赖审计及隔离 Windows 归档。最新文档证据提交 [`7a525bc`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7a525bc4d30f7e51d6bc1e88a418ff302f642a3f) 的 [knowledge CI 51490726949](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949) 为130/130，失败与跳过均为0，runtime按文档范围跳过。代码变化是新增回归证据，不声称这轮新增运行时功能。技术结果不代表负责人产品接受或原profile/DPI验收。
 
 **固定工程关系实测**　work/1-controlled-orchestration的6c7d0b2与main 86ff7c3比较为main ahead 356、behind 0、merge-base 6c7d0b2。上轮C4候选21bf89d对86ff7c3为main ahead 357、behind 0、merge-base 21bf89d。两个确切SHA对照都沿各自候选向前。这能支撑源码差异定位，不能判断交付接受，也不能取代实际材料审阅。
 
