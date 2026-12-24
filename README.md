@@ -1,12 +1,12 @@
 # Project-AI-Sys
 
-**本仓库自身研发：** 唯一 `main` 是实际源码及项目管理来源，[项目知识入口](project/INDEX.md)、[实际状态](project/STATUS.md)。用自身真实开发和使用检验并迭代框架，不强制分工及多分支。
+通用项目研发管理体系：以实际工程、远程仓库、明确工作目标、验证、同步、中断和接续为基础，独立于任何特定 AI 工具。现有 Electron 工作台与 M1/M2 及 Git 安全成果保留，新研发方向为独立的本地控制核心。
 
-**[本地接管与自主迭代](project/design/V1_CONVERGENCE_PLAN.md)**　打开本仓工作目录，让本地 Codex 安全对齐最新 main，按 [当前首项](project/STATUS.md) 用本项目的真实研发检验系统，连续做出成果、验证并回写。网页、专有插件和聊天绑定均可选。自研桌面体验后移，不使用 Computer Use。
+**现行研发方案：[架构与 R0–R4 分阶段验收](project/design/CONTROL_CORE_ARCHITECTURE.md)。当前仅 R0 获准，完成或遇阻/预算到达即停止，不自行进入 R1。** 任何获准本地工具均可安全接续 main，GitHub 保存正式共享原件与版本。不要求专有插件、固定 AI 平台或会话，不使用 Computer Use。
 
-状态：V1.0 收敛候选持续在 main 研发；此前已有独立 Windows 构建、全量测试及运行证据，具体受测版本和未验收范围见 [C4 集中验收](project/verification/C4_CONVERGENCE_ACCEPTANCE.md) 与 [当前状态](project/STATUS.md)。负责人正式接受、真实共享及原数据验证仍待完成。
+**入口：[AGENTS](AGENTS.md) · [当前状态](project/STATUS.md) · [知识入口](project/INDEX.md) · [M2 记录](project/PROJECT_MANAGEMENT.json)**
 
-**使用入口：[AGENTS.md](AGENTS.md) · [能力目录](skills/INDEX.md) · [网页端接入](adapters/chatgpt-web.md) · [当前状态](project/STATUS.md)**
+现有软件为候选，技术测试并非正式接受。旧的连续选题与评分驱动的授权停止；历史工程、数据、测试、产品范围及未验收项保留。
 
 以下保留初始立项需求和研究方向；当前有效框架见上述入口。
 

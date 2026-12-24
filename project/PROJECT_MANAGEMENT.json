@@ -1723,6 +1723,247 @@
         "approved": true,
         "note": "负责人已确认上述方案并要求落实到 GitHub main，本地 Codex 拉取对齐后直接以自身研发检验系统、连续自主迭代，桌面端后移，不使用 Computer Use。仅确认本项目的研发策略与次序，保留原工作、授权边界和验收标准。未启用滚动规划，未作软件接受或发布决定。"
       }
+    },
+    {
+      "id": "bounded-control-core-20261224",
+      "at": "2026-12-24T08:46:50.915Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "采用独立本地控制核心架构与 R0–R4 硬停止阶段；当前仅授权 R0",
+        "note": "完整设计与验收见 project/design/CONTROL_CORE_ARCHITECTURE.md。继承 M1/M2 原件、Git 安全、TS 测试、成果、现有 Electron；建设 C#/.NET 本地控制核心，按实际权限与证据验证强制能力。R0 只冻结基线、兼容、只读身份和状态 CLI；R1–R4 需各自独立授权。替代 self-research-first-20261223 无限选题、AI 固定场所分工、自评分驱动及旧持续委派的执行权限；W01–W12、S0–S4、C0–C5 内容与未验收历史保留，其他工作暂缓。唯一 main，正常 Git 日常使用，禁止 Computer Use、另开会话/分支、迁移真实数据或未经认可改权限。"
+      }
+    },
+    {
+      "id": "bounded-control-core-20261224-accepted",
+      "at": "2026-12-24T08:46:50.916Z",
+      "actor": {
+        "name": "项目负责人明确指示（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "bounded-control-core-20261224",
+        "approved": true,
+        "note": "负责人明确要求将完整架构和分阶段实施验收同步 main，处理旧规则冲突，给本地接续指令，先完成 R0，不自行进入下一阶段。此处仅登记设计及 R0 授权；不声称 R0 已开始或通过，不接受历史工作、产品或发布。"
+      }
+    },
+    {
+      "id": "control-core-defer-integration-m2-20261224",
+      "at": "2026-12-24T08:46:50.917Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "integration-m2",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w01-20261224",
+      "at": "2026-12-24T08:46:50.918Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w01",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w02-20261224",
+      "at": "2026-12-24T08:46:50.919Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w02",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w03-20261224",
+      "at": "2026-12-24T08:46:50.920Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w03",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w04-20261224",
+      "at": "2026-12-24T08:46:50.921Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w04",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w05-20261224",
+      "at": "2026-12-24T08:46:50.922Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w05",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w06-20261224",
+      "at": "2026-12-24T08:46:50.923Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w06",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w07-20261224",
+      "at": "2026-12-24T08:46:50.924Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w07",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w08-20261224",
+      "at": "2026-12-24T08:46:50.925Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w08",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w09-20261224",
+      "at": "2026-12-24T08:46:50.926Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w09",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w10-20261224",
+      "at": "2026-12-24T08:46:50.927Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w10",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w11-20261224",
+      "at": "2026-12-24T08:46:50.928Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w11",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "control-core-defer-v1-w12-20261224",
+      "at": "2026-12-24T08:46:50.929Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "v1-w12",
+        "action": "block",
+        "note": "依 bounded-control-core-20261224 收窄本次执行授权，暂缓原工作，保留原合同、分配、基线和成果/未验收状态；不表示实际外部进程已停止。后续按 R0–R4 放行条件及负责人明确授权再恢复相应工作，不自动复工。"
+      }
+    },
+    {
+      "id": "r0-baseline-observation-20261224",
+      "at": "2026-12-24T08:46:50.930Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R0：冻结软件基线、无损接入与只读状态识别",
+        "requirements": "执行 project/design/CONTROL_CORE_ARCHITECTURE.md §9、§9.1。冻结 727386e5 及其 CI，安全对齐 main、保留真实工程与历史原件；在小范围 core/ 建立可运行的只读身份/状态 CLI 和 attach 预览，M1/M2 黄金兼容向量、无损场景、真实 Windows 对照；不安装服务/控制权限，不迁移，其他工程不操作，不做桌面，不开始 R1–R4。",
+        "expected": "可运行的最小只读接入/状态 CLI、保留原工程和记录的证据、R0 验收与实际候选。",
+        "completion": "A1 与 A2 初始只读部分逐项真实通过，实际 Windows CLI 对照与回归、全部缺项和来源/候选可回查，安全提交并回读 main；完成或阻塞停机，提交后待负责人验收，不自动进入 R1。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "r0-baseline-observation-20261224-assign",
+      "at": "2026-12-24T08:46:50.931Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r0-baseline-observation-20261224",
+        "responsible": "PAIS-MGR",
+        "boundary": "由实际获授权的本地维护者（任意工具）接续，仅 R0，按架构§9.1；初始窗口90分钟、单次试验≤30分钟、至少15分钟进展，停止后不得自行领取其他工作。开始后如实登记 start；实证后仅 submit 待验收，禁止自接受或发布。对齐及提交不覆盖原现场，不读取无关项目或秘密，不动 GitHub 权限。",
+        "start": false
+      }
     }
   ]
 }
