@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-23T15:30:26Z",
+  "asOf": "2026-12-24T01:47:50Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Project-AI-Sys自身桌面候选421a6c0可比较上一C4固定候选21bf89d与当前固定源码。Windows runtime CI 51360497997在受控锁、构建、485/485测试、实际Electron总览/详情比较、Git流程和隔离归档全部成功。差异及CI仍不代表负责人接受。依赖审计为生产0、开发12项high，均由plist 3.1.1依赖链报告。原profile、独立接续、第二真实授权主体、跨任务成本和C4仍未验。八维23/32，严格知识22/32。",
+  "summary": "Project-AI-Sys 当前产品源码候选 5c0f2ec。精确 Windows runtime CI 51483647915 受控构建、486/486 全测、Electron 工作流 smoke、双 audit 与 Windows 归档均通过；case-only ignored alias 回归确认 candidate apply 保留本地内容。当前锁完整树和生产审计均为0。CI和自测不代替负责人接受。仍为23/32，独立接续、第二真实授权主体、原profile/DPI与跨任务质量成本未验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "421a6c01e317c2768ae171965cdb7c6b7599ba9c"
+      "sha": "5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e"
     }
   ],
   "sources": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "self-ghsa-plist-2026",
-      "title": "GHSA-rwwr-mcmf-whxp：plist binary parser fixed in 5.0.1",
+      "title": "GHSA-rwwr-mcmf-whxp：plist 受影响版本 >=5.0.0、<5.0.1",
       "url": "https://github.com/advisories/GHSA-rwwr-mcmf-whxp"
     },
     {
@@ -1997,6 +1997,36 @@
       "id": "self-previous-c4-candidate-21bf",
       "title": "上一次C4固定候选源码21bf89d",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/21bf89d62aa204289c3ed2415696f9c90a4c901a"
+    },
+    {
+      "id": "self-main-5c0f-candidate",
+      "title": "GitHub main Windows candidate-apply 回归提交 5c0f2ec",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e"
+    },
+    {
+      "id": "self-main-5c0f-runtime-ci",
+      "title": "5c0f2ec Windows runtime CI 51483647915：486/486、Electron smoke、双 audit 与归档通过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915"
+    },
+    {
+      "id": "self-lock-df1c-plist",
+      "title": "5c0f2ec 固定依赖锁 SHA-256 df1c8123…，plist 3.1.1/5.2.2",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e/desktop/package-lock.json"
+    },
+    {
+      "id": "self-main-5c0f-management",
+      "title": "5c0f2ec Project-AI-Sys 管理记录原件",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e/project/PROJECT_MANAGEMENT.json"
+    },
+    {
+      "id": "self-plist-512-release",
+      "title": "plist 5.1.2 上游发行说明：CVE-2026-148718 修复版本",
+      "url": "https://github.com/TooTallNate/plist.js/releases/tag/plist%405.1.2"
+    },
+    {
+      "id": "self-electron-universal-pr-251",
+      "title": "electron/universal PR #251：plist 5 兼容适配，尚未合并",
+      "url": "https://github.com/electron/universal/pull/251"
     }
   ],
   "topics": [
@@ -2009,10 +2039,10 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "固定版本差异已由Windows Electron总览和详情实测。技术验证与负责人接受分开记录。",
+      "state": "固定版本差异与 Windows 候选保护回归已验证；完整 CI 通过，未达到负责人接受条件。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
-        "self-main-421a-runtime-ci",
+        "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
         "self-main-86-candidate",
@@ -2122,10 +2152,10 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "421a6c0 runtime CI 485/485、Electron smoke与归档成功。生产依赖audit为0，开发树有12项high。",
+      "state": "5c0f2ec 精确 Windows CI 构建、486/486 全测、Electron smoke及归档通过。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
-        "self-main-421a-runtime-ci",
+        "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
         "self-main-86-runtime-ci",
@@ -2276,12 +2306,12 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
-      "state": "候选锁将osx-sign升至2.7.3与plist 5.2.2；审计由12降至11个high包路径，剩余路径待CI验证。",
+      "state": "当前锁定 plist 3.1.1/5.2.2 均在已核公告修复范围外；精确 CI 与本机完整树、生产 audit 均为0。",
       "gap": "packager和universal仍依赖plist 3。当前源码调用传入文本，但完整二进制解析触发面与安全锁未解决。",
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
-        "self-main-421a-runtime-ci",
+        "self-main-5c0f-runtime-ci",
         "self-ghsa-plist-2026",
         "self-electron-packager-20.3.1",
         "self-electron-universal-3.0.6",
@@ -2290,10 +2320,10 @@
         "self-electron-packager-plist-text-20.3.1",
         "self-electron-osx-sign-plist-text-2.7.3",
         "self-electron-universal-plist-text-3.0.6",
-        "self-main-31af",
+        "self-lock-df1c-plist",
         "self-31af-runtime-ci",
-        "self-512c-plist-advisory",
-        "self-512c-plist-fix",
+        "self-electron-universal-pr-251",
+        "self-plist-512-release",
         "self-current-bdf8-firmware",
         "self-current-a215-firmware",
         "self-current-87e-firmware",
@@ -2390,10 +2420,10 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "421a6c0 CI构建与485/485通过。锁候选审计为11项high，omit-dev为0，完整runtime CI待验。",
+      "state": "5c0f2ec 精确 CI 构建、486/486 测试及 Windows 归档通过；C4独立证据仍缺，评分23/32。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
-        "self-main-421a-runtime-ci",
+        "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-0ff-runtime-smoke-failure",
         "self-main-2b-candidate",
@@ -2498,37 +2528,17 @@
   ],
   "actions": [
     {
-      "id": "self-audit-plist-remediation-path-20261223",
-      "title": "核查 Electron 打包链 plist 高危依赖的安全修复路径",
-      "topic": "validation",
-      "reason": "421a完整审计有12个开发依赖high包路径，omit-dev为0。官方osx-sign 2.7.3采用plist v5 namespace import，候选锁只更新此包并分离plist 5.2.2，lock-only audit减少为11条high包路径。packager 20.3.1和universal 3.0.6仍要求plist ^3.1.0，整树公告风险未消除。已检查源码调用传入文本，尚未证明所有触发面。先完成受控CI，再核实其余上游兼容更新。",
-      "actor": "研发",
-      "kind": "研究",
-      "evidence": [
-        "self-main-421a-runtime-ci",
-        "self-ghsa-plist-2026",
-        "self-electron-osx-sign-2.7.3",
-        "self-electron-osx-sign-manifest-2.7.3",
-        "self-electron-packager-20.3.1",
-        "self-electron-universal-3.0.6",
-        "self-electron-packager-plist-text-20.3.1",
-        "self-electron-osx-sign-plist-text-2.7.3",
-        "self-electron-universal-plist-text-3.0.6"
-      ]
-    },
-    {
       "id": "self-follow-fixed-delivery-path-20261223",
       "title": "继续核对固定产出差异与实际验证及接受记录",
       "topic": "product",
-      "reason": "固定比较路径已经在Windows Electron总览和产出详情验证。正式管理模型要求提交引用确切版本并单独记录接受，当前自身PROJECT_MANAGEMENT只有106条历史事件，没有submit或accept事件。现有OutputWorkspace把真实工作提交与主要产出分开展示，不应凭空补接受。后续须沿实际有授权的正式提交记录验证此路径；没有真实接受事实时保持未验。",
+      "reason": "固定比较已有 Windows Electron 总览和详情实测。正式管理模型要求工作提交引用确切版本并由负责人另行接受；对 5c0f2ec 的 PROJECT_MANAGEMENT.json replay 仍为106条历史事件、没有 submit 或 accept。继续沿真实有授权的工作核对提交与验证入口；不得凭空补接受。",
       "actor": "研发",
       "kind": "研究",
       "evidence": [
-        "self-main-2b-runtime-ci",
-        "self-main-2b-candidate",
-        "self-previous-c4-candidate-21bf",
-        "self-issue-3-practice",
-        "self-4b0c5ef-knowledge-regression"
+        "self-main-5c0f-runtime-ci",
+        "self-main-5c0f-candidate",
+        "self-main-5c0f-management",
+        "self-previous-c4-candidate-21bf"
       ]
     }
   ],
@@ -2850,14 +2860,29 @@
         "self-main-421a-candidate",
         "self-previous-c4-candidate-21bf"
       ]
+    },
+    {
+      "title": "5c0f2ec Windows ignored alias 回归及当前依赖安全证据",
+      "detail": "Windows candidate apply 在 case-only ignored alias 下拒绝预览和应用覆盖，原文件及 HEAD 保持。精确 CI 486/486、Electron smoke、双 audit 与 Windows 归档通过。当前锁 SHA-256 df1c8123b87b20d956b497245c1ddfaa8e49d245d4d6c605d6c4892dc6215a22；完整树和生产 audit 均为0。锁 plist 3.1.1/5.2.2 在已核公告修复范围外。未修改依赖，也未将 CI 或审计结果记为产品接受。",
+      "evidence": [
+        "self-main-5c0f-candidate",
+        "self-main-5c0f-runtime-ci",
+        "self-lock-df1c-plist",
+        "self-ghsa-plist-2026",
+        "self-plist-512-release",
+        "self-electron-universal-pr-251"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "main 68fc4b3 延续31af653产品候选的完整Windows CI证据。CI实际打开固定源码并验证TS大纲符号。Node测量已单独记录，不代表Electron响应。八维23/32、严格知识22/32，独立接手、第二身份、原profile/DPI和跨任务质量成本证据仍缺。",
+      "description": "当前工程源码候选5c0f2ec的Windows精确CI全测486/486，Electron工作流smoke、双audit和隔离归档通过。Windows ignored alias 回归保护 candidate apply。当前 lock audit 为0。八维23/32、严格知识22/32；独立接续、第二授权主体、原profile/DPI、跨任务质量成本和C4接受仍未验证。",
       "sources": [
+        "self-main-5c0f-runtime-ci",
+        "self-main-5c0f-candidate",
+        "self-lock-df1c-plist",
         "self-main-86-runtime-ci",
         "self-main-86-candidate",
         "self-4b0c5ef-knowledge-regression",
@@ -2954,9 +2979,7 @@
         "self-current-main-4729",
         "self-ac19-knowledge-ci",
         "self-main-ac19",
-        "self-embedded-research-ac19",
-        "self-13f-knowledge-ci",
-        "self-main-13f"
+        "self-embedded-research-ac19"
       ]
     },
     {
@@ -2986,10 +3009,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "精确Desktop候选为main 421a6c0。首个来源是验证此SHA的Windows runtime CI 51360497997，485/485测试、Electron总览和详情比较、Git流程、依赖审计及隔离归档全部成功。可比较上一C4固定候选21bf89d与当前固定提交。CI和源码差异不代表负责人接受。原profile、DPI和现场体验待人验证。",
+      "description": "精确Desktop源码候选 main 5c0f2ec。Windows runtime CI 51483647915 对该SHA完成受控构建、486/486测试、Electron实际工作流 smoke、双依赖audit和Windows归档检查；case-only ignored alias 回归通过。固定比较仍为上一C4候选21bf89d与当前候选。CI与本地代码差异不代表负责人接受；原profile、实际DPI和现场产品体验待负责人验收。",
       "sources": [
-        "self-main-421a-runtime-ci",
-        "self-main-421a-candidate",
+        "self-main-5c0f-runtime-ci",
+        "self-main-5c0f-candidate",
         "self-previous-c4-candidate-21bf",
         "self-main-587-runtime-ci",
         "self-31af-runtime-ci",
@@ -3091,7 +3114,7 @@
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "self-main-421a-candidate"
+        "headSource": "self-main-5c0f-candidate"
       }
     },
     {

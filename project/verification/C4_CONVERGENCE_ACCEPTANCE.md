@@ -1,19 +1,19 @@
 # C4 集中候选验收
 
-## 当前约束（2026-12-23）
+## 当前约束（2026-12-24）
 负责人要求达到28分并具备相应独立证据后再集中验收。当前八维23/32，严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原profile与DPI完整操作、跨任务质量和成本对照仍待实测。不得用同一执行者隔离自测、单次CI或窗口标题代替独立接受。
 
-## 最新 main 与本机修订（2026-12-23 UTC）
+## 最新已完整验证的产品候选与本机保护现场（2026-12-24 UTC）
 
-**提交与工作树。** GitHub main 与本机干净链接工作树现为 `68fc4b34f032656739646a65e590a6ef6b947233`。它是31af653后的证据接续提交，tree `43c20084226ddefb6bdc0befe9809dff3d30da27`。前一产品候选以512c854为父提交，通过 expected SHA 对main非强制快进。31af与68fc均回读了GitHub提交、父提交、tree和origin/main。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1`、7项本地修改和92个本地独有提交，相对远端main落后12项。仅核对Git元数据和状态，没有修改或清理原树。
+**提交与工作树。** `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e` 是最新已完整验证的 Desktop 产品源码候选，精确 runtime CI 通过。准备本次证据时，安全工作树 HEAD 与该候选一致。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 和7项未提交修改，未读写、合并或覆盖。安全工作树只在远端核对后快进；没有创建分支。
 
-**实际工程行为。** 新增的只读 worktree 观察在本机对两个真实 linked worktree 返回预期状态，原树 dirty / 7 项 / ahead 92 / behind 11，新树 clean / 0 项，不混入本 worktree 文件变化。由于 Git status 不包括被忽略文件，界面现标示 Git 可见状态。隔离回归测试写入排除文件后确认内容没有计数且保持原字节。此项不自动切换或操作其他树。另从真实构建入口追踪到 `CodeView` / Monaco 被 workspace、工程、CSV 和 reader 静态引入。已改为 `React.lazy`，当前生成的 renderer 入口为 1,237,999 字节（gzip 382,520），代码块为 3,341,851 字节（gzip 860,440），此前入口为 4,589,402 字节。代码块只在阅读器渲染时触发加载。该结果是产物体积证据，没有宣称实机启动时间或阅读体验已测。
+**实际工程行为。** `core.test.ts` 增加 Windows-only case-only ignored alias 回归：候选目标与 ignored 本地文件名只差大小写时，预览和 apply 都拒绝覆盖；原文件字节与 HEAD 保持。此测试锁定实际 candidate-apply 风险，不能外推为通用 pull/merge 或所有 Windows 文件系统设置均已验证。更早的 worktree 状态观察、Git 可见状态边界与 React.lazy 体积证据仍保留在下方历史记录，不再作为本轮最新工程结果。
 
-**自动与实际运行。** [Windows CI 51302428629](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51302428629) 对产品候选 `31af65373c020c275b56c5261ecb6d2bb66c0bd7` 完成构建、476/476测试、真实Electron Git工作流、依赖审查、Windows归档构建和检查。全部成功。烟测日志分别两次记录 `PASS actual committed source reader opens`、`PASS exact revision reader has visible contents`、`PASS TypeScript outline loads actual symbols`；据此纠正此前“未确认CodeView路径”的说法。本机候选验证器同一SHA使用既有依赖，精确来源、build、全测、package-lock均通过；锁SHA-256为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。自用workspace 24/24。68fc文档续接 commit 的 knowledge CI 51306673729 为127/127通过，runtime按文档范围跳过。负责人原profile、真实DPI与接受仍未验证。
+**自动与实际运行。** 精确候选 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控锁安装、typecheck/build、486/486测试、Electron Git/项目/知识阅读/工作流 smoke、双 audit 及 Windows 归档构建和检查。新增 Windows case-only regression 在精确提交及 CI 中通过。该结果验证 CI 隔离环境，不替代负责人原profile、真实DPI操作、负责人产品接受或本机软件交付。
 
-**依赖安全边界。** 锁SHA-256仍为 `9836d99a35e40ff18c7bfe209a7879011a2bc1cde59e9916ba39eadffc53e6d0`。`npm audit --omit=dev`为0，完整audit报告同一 [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) 的12条high依赖路径。公告明确描述`parseBinary`递归；上游[5.0.0 release notes](https://github.com/TooTallNate/plist.js/releases/tag/plist%405.0.0)记载binary parser在5.0.0新加，5.0.1修复递归。当前`plist@3.1.1`只有XML `parse` / `build`；锁定`@electron/osx-sign@2.7.2`、packager、universal的已核实现调用XML接口，osx-sign明确拒绝binary Info.plist。故`<5.0.1`范围把不存在的易受影响代码算入，不能说明当前版本存在该可达漏洞。v5以上为ES module；锁定消费者仍有默认import，packager/universal最新版本仍声明3.x范围。本轮不override、不改锁。审计输出保留为非零，解释为依赖元数据误报，不冒称 audit clean。
+**依赖安全边界。** 当前 `desktop/package-lock.json` SHA-256 为 `df1c8123b87b20d956b497245c1ddfaa8e49d245d4d6c605d6c4892dc6215a22`，固定 plist 为3.1.1及osx-sign专属5.2.2。本机 lock-only 全树和omit-dev审计与精确Windows CI两类实际审计均报告0。GHSA-rwwr-mcmf-whxp 的公告范围为 `>=5.0.0 <5.0.1`；另一 plist 公告影响5.0.1至5.1.1并在5.1.2修复，两项锁定版本均在已公告修复范围之外。@electron/universal 的 plist 5 适配 PR #251 尚未合并；registry当前 universal 3.0.6和packager 20.3.1仍声明plist ^3.1.0，所以没有使用未发布补丁或 override。2026-12-23旧CI记录的非零结果保留为历史事实，不代表当前审计值。
 
-**结论与未覆盖。** 31af产品候选的源码、完整CI和CodeView真实阅读烟测证据准确。68fc是证据接续文档提交，并非新版产品源码候选。C4分数仍为23/32、严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原数据与DPI操作、跨任务质量和成本对照均未取得。CI、同执行者本地测试或GitHub main回读不替代这些证据，也不代表负责人接受或正式发布。
+**结论与未覆盖。** `5c0f2ec` 是已完整通过 Windows runtime CI 的当前产品候选；本文件随后更新只整理证据，不改变候选源码。C4分数仍为23/32、严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原数据与DPI操作、跨任务质量和成本对照均未取得。CI、同执行者本地测试或GitHub main回读不替代这些证据，也不代表负责人接受或正式发布。
 
 ## 自身研发的验证方法（2026-12-23 UTC）
 
