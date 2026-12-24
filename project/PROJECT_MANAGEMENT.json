@@ -1978,6 +1978,65 @@
         "action": "start",
         "note": "实际开始 R0。执行基线 727386e5227a05b0b86d78c1bb2e86f724fea918 的固定 CI 51503050881 已回读成功，现行 main 80773a32f1e586ae339120090e4dea3dfc6b68d8 已安全对齐。独立工作树干净，另一个原工作树的 7 项本地修改及未推送成果保持原样。开始无损身份和状态只读切片，初始 90 分钟预算，R0 完成或遇阻即停。未读取或修改用户 profile、其他项目和权限。"
       }
+    },
+    {
+      "id": "design-ready-account-binding-20261224",
+      "at": "2026-12-24T09:37:51.828Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "冻结 GitHub 账号绑定方案与研发任务下发前设计验收机制；R0 优先，R0-A 条件接续",
+        "note": "设计方已完成 D01–D09 合同性检查，结论 PASS FOR BOUNDED IMPLEMENTATION WHEN R0 COMPLETES，非技术实现/产品验收。旧默认 gh 认证和 API/Git 身份分离已按固定软件基线核对；选定 C#/.NET 10 + 现有 gh 显式账户 + GET /user/repo/ref + 普通用户元数据侧车，稳定 Account/Repo ID，无明文凭据、不改变 Git 认证、不声明正式写入身份。详细接口、存储、兼容/错误、B01–B09、授权和停止见两份固定设计：project/design/GITHUB_ACCOUNT_BINDING.md sha256=4e457c5d524d4b42060aa77f6d9d7b5e4739619b1dfbc06411da923057c2a5ad；project/design/DESIGN_HANDOFF_GATE.md sha256=0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda。设计交接协议 D01–D09 进入 AGENTS/M2 现行规则，机械化门禁由 R1/R2 后续按新授权实现，不属于 R0-A。原 R0 仍按原合同执行；只在全部必需 A1/A2 初始只读验收与真实 Windows CLI 通过、固定候选已 submit 且真实远端回读后，才另行 start R0-A。未达条件或预算/阻塞停止，R0 仍待正式接受；不代替负责人 accept。R0-A 实施窗口90分钟、单次试验≤30分钟、至少15分钟进度，停止后不得进 R1–R4 或恢复旧任务。不拆派多个会话，不让执行者做架构决定。"
+      }
+    },
+    {
+      "id": "design-ready-account-binding-20261224-accepted",
+      "at": "2026-12-24T09:37:51.829Z",
+      "actor": {
+        "name": "项目负责人明确指示（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-account-binding-20261224",
+        "approved": true,
+        "note": "负责人明确要求设计方将账号绑定方案和研发任务下发前的设计验收机制全部确定清楚、同步 GitHub，并授权原 R0 完成后直接按确定方案实施；不得让本地 AI 再做架构决策。本记录确认设计定案的委托及 R0-A 条件执行范围，不表示负责人已经验收 R0、R0-A、整体产品或 R1–R4。若原 R0 未真正完成或前置证据缺失，必须停；仅 R0-A 为条件例外，其余工作未授权。"
+      }
+    },
+    {
+      "id": "r0a-github-account-binding-20261224",
+      "at": "2026-12-24T09:37:51.830Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R0-A：GitHub 账号绑定、真实身份只读核验及最小本机登记",
+        "requirements": "严格按 project/design/GITHUB_ACCOUNT_BINDING.md §3–9 和 project/design/DESIGN_HANDOFF_GATE.md 实施。完整设计已定，执行者只实现和验证，不负责架构定案。原 R0 全部必需检查真实完成、submit 并远端回读才可开始。以 R0 实际候选为基线，禁止提前启动。固定工作合同载荷见下行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r0a-github-account-binding-20261224\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-account-binding-20261224\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/GITHUB_ACCOUNT_BINDING.md\",\"sha256\":\"4e457c5d524d4b42060aa77f6d9d7b5e4739619b1dfbc06411da923057c2a5ad\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"work-submitted-and-evidence-confirmed\",\"workId\":\"r0-baseline-observation-20261224\"},\"allowedPaths\":[\"core/**\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/R0-A_ACCOUNT_BINDING.md\"],\"deliverables\":[\"R0-compatible CLI and tests; core usage instructions\",\"R0-A fixed candidate and B01–B09 evidence\",\"M2 real start/submit or block and readback of main\"],\"nonGoals\":[\"No changes to frozen design or existing governance files under core; no architecture decisions or new provider/dependencies\",\"No service/SQLite/UI, real profile migration, account switch/login/refresh or Git configuration change; no actual formal sync permission or write identity verification\",\"No R1–R4, historical W/S or other project implementation; no own product acceptance or release\"],\"acceptanceIds\":[\"B01\",\"B02\",\"B03\",\"B04\",\"B05\",\"B06\",\"B07\",\"B08\",\"B09\"],\"budget\":{\"totalMinutes\":90,\"maxExperimentMinutes\":30,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "expected": "基于现有 gh 的可运行账号选择/绑定 CLI，真实读身份及仓库/ref 核验、最小本机 metadata、异常及无损测试、实际证据与固定候选。",
+        "completion": "第8节 B01–B09 逐项实际验证，至少一个授权真实 GitHub 用户/仓库/ref 通过 B08；保留缺项、未受控范围，正常 main 提交并回读、实际 submit 或 block，完成/失败/预算即停，等待负责人验收，绝不启动 R1。",
+        "dependsOn": []
+      }
+    },
+    {
+      "id": "r0a-github-account-binding-20261224-assign",
+      "at": "2026-12-24T09:37:51.831Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r0a-github-account-binding-20261224",
+        "responsible": "PAIS-MGR",
+        "boundary": "条件分配，不代表开始；design-ready-account-binding-20261224 已批准。M2 dependsOn 表示前置已正式接受，本次负责人只指定实际 R0 完成+submit+真实证据回读后接续，因此该条件写在独立 startWhen，不伪造 R0 accept。前置不实/不完整/预算或阻塞则停止。严格遵守 work 内 PAIS_DESIGN_CONTRACT_V1、设计哈希与实际授权，不变更设计、权限、provider、其他项目或 R1–R4；90分钟独立窗口、单次≤30分钟、至少15分钟进展。真实 start/submit/block、提交回读；完成后停，不自行 accept/release。",
+        "start": false
+      }
     }
   ]
 }

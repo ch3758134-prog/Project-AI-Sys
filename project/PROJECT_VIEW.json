@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-24T08:46:50.915Z",
+  "asOf": "2026-12-24T09:37:51.828Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "已确认控制核心架构与 R0–R4 硬停止阶段，仅 R0 已分配待开始；旧工作暂缓。软件基线 727386e5 Windows CI 489/489；独立控制服务、真实强制、原 profile 和产品接受仍未验。",
+  "summary": "原 R0 已真实 start，完成证据待提交；负责人新增 GitHub 账号绑定和设计下发门槛，R0-A 条件分配待开始。727386e5 Windows CI 489/489 为旧产品候选；R1–R4 未授权，正式接受未取得。",
   "basis": [
     {
       "ref": "main",
@@ -2083,9 +2083,9 @@
         "desktop"
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
-      "understanding": "保留 Electron、M1/M2、Git 安全与测试。以独立 C#/.NET 控制核心建设真实身份、任务运行、验证及同步控制；阶段有界，精确当前合同见 project/design/CONTROL_CORE_ARCHITECTURE.md §9.1。",
-      "state": "现行架构已确认，仅 R0 待开展；旧工作暂缓，R1–R4 未授权。",
-      "gap": "先证明无损接入、实际状态与兼容模型；真实服务、权限、证据与同步必须后续单独验收。",
+      "understanding": "保留 Electron、M1/M2、Git 安全与测试；独立控制核心分阶段。先由获准设计方按 D01–D09 确定固定设计，执行者不定关键架构；账号绑定为 R0-A。",
+      "state": "R0 已开始；R0-A 已条件分配（仅 R0 全部必需验证、submit 与远端回读后）；R1–R4 未授权。",
+      "gap": "R0 实际只读验收待提交，R0-A B01–B09 尚未执行，后续真实硬控制未证明。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2310,8 +2310,8 @@
         "product"
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
-      "understanding": "按负责人已授权工作和工程事实接续，工具/模型不固定；普通 Git 自由，正式同步约束须通过独立权限实证。",
-      "state": "仅 R0 已分配待本地开展；旧连续选题和默认工具分工失效，不自动开启会话。",
+      "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
+      "state": "R0 正在执行，R0-A 设计和条件授权已记录；不自动启动其他工作。",
       "gap": "真实权限隔离、进程停止和第二授权主体仍未验证；只有 R0 获准。",
       "evidence": [
         "self-41ce154-management",
@@ -2470,8 +2470,8 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "727386e5 runtime CI 489/489；R0 未实施，真实严格模式和正式接受未验。",
-      "gap": "R0 A1/A2 初始只读证据待实测。R1–R4 需明确授权并独立验证，不以旧评分或旧 CI 代替。",
+      "state": "727386e5 CI 489/489；R0 已开始，R0-A 设计检查通过但未实施；严格控制与正式接受未验证。",
+      "gap": "先实际通过 A1/A2 初始只读、真实 Windows CLI 与远端回读，再开展 B01–B09；不得凭设计验收或旧 CI 宣称代码通过。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2579,9 +2579,9 @@
   "actions": [
     {
       "id": "r0-baseline-observation-20261224",
-      "title": "仅实施 R0：无损接入与只读状态识别，完成后停止",
+      "title": "完成当前 R0；真实完成门槛满足后才接续唯一 R0-A",
       "topic": "product",
-      "reason": "按正式决定 bounded-control-core-20261224 及 project/design/CONTROL_CORE_ARCHITECTURE.md 第9/9.1节实施，核对准确身份、Git状态、兼容黄金样本与 A1/A2 初始只读证据。R1–R4 未授权；达到完成、阻塞或预算时停止并报告，不作接受。",
+      "reason": "R0 已实质开始。按 CONTROL_CORE_ARCHITECTURE §9.1 进行并真实 submit/回读。仅确认全部必需条件达到后按新正式决定接续 GITHUB_ACCOUNT_BINDING 和 DESIGN_HANDOFF_GATE 固定合同；若阻塞/预算终止，停止。R0-A 完成即停，不进入 R1。",
       "actor": "研发",
       "kind": "实施",
       "evidence": [
@@ -2956,13 +2956,21 @@
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit"
       ]
+    },
+    {
+      "title": "账号绑定与设计验收冻结；R0-A 条件授权",
+      "detail": "设计方定案 GitHub 身份绑定具体执行与测试、设计下发 D01–D09，固定文件 SHA-256 由正式 M2 决定记录。保留 R0 实际 start 和在途范围，只在其已完整提交并回读后允许 R0-A；未进行代码或真实权限验证。",
+      "evidence": [
+        "self-control-baseline-727386-runtime",
+        "self-control-baseline-727386-commit"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "基于 727386e5 的实现审查和工程证据，负责人确定独立本地控制核心与 R0–R4；仅 R0 待实施。此前研究成果和旧评分保留为历史，不能作为放行。",
+      "description": "已确认独立控制核心和 R0–R4。R0 实际开始，负责人新增账号绑定及结构性设计验收，唯一 R0-A 条件授权；旧测试仅对应固定软件基线。",
       "sources": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -3069,7 +3077,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "历史公共研发框架和方法保留。现行自身研发按 CONTROL_CORE_ARCHITECTURE.md 的分阶段有限授权；当前仅 R0，不自动选题、固定 AI 分工或驱动评分。",
+      "description": "现行明确设计方定案、固定版本设计验收与实施合同，当前 R0 和条件 R0-A。历史能力保留，其他工作仍未授权。",
       "sources": [
         "self-41ce154-rules",
         "self-41ce154-plan",

@@ -2,11 +2,12 @@
 
 ## 当前有效入口（先读本节）
 
-- [现行架构与完整阶段实施验收](design/CONTROL_CORE_ARCHITECTURE.md)：负责人确认的设计、代码处置、九类实际验收试验及 R0–R4 顺序；第 9/9.1 节为唯一当前 R0 执行合同。
-- [AGENTS.md](../AGENTS.md) · [STATUS.md](STATUS.md)：现行权限、真实状态和安全对齐。R0 已授权待开始；完成/阻塞/预算到达停止，并等待新授权。禁止自行进入 R1。
-- [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：`bounded-control-core-20261224` 已确认，`r0-baseline-observation-20261224` 已分配，旧 active 工作暂缓（保留旧工作合同、历史及未验收事实）。既有 M1 原计划仅历史，不能作为当前委派。
-- [PROJECT_VIEW.json](PROJECT_VIEW.json)：项目认识及精确受测产品候选投影，不是任务授权或接受。
-- [Desktop](../desktop/README.md) · [旧 C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md) · [专业能力](../skills/INDEX.md)：按需复用，桌面端后移。历史 `self-research-first-20261223` 的连续自主选题、评分和后续循环已被新决定替代；不自动领取旧工作或后续阶段。
+- [现行架构与完整阶段实施验收](design/CONTROL_CORE_ARCHITECTURE.md)：第9.1节保留原 R0 合同，第9.2节明确唯一条件接续 R0-A，R1–R4 未授权。
+- [账号绑定实施合同](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收与任务下发](design/DESIGN_HANDOFF_GATE.md)：设计方已确定具体技术方案、D01–D09、B01–B09 和固定版本机制，不交给执行者重做架构决策。
+- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md)：现行安全对齐、执行边界、真实工作状态。R0 已开始，全部必需证据与真实 submit/回读满足后许可 R0-A；否则停止。R0-A 停止后不得进入 R1。
+- [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：`bounded-control-core-20261224` 原决定保留，新增 `design-ready-account-binding-20261224` 及 `r0a-github-account-binding-20261224` 条件分配；旧 active 工作暂缓或历史，M1 原计划仅历史。
+- [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影和软件基线，不作任务授权、真实运行或接受。
+- [Desktop](../desktop/README.md) · [旧 C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md) · [专业能力](../skills/INDEX.md)：按需复用，桌面端后移，既有连续自主选题与评分方式失效。
 
 以下为专题与历史导航，不是每次必须加载的清单。
 

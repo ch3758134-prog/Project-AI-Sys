@@ -8,6 +8,8 @@
       "title": "产品研究与设计",
       "issues": [],
       "documents": [
+        "project/design/GITHUB_ACCOUNT_BINDING.md",
+        "project/design/DESIGN_HANDOFF_GATE.md",
         "project/design/CONTROL_CORE_ARCHITECTURE.md",
         "project/design/V1_CONVERGENCE_PLAN.md",
         "project/research/system-reassessment.md",
@@ -24,6 +26,7 @@
         "project/design/V1_IMPLEMENTATION_PLAN.md"
       ],
       "workIds": [
+        "r0a-github-account-binding-20261224",
         "r0-baseline-observation-20261224",
         "v1-w01",
         "v1-w03"

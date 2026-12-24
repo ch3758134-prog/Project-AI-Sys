@@ -1,6 +1,6 @@
 # Desktop V0.15 — 方案 B 活动路径收敛候选
 
-> **2026-12-24 · 现行规则调整：** 现有 Desktop 软件保留，桌面体验/视觉和业务改造后移，当前不启动桌面研发。按 [现行架构与 R0 合同](../project/design/CONTROL_CORE_ARCHITECTURE.md)，本地仅实施 R0 只读核心；下文既有安装、产品功能、V1 收敛及工具分工是历史说明，非当前实施授权。
+> **2026-12-24 · 现行规则调整：** 现有 Desktop 软件保留，桌面体验/视觉和业务改造后移，当前不启动桌面研发。按 [现行架构与 R0 合同](../project/design/CONTROL_CORE_ARCHITECTURE.md)，本地实施 R0、满足前置才接续 R0-A；下文既有安装、产品功能、V1 收敛及工具分工是历史说明，非当前实施授权。 现行规则见本仓 AGENTS/STATUS 和设计验收协议：关键结构实施前必须完成设计验收并固定合同，R0-A 之外不自行推进。
 
 **当前入口**　执行 [本地研发和对齐步骤](../project/design/V1_CONVERGENCE_PLAN.md)，以 [当前任务、受测版本和证据](../project/STATUS.md) 为准。维护者可在本地修改源码和测试并回写 GitHub。按验收委派只验证时，使用确切候选与隔离数据副本。工作详情的“复制给任意 AI”不要求绑定对话，原会话另选。正式接受及现场验证看 [C4](../project/verification/C4_CONVERGENCE_ACCEPTANCE.md)。下方为历史实现与安装记录，不能据此套用旧的本地只验证分工。
 

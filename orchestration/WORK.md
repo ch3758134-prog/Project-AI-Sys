@@ -1,6 +1,6 @@
 # 研发活动组织与调度协议
 
-> **2026-12-24 · 现行规则调整：** Project-AI-Sys 自身已采用 [有界阶段研发](../project/design/CONTROL_CORE_ARCHITECTURE.md)，仅 R0 获准。下文通用调度、专项和 Issue 方法仅在其他适用项目的真实授权下使用，不可据此在本仓自行分配新工作、开启会话或开始下一阶段。其他项目固定版本不自动升级。
+> **2026-12-24 · 现行规则调整：** Project-AI-Sys 自身已采用 [有界阶段研发](../project/design/CONTROL_CORE_ARCHITECTURE.md)，原 R0 执行中，R0-A 仅在原 R0 完整提交并回读后条件授权。下文通用调度、专项和 Issue 方法仅在其他适用项目的真实授权下使用，不可据此在本仓自行分配新工作、开启会话或开始下一阶段。其他项目固定版本不自动升级。 现行规则见本仓 AGENTS/STATUS 和设计验收协议：关键结构实施前必须完成设计验收并固定合同，R0-A 之外不自行推进。
 
 > 本协议的 Issue 权威规则适用于仍采用原框架的项目。明确接入 M2 的项目以登记索引同级 PROJECT_MANAGEMENT.json 的管理事件为正式工作、目标、验收状态唯一权威；Issue 是关联原件与讨论载体，不重复更新两套状态。见 [M2 设计](../project/design/MANAGEMENT_SYSTEM_M2.md) 与 `desktop/src/shared/management.ts`。专业分工、真实证据、授权边界、成果通道仍适用。其他项目固定 ref 不自动升级。
 

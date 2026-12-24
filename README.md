@@ -2,7 +2,9 @@
 
 通用项目研发管理体系：以实际工程、远程仓库、明确工作目标、验证、同步、中断和接续为基础，独立于任何特定 AI 工具。现有 Electron 工作台与 M1/M2 及 Git 安全成果保留，新研发方向为独立的本地控制核心。
 
-**现行研发方案：[架构与 R0–R4 分阶段验收](project/design/CONTROL_CORE_ARCHITECTURE.md)。当前仅 R0 获准，完成或遇阻/预算到达即停止，不自行进入 R1。** 任何获准本地工具均可安全接续 main，GitHub 保存正式共享原件与版本。不要求专有插件、固定 AI 平台或会话，不使用 Computer Use。
+**现行研发方案：[架构与 R0–R4 分阶段验收](project/design/CONTROL_CORE_ARCHITECTURE.md)。当前原 R0 执行中，达到全部必需验收、真实 submit 并回读后，唯一条件授权 R0-A；R0 不完整即停、R0-A 完成/阻塞/预算到达即停，不自行进入 R1。** 任何获准本地工具均可安全接续 main，GitHub 保存正式共享原件与版本。不要求专有插件、固定 AI 平台或会话，不使用 Computer Use。
+
+**新增正式设计：[GitHub 账号绑定/R0-A](project/design/GITHUB_ACCOUNT_BINDING.md) · [设计验收与下发](project/design/DESIGN_HANDOFF_GATE.md)。设计方先确定关键决策与验收，再由获准执行者按固定合同实施，禁止将架构决策留给实现方。**
 
 **入口：[AGENTS](AGENTS.md) · [当前状态](project/STATUS.md) · [知识入口](project/INDEX.md) · [M2 记录](project/PROJECT_MANAGEMENT.json)**
 
