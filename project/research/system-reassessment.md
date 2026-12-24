@@ -2,13 +2,15 @@
 
 **当前综合判断 · 2026-12-24 UTC**　系统要让人的长期目标转化为可检验、可移交且能持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断、专业生产和交接能力，桌面体验后移，不用 Computer Use。保留历史反例作回归，不把它们算作独立接手证据。
 
-**当前工程与受测版本（产品候选 5c0f2ec）**　针对 Windows candidate-apply 的本地保护路径，源码复核确认预览和应用前已有忽略文件冲突检查；本轮增加了 Windows-only case-only alias 回归，证明该边界不会覆盖本地文件。精确提交 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控构建、486/486测试、Electron Git/项目/阅读/工作流程 smoke、双依赖审计及隔离 Windows 归档。最新文档证据提交 [`7a525bc`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7a525bc4d30f7e51d6bc1e88a418ff302f642a3f) 的 [knowledge CI 51490726949](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949) 为130/130，失败与跳过均为0，runtime按文档范围跳过。代码变化是新增回归证据，不声称这轮新增运行时功能。技术结果不代表负责人产品接受或原profile/DPI验收。
+**当前工程与受测版本（产品候选 `cc666326`）**　BrakeSync 私有固定版 README 曾实测返回 404，随后在当前主线的固定资产读取中发现凭据服务可能被一个远程读取路径重复调用，且缺凭据时原因不够可操作。`cc666326` 将凭据读取限定为一次，并只在无凭据的 404 上提示检查 `gh auth status`；可用凭据仍被拒绝时不错误归因为未登录。精确 Windows runtime [CI 51494954674](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51494954674) 在 Windows 2025 通过受控锁安装、typecheck/build、487/487全测、Electron Git/项目/知识阅读/工作流 smoke、双依赖审计及隔离 Windows 归档构建和检查。与上一候选相比，这轮改变的是私有固定资料失败排查行为；CI未使用负责人的原 profile，不证明真实用户体验或正式接受。
+
+这轮系统方法的已证效果限于本机隔离复现、精确 Windows CI 与自身接续消费者：固定资料 404 两次网络请求只调用一次凭据服务，消息保留 HTTP 状态及恢复动作；本次 PROJECT_VIEW 更新的首读排序和证据限额被 37 项 workspace/project-view 测试实际检查。首轮回写曾失败，修复后复验37/37。没有另一执行者接手或用量数据，不能据此声称减少独立接续成本；当前八维仍23/32，严格知识22/32。
 
 **固定工程关系实测**　work/1-controlled-orchestration的6c7d0b2与main 86ff7c3比较为main ahead 356、behind 0、merge-base 6c7d0b2。上轮C4候选21bf89d对86ff7c3为main ahead 357、behind 0、merge-base 21bf89d。两个确切SHA对照都沿各自候选向前。这能支撑源码差异定位，不能判断交付接受，也不能取代实际材料审阅。
 
 **知识接续中的真实失败和改正**　前序文档工作暴露状态CI标记、认识首读和原件引用没有同步维护。当前真实主线回归又发现状态主题超过既有100字符边界，已保留schema并纠正记录。第一轮Windows CI实际发现总览比较入口通过而详情断言失败；追读组件和 smoke 代码后，修正了只读取详情第一个“编辑”按钮的选择器，精确候选CI随后通过。安全判断也经官方公告、上游发布、当前 lock 与 registry 版本交叉复核：GHSA-rwwr-mcmf-whxp 公告范围为 `>=5.0.0 <5.0.1`，当前锁定 `plist@3.1.1` 及 osx-sign 子树 `plist@5.2.2` 均不在此范围。另一 plist 公告影响5.0.1至5.1.1并在5.1.2修复，5.2.2也在其修复版本之后。5c0f 精确 Windows CI 与本机 lock-only audit 的完整树及生产审计均为0。旧 af282 CI 原始记录中的11条 high 保留为历史结果，不据此推断审计服务数据变化原因。`@electron/universal` 对 plist 5 的 PR #251 仍未合并；当前 universal 3.0.6、packager 20.3.1 的 registry 版本仍声明 plist `^3.1.0`，没有把未发布兼容补丁或 override 当作已经采用的依赖修复。
 
-**方法效果与自评**　固定比较让既有产出能把旧候选与当前源码交给负责人审阅，来源由已登记提交支撑。CI只作技术验证，未标成产品接受。本轮真实后续工作暴露并补上 case-only ignored path 的 Windows 证据缺口；锁安全判断也以新公告范围和完整树审计取代旧的错误当前结论。一次将文档验证 SHA 当成产品 basis 的本机 PROJECT_VIEW 回归失败，恢复精确源码候选后 project-view/workspace 37/37 通过。它验证了当前版本绑定和方法自检，不证明新执行者能独立接续或交付更快。下一项沿正式工作提交、验证和负责人接受的数据流查实际缺口，避免凭空补管理事件。八维仍为 **23/32**，严格知识 **22/32**，没有独立接续、第二真实授权主体、跨任务成本对照、负责人原profile/DPI验收或C4接受证据。
+**方法效果与自评**　固定比较让既有产出能把旧候选与当前源码交给负责人审阅，来源由已登记提交支撑。CI只作技术验证，未标成产品接受。Windows case-only ignored path 有本机与精确候选回归；固定资产读取诊断由失败复现、窄修复和完整 Windows CI 验证，且没有借用原工作树的依赖状态宣称隔离构建。旧版的审计判断仍以当前公告和实际 lock 范围限定。一次将文档验证 SHA 当成产品 basis 的回归曾失败，恢复精确候选后37/37通过；本轮投影首读排序和证据限额也由同一消费者暴露并在37/37复验中通过。当前改进缩短了单一资料失败路径排查，并校正了这次接续入口，不证明跨任务质量、成本或另一执行者收益。下一项沿正式工作提交、验证和负责人接受的数据流查实际缺口；不凭空补管理事件。八维仍为 **23/32**，严格知识 **22/32**，没有独立接续、第二真实授权主体、跨任务成本对照、负责人原profile/DPI验收或C4接受证据。
 
 **本次复核的前序原件**　[72ed3a8前言及纠偏记录](https://github.com/ch3758134-prog/Project-AI-Sys/blob/72ed3a81e81da63ebfb0fee78ff5d585c0dc30b9/project/research/system-reassessment.md)保留前轮实测与失败修复。
 

@@ -5,15 +5,15 @@
 
 ## 最新已完整验证的产品候选与本机保护现场（2026-12-24 UTC）
 
-**提交与工作树。** `5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e` 是最新已完整验证的 Desktop 产品源码候选，精确 runtime CI 通过。最新证据文档提交 [`7a525bc`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7a525bc4d30f7e51d6bc1e88a418ff302f642a3f) 以7b45584为父提交并回读一致；其知识专项 [CI 51490726949](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949) 130/130通过、runtime按范围跳过。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 和7项未提交修改，未读写、合并或覆盖。安全工作树只在远端核对后快进；没有创建分支。
+**提交与工作树。** 最新已完整验证的 Desktop 产品源码候选为 `cc6663264c8787b2c9205bd16f923c4d1470bbdc`。原工作树保留 `be56142aae0a5d4f83c20b91afa0c6a074ad50d1` 和7项未提交修改，未读写、暂存、合并或覆盖；独立安全工作树为干净的 detached checkout。其本轮 fetch 确认远端唯一 `main` 与安全工作树 HEAD 同为 `cc666326`。更早的 7a525bc 文档证据提交及 130/130 knowledge CI 仍是历史的专项证据，不当作当前源码验证。
 
-**实际工程行为。** `core.test.ts` 增加 Windows-only case-only ignored alias 回归：候选目标与 ignored 本地文件名只差大小写时，预览和 apply 都拒绝覆盖；原文件字节与 HEAD 保持。此测试锁定实际 candidate-apply 风险，不能外推为通用 pull/merge 或所有 Windows 文件系统设置均已验证。项目认识回归还拒绝把文档 SHA `7b45584` 误标为产品候选；恢复固定候选 `5c0f2ec` 后，project-view/workspace 专项37/37通过。更早的 worktree 状态观察、Git 可见状态边界与 React.lazy 体积证据仍保留在下方历史记录，不再作为本轮最新工程结果。
+**实际工程行为。** `cc666326` 修正私有固定版资产读取：一次读取只查询一次 CLI 凭据；404 且无凭据时指出可能的私有访问原因及 `gh auth status` 恢复动作；已提供凭据但仍被拒绝时维持原 404 诊断。回归覆盖这两个分支。自身 PROJECT_VIEW 已绑定该源码与运行证据；consumer schema及workspace/project-view专项37/37通过，确认最新runtime首读和专业原件首读各自保持正确。效果边界是失败信息与投影顺序，不是负责人实际安装、登录或资料阅读验收。
 
-**自动与实际运行。** 精确候选 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控锁安装、typecheck/build、486/486测试、Electron Git/项目/知识阅读/工作流 smoke、双 audit 及 Windows 归档构建和检查。新增 Windows case-only regression 在精确提交及 CI 中通过。该结果验证 CI 隔离环境，不替代负责人原profile、真实DPI操作、负责人产品接受或本机软件交付。
+**自动与实际运行。** 精确候选 [Windows runtime CI 51494954674](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51494954674) 在 Windows Server 2025 完成受控锁安装、类型检查、构建、487/487全测、Electron Git/项目/知识阅读/工作流 smoke、双依赖 audit 及隔离 Windows 归档构建和检查。它验证 CI 隔离环境，不替代负责人原 profile、真实 DPI 操作、负责人产品接受或本机软件交付。
 
 **依赖安全边界。** 当前 `desktop/package-lock.json` SHA-256 为 `df1c8123b87b20d956b497245c1ddfaa8e49d245d4d6c605d6c4892dc6215a22`，固定 plist 为3.1.1及osx-sign专属5.2.2。本机 lock-only 全树和omit-dev审计与精确Windows CI两类实际审计均报告0。GHSA-rwwr-mcmf-whxp 的公告范围为 `>=5.0.0 <5.0.1`；另一 plist 公告影响5.0.1至5.1.1并在5.1.2修复，两项锁定版本均在已公告修复范围之外。@electron/universal 的 plist 5 适配 PR #251 尚未合并；registry当前 universal 3.0.6和packager 20.3.1仍声明plist ^3.1.0，所以没有使用未发布补丁或 override。2026-12-23旧CI记录的非零结果保留为历史事实，不代表当前审计值。
 
-**结论与未覆盖。** `5c0f2ec` 是已完整通过 Windows runtime CI 的当前产品候选；本文件随后更新只整理证据，不改变候选源码。C4分数仍为23/32、严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原数据与DPI操作、跨任务质量和成本对照均未取得。CI、同执行者本地测试或GitHub main回读不替代这些证据，也不代表负责人接受或正式发布。
+**结论与未覆盖。** `cc666326` 是已完整通过 Windows runtime CI 的当前源码候选。此次结果支持受控 Windows 构建、自动化路径和归档；不证明原始用户 profile、真实 DPI 操作或负责人已接受。C4仍为23/32、严格知识22/32。另一执行者盲接续、第二真实授权主体、负责人原数据与DPI操作、跨任务质量和成本对照均未取得。CI、同执行者本地测试或GitHub main回读不替代这些证据，也不代表正式发布。
 
 ## 自身研发的验证方法（2026-12-23 UTC）
 

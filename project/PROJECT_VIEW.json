@@ -3,16 +3,26 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-24T02:25:41Z",
+  "asOf": "2026-12-24T03:16:05Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Desktop 产品源码候选5c0f2ec的Windows runtime CI为486/486，Electron smoke、双 audit、隔离归档成功。最新文档提交7a525bc的knowledge CI为130/130，runtime按范围跳过。ProjectView/workspace回归曾拒绝把文档SHA冒充产品候选；恢复精确5c0f来源后37/37通过。仍23/32，独立接续、第二授权主体、原profile/DPI、跨任务质量成本与C4接受未验。",
+  "summary": "Desktop源码候选 cc666326 的Windows runtime CI完成受控构建、487/487全测、Electron smoke、双审计及隔离归档。固定资产无凭据404现可提示恢复动作。仍23/32，独立接续、第二授权主体、原profile/DPI、跨任务质量成本和正式接受未验。",
   "basis": [
     {
       "ref": "main",
-      "sha": "5c0f2ecfb4214e377ea6af90b2ada0d46c52ce0e"
+      "sha": "cc6663264c8787b2c9205bd16f923c4d1470bbdc"
     }
   ],
   "sources": [
+    {
+      "id": "self-main-cc666-runtime-ci",
+      "title": "cc666326 Windows runtime CI 487/487",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51494954674"
+    },
+    {
+      "id": "self-main-cc666-code",
+      "title": "cc666326 私有固定资料读取诊断修正",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/cc6663264c8787b2c9205bd16f923c4d1470bbdc"
+    },
     {
       "id": "self-electron-universal-plist-text-3.0.6",
       "title": "@electron/universal plist parse call sites read UTF-8 text",
@@ -2064,9 +2074,11 @@
       ],
       "goal": "使人机协同工作真正产生价值，而非堆叠管理功能。",
       "understanding": "系统要从真实项目与原件恢复目标，选择能改变交付的工作，并以可复核的专业产物和下一次应用验证判断质量。",
-      "state": "固定版本差异与 Windows 候选保护回归已验证；完整 CI 通过，未达到负责人接受条件。",
+      "state": "固定资产读取失败路径已修正并通过 Windows 全量 CI；仍待独立接续和负责人接受。",
       "gap": "新接手者能否在没有旧聊天时正确选题并交出成果，改进是否减少返工和人工转述，仍需自然接手与跨任务对照。",
       "evidence": [
+        "self-main-cc666-runtime-ci",
+        "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
@@ -2164,8 +2176,7 @@
         "self-main-ac19",
         "self-13f-knowledge-ci",
         "self-main-13f",
-        "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-main-c5f"
       ]
     },
     {
@@ -2177,9 +2188,11 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "5c0f2ec 精确 Windows CI 构建、486/486 全测、Electron smoke及归档通过。",
+      "state": "cc666326 Windows CI：487/487、Electron smoke、双 audit 与隔离归档通过；原 profile/DPI 待负责人实测。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
+        "self-main-cc666-runtime-ci",
+        "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-2b-candidate",
@@ -2331,11 +2344,13 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
-      "state": "当前依赖 audit 全树和生产均为0；文档 knowledge CI 130/130，正式产品接受仍未记录。",
+      "state": "固定资料无凭据 404 现有明确恢复提示；完整 Windows CI 通过，正式接受仍未记录。",
       "gap": "packager和universal仍依赖plist 3。当前源码调用传入文本，但完整二进制解析触发面与安全锁未解决。",
       "evidence": [
         "self-260e666-embedded-firmware",
         "self-260e666-embedded-review",
+        "self-main-cc666-runtime-ci",
+        "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
         "self-ghsa-plist-2026",
         "self-electron-packager-20.3.1",
@@ -2431,9 +2446,7 @@
         "self-current-391-tests",
         "self-full-windows-d4-ci",
         "self-current-fa-candidate",
-        "self-current-0bf-citation-fix",
-        "self-current-0bf-windows-ci",
-        "self-current-9c-remote"
+        "self-current-0bf-citation-fix"
       ]
     },
     {
@@ -2448,6 +2461,8 @@
       "state": "5c0f2ec runtime CI 486/486；7b45584 knowledge CI 130/130、runtime按范围跳过。C4独立证据仍缺，评分23/32。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
+        "self-main-cc666-runtime-ci",
+        "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
         "self-main-2b-runtime-ci",
         "self-main-0ff-runtime-smoke-failure",
@@ -2545,21 +2560,21 @@
         "self-07b4-main",
         "self-07b4-knowledge-ci",
         "self-60a-knowledge-ci",
-        "self-ac19-knowledge-ci",
-        "self-main-ac19",
-        "self-13f-knowledge-ci"
+        "self-ac19-knowledge-ci"
       ]
     }
   ],
   "actions": [
     {
       "id": "self-follow-fixed-delivery-path-20261223",
-      "title": "继续核对固定产出差异与实际验证及接受记录",
+      "title": "沿成果提交、复核与接受数据流查找下一项实际阻断",
       "topic": "product",
-      "reason": "固定比较已有 Windows Electron 总览和详情实测。正式管理模型要求工作提交引用确切版本并由负责人另行接受；对 5c0f2ec 的 PROJECT_MANAGEMENT.json replay 仍为106条历史事件、没有 submit 或 accept。继续沿真实有授权的工作核对提交与验证入口；不得凭空补接受。",
+      "reason": "固定版资料无凭据404诊断已由 cc666326 修正并通过精确Windows CI。继续检查现有具版本成果从 submit 到 review / reviewAccept 的实际路径，判断是否有影响交付的行为缺口；仅在发现可复验的错误时实施，不生成或推断负责人接受事件。",
       "actor": "研发",
       "kind": "研究",
       "evidence": [
+        "self-main-cc666-code",
+        "self-main-cc666-runtime-ci",
         "self-main-5c0f-runtime-ci",
         "self-main-5c0f-candidate",
         "self-main-5c0f-management",
@@ -2568,6 +2583,14 @@
     }
   ],
   "changes": [
+    {
+      "title": "固定版本私有资料失败时提供可执行诊断",
+      "detail": "BrakeSync 私有固定版本原件返回404时，旧路径不能说明本机缺少CLI凭据。cc666326将每次远程读取的凭据查询限制为一次；无凭据时提供 gh auth status 恢复提示，凭据存在但访问仍拒绝时保留原HTTP诊断。测试覆盖两种分支，Windows精确候选CI全量通过。未验证负责人原profile或实际登录环境。",
+      "evidence": [
+        "self-main-cc666-code",
+        "self-main-cc666-runtime-ci"
+      ]
+    },
     {
       "title": "负责人确认以自身研发检验系统，桌面体验后移",
       "detail": "先验证本地接手、主动选题及专业生产，用另一任务核对方法收益。旧投影中的副本实测已完成，撤下旧动作并保留历史，不扩大为原用户环境接受。",
@@ -3054,8 +3077,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "精确Desktop源码候选 main 5c0f2ec。Windows runtime CI 51483647915 对该SHA完成受控构建、486/486测试、Electron实际工作流 smoke、双依赖audit和Windows归档检查；case-only ignored alias 回归通过。固定比较仍为上一C4候选21bf89d与当前候选。CI与本地代码差异不代表负责人接受；原profile、实际DPI和现场产品体验待负责人验收。",
+      "description": "精确 Desktop 源码候选 main cc6663264c8787b2c9205bd16f923c4d1470bbdc。Windows runtime CI 51494954674 对该SHA完成受控锁安装、类型检查、构建、487/487测试、Electron实际Git/项目/阅读/工作流 smoke、双依赖 audit 与隔离Windows归档检查。固定版私有资料的无凭据404现有恢复提示。CI不代表负责人接受；原profile、真实DPI和现场体验待验。",
       "sources": [
+        "self-main-cc666-runtime-ci",
+        "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
         "self-main-5c0f-candidate",
         "self-previous-c4-candidate-21bf",
@@ -3153,13 +3178,11 @@
         "self-4729-runtime-ci",
         "self-current-main-4729",
         "self-f1dad-runtime-ci",
-        "self-current-main-f1dad",
-        "self-ac19-knowledge-ci",
-        "self-main-ac19"
+        "self-current-main-f1dad"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "self-main-5c0f-candidate"
+        "headSource": "self-main-cc666-code"
       }
     },
     {
