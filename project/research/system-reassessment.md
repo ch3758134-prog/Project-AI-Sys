@@ -2,13 +2,13 @@
 
 **当前综合判断 · 2026-12-24 UTC**　系统要让人的长期目标转化为可检验、可移交且能持续改进的专业成果。负责人已确认 [self-research-first-20261223](../PROJECT_MANAGEMENT.json)，以自身真实研发检验判断、专业生产和交接能力，桌面体验后移，不用 Computer Use。保留历史反例作回归，不把它们算作独立接手证据。
 
-**当前工程与受测版本（main 5c0f2ec）**　针对 Windows candidate-apply 的本地保护路径，源码复核确认预览和应用前已有忽略文件冲突检查；本轮增加了 Windows-only case-only alias 回归，证明该边界不会覆盖本地文件。精确提交 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控构建、486/486测试、Electron Git/项目/阅读/工作流程 smoke、双依赖审计及隔离 Windows 归档。代码变化是新增回归证据，不声称这轮新增运行时功能。技术结果不代表负责人产品接受或原profile/DPI验收。
+**当前工程与受测版本（产品候选 5c0f2ec）**　针对 Windows candidate-apply 的本地保护路径，源码复核确认预览和应用前已有忽略文件冲突检查；本轮增加了 Windows-only case-only alias 回归，证明该边界不会覆盖本地文件。精确提交 [Windows runtime CI 51483647915](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51483647915) 完成受控构建、486/486测试、Electron Git/项目/阅读/工作流程 smoke、双依赖审计及隔离 Windows 归档。其后的文档证据提交 [`7b45584`](https://github.com/ch3758134-prog/Project-AI-Sys/commit/7b4558487dcada706064478d414e9629a94130fc) 的 [knowledge CI 51488898207](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51488898207) 为130/130，失败与跳过均为0，runtime按文档范围跳过。代码变化是新增回归证据，不声称这轮新增运行时功能。技术结果不代表负责人产品接受或原profile/DPI验收。
 
 **固定工程关系实测**　work/1-controlled-orchestration的6c7d0b2与main 86ff7c3比较为main ahead 356、behind 0、merge-base 6c7d0b2。上轮C4候选21bf89d对86ff7c3为main ahead 357、behind 0、merge-base 21bf89d。两个确切SHA对照都沿各自候选向前。这能支撑源码差异定位，不能判断交付接受，也不能取代实际材料审阅。
 
 **知识接续中的真实失败和改正**　前序文档工作暴露状态CI标记、认识首读和原件引用没有同步维护。当前真实主线回归又发现状态主题超过既有100字符边界，已保留schema并纠正记录。第一轮Windows CI实际发现总览比较入口通过而详情断言失败；追读组件和 smoke 代码后，修正了只读取详情第一个“编辑”按钮的选择器，精确候选CI随后通过。安全判断也经官方公告、上游发布、当前 lock 与 registry 版本交叉复核：GHSA-rwwr-mcmf-whxp 公告范围为 `>=5.0.0 <5.0.1`，当前锁定 `plist@3.1.1` 及 osx-sign 子树 `plist@5.2.2` 均不在此范围。另一 plist 公告影响5.0.1至5.1.1并在5.1.2修复，5.2.2也在其修复版本之后。5c0f 精确 Windows CI 与本机 lock-only audit 的完整树及生产审计均为0。旧 af282 CI 原始记录中的11条 high 保留为历史结果，不据此推断审计服务数据变化原因。`@electron/universal` 对 plist 5 的 PR #251 仍未合并；当前 universal 3.0.6、packager 20.3.1 的 registry 版本仍声明 plist `^3.1.0`，没有把未发布兼容补丁或 override 当作已经采用的依赖修复。
 
-**方法效果与自评**　固定比较让既有产出能把旧候选与当前源码交给负责人审阅，来源由已登记提交支撑。CI只作技术验证，未标成产品接受。本轮真实后续工作暴露并补上 case-only ignored path 的 Windows 证据缺口；锁安全判断也以新公告范围和完整树审计取代旧的错误当前结论。它们证明具体纠偏路径和当前候选，不证明新执行者能独立接续或交付更快。下一项沿正式工作提交、验证和负责人接受的数据流查实际缺口，避免凭空补管理事件。八维仍为 **23/32**，严格知识 **22/32**，没有独立接续、第二真实授权主体、跨任务成本对照、负责人原profile/DPI验收或C4接受证据。
+**方法效果与自评**　固定比较让既有产出能把旧候选与当前源码交给负责人审阅，来源由已登记提交支撑。CI只作技术验证，未标成产品接受。本轮真实后续工作暴露并补上 case-only ignored path 的 Windows 证据缺口；锁安全判断也以新公告范围和完整树审计取代旧的错误当前结论。一次将文档验证 SHA 当成产品 basis 的本机 PROJECT_VIEW 回归失败，恢复精确源码候选后 project-view/workspace 37/37 通过。它验证了当前版本绑定和方法自检，不证明新执行者能独立接续或交付更快。下一项沿正式工作提交、验证和负责人接受的数据流查实际缺口，避免凭空补管理事件。八维仍为 **23/32**，严格知识 **22/32**，没有独立接续、第二真实授权主体、跨任务成本对照、负责人原profile/DPI验收或C4接受证据。
 
 **本次复核的前序原件**　[72ed3a8前言及纠偏记录](https://github.com/ch3758134-prog/Project-AI-Sys/blob/72ed3a81e81da63ebfb0fee78ff5d585c0dc30b9/project/research/system-reassessment.md)保留前轮实测与失败修复。
 

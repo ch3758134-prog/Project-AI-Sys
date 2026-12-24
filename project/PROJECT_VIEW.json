@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-24T01:47:50Z",
+  "asOf": "2026-12-24T02:12:16Z",
   "goal": "以人为主导，建立可持续发展、可复用知识与 AI 专业生产能力的通用研发体系。",
-  "summary": "Project-AI-Sys 当前产品源码候选 5c0f2ec。精确 Windows runtime CI 51483647915 受控构建、486/486 全测、Electron 工作流 smoke、双 audit 与 Windows 归档均通过；case-only ignored alias 回归确认 candidate apply 保留本地内容。当前锁完整树和生产审计均为0。CI和自测不代替负责人接受。仍为23/32，独立接续、第二真实授权主体、原profile/DPI与跨任务质量成本未验。",
+  "summary": "Desktop 产品源码候选5c0f2ec的Windows runtime CI为486/486；Electron smoke、双 audit、隔离归档成功。文档证据提交7b45584的knowledge CI为130/130，runtime按范围跳过。ProjectView首轮本机回归拒绝把文档SHA冒充产品候选，恢复精确5c0f来源后37/37通过。仍23/32，独立接续、第二授权主体、原profile/DPI、跨任务质量成本与C4接受未验。",
   "basis": [
     {
       "ref": "main",
@@ -2027,6 +2027,21 @@
       "id": "self-electron-universal-pr-251",
       "title": "electron/universal PR #251：plist 5 兼容适配，尚未合并",
       "url": "https://github.com/electron/universal/pull/251"
+    },
+    {
+      "id": "self-main-7b455-docs",
+      "title": "GitHub main 证据整理提交 7b45584，父提交为已验证产品候选 5c0f2ec",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7b4558487dcada706064478d414e9629a94130fc"
+    },
+    {
+      "id": "self-main-7b455-knowledge-ci",
+      "title": "7b45584 文档接续 knowledge CI 51488898207：130/130，runtime按范围跳过",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51488898207"
+    },
+    {
+      "id": "self-main-7b455-candidate-binding-test",
+      "title": "ProjectView/workspace 固定产品候选与runtime来源绑定回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/7b4558487dcada706064478d414e9629a94130fc/desktop/tests/workspace.test.ts#L201-L217"
     }
   ],
   "topics": [
@@ -2306,7 +2321,7 @@
       ],
       "goal": "使认识、证据和方法在后续真实工作中有效复用。",
       "understanding": "嵌入式真实约束包括批内cmsg可递增或缺失；专业结论须对照原件、锁定包源码、消费者与公告范围。",
-      "state": "当前锁定 plist 3.1.1/5.2.2 均在已核公告修复范围外；精确 CI 与本机完整树、生产 audit 均为0。",
+      "state": "当前依赖 audit 全树和生产均为0；文档 knowledge CI 130/130，正式产品接受仍未记录。",
       "gap": "packager和universal仍依赖plist 3。当前源码调用传入文本，但完整二进制解析触发面与安全锁未解决。",
       "evidence": [
         "self-260e666-embedded-firmware",
@@ -2321,7 +2336,7 @@
         "self-electron-osx-sign-plist-text-2.7.3",
         "self-electron-universal-plist-text-3.0.6",
         "self-lock-df1c-plist",
-        "self-31af-runtime-ci",
+        "self-main-7b455-knowledge-ci",
         "self-electron-universal-pr-251",
         "self-plist-512-release",
         "self-current-bdf8-firmware",
@@ -2420,7 +2435,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "分开本机工作树、完整 Windows 提交、后续知识检查与负责人接受。已测范围不随主线推进自动扩大。",
-      "state": "5c0f2ec 精确 CI 构建、486/486 测试及 Windows 归档通过；C4独立证据仍缺，评分23/32。",
+      "state": "5c0f2ec runtime CI 486/486；7b45584 knowledge CI 130/130、runtime按范围跳过。C4独立证据仍缺，评分23/32。",
       "gap": "接手时按实际新版本复查。原用户环境、独立接手、第二授权主体和跨任务质量成本仍缺独立证据，未达到 28 分集中查看条件。",
       "evidence": [
         "self-main-5c0f-runtime-ci",
@@ -2872,14 +2887,37 @@
         "self-plist-512-release",
         "self-electron-universal-pr-251"
       ]
+    },
+    {
+      "title": "7b45584 证据接续通过知识回归",
+      "detail": "推送后 GitHub 精确 commit workflow 的 scope 与 knowledge 成功，knowledge 130/130、失败0、跳过0；runtime因仅变更项目知识记录而按范围跳过。完整 Windows 产品构建与486/486由父产品候选5c0f2ec的独立runtime CI提供。后续 PROJECT_VIEW 保持 main 产品源码基线及固定比较 head 为5c0f2ec，文档提交7b45584只登记为知识证据，不冒充新产品候选。",
+      "evidence": [
+        "self-main-7b455-docs",
+        "self-main-7b455-knowledge-ci",
+        "self-main-5c0f-runtime-ci"
+      ]
+    },
+    {
+      "title": "项目认识保留产品源码候选身份",
+      "detail": "7b45584为文档接续提交，knowledge CI 130/130、runtime按范围跳过。更新ProjectView时首次本机workspace回归发现把文档SHA写成产品basis会与runtime所验证的候选不一致；恢复basis与固定比较head到5c0f2ec后，project-view及workspace专项37/37通过。此修正只记录候选身份，不代表独立接续或用户接受。",
+      "evidence": [
+        "self-main-7b455-docs",
+        "self-main-7b455-knowledge-ci",
+        "self-main-7b455-candidate-binding-test",
+        "self-main-5c0f-candidate",
+        "self-main-5c0f-runtime-ci"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "当前工程源码候选5c0f2ec的Windows精确CI全测486/486，Electron工作流smoke、双audit和隔离归档通过。Windows ignored alias 回归保护 candidate apply。当前 lock audit 为0。八维23/32、严格知识22/32；独立接续、第二授权主体、原profile/DPI、跨任务质量成本和C4接受仍未验证。",
+      "description": "Desktop产品源码候选5c0f2ec的Windows runtime CI为486/486；文档提交7b45584的knowledge CI为130/130且runtime按范围跳过。ProjectView回归拒绝将文档SHA混作产品候选，恢复5c0f2ec后本机project-view/workspace专项37/37。Windows ignored alias回归保护candidate apply。评分23/32，原profile/DPI、独立接续、第二授权主体、跨任务质量成本与C4接受仍未验证。",
       "sources": [
+        "self-main-7b455-candidate-binding-test",
+        "self-main-7b455-knowledge-ci",
+        "self-main-7b455-docs",
         "self-main-5c0f-runtime-ci",
         "self-main-5c0f-candidate",
         "self-lock-df1c-plist",
@@ -2976,10 +3014,7 @@
         "self-03551-runtime-ci",
         "self-current-main-03551",
         "self-4729-runtime-ci",
-        "self-current-main-4729",
-        "self-ac19-knowledge-ci",
-        "self-main-ac19",
-        "self-embedded-research-ac19"
+        "self-current-main-4729"
       ]
     },
     {
