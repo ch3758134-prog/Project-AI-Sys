@@ -69,6 +69,19 @@ test('preview and apply protect ignored files introduced after the initial revie
     assert.equal(cmd(root, 'rev-parse', 'HEAD'), base);
     assert.deepEqual(await fs.readFile(path.join(root, '.git/index')), index);
 });
+test('Windows candidate apply protects a case-only alias of an ignored local file', { skip: process.platform !== 'win32' }, async (t) => {
+    const { root, base, target, m } = await repo(t);
+    const alias = path.join(root, 'src', 'GPIO.H');
+    await fs.writeFile(alias, 'local preserved\n');
+    await fs.writeFile(path.join(root, '.git', 'info', 'exclude'), 'src/GPIO.H\n');
+    assert.equal((await state(m)).dirty, false);
+    const blocked = await comparison(m, 'candidate');
+    assert.equal(blocked.canApply, false);
+    assert.match(blocked.reason, /同名/);
+    await assert.rejects(applyCandidate(m, base, target), /同名/);
+    assert.equal(await fs.readFile(alias, 'utf8'), 'local preserved\n');
+    assert.equal(cmd(root, 'rev-parse', 'HEAD'), base);
+});
 test('diverged history cannot be applied', async (t) => { const { root, target, m } = await repo(t); await fs.writeFile(path.join(root, 'local.txt'), 'owner'); cmd(root, 'add', 'local.txt'); cmd(root, 'commit', '-m', 'owner version'); const newBase = cmd(root, 'rev-parse', 'HEAD'); assert.equal((await comparison(m, 'candidate')).canApply, false); await assert.rejects(applyCandidate(m, newBase, target)); assert.equal(cmd(root, 'rev-parse', 'HEAD'), newBase); });
 test('reviewed target must still match actual candidate', async (t) => { const { root, base, target, m } = await repo(t); cmd(root, 'update-ref', 'refs/pais/candidates/candidate', base); await assert.rejects(applyCandidate(m, base, target)); assert.match(await fs.readFile(path.join(root, 'src/main.c'), 'utf8'), /value = 1/); });
 test('candidate symlink is blocked', async (t) => { const { root, base, m } = await repo(t); cmd(root, 'switch', 'candidate'); const blob = execFileSync('git', ['-C', root, 'hash-object', '-w', '--stdin'], { input: 'outside-target', encoding: 'utf8' }).trim(); cmd(root, 'update-index', '--add', '--cacheinfo', '120000,' + blob + ',bad'); cmd(root, 'commit', '-m', 'bad link'); const target = cmd(root, 'rev-parse', 'HEAD'); cmd(root, 'update-ref', 'refs/pais/candidates/candidate', target); cmd(root, 'switch', 'formal'); await assert.rejects(applyCandidate(m, base, target), /特殊文件/); await assert.rejects(fs.lstat(path.join(root, 'bad'))); });
