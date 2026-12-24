@@ -86,7 +86,11 @@ export class AssetReader{
   const encoded=file.split('/').map(encodeURIComponent).join('/');
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
   const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
-  let response:Response|undefined,rawProblem='',remoteToken:string|undefined;
+  let response:Response|undefined,rawProblem='',remoteToken:string|undefined,credentialChecked=false,credentialUnavailable=false;
+  const readCredential=async()=>{
+   if(credentialChecked)return remoteToken;
+   credentialChecked=true;remoteToken=await this.credential();credentialUnavailable=!remoteToken;return remoteToken;
+  };
   try{response=await this.request(url,{redirect:'error',signal:AbortSignal.timeout(15000)});}
   catch(e){rawProblem=githubFailure(e);}
   if(!response||[403,404,429].includes(response.status)||response.status>=500){
@@ -94,16 +98,16 @@ export class AssetReader{
    if(response){rawProblem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});}
    // A raw-host failure must not prevent the independent API route.
    // Private files retain the established authenticated API fallback.
-   let token=status!==undefined&&[403,404,429].includes(status)?await this.credential():undefined;
+   let token=status!==undefined&&[403,404,429].includes(status)?await readCredential():undefined;
    const send=(auth?:string)=>this.request(endpoint,{headers:{Accept:'application/vnd.github.raw+json','User-Agent':'Project-AI-Sys',...(auth?{Authorization:'Bearer '+auth}:{})},redirect:'error',signal:AbortSignal.timeout(20000)});
    try{
     response=await send(token);
     if(!token&&[403,404,429].includes(response.status)){
-     token=await this.credential();
+     token=await readCredential();
      if(token){await response.body?.cancel().catch(()=>{});response=await send(token);}
     }
    }catch(e){throw Error('无法获取原件：原件服务'+rawProblem+'；GitHub API '+githubFailure(e));}
-   if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+'；原件服务'+rawProblem);}
+   if(!response.ok){const problem=githubStatus(response.status),credentialAdvice=response.status===404&&credentialUnavailable?'；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status':'';await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+credentialAdvice+'；原件服务'+rawProblem);}
    remoteToken=token;
   }
   if(!response)throw Error('无法获取原件：'+rawProblem);

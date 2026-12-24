@@ -82,10 +82,17 @@ test('private fixed-version fallback authenticates only to GitHub API, not raw h
  const value=await reader.remote(repo,sha,'src/main.c');assert.ok('source' in value&&value.source.text==='int private_value;');
  assert.deepEqual(calls,[{url:'https://raw.githubusercontent.com/owner/repo/'+sha+'/src/main.c',authorization:null,redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'},{url:'https://api.github.com/repos/owner/repo/contents/src/main.c?ref='+sha,authorization:'Bearer test-token',redirect:'error'}]);
 });
-test('missing credentials do not invent a private original',async t=>{
- const root=await fixture(t);let calls=0;
- const reader=new AssetReader(root,async()=>{calls++;return new Response('missing',{status:404});});
- await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404/);assert.equal(calls,2);
+test('private fixed original 404 checks unavailable credentials once and gives a recovery path',async t=>{
+ const root=await fixture(t);let calls=0,credentials=0;
+ const reader=new AssetReader(root,async()=>{calls++;return new Response('missing',{status:404});},async()=>{credentials++;return undefined;});
+ await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404.*本机未取得 GitHub CLI 凭据.*gh auth status/);assert.equal(calls,2);assert.equal(credentials,1);
+});
+
+test('a rejected available credential keeps the original private-repository 404 diagnosis',async t=>{
+ const root=await fixture(t),authorization:(string|null)[]=[];let credentials=0;
+ const reader=new AssetReader(root,async(_input,init)=>{authorization.push(new Headers(init?.headers).get('Authorization'));return new Response('missing',{status:404});},async()=>{credentials++;return 'test-token';});
+ await assert.rejects(reader.remote(repo,sha,'src/main.c'),error=>error instanceof Error&&error.message.includes('HTTP 404')&&!error.message.includes('gh auth status'));
+ assert.deepEqual(authorization,[null,'Bearer test-token']);assert.equal(credentials,1);
 });
 
 test('raw transport failure falls back to public fixed-version API and retains exact cache',async t=>{
