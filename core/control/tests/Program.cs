@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Pais.Control.Tests;
 
 var failures = new List<string>();
 var passed = new List<string>();
@@ -217,6 +218,8 @@ try
         Equal("confirmed-absent", Text(result, "profile", "managementCache", "state"));
     });
 
+    if (await BindingTests.RunAsync().ConfigureAwait(false) != 0)
+        failures.Add("R0-A binding tests failed");
     Console.WriteLine($"R0 Windows CLI sample checks: {passed.Count} passed, {failures.Count} failed");
     foreach (var name in passed) Console.WriteLine($"PASS {name}");
     foreach (var failure in failures) Console.WriteLine($"FAIL {failure}");

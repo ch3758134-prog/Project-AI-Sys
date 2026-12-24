@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-24T09:37:51.828Z",
+  "asOf": "2026-12-24T11:17:42.784Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "原 R0 已真实 start，完成证据待提交；负责人新增 GitHub 账号绑定和设计下发门槛，R0-A 条件分配待开始。727386e5 Windows CI 489/489 为旧产品候选；R1–R4 未授权，正式接受未取得。",
+  "summary": "R0 候选 c7be250c 已 submit 且证据回读；R0-A 本机实现与离线验证已完成，B01–B07/B09 通过，B08 因本机缺少既有 gh.exe 阻塞。R0-A 未接受，R1–R4 未授权。",
   "basis": [
     {
       "ref": "main",
@@ -2970,7 +2970,7 @@
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "已确认独立控制核心和 R0–R4。R0 实际开始，负责人新增账号绑定及结构性设计验收，唯一 R0-A 条件授权；旧测试仅对应固定软件基线。",
+      "description": "R0 候选已提交并回读；唯一授权 R0-A 已完成本机实现及 B01–B07/B09 离线验证，B08 因缺少本机 gh.exe 阻塞。没有进入 R1–R4，旧测试仅对应固定软件基线。",
       "sources": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -3077,7 +3077,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "现行明确设计方定案、固定版本设计验收与实施合同，当前 R0 和条件 R0-A。历史能力保留，其他工作仍未授权。",
+      "description": "现行固定实施合同下，R0 已 submit，R0-A 本机验证通过的部分及 B08 阻塞已记录并停止。其他工作仍未授权。",
       "sources": [
         "self-41ce154-rules",
         "self-41ce154-plan",

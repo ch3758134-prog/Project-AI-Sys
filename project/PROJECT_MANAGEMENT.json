@@ -2067,6 +2067,21 @@
         "action": "start",
         "note": "前置核对通过。原 R0 的实际 submit 事件 r0-submit-20261224-c7be250、固定候选 c7be250c10683b1016a3c2b647d347608a379fe3 与对应证据已在 main 回读。设计决定 design-ready-account-binding-20261224 已批准，D01-D09 记录存在。两份冻结设计按 Git blob 实际字节计算的 SHA-256 与 M2 合同一致，设计提交 a8f9ece58a935bb4e3a1e6058aeab3d6694d3351，R0-A 实际源码基线 fb7d2236ee8b42cb34330c0eca3e0abf45e0f308。此前 main 的 M2 blob 不完整，已从与 c7be250 父版本 128 项历史严格前缀一致的本地 129 项候选恢复并提交 fb7d223，真实 M2 reader/replay 恢复为 R0 submitted、R0-A assigned。常见位置未发现 gh.exe，未安装替代工具；B08 保留为实际验证阻塞。现在按固定合同开始独立 90 分钟 R0-A，先做 R0 核心兼容核对，再执行合同内实现与测试，不作架构决策、不进入 R1。"
       }
+    },
+    {
+      "id": "r0a-block-20261224-b08",
+      "at": "2026-12-24T11:18:20.847Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0a-github-account-binding-20261224",
+        "action": "block",
+        "note": "固定合同内本机实现已完成，Release 构建0警告/0错误，既有 Windows CLI 样本13/13通过，新增绑定检查组7/7通过。B01–B07及B09的离线验证通过。B08未执行真实身份核验：Get-Command、where.exe及常见安装位置均未发现现有gh.exe。合同禁止安装工具，GitHub连接器身份不能代替本机授权身份，因此不能真实验证/user、仓库和ref。完整实现与证据见 project/verification/R0-A_ACCOUNT_BINDING.md。保留未完成边界，停止R0-A，不进入R1。",
+        "reference": "project/verification/R0-A_ACCOUNT_BINDING.md"
+      }
     }
   ]
 }

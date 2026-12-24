@@ -17,20 +17,23 @@ internal static class Program
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
     };
 
-    public static int Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && (args[0] is "account" or "bind" or "unbind")) return await BindingCli.RunAsync(args).ConfigureAwait(false);
         if (args.Length < 2 || args[0] is not ("status" or "attach"))
         {
-            Console.Error.WriteLine("Usage: pais status <path> [--profile-root <directory>] [--json] | pais attach <path> [--profile-root <directory>] [--json]");
+            Console.Error.WriteLine("Usage: pais status <path> [--profile-root <directory>] [--verify] [--json] | pais attach <path> [--profile-root <directory>] [--json] | pais account list | account bind --login <login> [--default] | bind <path> --account-id <id> --remote <name> --ref <branch> [--replace] | unbind <path>");
             return 2;
         }
 
         var json = false;
+        var verify = false;
         string? profileRoot = null;
         var profileRootSeen = false;
         for (var i = 2; i < args.Length; i++)
         {
             if (args[i] == "--json") json = true;
+            else if (args[i] == "--verify") verify = true;
             else if (args[i] == "--profile-root" && i + 1 < args.Length)
             {
                 if (profileRootSeen) return UsageError();
@@ -52,17 +55,26 @@ internal static class Program
             return 2;
         }
 
+        if (verify && args[0] != "status") return UsageError();
         var result = Observe(args[0], args[1], profileRoot);
+        if (verify && result.Git?.Root is not null && result.Git.CommonDirectory is not null)
+        {
+            using var service = BindingCli.CreateService();
+            result.Binding = await service.VerifyAsync(result.Git.Root, result.Git.CommonDirectory).ConfigureAwait(false);
+            result.CapabilityBoundary = ["explicit GitHub API GET only", "no formal Git write identity verification", "formalSyncAuthorized=false", "no Git/profile writes"];
+        }
         if (json)
             Console.WriteLine(JsonSerializer.Serialize(result, JsonOptions));
         else
             PrintHuman(result);
+        if (verify)
+            return result.Binding?.Status == "verified-read" ? 0 : result.Binding?.Status == "storage-invalid" ? 4 : result.Binding?.Status == "auth-unavailable" ? 4 : 3;
         return result.PathState == "ready" ? 0 : 2;
     }
 
     private static int UsageError()
     {
-        Console.Error.WriteLine("Usage: pais status <path> [--profile-root <directory>] [--json] | pais attach <path> [--profile-root <directory>] [--json]");
+        Console.Error.WriteLine("Usage: pais status <path> [--profile-root <directory>] [--verify] [--json] | pais attach <path> [--profile-root <directory>] [--json] | pais account list | account bind --login <login> [--default] | bind <path> --account-id <id> --remote <name> --ref <branch> [--replace] | unbind <path>");
         return 2;
     }
 
@@ -111,6 +123,8 @@ internal static class Program
 
         result.Git = ObserveGit(root);
         result.Management = ObserveManagement(result.Git.IsRepository ? result.Git.Root! : root);
+        using (var bindingService = BindingCli.CreateService())
+            result.Binding = bindingService.ObserveLocal(result.Git.Root, result.Git.CommonDirectory, result.Git.Remotes.Count > 0);
         var remotePath = result.Git.Remotes.FirstOrDefault(r => r.Name == "origin")?.Repository;
         if (remotePath is null)
             remotePath = result.Git.Remotes.FirstOrDefault(r => r.Repository is not null)?.Repository;
@@ -567,6 +581,7 @@ internal static class Program
             if (value.Git.Upstream is not null) Console.WriteLine($"Local tracking: {value.Git.Upstream}, ahead {value.Git.Ahead ?? 0}, behind {value.Git.Behind ?? 0}");
         }
         if (value.Management is not null) Console.WriteLine($"M2: {value.Management.State}, validation {value.Management.Validation}, events {value.Management.EventCount?.ToString() ?? "unknown"}");
+        if (value.Binding is not null) Console.WriteLine($"GitHub binding: {value.Binding.Status}, account {value.Binding.AccountId ?? "unknown"}, repo {value.Binding.FullName ?? "unknown"}, ref {value.Binding.Ref ?? "unknown"}, gitWriteIdentity={value.Binding.GitWriteIdentity}, formalSyncAuthorized={value.Binding.FormalSyncAuthorized}");
         if (value.IdentityConflicts.Count > 0) Console.WriteLine($"Identity conflicts: {string.Join(", ", value.IdentityConflicts)}");
         if (value.Profile is not null)
         {
@@ -591,6 +606,7 @@ internal static class Program
         public string? Error { get; set; }
         public GitObservation? Git { get; set; }
         public ManagementObservation? Management { get; set; }
+        public BindingObservation? Binding { get; set; }
         public ProfileObservation? Profile { get; set; }
         public List<string> IdentityConflicts { get; } = [];
         public List<string>? CapabilityBoundary { get; set; }

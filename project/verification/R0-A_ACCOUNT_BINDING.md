@@ -23,4 +23,75 @@
 
 ## 实施与验证记录
 
-本阶段刚登记 start。代码兼容核对、实现、B01–B07、B09 尚未执行。B08 未执行，不能声称通过。
+### 实施范围
+
+- 在既有 `core/control` .NET 10 CLI 中增加账号发现/绑定、账号默认项、工作区目标绑定、只读核验、解绑和 JSON 结果。既有 `status` / `attach` 现在只读观察侧车状态，只有显式 `status --verify` 才访问 GitHub API。
+- 元数据仅写 `%LOCALAPPDATA%/Project-AI-Sys/core/bindings.v1.json`。缺失文件读取不创建目录；写入使用同目录临时文件、排他锁、乐观指纹、原文件备份和原子替换。读写会拒绝路径 reparse point、未知字段、损坏数据、重复工作区身份和越界文档。
+- Git 目标读取限于本地 `git` 的只读子命令，核对工作树/common-dir、fetch 与 push URL、GitHub 主机及 branch ref，不执行 fetch/push，也不改 Git 配置。
+- GitHub CLI 调用用参数数组执行，固定 `github.com` 和 `--no-refresh`，清除继承的 `GH_*` / `GITHUB_*` 后只放回受控提示变量，不把 token 放进参数或输出。API 固定为 `https://api.github.com` GET，关闭重定向，单请求最多10秒、请求体最多1 MiB，整体操作最多45秒。
+- `gitWriteIdentity` 始终为 `unknown`，`formalSyncAuthorized` 始终为 `false`。没有添加依赖、服务、SQLite、UI、profile 迁移或真实同步权限。
+
+### 本机验证
+
+- Release 编译命令：`dotnet build core/control/tests/Pais.Control.Tests.csproj -c Release`。最终构建成功，0 警告、0 错误。完整成功输出如下。一次修正期间构建曾因测试文件中异常处理块括号位置报4个编译错误，修正后再次构建通过。
+
+```text
+正在确定要还原的项目…
+所有项目均是最新的，无法还原。
+D:\08_DevCache\Project-AI-Sys Desktop main-88aee5f\core\control\bin\Release\net10.0\Pais.Control.dll
+D:\08_DevCache\Project-AI-Sys Desktop main-88aee5f\core\control\tests\bin\Release\net10.0\Pais.Control.Tests.dll
+已成功生成。
+    0 个警告
+    0 个错误
+已用时间 00:00:03.37
+```
+
+- 全套命令：`dotnet run --project core/control/tests/Pais.Control.Tests.csproj -c Release --no-build`。既有 Windows CLI 样本 `13/13` 通过，新增 R0-A 本机组 `7/7` 通过，失败0。一次测试断言错误和一次 junction fixture 命令行构造错误都已修正后重跑。最终完整输出如下。
+
+```text
+PASS B01 missing sidecar is read-only
+PASS B03 gh command scrubs overrides and disables refresh
+PASS B05 API uses fixed HTTPS GET, rejects redirects and bounds bodies
+PASS B04 Git target validates fetch and push remotes without writes
+PASS B06 sidecar backup, stale-write conflict, concurrency and reparse rejection
+PASS B02 B06 B07 account binding and Git write boundary
+PASS B01 B09 repeated local observation leaves old projects untouched
+R0-A offline binding checks: 7 passed, 0 failed
+R0 Windows CLI sample checks: 13 passed, 0 failed
+PASS clean repository and confirmed missing M2
+PASS dirty, staged, unstaged, untracked and ignored sample
+PASS unborn branch
+PASS divergent local and cached remote-tracking refs
+PASS linked worktree identity
+PASS existing management journal required-field observation
+PASS invalid management event shape is surfaced
+PASS corrupt management data
+PASS read failure and access denial remain distinct
+PASS plain directory without Git is identified without a marker
+PASS missing path and file path are distinct
+PASS explicit profile preview selects only the matching registered project
+PASS legacy profile-root registry and retained files are read without migration
+```
+- B01：缺少侧车的重复读取不创建目录或文件，既有 CLI 13 项覆盖干净仓库、无 Git 目录、legacy profile 与未改动指纹。
+- B02：隔离样例覆盖不同数字账号 ID、同名不同 ID、同 ID 登录名变更和默认账户保持。
+- B03：测试 `gh` 命令的 `--no-refresh`、覆盖环境清除、token 不进参数、认证命令失败隔离及缺失可执行文件行为。现场检查输出如下。
+
+```text
+Get-Command gh.exe: not found
+where.exe gh.exe exit: 1
+INFO: Could not find files for the given pattern(s).
+C:\Program Files\GitHub CLI\gh.exe: False
+C:\Users\ming\AppData\Local\Programs\GitHub CLI\gh.exe: False
+C:\Users\ming\AppData\Local\Microsoft\WinGet\Links\gh.exe: False
+C:\Users\ming\AppData\Local\Programs\scoop\shims\gh.exe: False
+```
+- B04：覆盖 HTTPS、标准 SSH URI、SCP URL、fetch/push 不同目标、多远端目标、嵌入凭证、非法 ref，且核对 Git HEAD/status/config/ref 指纹保持一致。
+- B05：使用可控 HTTP handler 核对固定 HTTPS/GET/API 版本和 bearer header，覆盖 redirect、超大正文、rate limit、404、坏 JSON 与请求超时。没有用测试 handler 声称真实 GitHub API 成功。
+- B06：覆盖首次写入、二次备份校验、陈旧写冲突、并发写唯一成功、未知字段损坏数据保留及 Windows junction/reparse 拒绝。
+- B07：核对 `gitWriteIdentity=unknown`、`formalSyncAuthorized=false`，执行账户及工作区解绑后 Git 仓库指纹不变。
+- B08：**阻塞，未执行真实账号核验**。`gh.exe` 不在 PATH、常见 Program Files、LocalAppData GitHub CLI、WinGet Links 或 Scoop shim 位置。固定合同禁止安装替代工具，GitHub 连接器身份不能代替本机身份。真实 `/user`、仓库和 ref 只能在既有授权 `gh` 可用后验证。
+- B09：重复只读观察保持无绑定目录、项目样本内容及 Git 指纹不变。
+
+本地代码与证据尚未声称 R0-A 全项完成。R0-A 因 B08 外部环境阻塞而登记 `block` 并停止。真实登录、GitHub 仓库/ref 读取、真实账户隔离、Electron/UI 体验及正式同步授权都未验证。没有进入 R1。
+
+M2 block 事件：`r0a-block-20261224-b08`。TypeScript `parseJournal` / `append` / `replay` 实际回读为 R0 `submitted`、R0-A `blocked`，不伪造 R0 接受或 R0-A 完成。
