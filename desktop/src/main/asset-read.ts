@@ -87,6 +87,7 @@ export class AssetReader{
   const url='https://raw.githubusercontent.com/'+repo+'/'+sha+'/'+encoded;
   const endpoint='https://api.github.com/repos/'+repo+'/contents/'+encoded+'?ref='+sha;
   let response:Response|undefined,rawProblem='',remoteToken:string|undefined,credentialChecked=false,credentialUnavailable=false;
+  const credentialAdvice='；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status';
   const readCredential=async()=>{
    if(credentialChecked)return remoteToken;
    credentialChecked=true;remoteToken=await this.credential();credentialUnavailable=!remoteToken;return remoteToken;
@@ -107,19 +108,20 @@ export class AssetReader{
      if(token){await response.body?.cancel().catch(()=>{});response=await send(token);}
     }
    }catch(e){throw Error('无法获取原件：原件服务'+rawProblem+'；GitHub API '+githubFailure(e));}
-   if(!response.ok){const problem=githubStatus(response.status),credentialAdvice=response.status===404&&credentialUnavailable?'；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status':'';await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+credentialAdvice+'；原件服务'+rawProblem);}
+   if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法获取原件：'+problem+(response.status===404&&credentialUnavailable?credentialAdvice:'')+'；原件服务'+rawProblem);}
    remoteToken=token;
   }
   if(!response)throw Error('无法获取原件：'+rawProblem);
   const data=await limitedResponse(response,limit),asset=parseAsset(file,data,sha);
-  await this.confirmRemoteBlob(endpoint,data,remoteToken);
+  try{await this.confirmRemoteBlob(endpoint,data,remoteToken,readCredential);}
+  catch(e){const message=e instanceof Error?e.message:String(e);if(credentialUnavailable&&message.includes('HTTP 404'))throw Error(message+credentialAdvice);throw e;}
   await this.storeRemote(dir,name,data);
   return {...asset,proof:'verified' as const};
  }
- private async confirmRemoteBlob(endpoint:string,data:Buffer,token?:string):Promise<void>{
+ private async confirmRemoteBlob(endpoint:string,data:Buffer,token?:string,credential?:()=>Promise<string|undefined>):Promise<void>{
   const send=(auth?:string)=>this.request(endpoint,{headers:{Accept:'application/vnd.github+json','User-Agent':'Project-AI-Sys',...(auth?{Authorization:'Bearer '+auth}:{})},redirect:'error',signal:AbortSignal.timeout(20000)});
   let response:Response;
-  try{response=await send(token);if(!token&&[403,404,429].includes(response.status)){const auth=await this.credential();if(auth){await response.body?.cancel().catch(()=>{});response=await send(auth);}}}
+  try{response=await send(token);if(!token&&[403,404,429].includes(response.status)){const auth=await (credential?credential():this.credential());if(auth){await response.body?.cancel().catch(()=>{});response=await send(auth);}}}
   catch(e){throw Error('无法核对固定Git原件字节：'+githubFailure(e));}
   if(!response.ok){const problem=githubStatus(response.status);await response.body?.cancel().catch(()=>{});throw Error('无法核对固定Git原件：'+problem);}
   const meta=await response.json() as {type?:unknown;sha?:unknown;size?:unknown};

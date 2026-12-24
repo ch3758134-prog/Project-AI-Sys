@@ -88,6 +88,18 @@ test('private fixed original 404 checks unavailable credentials once and gives a
  await assert.rejects(reader.remote(repo,sha,'src/main.c'),/404.*本机未取得 GitHub CLI 凭据.*gh auth status/);assert.equal(calls,2);assert.equal(credentials,1);
 });
 
+test('credential lookup and recovery guidance stay consistent when blob proof fails after content fallback',async t=>{
+ const root=await fixture(t);let calls=0,credentials=0;
+ const reader=new AssetReader(root,async(_input,init)=>{
+  calls++;const accept=new Headers(init?.headers).get('Accept');
+  if(calls===1)return new Response('missing',{status:404});
+  if(accept==='application/vnd.github.raw+json')return new Response('original text');
+  return new Response('proof unavailable',{status:404});
+ },async()=>{credentials++;return undefined;});
+ await assert.rejects(reader.remote(repo,sha,'README.md'),/固定Git原件.*404.*本机未取得 GitHub CLI 凭据.*gh auth status/);
+ assert.equal(calls,3);assert.equal(credentials,1);
+});
+
 test('a rejected available credential keeps the original private-repository 404 diagnosis',async t=>{
  const root=await fixture(t),authorization:(string|null)[]=[];let credentials=0;
  const reader=new AssetReader(root,async(_input,init)=>{authorization.push(new Headers(init?.headers).get('Authorization'));return new Response('missing',{status:404});},async()=>{credentials++;return 'test-token';});
