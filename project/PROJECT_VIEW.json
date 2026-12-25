@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-25T03:11:20.045Z",
+  "asOf": "2026-12-25T03:49:01.963Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0 候选已 submit，负责人验收待定。R0-A B01–B09 技术验收完成并已 submit。真实双账号、不同仓库、私有仓库只读访问及默认切换回归通过，M2 事件已回放确认。额外 Desktop npm test 为 484/487，3 项失败原因已记录。R1–R4 未授权。",
+  "summary": "R0 与 R0-A 经负责人授权正式接受，固定候选与阶段证据已核对。R1 等待固定设计实施合同，R2–R4 未授权；Desktop 484/487，三项失败保留。",
   "basis": [
     {
       "ref": "main",
-      "sha": "27cdcc995a173e8141ade38d1d032d217d76a0cc"
+      "sha": "87fc3346f5090eb9456b8f4b346bd892a29e3eb7"
     }
   ],
   "sources": [
@@ -2583,15 +2583,14 @@
   ],
   "actions": [
     {
-      "id": "r0-baseline-observation-20261224",
-      "title": "完成当前 R0；真实完成门槛满足后才接续唯一 R0-A",
+      "id": "r1-design",
+      "title": "完成 R1 固定架构与实施合同",
       "topic": "product",
-      "reason": "R0 已实质开始。按 CONTROL_CORE_ARCHITECTURE §9.1 进行并真实 submit/回读。仅确认全部必需条件达到后按新正式决定接续 GITHUB_ACCOUNT_BINDING 和 DESIGN_HANDOFF_GATE 固定合同；若阻塞/预算终止，停止。R0-A 完成即停，不进入 R1。",
+      "reason": "R0/R0-A 已正式接受；R1 专注最小本地控制与真实权限隔离，设计冻结后才允许本地执行。",
       "actor": "研发",
-      "kind": "实施",
+      "kind": "研究",
       "evidence": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit"
+        "self-r0a-b08-live-20261225"
       ]
     }
   ],
@@ -2968,6 +2967,13 @@
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit"
+      ]
+    },
+    {
+      "title": "接受 R0 和 R0-A",
+      "detail": "负责人明确授权，固定候选为 main 祖先，B08 真实双账号只读核验完成，接受仅限阶段合同。",
+      "evidence": [
+        "self-r0a-b08-live-20261225"
       ]
     }
   ],

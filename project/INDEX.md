@@ -2,12 +2,9 @@
 
 ## 当前有效入口（先读本节）
 
-- [现行架构与完整阶段实施验收](design/CONTROL_CORE_ARCHITECTURE.md)：第9.1节保留原 R0 合同，第9.2节明确唯一条件接续 R0-A，R1–R4 未授权。
-- [账号绑定实施合同](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收与任务下发](design/DESIGN_HANDOFF_GATE.md)：设计方已确定具体技术方案、D01–D09、B01–B09 和固定版本机制，不交给执行者重做架构决策。
-- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md)：现行安全对齐、执行边界、真实工作状态。R0 已开始，全部必需证据与真实 submit/回读满足后许可 R0-A；否则停止。R0-A 停止后不得进入 R1。
-- [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：`bounded-control-core-20261224` 原决定保留，新增 `design-ready-account-binding-20261224` 及 `r0a-github-account-binding-20261224` 条件分配；旧 active 工作暂缓或历史，M1 原计划仅历史。
-- [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影和软件基线，不作任务授权、真实运行或接受。
-- [Desktop](../desktop/README.md) · [旧 C4 验收](verification/C4_CONVERGENCE_ACCEPTANCE.md) · [专业能力](../skills/INDEX.md)：按需复用，桌面端后移，既有连续自主选题与评分方式失效。
+- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：R0/R0-A 正式接受；R1 固定实施合同待设计同步，其他阶段不自动执行。
+- [阶段正式接受](verification/R0_R0A_ACCEPTANCE.md) · [控制核心架构](design/CONTROL_CORE_ARCHITECTURE.md) · [账号绑定设计](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收与任务下发](design/DESIGN_HANDOFF_GATE.md)：冻结原件保留；历史执行授权不再生效。
+- [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影，不作授权或接受。Desktop 暂缓。
 
 以下为专题与历史导航，不是每次必须加载的清单。
 

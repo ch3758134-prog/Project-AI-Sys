@@ -2112,6 +2112,34 @@
         "version": "27cdcc995a173e8141ade38d1d032d217d76a0cc",
         "note": "冻结合同 B01–B09 全部通过，真实双账号及不同仓库只读绑定验证通过，默认切换后原工程绑定保持不变。核心绑定回归 7/7、Windows CLI 13/13 通过。额外 Desktop npm test 484/487，3 项失败及未安装依赖的原因已在报告披露。没有 Git 写身份或正式同步授权结论，提交待负责人验收。"
       }
+    },
+    {
+      "id": "r0-accept-20261225-c7be250",
+      "at": "2026-12-25T03:49:01.963Z",
+      "actor": {
+        "name": "项目负责人明确授权验收（设计方核对并登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0-baseline-observation-20261224",
+        "action": "reviewAccept",
+        "note": "负责人明确要求正式验收并同步。固定候选 c7be250c10683b1016a3c2b647d347608a379fe3 已提交且为当前 main 祖先；核对 project/verification/R0_READ_ONLY_CONTROL_20261224.md。A1/A2 初始只读验证、Windows CLI 13/13、相关 TS 79/79、自包含发布、原工程/profile 指纹不变满足 §9.1。仅接受该阶段，旧 profile 索引冲突保留；未验证服务、强制执行、正式写入、完整 UI。"
+      }
+    },
+    {
+      "id": "r0a-accept-20261225-27cdcc9",
+      "at": "2026-12-25T03:49:01.963Z",
+      "actor": {
+        "name": "项目负责人明确授权验收（设计方核对并登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0a-github-account-binding-20261224",
+        "action": "reviewAccept",
+        "note": "负责人明确要求正式验收并同步。固定候选 27cdcc995a173e8141ade38d1d032d217d76a0cc 已提交且为当前 main 祖先；实际 B01–B09 含 Windows 真实双账号、不同真实仓库/ref、一个私有仓库只读、默认切换不改原绑定通过；13/13 和 7/7 通过。绑定发生在隔离测试侧车，不等于真实项目已接管。额外 Desktop 484/487 的既有依赖和过时 v1-w08 断言三项失败留为未决，不扩大 R0-A 任务；gitWriteIdentity=unknown，formalSyncAuthorized=false。仅接受 R0-A 冻结合同，不接受产品或 R1–R4。"
+      }
     }
   ]
 }
