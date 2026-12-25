@@ -2,8 +2,8 @@
 
 ## 当前有效入口（先读本节）
 
-- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：R0/R0-A 正式接受；R1 设计已冻结、工作已分配未开始；收到负责人本地接续、前置核对，才 start。R2–R4 未授权。
-- [R1 技术架构、强制执行边界、实施合同及 C01–C12 验收](design/R1_LOCAL_CONTROL_CONTRACT.md)：唯一当前实施依据，执行者不得自行决定架构。真实标准用户/服务/Job 隔离 lab，不能影响日常研发；实际管理员确认及重启许可缺失即阻塞。
+- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2 管理记录](PROJECT_MANAGEMENT.json)：R0/R0-A 正式接受；新 R1 设计已冻结、仅 planned 未分配未开始；另获实施授权、实际分配及前置核对后才 start。R2–R4 未授权。
+- [现行 R1 真实软件研发、强制边界、实施合同及 E01–E12 验收](design/R1_WORKFLOW_LAB_CONTRACT.md)：唯一获准设计，待明确实施授权；两项真实 CAN-Lab 任务、最小 CLI/Git/M2、独立验证、停止接续，禁止自行选架构，不影响普通日常研发。 [原 R1 Windows 服务合同](design/R1_LOCAL_CONTROL_CONTRACT.md) 是历史备选，原工作取消，不实施。
 - [R0/R0-A 正式接受](verification/R0_R0A_ACCEPTANCE.md) · [总体架构](design/CONTROL_CORE_ARCHITECTURE.md) · [账号绑定设计](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收门禁](design/DESIGN_HANDOFF_GATE.md)：原件版本保留；当前阶段授权由 R1 合同和 M2 更新。
 - [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影，不作授权或接受。Desktop 仍后移。
 

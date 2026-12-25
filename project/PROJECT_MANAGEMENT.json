@@ -2202,6 +2202,67 @@
         "boundary": "有限分配，非实际运行。已批准 design-ready-r1-local-control-20261225；待负责人把接续指令交本地获授权执行者才 start。R0/R0-A 有效接受，固定设计字节与 M2 合同、实际 main/安全工作区核对。150分钟总窗口，单次≤30分钟，15分钟报告；安装/身份/真实重启必须现实许可；仅固定 lab fixture，远端普通同步验证后仅 submit/block；无架构选择、任何真实业务/权限修改、R2 或旧任务。",
         "start": false
       }
+    },
+    {
+      "id": "design-ready-r1-workflow-lab-20261225",
+      "at": "2026-12-25T04:53:28.190Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "R1 修订定案：以独立实验项目的真实研发检验最小管理闭环",
+        "note": "依据负责人本轮委托，设计冻结 D01–D09；R0/R0-A 有效接受不变。固定 project/design/R1_WORKFLOW_LAB_CONTRACT.md sha256=294c12ffcbead10d547a3f7e5c91315d939acd6907190ee606ebf38f5ea6922c；设计门禁 sha256=0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda。真实隔离 Git/M2 原语研究通过，不等于 Windows R1 实施或验收。选普通用户 CLI+Git/M2+独立验证+有界前台 Job；以 CAN-Lab 两个真实任务验证授权、候选、失败、范围、同步、验收、停止接续、普通 Git 绕过与负担 E01–E12。无需 Windows 服务/SQLite/admin/新账户/重启，不影响日常 Git。原 R1 合同保留历史而非现行实施入口；旧分配取消，不声称外部进程被停止。新工作仅 planned，等待明确实施授权。"
+      }
+    },
+    {
+      "id": "design-ready-r1-workflow-lab-20261225-approved",
+      "at": "2026-12-25T04:53:28.190Z",
+      "actor": {
+        "name": "项目负责人明确委托设计定案（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r1-workflow-lab-20261225",
+        "approved": true,
+        "note": "负责人明确委托结合独立实验项目完整真实研发过程重新确定 R1 能力、验证、必须强制与不必强制流程，避免过度设计和日常负担，先定方案再同步 GitHub。仅据此冻结设计，不代表负责人已经批准实施、通过实测或接受 R1；另需明确实际实施授权。"
+      }
+    },
+    {
+      "id": "r1-local-control-20261225-superseded",
+      "at": "2026-12-25T04:53:28.190Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r1-local-control-20261225",
+        "action": "cancel",
+        "note": "原 R1 设计被 design-ready-r1-workflow-lab-20261225 取代；原分配未登记 start，取消旧正式授权，保留合同及历史。并不说明任何外部本地进程已被自动停止。"
+      }
+    },
+    {
+      "id": "r1-workflow-lab-20261225",
+      "at": "2026-12-25T04:53:28.190Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R1：真实独立实验研发与最小管理闭环",
+        "requirements": "仅获负责人明确实施授权且安全核对、M2 分配后 start。按 project/design/R1_WORKFLOW_LAB_CONTRACT.md 实施、完成真实 CAN-Lab 两个任务及 E01–E12；不自行调整设计、架构、验证或扩大范围。正常本地操作自由，正式入口拒绝不合规操作；不声称普通 Git 或外部 AI 已受控。固定合同如下。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r1-workflow-lab-20261225\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r1-workflow-lab-20261225\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R1_WORKFLOW_LAB_CONTRACT.md\",\"sha256\":\"294c12ffcbead10d547a3f7e5c91315d939acd6907190ee606ebf38f5ea6922c\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/workflow/**\",\"project/verification/R1_WORKFLOW_LAB.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"Node 24 CLI and existing M2, ordinary-user Windows foreground bounded runner, fixed real CAN-Lab template and independent verifier\",\"E01–E12 real two-task development and failure/recovery/control-overhead evidence, fixed candidate and remote readback\",\"Actual M2 start then submit/block, no self-acceptance\"],\"nonGoals\":[\"No Windows service, SQLite, admin, new account, reboot, additional package dependency, global Git hook or real permission change\",\"No actual other projects or GitHub test repo writes, platform-specific AI duties, arbitrary AI process control, absolute anti-bypass claim\",\"No existing core/control or Desktop changes, design modification, automatic next task or R2–R4/legacy W/S\"],\"acceptanceIds\":[\"E01\",\"E02\",\"E03\",\"E04\",\"E05\",\"E06\",\"E07\",\"E08\",\"E09\",\"E10\",\"E11\",\"E12\"],\"budget\":{\"totalMinutes\":150,\"maxExperimentMinutes\":30,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "expected": "真实独立实验工程、两项代码研发任务、可重复运行最小工作流入口与确切证据，包括反例和用时/操作负担。",
+        "completion": "E01–E12 必验逐项真实通过（含本机 Windows Job），失败或缺失必须 block；固定候选+证据、M2 submit/block，main 回读，停止等待负责人验收。不得自接受或进入 R2。",
+        "dependsOn": [
+          "r0-baseline-observation-20261224",
+          "r0a-github-account-binding-20261224"
+        ]
+      }
     }
   ]
 }
