@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-25T03:49:01.963Z",
+  "asOf": "2026-12-25T03:55:14.576Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0 与 R0-A 经负责人授权正式接受，固定候选与阶段证据已核对。R1 等待固定设计实施合同，R2–R4 未授权；Desktop 484/487，三项失败保留。",
+  "summary": "R0、R0-A 已正式接受，真实双账号只读验证。R1 固定设计批准、分配未开始：仅隔离 Windows lab 制约真实 Job 和受保护记录，C01–C12，有限预算、用户现实确认，不影响普通工作。R2–R4 未授权。Desktop 484/487 三项已知失败保留。",
   "basis": [
     {
       "ref": "main",
-      "sha": "87fc3346f5090eb9456b8f4b346bd892a29e3eb7"
+      "sha": "1096f1b418385f879744284bbe021989e3a8f4e0"
     }
   ],
   "sources": [
@@ -2077,6 +2077,11 @@
       "id": "self-r0a-b08-live-20261225",
       "title": "R0-A B08 real dual-account verification, private identifiers redacted",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/27cdcc995a173e8141ade38d1d032d217d76a0cc"
+    },
+    {
+      "id": "self-r0-r0a-accept-20261225",
+      "title": "R0/R0-A 正式接受固定提交",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/1096f1b418385f879744284bbe021989e3a8f4e0"
     }
   ],
   "topics": [
@@ -2089,8 +2094,8 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 Electron、M1/M2、Git 安全与测试；独立控制核心分阶段。先由获准设计方按 D01–D09 确定固定设计，执行者不定关键架构；账号绑定为 R0-A。",
-      "state": "R0 已开始；R0-A 已条件分配（仅 R0 全部必需验证、submit 与远端回读后）；R1–R4 未授权。",
-      "gap": "R0 实际只读验收待提交，R0-A B01–B09 尚未执行，后续真实硬控制未证明。",
+      "state": "R0/R0-A 正式接受；R1 设计批准与分配未开始，R2–R4 暂缓。",
+      "gap": "R1 实际 Windows 控制、权限隔离、停止/恢复、日常负担待 C01–C12 实测。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2203,7 +2208,7 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "727386e5 Windows CI 489/489，保留现有客户端，桌面体验研发后移。",
+      "state": "旧727386e5 CI 489/489；R0-A 本机额外484/487，3项失败已披露；桌面暂缓。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2316,8 +2321,8 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "R0 正在执行，R0-A 设计和条件授权已记录；不自动启动其他工作。",
-      "gap": "真实权限隔离、进程停止和第二授权主体仍未验证；只有 R0 获准。",
+      "state": "真实双账号只读验证通过，核心尚无正式写权；R1 仅受控 lab。",
+      "gap": "受信运行及本机保护账本待实测；正式协作写入与完整证据门禁 R2/R3 未授权。",
       "evidence": [
         "self-41ce154-management",
         "self-41ce154-plan",
@@ -2349,7 +2354,8 @@
         "self-current-9c-remote",
         "self-f1dad-runtime-ci",
         "self-ac19-knowledge-ci",
-        "self-13f-knowledge-ci"
+        "self-13f-knowledge-ci",
+        "self-r0-r0a-accept-20261225"
       ]
     },
     {
@@ -2475,8 +2481,8 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "727386e5 CI 489/489；R0 已开始，R0-A 设计检查通过但未实施；严格控制与正式接受未验证。",
-      "gap": "先实际通过 A1/A2 初始只读、真实 Windows CLI 与远端回读，再开展 B01–B09；不得凭设计验收或旧 CI 宣称代码通过。",
+      "state": "R0 与 R0-A 固定候选正式接受；Desktop 额外 484/487 仍有3项未通过；R1 设计冻结，未实际执行。",
+      "gap": "R1 必须 C01–C12 实验；不是完整 Desktop/正式写入/项目交付验收。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2583,14 +2589,15 @@
   ],
   "actions": [
     {
-      "id": "r1-design",
-      "title": "完成 R1 固定架构与实施合同",
+      "id": "r1-local-control-20261225",
+      "title": "按固定 R1 合同实施唯一受控执行实验",
       "topic": "product",
-      "reason": "R0/R0-A 已正式接受；R1 专注最小本地控制与真实权限隔离，设计冻结后才允许本地执行。",
+      "reason": "等待负责人本地接续指令，实际安全对齐、设计哈希和接受依赖核验，按 C01–C12 实测后 submit/block，停止，不进入下一阶段。",
       "actor": "研发",
-      "kind": "研究",
+      "kind": "实施",
       "evidence": [
-        "self-r0a-b08-live-20261225"
+        "self-r0a-b08-live-20261225",
+        "self-r0-r0a-accept-20261225"
       ]
     }
   ],
@@ -2974,6 +2981,13 @@
       "detail": "负责人明确授权，固定候选为 main 祖先，B08 真实双账号只读核验完成，接受仅限阶段合同。",
       "evidence": [
         "self-r0a-b08-live-20261225"
+      ]
+    },
+    {
+      "title": "R1 详细设计冻结",
+      "detail": "限定按需 LocalService、专用服务 SID、受保护 SQLite、固定 lab 进程与原子 Job List；工作分配未开始；不影响普通本地研发，真实权限及重启确认必需，设计验收非实际技术验证。",
+      "evidence": [
+        "self-r0-r0a-accept-20261225"
       ]
     }
   ],

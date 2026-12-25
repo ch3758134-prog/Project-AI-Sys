@@ -2140,6 +2140,68 @@
         "action": "reviewAccept",
         "note": "负责人明确要求正式验收并同步。固定候选 27cdcc995a173e8141ade38d1d032d217d76a0cc 已提交且为当前 main 祖先；实际 B01–B09 含 Windows 真实双账号、不同真实仓库/ref、一个私有仓库只读、默认切换不改原绑定通过；13/13 和 7/7 通过。绑定发生在隔离测试侧车，不等于真实项目已接管。额外 Desktop 484/487 的既有依赖和过时 v1-w08 断言三项失败留为未决，不扩大 R0-A 任务；gitWriteIdentity=unknown，formalSyncAuthorized=false。仅接受 R0-A 冻结合同，不接受产品或 R1–R4。"
       }
+    },
+    {
+      "id": "design-ready-r1-local-control-20261225",
+      "at": "2026-12-25T03:55:14.576Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "冻结 R1 最小本地控制可行性：受保护按需服务与不干扰日常研发的边界",
+        "note": "设计方核对 R0/R0-A 固定接受提交 1096f1b418385f879744284bbe021989e3a8f4e0、实际 B08、M2 截断恢复、真实旧 profile/脏工作树、Desktop 484/487 边界。D01–D09 设计检查 PASS FOR BOUNDED IMPLEMENTATION；非产品/实现验收。选定 C#/.NET10、LocalService+专用 service SID、Named Pipe、标准用户 primary token、创建时 PROC_THREAD_ATTRIBUTE_JOB_LIST、受保护 SQLite（Microsoft.Data.Sqlite 10.0.16）、仅固定 fixture、独立 lab。拒绝任意脚本/真实工程操作或改变真实 Git/账号；服务无启动或权限条件不降级，管理员安装/测试身份/重启必须现实确认；R1 不声称外部进程/普通 push 受管。D01–D09 证据与 C01–C12 详见 project/design/R1_LOCAL_CONTROL_CONTRACT.md sha256=a30cca824693e1f934f708de6ccee02845673c554f1d77f4d691113e55de0ace；project/design/DESIGN_HANDOFF_GATE.md sha256=0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda。现行 R1 合同覆盖旧文档的历史阶段状态，不修改原冻结文件。总150分钟、单次≤30分钟、15分钟进度，实际完成/阻塞/预算/取消即停，不自续或进 R2。"
+      }
+    },
+    {
+      "id": "design-ready-r1-local-control-20261225-approved",
+      "at": "2026-12-25T03:55:14.576Z",
+      "actor": {
+        "name": "项目负责人明确委托设计定案（据本轮对话登记）",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r1-local-control-20261225",
+        "approved": true,
+        "note": "负责人明确要求正式验收 R0/R0-A、结合实际研发问题完整确定 R1 技术架构/强制边界/实施合同/验收条件，设计好同步 main 后给本地接续指令；委托设计方在这个范围内定案，不将关键架构决策下发给实施者。仅批准冻结设计和待本地接续的有限 R1；收到负责人接续指令且事实前置满足后才实际 start。一次现实管理员安装、测试账户及真实重启仍须用户当场确认，不能假造批准；不允许影响日常工程、改凭据、发布、R2–R4 或旧任务。"
+      }
+    },
+    {
+      "id": "r1-local-control-20261225",
+      "at": "2026-12-25T03:55:14.576Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R1：最小本地受控执行、权限隔离、实际停止与恢复",
+        "requirements": "按 project/design/R1_LOCAL_CONTROL_CONTRACT.md §1–7 定案实施，不研究后任选方案。R0、R0-A 已正式有效接受；收到负责人接续指令及固定合同核对通过才实际 start。只在本仓隔离候选、固定测试程序和真实非管理员测试身份工作。管理员安装/测试账户/实际重启需用户在本机明确许可；拒绝或环境不满足即 block。现行详细设计及验收矩阵固定如下。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r1-local-control-20261225\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r1-local-control-20261225\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R1_LOCAL_CONTROL_CONTRACT.md\",\"sha256\":\"a30cca824693e1f934f708de6ccee02845673c554f1d77f4d691113e55de0ace\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/runtime/**\",\"project/verification/R1_LOCAL_CONTROL.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"R1 isolated Windows SCM LocalService/Named Pipe/SQLite/Job Object test runtime; non-admin client and fixed fixture; tested install/export/uninstall scripts\",\"C01–C12 actual evidence and fixed candidate; explicitly describe blocked/failed/unverified criteria\",\"Real start and submit/block M2, main readback; no auto acceptance\"],\"nonGoals\":[\"No existing core/control or Desktop source/test changes, no design/governance changes, no architecture/identity/permission/dependency substitutions\",\"No genuine projects, arbitrary user commands, AI harness brokerage, Git credential changes, formal sync permission, user-wide hooks, background service, migration, automatic account creation or reboot\",\"No R2–R4/legacy W/S implementation, no publish/self-accept, no hidden background tasks\"],\"acceptanceIds\":[\"C01\",\"C02\",\"C03\",\"C04\",\"C05\",\"C06\",\"C07\",\"C08\",\"C09\",\"C10\",\"C11\",\"C12\"],\"budget\":{\"totalMinutes\":150,\"maxExperimentMinutes\":30,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "expected": "独立、按需、可卸载的 Windows lab 控制原型、可查进度与真实 Job stop/超时、实际权限隔离与故障恢复证明；普通工程不受影响。",
+        "completion": "C01–C12 全部适用必验实际通过，特别是 A3/A4/A8 真实 Windows 权限、停止和恢复；缺失必需实测不 submit 全项通过。实际固定候选/脱敏证据及 main 回读，M2 仅 submit/block，停止等待负责人验收。不得自接受、开始 R2。",
+        "dependsOn": [
+          "r0-baseline-observation-20261224",
+          "r0a-github-account-binding-20261224"
+        ]
+      }
+    },
+    {
+      "id": "r1-local-control-20261225-assign",
+      "at": "2026-12-25T03:55:14.576Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r1-local-control-20261225",
+        "responsible": "PAIS-MGR",
+        "boundary": "有限分配，非实际运行。已批准 design-ready-r1-local-control-20261225；待负责人把接续指令交本地获授权执行者才 start。R0/R0-A 有效接受，固定设计字节与 M2 合同、实际 main/安全工作区核对。150分钟总窗口，单次≤30分钟，15分钟报告；安装/身份/真实重启必须现实许可；仅固定 lab fixture，远端普通同步验证后仅 submit/block；无架构选择、任何真实业务/权限修改、R2 或旧任务。",
+        "start": false
+      }
     }
   ]
 }
