@@ -2096,6 +2096,22 @@
         "action": "resume",
         "note": "负责人明确接续 B08；GitHub CLI 已由本人完成两个账号的官方授权。仅按冻结合同进行真实只读验证，未改变 Git 凭据配置或其他工程。"
       }
+    },
+    {
+      "id": "r0a-submit-20261225-b08-27cdcc9",
+      "at": "2026-12-25T03:10:37.901Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0a-github-account-binding-20261224",
+        "action": "submit",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/27cdcc995a173e8141ade38d1d032d217d76a0cc",
+        "version": "27cdcc995a173e8141ade38d1d032d217d76a0cc",
+        "note": "冻结合同 B01–B09 全部通过，真实双账号及不同仓库只读绑定验证通过，默认切换后原工程绑定保持不变。核心绑定回归 7/7、Windows CLI 13/13 通过。额外 Desktop npm test 484/487，3 项失败及未安装依赖的原因已在报告披露。没有 Git 写身份或正式同步授权结论，提交待负责人验收。"
+      }
     }
   ]
 }

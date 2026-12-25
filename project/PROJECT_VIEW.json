@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-25T03:07:47.000Z",
+  "asOf": "2026-12-25T03:11:20.045Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0 候选已 submit，负责人验收待定。R0-A B01–B09 技术验证完成，真实双账号、不同仓库、私有仓库只读访问及默认切换回归均通过，M2 submit 待同步。额外 Desktop npm test 为 484/487，3 项失败由缺失依赖与既有 v1-w08 blocked 状态断言导致，已记录。R1–R4 未授权。",
+  "summary": "R0 候选已 submit，负责人验收待定。R0-A B01–B09 技术验收完成并已 submit。真实双账号、不同仓库、私有仓库只读访问及默认切换回归通过，M2 事件已回放确认。额外 Desktop npm test 为 484/487，3 项失败原因已记录。R1–R4 未授权。",
   "basis": [
     {
       "ref": "main",
-      "sha": "852da7b10e7d97d529994e0c5fa7b528379ccc1b"
+      "sha": "27cdcc995a173e8141ade38d1d032d217d76a0cc"
     }
   ],
   "sources": [
@@ -2072,6 +2072,11 @@
       "id": "self-main-7a525-knowledge-ci",
       "title": "7a525bc 文档接续 knowledge CI 51490726949：130/130，runtime按范围跳过",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51490726949"
+    },
+    {
+      "id": "self-r0a-b08-live-20261225",
+      "title": "R0-A B08 real dual-account verification, private identifiers redacted",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/27cdcc995a173e8141ade38d1d032d217d76a0cc"
     }
   ],
   "topics": [
