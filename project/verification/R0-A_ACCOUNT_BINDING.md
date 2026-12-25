@@ -95,3 +95,20 @@ C:\Users\ming\AppData\Local\Programs\scoop\shims\gh.exe: False
 本地代码与证据尚未声称 R0-A 全项完成。R0-A 因 B08 外部环境阻塞而登记 `block` 并停止。真实登录、GitHub 仓库/ref 读取、真实账户隔离、Electron/UI 体验及正式同步授权都未验证。没有进入 R1。
 
 M2 block 事件：`r0a-block-20261224-b08`。TypeScript `parseJournal` / `append` / `replay` 实际回读为 R0 `submitted`、R0-A `blocked`，不伪造 R0 接受或 R0-A 完成。
+
+## B08 重新授权后的真实双账号验收（2026-12-25）
+
+此前 `r0a-block-20261224-b08` 保留为真实历史。负责人本次授权继续固定 R0-A 后，追加 M2 `resume` 事件 `r0a-resume-20261225-b08-authenticated`。用户本人在 GitHub 官方设备页完成两个账号的 gh 登录。检查使用 GitHub CLI 2.108.0，`gh auth status --hostname github.com --json hosts --no-refresh` 显示两个账号认证成功且 B 为活动账号。测试没有调用 `--show-token`、`gh auth setup-git` 或 Git credential helper 配置。
+
+- 用户指定账号 B 自有的一个私有仓库作为 B08 第二目标。通过只读仓库详情确认目标为 private、其默认分支可读。没有读取其源码，也没有向任一仓库写入。
+- 测试使用生产 `GitHubAccountProvider`、`GitHubIdentityClient`、`GitTargetReader`、`GitHubBindingService` 和 `BindingStore`，为 `BindingStore` 注入独立临时根目录。Project-AI-Sys 使用现有真实检出工作树与 `origin/main`；第二仓库仅建立临时 Git remote 元数据 fixture，没有 clone、fetch、commit、push 或修改其他工程文件。
+- 两个账号分别通过 `/user` 识别，再对不同仓库和 ref 执行仓库及 ref GET。Project-AI-Sys 与用户指定私有仓库均返回 `verified-read`。绑定时 accountId 不同并分别保存。
+- 先绑定 Project-AI-Sys 至 A，再绑定私有仓库至 B。把应用默认账号改为 B 后，Project-AI-Sys 绑定仍指向 A，两个 workspace 各自再次得到 `verified-read`。验证时 gh 活动账号为 B，A 的 workspace 仍通过显式 `--user` 取回 A 身份。
+- 两个 observation 均为 `gitWriteIdentity=unknown` 和 `formalSyncAuthorized=false`。没有验证或宣称普通 Git push 身份。
+- 绑定侧车只存在于临时测试根目录。测试前后真实 `%LOCALAPPDATA%\Project-AI-Sys\core\bindings.v1.json` 均不存在，用户数据和项目注册表未修改。全局及仓库 Git 配置 SHA-256 与登录前相同。
+- 实测日志、临时绑定侧车和含私有元数据的详细 JSON 保存在用户本机 Temp，不进入公开仓库。脱敏实测摘要为 `LIVE_B08=passed`，账号 A 项目 `verified-read`，账号 B 私有仓库 `verified-read`，默认切换后 A 绑定保留，退出码 0。
+- 重新运行 `dotnet run --project core/control/tests/Pais.Control.Tests.csproj -c Release --no-restore`，绑定回归 7/7、原 Windows CLI 13/13 通过，退出码 0。
+
+本次额外运行全量 Desktop `npm test`，共 487 项，484 通过、3 失败、0 取消、0 跳过。两项分别因 `tests/markdown-render.test.ts` 缺少 `react` 与 `tests/script-outline.test.ts` 缺少 `typescript`。另一项 `tests/management-store.test.ts:168` 断言 `v1-w08` 为 active，而 main 基线 M2 的实际回放状态为 blocked。该 `v1-w08` 状态在本次修改前已存在。没有安装依赖，没有修改源码或该工作状态。此套件失败作为额外观察保留，不替代冻结 B01–B09 验收结果。
+
+本次 B08 达到冻结合同要求的真实身份、仓库/ref 只读访问和独立绑定验证。R0-A 仅可提交待负责人验收，不自动接受、不发布、不进入 R1。

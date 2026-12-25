@@ -2082,6 +2082,20 @@
         "note": "固定合同内本机实现已完成，Release 构建0警告/0错误，既有 Windows CLI 样本13/13通过，新增绑定检查组7/7通过。B01–B07及B09的离线验证通过。B08未执行真实身份核验：Get-Command、where.exe及常见安装位置均未发现现有gh.exe。合同禁止安装工具，GitHub连接器身份不能代替本机授权身份，因此不能真实验证/user、仓库和ref。完整实现与证据见 project/verification/R0-A_ACCOUNT_BINDING.md。保留未完成边界，停止R0-A，不进入R1。",
         "reference": "project/verification/R0-A_ACCOUNT_BINDING.md"
       }
+    },
+    {
+      "id": "r0a-resume-20261225-b08-authenticated",
+      "at": "2026-12-25T02:50:50.084Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r0a-github-account-binding-20261224",
+        "action": "resume",
+        "note": "负责人明确接续 B08；GitHub CLI 已由本人完成两个账号的官方授权。仅按冻结合同进行真实只读验证，未改变 Git 凭据配置或其他工程。"
+      }
     }
   ]
 }
