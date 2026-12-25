@@ -2263,6 +2263,35 @@
           "r0a-github-account-binding-20261224"
         ]
       }
+    },
+    {
+      "id": "r1-workflow-lab-20261225-assign",
+      "at": "2026-12-25T05:04:05.000Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r1-workflow-lab-20261225",
+        "responsible": "PAIS-MGR",
+        "start": false,
+        "boundary": "负责人已在本轮明确授权实际实施。仅按冻结 R1_WORKFLOW_LAB_CONTRACT 实施 CAN-Lab、core/workflow 与规定管理/证据文件；150分钟总窗（本次指令起计，最迟 2026-12-25T07:30:00Z），单次实验≤30分钟，每15分钟报告。E01–E12 不降标。不得修改 core/control、Desktop、冻结设计、其他项目/凭据或启动 R2。"
+      }
+    },
+    {
+      "id": "r1-workflow-lab-20261225-start",
+      "at": "2026-12-25T05:04:05.000Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r1-workflow-lab-20261225",
+        "action": "start",
+        "note": "已核对实际 main 78633a1758765b5bfd64a0df305a0e4a84e42287，M2 全量 143 项由现有 parseJournal/replay 成功解析；R0 与 R0-A 有效 accepted，依赖有效；R1 与设计 decision D01–D09 对应；两个冻结设计 Git blob 字节 SHA-256 一致。Node 24.14.1、.NET SDK 10.0.400、Git 2.55.0.windows.2 可用。E01 在 git archive 隔离副本中 R0-A 7/7 与 R0 13/13 通过，原工程 ignored 指纹前后一致。正式实施从此开始，按 150 分钟总预算、≤30 分钟单次实验与每15分钟报告执行。"
+      }
     }
   ]
 }
