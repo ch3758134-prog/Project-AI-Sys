@@ -2960,6 +2960,22 @@
         "action": "start",
         "note": "按补充合同 U1–U5 整改同一只读工作，回读合同后实施。"
       }
+    },
+    {
+      "id": "desktop-read-20261226-submit-daily",
+      "at": "2026-12-26T15:00:18.237Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "submit",
+        "version": "b2c97e74e87eb3cac7869d7976ceec958318f284",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/b2c97e74e87eb3cac7869d7976ceec958318f284",
+        "note": "见 project/verification/DESKTOP_DAILY.md，运行 51964037831。仅提交技术范围，未验收公司现场、双机或正式写入。停止。"
+      }
     }
   ]
 }

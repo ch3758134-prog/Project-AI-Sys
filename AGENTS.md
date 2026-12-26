@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** 桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。 [原合同](project/design/DESKTOP_READ.md) · [整改合同](project/design/DESKTOP_DAILY.md) · [前次交付](project/verification/DESKTOP_READ.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** 桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。 [原合同](project/design/DESKTOP_READ.md) · [整改合同](project/design/DESKTOP_DAILY.md) · [整改证据](project/verification/DESKTOP_DAILY.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 

@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T14:40:01.621Z",
+  "asOf": "2026-12-26T15:00:18.237Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。",
+  "summary": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
   "basis": [
     {
       "ref": "main",
-      "sha": "727386e5227a05b0b86d78c1bb2e86f724fea918"
+      "sha": "b2c97e74e87eb3cac7869d7976ceec958318f284"
     }
   ],
   "sources": [
@@ -2172,6 +2172,16 @@
       "id": "desktop-daily-review",
       "title": "桌面整改合同",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/8d91d2434eafa58ed7e566879f867669afe0800f/project/design/DESKTOP_DAILY.md"
+    },
+    {
+      "id": "desktop-daily-ci",
+      "title": "桌面日常接手复验",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51964037831"
+    },
+    {
+      "id": "desktop-daily-candidate",
+      "title": "桌面只读日常接手受测源码 b2c97e74",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/b2c97e74e87eb3cac7869d7976ceec958318f284"
     }
   ],
   "topics": [
@@ -2184,11 +2194,11 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。",
+      "state": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
@@ -2298,11 +2308,11 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "旧727386e5 CI 489/489；R0-A 本机额外484/487，3项失败已披露；桌面暂缓。",
+      "state": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
@@ -2411,7 +2421,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。",
+      "state": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2571,11 +2581,11 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。",
+      "state": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
         "self-main-5c0f-runtime-ci",
@@ -2680,12 +2690,14 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "整改并复测日常接手",
+      "title": "核对桌面交付证据",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "桌面 D1 + D2 退回整改。核对版本、工程资料与日常交接，外部工程只读。",
+      "reason": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
       "evidence": [
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "r4-intake-code",
         "r4-intake-ci",
         "r4-submit-ci",
@@ -3262,16 +3274,41 @@
         "desktop-eol-ci",
         "desktop-daily-review"
       ]
+    },
+    {
+      "title": "桌面复验提交",
+      "detail": "桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。",
+      "evidence": [
+        "r4-intake-code",
+        "r4-intake-ci",
+        "r4-submit-ci",
+        "desktop-read-base",
+        "desktop-read-ci",
+        "desktop-eol-review",
+        "desktop-eol-ci",
+        "desktop-daily-review",
+        "desktop-daily-ci"
+      ]
+    },
+    {
+      "title": "桌面实测基线更新",
+      "detail": "保留旧基线和历史对照起点。原现场仍未知。",
+      "evidence": [
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
+        "self-control-baseline-727386-runtime",
+        "self-control-baseline-727386-commit"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R0 候选已提交并回读；唯一授权 R0-A 已完成本机实现及 B01–B07/B09 离线验证，B08 因缺少本机 gh.exe 阻塞。没有进入 R1–R4，旧测试仅对应固定软件基线。",
+      "description": "R0 至 R4 技术工作已接受，桌面 D1 与 D2 只读接手整改已提交。以当前管理记录与交付报告为准。",
       "sources": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "self-main-7a525-knowledge-ci",
         "self-main-7a525-docs",
         "self-main-7b455-candidate-binding-test",
@@ -3375,7 +3412,7 @@
     {
       "id": "framework-candidate",
       "title": "公共研发框架与能力方法",
-      "description": "现行固定实施合同下，R0 已 submit，R0-A 本机验证通过的部分及 B08 阻塞已记录并停止。其他工作仍未授权。",
+      "description": "前期研发框架和授权记录留作历史。现行阶段、授权范围与停止点见 STATUS 和正式 M2。",
       "sources": [
         "self-41ce154-rules",
         "self-41ce154-plan",
@@ -3399,10 +3436,10 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "固定软件候选 727386e5227a05b0b86d78c1bb2e86f724fea918；Windows runtime CI 51503050881：构建、489/489测试、真实Electron/Git smoke、审计步骤和打包归档 smoke 通过，知识job按范围跳过。不代表产品接受、原profile体验或控制核心已实现。",
+      "description": "Windows 候选 b2c97e74e87eb3cac7869d7976ceec958318f284。运行 51964037831，全测 499/499，已启动源码程序与打包程序。未进行公司现场验收。",
       "sources": [
-        "self-control-baseline-727386-runtime",
-        "self-control-baseline-727386-commit",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
         "self-previous-c4-candidate-21bf",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
@@ -3504,7 +3541,7 @@
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "self-control-baseline-727386-commit"
+        "headSource": "desktop-daily-candidate"
       }
     },
     {
