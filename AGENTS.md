@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R4 技术范围已接受。仅实施桌面只读接手。先自查再核对两项指定远端试点，不开放生产写入。 [桌面实施合同](project/design/DESKTOP_READ.md) · [R4 验收](project/verification/R4_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。 [桌面实施合同](project/design/DESKTOP_READ.md) · [交付证据](project/verification/DESKTOP_READ.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 

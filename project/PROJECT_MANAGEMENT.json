@@ -2845,6 +2845,22 @@
         "action": "start",
         "note": "R4 技术已接受。先回读合同，再开始源码实施。"
       }
+    },
+    {
+      "id": "desktop-read-20261226-submit",
+      "at": "2026-12-26T13:50:42.854Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "submit",
+        "version": "7da0e95cccfe846f42f6bd69202f4bc5528c3e84",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7da0e95cccfe846f42f6bd69202f4bc5528c3e84",
+        "note": "T01–T08 及限制见 project/verification/DESKTOP_READ.md。运行 51955705008。仅提交技术范围，未做现场验收。停止。"
+      }
     }
   ]
 }
