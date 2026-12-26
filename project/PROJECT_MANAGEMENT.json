@@ -2651,6 +2651,20 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/361a9b2eac5bc0cd8fbc290413ac56b83d72193c",
         "note": "P01–P13 合同内验证完成。Actions 51940868722 两端各 25/25，R2 对本轮真实候选执行复核及替换原件拒绝。生产双账号写入、IDE、公司设备和人工耗时未实测。详见 project/verification/R3_CONTINUITY.md。待负责人验收，停止，不进入 R4。"
       }
+    },
+    {
+      "id": "r3-continuity-20261226-accept",
+      "at": "2026-12-26T11:33:32.841Z",
+      "actor": {
+        "name": "负责人明确授权，代录正式验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r3-continuity-20261226",
+        "action": "reviewAccept",
+        "note": "按负责人本次明确指令正式验收 R3 P01–P13 合同内实现与隔离实验，固定候选 361a9b2eac5bc0cd8fbc290413ac56b83d72193c，复核 51940868722、51940868696、51941082358。真实双账号写入、现场安装和人工负担未验收，未授权生产同步。R4 限研究设计。见 project/verification/R3_ACCEPTANCE.md。"
+      }
     }
   ]
 }

@@ -1,8 +1,8 @@
 # 当前研发状态
 
-R0–R2 已接受。R3 研发与隔离验证完成，已提交负责人验收。未授权生产同步，不进入 R4。
+R0–R3 已正式接受，生产同步授权仍关闭。R4 仅研究设计，尚未分配或启动。
 
-[R3 合同](design/R3_CONTINUITY.md) · [R3 验证与接续](verification/R3_CONTINUITY.md)
+[R3 正式验收](verification/R3_ACCEPTANCE.md) · [R3 交付](verification/R3_CONTINUITY.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。
