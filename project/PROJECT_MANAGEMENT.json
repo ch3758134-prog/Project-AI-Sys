@@ -2453,6 +2453,82 @@
         "action": "reviewAccept",
         "note": "V01–V04，独立复跑 4/4，仅只读一致性。正式接受 cd2bf220a6065c7e2c29caa0653aca37f0266ab4。范围见 project/verification/R1_R2_FIRST_ACCEPTANCE.md。"
       }
+    },
+    {
+      "id": "design-ready-r2-closure-20261226",
+      "at": "2026-12-26T10:21:29.094Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "R2 收束，封存和独立评审",
+        "note": "D01–D09 逐项通过。project/design/R2_CLOSURE.md sha256=13ce36e072df3f4673546d988bae318c56f1890f6e3990d6c3a4cba45eac2651。仅批准合同内 V05–V10，未授予生产许可。"
+      }
+    },
+    {
+      "id": "design-ready-r2-closure-20261226-approved",
+      "at": "2026-12-26T10:21:29.094Z",
+      "actor": {
+        "name": "负责人授权设计方限定范围定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r2-closure-20261226",
+        "approved": true,
+        "note": "按负责人本轮指令设计并完成剩余 R2，明确止于 R3 之前。"
+      }
+    },
+    {
+      "id": "r2-closure-20261226",
+      "at": "2026-12-26T10:21:29.094Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R2 交付通用只读候选与证据闭环",
+        "requirements": "按冻结收束合同实施。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r2-closure-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r2-closure-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R2_CLOSURE.md\",\"sha256\":\"13ce36e072df3f4673546d988bae318c56f1890f6e3990d6c3a4cba45eac2651\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/evidence/**\",\".github/workflows/r2-evidence.yml\",\"project/verification/R2_CLOSURE.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"Candidate gate and evidence review\",\"Independent replay and CI results\"],\"nonGoals\":[\"No production writes, R3/R4 or desktop changes\"],\"acceptanceIds\":[\"V05\",\"V06\",\"V07\",\"V08\",\"V09\",\"V10\"],\"budget\":{\"totalMinutes\":120,\"maxExperimentMinutes\":15,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "r1-workflow-lab-20261225",
+          "r2-evidence-20261226"
+        ],
+        "expected": "CLI、反例、Windows 与 Linux CI、真实复核证据",
+        "completion": "V05–V10 实测并提交，停止，不进入 R3"
+      }
+    },
+    {
+      "id": "r2-closure-20261226-assign",
+      "at": "2026-12-26T10:21:29.094Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r2-closure-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "只读受管复核和本仓交付。120 分钟，单实验 15 分钟，不进入 R3。",
+        "start": false
+      }
+    },
+    {
+      "id": "r2-closure-20261226-start",
+      "at": "2026-12-26T10:21:29.094Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r2-closure-20261226",
+        "action": "start",
+        "note": "已回读前置验收并检查设计及授权，按冻结合同执行。"
+      }
     }
   ]
 }
