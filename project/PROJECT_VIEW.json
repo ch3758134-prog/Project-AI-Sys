@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T09:03:10.881Z",
+  "asOf": "2026-12-26T09:07:59.262Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0/R0-A 正式接受。R1 公司电脑已同步 start，远端续作形成 workflow 源码；真实 Git/M2 协议 5/5，Windows 1 skipped。缺 .NET/Windows 实测及两项真实研发，R1 blocked；未接受。R2–R4 未授权。",
+  "summary": "R0/R0-A 已正式接受。R1 已经恢复，按负责人授权独立执行 Windows 真实实验。Desktop 候选仍以完整 runtime CI 的确切版本为基线。",
   "basis": [
     {
       "ref": "main",
-      "sha": "01fac54b1ac816338f518f88a7d8533eb0a6f159"
+      "sha": "727386e5227a05b0b86d78c1bb2e86f724fea918"
     }
   ],
   "sources": [
@@ -2099,7 +2099,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R0/R0-A 已接受；R1 源码候选已形成，Windows 与真实研发尚未验证，blocked。",
+      "state": "R1 Windows 验证进行中，尚未完成。Desktop 的历史验证结果独立保留。",
       "gap": "按 E01–E12 完成 Windows 实测及真实研发，不能由 5 组协议测试替代。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2486,7 +2486,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R1 Linux Git/M2 5/5；Windows native 1 skipped，完整验收尚未通过，blocked。",
+      "state": "R1 Windows 验证进行中，尚未完成。Desktop 的历史验证结果独立保留。",
       "gap": "Windows Job、.NET 构建、LAB-1/LAB-2 与使用负担仍待实测。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2594,12 +2594,12 @@
   ],
   "actions": [
     {
-      "id": "r1-workflow-lab-20261225",
-      "title": "解除 R1 Windows 实测阻塞",
+      "id": "r1-windows-lab",
       "topic": "validation",
-      "reason": "已有源候选及 5/5 真实协议测试；明确授权单独 Windows CI 或恢复真实 Windows 环境后继续同一 R1，仍须完整 E01–E12。",
-      "actor": "负责人",
-      "kind": "决定",
+      "kind": "验证",
+      "actor": "研发",
+      "title": "运行独立 Windows 实验并复核各项证据",
+      "reason": "按实际失败修正，保留原始运行记录，R1 完成后按负责人授权推进 R2。",
       "evidence": [
         "self-r1-remote-workflow-01fac54"
       ]
