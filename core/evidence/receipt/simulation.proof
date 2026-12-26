@@ -1,0 +1,76 @@
+{
+  "repository": "ch3758134-prog/Project-AI-Sys",
+  "ref": "refs/heads/main",
+  "workflow": ".github/workflows/r2-evidence.yml",
+  "run": 51934544137,
+  "attempt": 1,
+  "candidate": "0cddfb91fe2e315b021f8a73b03428d4cba4201d",
+  "tree": "d79a777ecb5b4aa860d46d9839906883e5db0893",
+  "result": "success",
+  "checks": [
+    {
+      "job": 160570995514,
+      "name": "regression (ubuntu-latest)",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51934544137/job/160570995514",
+      "completed": "2026-12-26T10:26:58Z",
+      "result": "success",
+      "results": [
+        "✔ V01 real R1 submission and Windows record match at review time (13.363832ms)",
+        "✔ V02 reject stale or mismatched observations even when fixture digests match (3.938685ms)",
+        "✔ V03 validate the actual M2 history, source and effective prerequisites (21.574296ms)",
+        "✔ V04 CLI read errors, option validation and no production permission (187.769355ms)",
+        "✔ V05 assigned only, frozen contract and independent authority (896.994211ms)",
+        "✔ V06 Git object seal leaves staged, dirty, ignored and untracked bytes intact (373.860567ms)",
+        "✔ V06 intermediate violation survives revert, Git link and split history rejected (722.727511ms)",
+        "✔ V07 all four kinds required, originals pinned; hardware is a fixture only (1118.397691ms)",
+        "✔ V08 explicit retry, M2 submission reference, revoked prerequisites and return (654.042957ms)",
+        "✔ V08 actual CLI restarts, changed files and expired or missing authority fail closed (695.862122ms)"
+      ]
+    },
+    {
+      "job": 160570995746,
+      "name": "regression (windows-latest)",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51934544137/job/160570995746",
+      "completed": "2026-12-26T10:27:28Z",
+      "result": "success",
+      "results": [
+        "✔ V01 real R1 submission and Windows record match at review time (40.9419ms)",
+        "✔ V02 reject stale or mismatched observations even when fixture digests match (11.1833ms)",
+        "✔ V03 validate the actual M2 history, source and effective prerequisites (34.1985ms)",
+        "✔ V04 CLI read errors, option validation and no production permission (252.5258ms)",
+        "✔ V05 assigned only, frozen contract and independent authority (1857.5201ms)",
+        "✔ V06 Git object seal leaves staged, dirty, ignored and untracked bytes intact (1623.9272ms)",
+        "✔ V06 intermediate violation survives revert, Git link and split history rejected (1997.4367ms)",
+        "✔ V07 all four kinds required, originals pinned; hardware is a fixture only (7961.77ms)",
+        "✔ V08 explicit retry, M2 submission reference, revoked prerequisites and return (5819.0771ms)",
+        "✔ V08 actual CLI restarts, changed files and expired or missing authority fail closed (2547.9858ms)"
+      ]
+    }
+  ],
+  "verifiedBlobs": [
+    [
+      "core/evidence/check.test.mjs",
+      "1e60eb18eaebcc3e7d17cf15d944f8acf736e711"
+    ],
+    [
+      "core/evidence/gate.test.mjs",
+      "fda21d7bc25a36f52bdd0236f2859fc18975b75e"
+    ],
+    [
+      "core/workflow/git.mjs",
+      "292b6f2703fac93c9de0bcad7601755353381be7"
+    ],
+    [
+      "core/workflow/state.mjs",
+      "71836516a92e60cacb2f15c68c323d218fdace8e"
+    ],
+    [
+      "desktop/src/shared/management-capacity.ts",
+      "7409a1d86d8099ef110c873e56d0c8b274358a74"
+    ],
+    [
+      "desktop/src/shared/management.ts",
+      "a312ab0123a87dee47b17d006f191d959a349573"
+    ]
+  ]
+}

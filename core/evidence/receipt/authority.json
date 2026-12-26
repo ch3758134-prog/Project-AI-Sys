@@ -1,0 +1,28 @@
+{
+  "schema": "pais/review/1",
+  "policy": {
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "ref": "refs/heads/main",
+    "work": "r2-closure-20261226",
+    "actor": "PAIS-MGR",
+    "base": "d0c5d6c1de0f01b7679c3a66a7bfa7172b16d2e8",
+    "candidate": "0cddfb91fe2e315b021f8a73b03428d4cba4201d",
+    "contract": "666e8564afa2f7bcbda94a2f69d8adfbaca6fda1d0c4dad8d60f096013955cbe",
+    "epoch": 1,
+    "attempt": 2,
+    "issued": "2026-12-26T10:26:35.000Z",
+    "expires": "2026-12-26T12:21:29.094Z",
+    "inputs": "1e3936e260f70ebc17833b2bb1cddec50e084b2bcfa9c94ac036bc257a11c09d",
+    "required": [
+      {
+        "type": "simulation",
+        "verifier": "5860b588b41e4481f09772ce79b4e2b6095ac98a88268cd3b694bf24bba8cd8e",
+        "count": 20
+      }
+    ]
+  },
+  "journal": "75e6f191947e7d20b25f884bf829fb437f72e8937147004328d900fdf91dc799",
+  "records": {
+    "simulation": "04e89635e5f8d520e5b2e647cd693c10773a6c7de914cba38aef608d6320ed10"
+  }
+}

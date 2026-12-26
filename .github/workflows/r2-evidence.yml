@@ -43,3 +43,18 @@ jobs:
           node --test --test-reporter=spec core/evidence/check.test.mjs core/evidence/gate.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Regression failed' }
           if (git status --porcelain) { throw 'Checkout changed' }
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reproduce pinned delivery on an independent Git copy
+        run: node core/evidence/replay.mjs
