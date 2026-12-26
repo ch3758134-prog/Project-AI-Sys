@@ -48,7 +48,10 @@ export function canonical(p, missing = false) {
   while (true) {
     if (exists(cur)) {
       const s = fs.lstatSync(cur); requireThat(!s.isSymbolicLink(), 'Symlink/junction path rejected', 4);
-      requireThat(fs.realpathSync.native(cur) === cur || (process.platform === 'win32' && fs.realpathSync.native(cur).toLowerCase() === cur.toLowerCase()), 'Noncanonical path rejected', 4);
+      const actual = fs.realpathSync.native(cur);
+      const equivalent = process.platform === 'win32' && (path.relative(actual, cur) === '' ||
+        (cur === path.parse(cur).root && actual.toLowerCase() === cur.slice(0,-1).toLowerCase()));
+      requireThat(actual === cur || equivalent, 'Noncanonical path rejected: '+cur+' -> '+actual, 4);
     } else requireThat(missing && cur === p, 'Path missing', 4);
     const parent = path.dirname(cur); if (parent === cur) break; cur = parent;
   }
