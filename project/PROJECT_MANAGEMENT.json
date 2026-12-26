@@ -2665,6 +2665,81 @@
         "action": "reviewAccept",
         "note": "按负责人本次明确指令正式验收 R3 P01–P13 合同内实现与隔离实验，固定候选 361a9b2eac5bc0cd8fbc290413ac56b83d72193c，复核 51940868722、51940868696、51941082358。真实双账号写入、现场安装和人工负担未验收，未授权生产同步。R4 限研究设计。见 project/verification/R3_ACCEPTANCE.md。"
       }
+    },
+    {
+      "id": "design-ready-r4-intake-20261226",
+      "at": "2026-12-26T11:58:28.827Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "R4 既有工程接续与研发对照",
+        "note": "D01–D09 通过。R4 冻结合同 575ecc5fddae4d6937e3b1ee6d0227a6ca1801a889aaf34890d43c9a34a3cf34。Q01–Q10，人工实机证据单列。"
+      }
+    },
+    {
+      "id": "design-ready-r4-intake-20261226-approved",
+      "at": "2026-12-26T11:58:28.827Z",
+      "actor": {
+        "name": "负责人授权设计方限定范围定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r4-intake-20261226",
+        "approved": true,
+        "note": "本次明确授权定案、同步 main 并连续实施至技术交付。只读试点和负担对照完成后停止。"
+      }
+    },
+    {
+      "id": "r4-intake-20261226",
+      "at": "2026-12-26T11:58:28.827Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R4 既有工程接续与研发对照",
+        "requirements": "按冻结合同实施。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r4-intake-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r4-intake-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R4_INTAKE.md\",\"sha256\":\"575ecc5fddae4d6937e3b1ee6d0227a6ca1801a889aaf34890d43c9a34a3cf34\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/continuity/**\",\".github/workflows/r3-continuity.yml\",\"project/verification/R4_INTAKE.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"只读接续与管理来源保护\",\"真实研发与操作对照\",\"试点与验证报告\"],\"nonGoals\":[\"不扩权、不写外部项目、不自动继续\"],\"acceptanceIds\":[\"Q01\",\"Q02\",\"Q03\",\"Q04\",\"Q05\",\"Q06\",\"Q07\",\"Q08\",\"Q09\",\"Q10\"],\"budget\":{\"totalMinutes\":120,\"maxExperimentMinutes\":15,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "r3-continuity-20261226"
+        ],
+        "expected": "避免错误降级，展示已有工程接续事实",
+        "completion": "提交 Q01–Q10 证据及现场边界，完成后停止。"
+      }
+    },
+    {
+      "id": "r4-intake-20261226-assign",
+      "at": "2026-12-26T11:58:28.827Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r4-intake-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "本仓 main，外部只读。120 分钟，单实验不超过 15 分钟。",
+        "start": false
+      }
+    },
+    {
+      "id": "r4-intake-20261226-start",
+      "at": "2026-12-26T11:58:28.827Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r4-intake-20261226",
+        "action": "start",
+        "note": "前置已接受，开始限定研发。"
+      }
     }
   ]
 }

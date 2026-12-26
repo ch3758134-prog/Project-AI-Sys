@@ -1,10 +1,10 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已正式接受，生产同步授权仍关闭。R4 仅研究设计，尚未分配或启动。 [R3 正式验收](project/verification/R3_ACCEPTANCE.md) · [R3 交付](project/verification/R3_CONTINUITY.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动 R4 实施，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。 [R4 合同](project/design/R4_INTAKE.md) · [R3 验收](project/verification/R3_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 
-R3 合同与最新 M2 优先。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
+R4 合同与最新 M2 优先。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
 
 ## R1 冻结时的历史规则
 
