@@ -108,7 +108,7 @@ export async function submit(root,candidate) {
     let evidence;
     try { evidence=await verifyCandidate(root,dir,v.authority.profile,a.work,candidate,tree,run,a.deadline); }
     catch(e){save(root,receipt(v.actual,v.r.journalSha,{...observed,lastStep:'verification-unavailable'}));throw e;}
-    const latest={...observed,lastStep:evidence.passed?'verified':'verification-failed'};
+    const latest={...observed,lastStep:evidence.passed?'verified':evidence.commands.at(-1)?.stopped?'stopped':'verification-failed'};
     save(root,receipt(v.actual,v.r.journalSha,latest));
     verifyAuthority(root);
     requireThat(evidence.passed,'Independent verification failed: '+run);
@@ -132,7 +132,10 @@ export function status(root) {
   let run=null;
   if(r.active?.latestRun){const p=path.join(root,'state','runs',r.active.latestRun,'result.json');if(exists(p))run=read(p);}
   const lock=exists(statePath(root,'writer.lock'))?read(statePath(root,'writer.lock')):null;
-  return {scope:'lab-protocol',lock,processControl:process.platform==='win32'?'owned-job-only; verification required':'unavailable',ledgerTamperProtected:false,gitWriteIdentity:'unknown',formalSyncAuthorized:false,expectedRemote:r.expectedRemote,remote:actual,consistent:actual===r.expectedRemote&&!intent&&!error,work:info,works:view?.works.map(w=>({id:w.id,state:w.state,candidate:w.submission?.version})),active:r.active,remainingSeconds:r.active?Math.max(0,Math.floor((Date.parse(r.active.deadline)-Date.now())/1000)):null,run,intent,error,externalAI:'unmanaged; last known facts only'};
+  const nextStep=error?'inspect-failure':intent?'recover':actual!==r.expectedRemote?'inspect-remote':lock?'inspect-writer':
+    r.active?(Date.now()>=Date.parse(r.active.deadline)?'expired':r.active.lastStep==='submitted'?'explicit-owner-review':'continue-current-work'):
+    view?.works.every(w=>w.state==='accepted')?'complete':view?.works.some(w=>w.state==='assigned')?'explicit-begin':'explicit-authorization';
+  return {scope:'lab-protocol',lock,nextStep,processControl:process.platform==='win32'?'owned-job-only; verification required':'unavailable',ledgerTamperProtected:false,gitWriteIdentity:'unknown',formalSyncAuthorized:false,expectedRemote:r.expectedRemote,remote:actual,consistent:actual===r.expectedRemote&&!intent&&!error,work:info,works:view?.works.map(w=>({id:w.id,state:w.state,candidate:w.submission?.version})),active:r.active,remainingSeconds:r.active?Math.max(0,Math.floor((Date.parse(r.active.deadline)-Date.now())/1000)):null,run,intent,error,externalAI:'unmanaged; last known facts only'};
 }
 export async function recover(root,retryId) {
   canonical(root);verifyAuthority(root);
@@ -198,10 +201,21 @@ export async function recover(root,retryId) {
   }requireThat(!retryId,'No pending intent to retry');requireThat(actual===r.expectedRemote,'Unexpected remote; preserve',4);
   const v=checked(root);return {head:actual,aligned:!v.info.dirty&&align(root,actual),state:v.r.active?.lastStep??'idle'};});
 }
-export function stop(root,run) {
+export async function stop(root,run) {
   verifyAuthority(root); requireThat(/^[a-f0-9-]{36}$/.test(run),'Invalid run id',2);
   const a=readActive(root).active;requireThat(a?.latestRun===run&&a.lastStep==='verifying','No matching managed run');
   const dir=path.join(root,'state','runs',run);canonical(dir);const result=path.join(dir,'result.json');requireThat(!exists(result),'Run already finished');
   const marker=path.join(dir,'stop'); try{fs.writeFileSync(marker,'stop\n',{flag:'wx'});}catch(e){if(e.code!=='EEXIST')throw e;}
-  return {run,requested:true,stopped:false,note:'Stop requested; inspect actual final job result, never claim stopped early'};
+  const until=performance.now()+7000;
+  while(performance.now()<until){
+    if(exists(result)){
+      const outcome=read(result);
+      const last=outcome.commands?.at(-1);
+      if(outcome.id===run && !outcome.passed && last?.stopped && last.confirmed && last.activeCount===0)
+        return {run,requested:true,stopped:true,activeCount:0};
+      throw new LabError('Run ended without confirmed managed stop; inspect result',4);
+    }
+    await new Promise(resolve=>setTimeout(resolve,100));
+  }
+  throw new LabError('Stop requested; no confirmed Job exit yet. Inspect status',4);
 }

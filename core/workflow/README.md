@@ -1,13 +1,11 @@
-# R1 CAN-Lab workflow — implementation checkpoint
+# R1 CAN-Lab workflow
 
-This is a lab-only prototype of the frozen R1 contract, not the production
-synchronization/authorization entry point. The company Windows workspace did
-not provide a synchronized implementation at the time of remote continuation.
-The Git/M2 protocol has been exercised against actual isolated Git repositories
-on Node 24/Linux. Windows runner source and its native test are present but have
-not been compiled or executed here. R1 is not accepted.
+Use a new disposable absolute path. Node 24 and Git run the protocol. Native
+submission requires .NET SDK 10 on Windows x64. The test project uses only a
+local bare remote. No account credentials or business repositories are needed.
+The latest results and run identifiers are in [the verification report](../../project/verification/R1_WORKFLOW_LAB.md).
 
-## Commands (explicit disposable lab path only)
+## Commands
 
 Use Node 24, Git, and for real verification Windows x64 with .NET SDK 10.
 
@@ -28,23 +26,28 @@ optional actions. A request to stop is not successful termination evidence.
 The CLI never installs packages, services, hooks or a new account, never
 changes real GitHub settings, and never launches arbitrary AI/IDE processes.
 
-Run the portable protocol tests:
+Use `recover` to check a pending operation. For an unchanged remote with a
+known unapplied intent, `recover --retry <intent-id>` permits one explicit
+retry after rechecking the original event and candidate. Do not remove
+a writer lock to force a restart. A timeout or unknown result requires review.
+
+## Verification
+
+Build the existing R0 CLI in Release before running the development test.
+The independent workflow selects .NET SDK 10 on a Windows x64 runner.
 
 ```text
-node --test core/workflow/tests/protocol.test.mjs
+dotnet build core/control/Pais.Control.csproj -c Release
+node --test --test-concurrency=1 core/workflow/tests/*.test.mjs
 ```
 
-Native test (requires real Windows, do not count a skipped test as verification):
+The Windows Actions workflow records the before/after checkout fingerprints,
+raw test results, evidence for individual runs, and the actual lab Git bundle.
+The development test starts with an incomplete project. It makes real commits,
+builds, verifies, and replays the two simulated owner decisions. A dedicated
+test-only process exits during receipt persistence after a real push.
+Windows tests skipped on other platforms supply no Windows evidence.
 
-```text
-node --test core/workflow/tests/windows-job.test.mjs
-```
-
-The exact-candidate test pipeline requires a real successful .NET build and
-all independent fixed vectors. It rejects unavailable Windows verification
-rather than manufacturing an acceptance. The full LAB-1/LAB-2 development,
-native runner compilation/testing, full E01–E12, and low-burden measurement
-still require execution. A not-applied durable intent remains visible and
-blocked; an explicit same-intent retry path is not yet implemented. Unknown
-process/lock state remains blocked rather than guessed. This is an ordinary
-user lab protocol; same-user tampering and direct Git pushes remain possible.
+The Job covers the verifier's own processes. External applications, ordinary
+Git pushes, and same-user state modifications remain possible. Use only
+reviewed lab code. The disposable directory provides no OS security sandbox.

@@ -30,6 +30,7 @@ test('real init, gate, begin, scope, interrupted work, and fail-closed unavailab
   fs.appendFileSync(file(root),'// uncommitted interruption\n');const dirty=workInfo(root),bytes=fs.readFileSync(file(root));
   const r=command(root,'status');assert.equal(r.status,0,r.stdout);const resumed=JSON.parse(r.stdout).result;assert.equal(resumed.active.work,'lab-decode-1');assert.equal(resumed.work.dirty,true);assert.equal(resumed.work.head,candidate);
   const recovered=await recover(root);assert.equal(recovered.aligned,false);assert.deepEqual(fs.readFileSync(file(root)),bytes);
+  assert.equal(resumed.nextStep,'continue-current-work');
   if(process.platform!=='win32'){
     await assert.rejects(submit(root,candidate),/Windows x64/);assert.equal(remoteHead(root),started.head);
     assert.equal(status(root).active.lastStep,'verification-unavailable');assert.deepEqual(workInfo(root),dirty);assert.deepEqual(fs.readFileSync(file(root)),bytes);
@@ -141,7 +142,7 @@ test('explicit same-intent retry is single-use and real divergent push is reject
   const pushed=git(root,work(root),['push','--',remote,'HEAD:'+REF],{allowFailure:true});
   assert.notEqual(pushed.status,0);assert.equal(remoteHead(root),m);
 });
-test('refuse bad journal, incorrect deadline, bad evidence state and stale locks',async()=>{
+test('refuse truncated or duplicate journal and damaged state, check stale locks',async()=>{
   const root=make('corrupt'), b=init(root),dir=path.join(root,'scratch',id());
   cloneExact(root,path.join(root,'remote.git'),dir,b.head);
   const file=path.join(dir,...JOURNAL.split('/')),orig=read(file),remove=structuredClone(orig),dup=structuredClone(orig);

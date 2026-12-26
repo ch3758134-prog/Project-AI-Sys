@@ -1,13 +1,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { canonical, requireThat, LabError, sha, json, read, atomic, keys, stamp, hash, fullSha, strictJson } from '../state.mjs';
 import { executable, env, git } from '../git.mjs';
 import { verifierSha } from '../contract.mjs';
 
-const here=path.dirname(fileURLToPath(import.meta.url));
 const MAX=1024*1024;
 function version(root,dotnet){const r=spawnSync(dotnet,['--version'],{cwd:root,env:env(root),encoding:'utf8',timeout:10000,windowsHide:true});requireThat(r.status===0&&/^10\./.test(r.stdout.trim()),'.NET 10 unavailable: '+String(r.stdout||r.stderr||r.error).slice(0,300),4);return r.stdout.trim();}
 function invoke(root,dir,dotnet,dll,mode,index,runDir,timeout) {
@@ -41,12 +39,14 @@ export async function verifyCandidate(root,dir,profile,work,candidate,tree,run,d
     if(b.exit===0&&!b.stopped&&!b.timedOut) {
       passed=true;
       for(let i=0;i<spec.vectors.length;i++){
+        if(fs.existsSync(path.join(runDir,'stop'))){passed=false;error='Stopped between commands';break;}
         const v=spec.vectors[i], r=await invoke(root,dir,dotnet,dll,'vector',i,runDir,remaining()); commands.push(r);
         let actual;try{actual=strictJson(r.stdout.trim());}catch{}
         if(r.stopped||r.timedOut||r.exit!==v.exit||!isDeepStrictEqual(actual,v.output)){passed=false;break;}
       }
     }
   }catch(e){error=e.message;passed=false;}
+  if(fs.existsSync(path.join(runDir,'stop'))){passed=false;error??='Stop requested';}
   const evidence={schema:'pais/r1-lab-run/1',id:run,work,candidate,tree,verifierSha:verifierSha(),node:process.version,git:git(root,root,['--version']),dotnet:dotnetVersion,started:start,ended:stamp(),commands,passed,error};
   requireThat(Buffer.byteLength(json(evidence))<=MAX,'Evidence exceeds maximum size',4);
   atomic(path.join(runDir,'result.json'),evidence);return evidence;
