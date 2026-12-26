@@ -29,15 +29,19 @@ export async function frozenTools(tmp){
     ...await load(names[3]),...await load(names[4]),...await load(names[5])};
 }
 
-export function pairedTrials(stable,candidate,expires){
+export function pairedTrials(stable,candidate,expires,dir){
   const samples=[];
+  const seed=path.join(dir,'seed.git');
+  cmd(dir,'init','-q','--bare','-b','main',seed);
+  cmd(process.cwd(),'push','-q',seed,base+':'+ref);
+  assert.equal(cmd(seed,'rev-parse',ref),base);
   for(let i=0;i<5;i++)for(const mode of i%2?['managed','plain']:['plain','managed']){
     const tmp=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'r4-pair-')));
     try{
       const url=path.join(tmp,'receiver.git'),a=path.join(tmp,'A'),b=path.join(tmp,'B');
-      cmd(tmp,'clone','-q','--bare','--local',process.cwd(),url);
-      cmd(url,'update-ref',ref,base,candidate);
-      cmd(tmp,'clone','-q','--local','--single-branch',process.cwd(),a);
+      cmd(tmp,'clone','-q','--bare','--no-hardlinks',seed,url);
+      assert.equal(execFileSync('git',['cat-file','--batch-check'],{cwd:url,encoding:'utf8',input:candidate+'\n'}).trim(),candidate+' missing');
+      cmd(tmp,'clone','-q','--no-hardlinks','--single-branch',process.cwd(),a);
       cmd(a,'remote','set-url','origin',url);
       assert.equal(cmd(a,'rev-parse','HEAD'),candidate);
       assert.equal(cmd(url,'rev-parse',ref),base);
@@ -75,7 +79,7 @@ export function pairedTrials(stable,candidate,expires){
         assert.equal(fs.readFileSync(path.join(a,'keep-local'),'utf8'),'edited');
       }
       // Restart with no A session or profile. Only the receiver, selected project and work are known.
-      cmd(tmp,'clone','-q','--local','--single-branch',url,b);
+      cmd(tmp,'clone','-q','--no-hardlinks','--single-branch',url,b);
       assert.ok(!fs.existsSync(path.join(b,'.git','pais-r3'))&&!fs.existsSync(path.join(b,'keep-local')));
       assert.equal(cmd(b,'rev-parse','HEAD'),candidate);
       const resumeMs=measure(()=>{
@@ -95,7 +99,7 @@ export function pairedTrials(stable,candidate,expires){
       });
       // Evaluate the new offline preview separately on the same clean clone with HTTPS metadata.
       const view=path.join(tmp,'view');
-      cmd(tmp,'clone','-q','--local','--single-branch',url,view);
+      cmd(tmp,'clone','-q','--no-hardlinks','--single-branch',url,view);
       cmd(view,'remote','set-url','origin','https://github.com/'+repo+'.git');
       const previewMs=measure(()=>{
         const v=preview(view,{work});

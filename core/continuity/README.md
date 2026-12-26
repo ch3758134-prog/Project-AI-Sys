@@ -1,4 +1,24 @@
-# R3 · 本地接续命令
+# 本地接续命令
+
+## R4 · 先只读查看
+
+在本系统可信副本根目录执行。REPO 换成要查看的本地工程目录。默认无须账号、配置文件或 Hook。
+
+```sh
+node core/continuity/pais.mjs preview REPO
+node core/continuity/pais.mjs preview REPO --json
+node core/continuity/pais.mjs preview REPO --source refs/heads/management docs/PROJECT_MANAGEMENT.json --work example
+```
+
+只读本机，不会 clone、fetch、安装或注册。显示 HEAD、未提交差异、管理文件、工作状态和建议。跟踪引用是缓存。其他设备未上传内容、实时远端、环境和当前验证仍待核实。只读查看不发许可，未知不等于没有要求。
+
+默认探测 project/、docs/、docs/project-management/current/。明确指定的分支或文件缺失时不会切回默认位置。多来源或历史不兼容时保留原记录。worktree、浅克隆、无 Git、自定义配置等情形可能只显示有限信息。不要为了使用工具重置现场或改配置。
+
+程序入口 preview.mjs 的 observe 接收独立只读客户端提供的固定版本。files 按检查的相对路径提供 Buffer，确认不存在的路径传 null，读取失败不能伪作 null。runs 需包含 repo、ref、oid、workflow、run、attempt、status 和 conclusion。仅使用精确目标和作业尝试展示工作流状态。调用方负责核实来源及版本，程序不会执行项目脚本。
+
+## R3 受管操作及 R4 限制
+
+无 M2 仅靠 entry 的例外限于显式批准的本地 bare 实验。GitHub 受管写需规范位置的有效结构合同。其他位置可观察，不放宽正式复核。管理文件变动或未知时暂停受管操作，普通本地编辑照常。
 
 当前交付是可运行的 CLI 和隔离实验，未在用户工程中安装。只依赖 Node 24 和 Git。GitHub 指定身份保存另需已登录且支持按用户名取令牌的 gh。使用独立可信副本中的入口。普通编辑、编译、commit 不要求调用工具。一个产品沿用一条批准的研发主线。
 
@@ -7,7 +27,7 @@
 在管理系统仓库根目录运行。第一条只创建临时工程，执行真实 Git、Hook 和双副本实验。第二条在完整 main 克隆中另行只读核对 GitHub，无需登录。外部命令失败请保留输出和运行版本。不把软件模拟当作真实账号写入、实板或负责人接受。
 
 ```sh
-node --test --test-reporter=spec core/continuity/lab.test.mjs
+node --test --test-reporter=spec core/continuity/lab.test.mjs core/continuity/intake.test.mjs
 node core/continuity/public-read.mjs
 ```
 
@@ -34,7 +54,7 @@ node core/continuity/public-read.mjs
 ```
 
 - public 只有 observe，示例期限已过仍允许观察。github 使用 HTTPS、精确仓库名和 account 对象，字段 login、id、ownerId、repoId 均为字符串，数值 ID 为十进制，从已有绑定及 GitHub 核对取得，不要填令牌。选择固定账号读取 /user 和仓库并限定本次 Git 进程，不切换 gh 或写全局配置。私有真实写入须先取得该项目授权并验证现场。lab 只用于显式批准的本地 bare 实验，url 是其规范化绝对路径，account 为 null。
-- develop 是限时授权范围。paths 使用精确文件名或末尾带 / 的目录，逐提交检查。不能给本地人员追加比结构性 M2 更大的范围或时间。若有 M2，受管工作须是 active 且具备有效前置、明确授权合同、批准决定、固定设计和预算。begin 仅本机准入，不替 M2 执行 start。无 M2 时需要明确的已有接续文件，不能用其代签接受。产品、工作和分支由批准资料选定，不从最新提交或用户名推断。
+- develop 是限时授权范围。paths 使用精确文件名或末尾带 / 的目录，逐提交检查。不能给本地人员追加比结构性 M2 更大的范围或时间。若有 M2，受管工作须是 active 且具备有效前置、明确授权合同、批准决定、固定设计和预算。begin 仅本机准入，不替 M2 执行 start。无 M2 的本地 bare 实验需要明确的已有接续文件，不能用其代签接受。产品、工作和分支由批准资料选定，不从最新提交或用户名推断。
 - 每个副本需单独绑定。工作变更时先处理未决状态，卸载本工具 Hook，detach 保存本地历史后再绑定。跳转产品前先核对现场。共享工作树、浅克隆、符号链接目标、替代对象库、额外配置、SSH 和多个 push 目标首版保守拒绝。优先准备干净的独立副本，不自动改写老工程。
 
 ## 日常路径

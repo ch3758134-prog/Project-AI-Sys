@@ -31,7 +31,7 @@ for(const [key,n] of Object.entries({tests:31,pass:31,fail:0,cancelled:0,skipped
 const tmp=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'r4-review-')));
 try{
   const stable=await frozenTools(tmp),{gate}=stable;
-  const pairs=pairedTrials(stable,candidate,expires);
+  const pairs=pairedTrials(stable,candidate,expires,tmp);
   const copy=path.join(tmp,'copy'),dir=path.join(tmp,'evidence');
   git('clone','--quiet','--no-local','--no-checkout','--single-branch','-b','main',process.cwd(),copy);
   const repo='ch3758134-prog/Project-AI-Sys',actor='PAIS-MGR';

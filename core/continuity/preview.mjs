@@ -22,7 +22,8 @@ export function observe({repo,ref,oid,sourceRef=ref,sourceOid=oid,explicit,work,
     saved:online?'observed-at-ref':'unknown',entries:entries.filter(safePath)};
   const names=[...new Set([...locations,...(explicit?[explicit]:[])])];
   const input=Object.fromEntries(names.filter(n=>!Object.hasOwn(files,n)||files[n]!==null).map(n=>[n,files[n]]));
-  const m=resolveSource(input,{repo,ref:sourceRef,explicit,work});
+  const m=names.some(n=>!Object.hasOwn(files,n))?{kind:'unreadable',found:[]}:
+    resolveSource(input,{repo,ref:sourceRef,explicit,work});
   const cross=sourceRef!==ref||sourceOid!==oid;
   result.management={ref:sourceRef,oid:sourceOid,separate:cross,kind:m.kind,paths:m.found,
     digest:m.digest??null,lifecycle:m.s?.lifecycle??null,events:m.j?.entries.length??null,
@@ -92,12 +93,34 @@ export function preview(root,options={}){
     return localObservation(context(root),options);
   }catch(e){return {...initial(),local:'limited',reason:e.reason??'unavailable'};}
 }
+const guidance={
+  'inspect-source':'核对管理位置、版本和访问权限',
+  'compare-management-and-code':'分别核对管理版本和代码版本，不跨分支套用授权',
+  'locate-authority':'在已查位置未找到记录，先核对项目原入口',
+  'check-lifecycle':'核对项目阶段，保留原工程的研发方式',
+  'read-existing-policy':'按项目原有规则查阅，保持只读',
+  'select-work':'请从已有工作中指定要接续的一项',
+  'stop-accepted':'工作已接受，保持停止',
+  'check-work-state':'核对工作状态与合同，不自动开工',
+  'check-authorization':'需要由受管入口核对授权和期限',
+  'check-bound-branch':'当前分支与绑定不同，先核对目标',
+  'management-ref-diverged':'管理分支与跟踪引用不同，保留两端',
+  'management-ref-unavailable':'指定管理分支在本机不可用',
+  reconcile:'先核对上次传输，不要重推',stopped:'工作已停止，不自动恢复',
+  'preserve-and-compare':'保留当前差异并比对版本'
+};
+const labels={canonical:'规范位置',alternate:'其他管理位置',ambiguous:'多个来源',incompatible:'记录不兼容',
+  'explicit-missing':'指定文件缺失','source-mismatch':'来源不一致','not-found-at-known-paths':'未定位',
+  unreadable:'读取不完整',draft:'草稿',active:'活动',assigned:'已分配',unknown:'未知',submitted:'待验收',
+  accepted:'已接受',equal:'一致',behind:'落后',ahead:'领先',diverged:'已分叉'};
+const title=x=>labels[x]??x;
 export function describe(x){
   const m=x.management,d=x.changes;
   return ['只读预览  '+[x.repo,x.ref,x.oid?.slice(0,12)].filter(Boolean).join('  '),
     d?'本地  暂存 '+d.staged+'  修改 '+d.modified+'  未跟踪 '+d.untracked+'  冲突 '+d.conflict:'本地  '+(x.reason??x.local),
-    '远端  未联网  缓存对比 '+(x.comparison??'unknown')+'  其他设备未上传内容未知',
-    '管理  '+(m?[m.ref,m.paths.join(' '),m.kind,m.lifecycle,m.workState].filter(Boolean).join('  '):'未核实'),
+    '远端  未联网  缓存对比 '+title(x.comparison??'unknown')+'  其他设备未上传内容未知',
+    '管理  '+(m?[m.ref,m.paths.join(' '),title(m.kind),title(m.lifecycle),m.events==null?null:m.events+' 条事件',x.work?title(m.workState):null].filter(Boolean).join('  '):'未核实'),
     '工作  '+(x.work??'未选定')+'  接受记录 '+(x.accepted?.candidate??'未知')+'  当前验证未知',
-    '建议  '+x.next+'  未授予写入'].join('\n');
+    '入口  '+(x.entries?.join('  ')||'未核实'),
+    '建议  '+(guidance[x.next]??x.next)+'  未授予写入'].join('\n');
 }
