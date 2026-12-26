@@ -1,10 +1,10 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D1 和 D2 只读技术范围已正式接受。后续仅研究日常研发管理，未授权实施。 [原合同](project/design/DESKTOP_READ.md) · [整改合同](project/design/DESKTOP_DAILY.md) · [正式验收](project/verification/DESKTOP_ACCEPTANCE.md) · [整改证据](project/verification/DESKTOP_DAILY.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D1、D2 已接受。当前只实施 D3 本地跟踪和保存预检。不开放实际写入。 [D3 合同](project/design/DESKTOP_D3.md) · [前置验收](project/verification/DESKTOP_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 
-桌面只读合同与最新 M2 优先。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
+D3 冻结合同与最新 M2 优先。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
 
 ## R1 冻结时的历史规则
 

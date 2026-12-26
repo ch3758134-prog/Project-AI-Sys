@@ -2990,6 +2990,81 @@
         "action": "reviewAccept",
         "note": "正式接受 D1 与 D2 只读接入、工作与版本核对、资料阅读与日常交接技术范围。候选 b2c97e74e87eb3cac7869d7976ceec958318f284，Windows 51964037831，交付登记 51964910537。未覆盖公司现场、真人用时、双账号与双机实写、生产接管或发布。仅继续研究设计。见 project/verification/DESKTOP_ACCEPTANCE.md。"
       }
+    },
+    {
+      "id": "design-ready-desktop-d3-20261226",
+      "at": "2026-12-26T16:13:21.601Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D3 本地研发跟踪与保存预检",
+        "note": "D01–D09 通过。固定桌面合同 5fb15e872ce040fbf44a6f76d2e4c1ec0016a1f59c66f6e9f6ddda1597f69bb4，P01–P08。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-d3-20261226-approved",
+      "at": "2026-12-26T16:13:21.601Z",
+      "actor": {
+        "name": "负责人授权设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-d3-20261226",
+        "approved": true,
+        "note": "明确授权D3 设计实施、定案并同步 main，连续实施后停止。"
+      }
+    },
+    {
+      "id": "desktop-d3-20261226",
+      "at": "2026-12-26T16:13:21.601Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D3 本地研发跟踪与保存预检",
+        "requirements": "按 D3 冻结合同执行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d3-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-desktop-d3-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D3.md\",\"sha256\":\"5fb15e872ce040fbf44a6f76d2e4c1ec0016a1f59c66f6e9f6ddda1597f69bb4\"},{\"path\":\"project/design/DESKTOP_DAILY_MANAGEMENT.md\",\"sha256\":\"0a607473cfd6cd6256404643a4e90b0920fdd2292f1ac961ff9ddf91c0fccfc7\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"desktop/**\",\"core/continuity/**\",\".github/verification/smoke.mjs\",\"project/verification/DESKTOP_D3.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"本地跟踪、隔离记录与保存预检\",\"真实自测与两项只读试点\",\"验证记录\"],\"nonGoals\":[\"不扩权、不写外部项目、不自动继续\"],\"acceptanceIds\":[\"P01\",\"P02\",\"P03\",\"P04\",\"P05\",\"P06\",\"P07\",\"P08\"],\"budget\":{\"totalMinutes\":120,\"maxExperimentMinutes\":25,\"progressMinutes\":10},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-read-20261226"
+        ],
+        "expected": "直接修改和提交后可跟踪、恢复停点、预检风险及余量，永不推送",
+        "completion": "技术自查和两个远端只读试点，证据提交后停止。"
+      }
+    },
+    {
+      "id": "desktop-d3-20261226-assign",
+      "at": "2026-12-26T16:13:21.601Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d3-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅本仓 main。外部只读。120 分钟，单实验 25 分钟。",
+        "start": false
+      }
+    },
+    {
+      "id": "desktop-d3-20261226-start",
+      "at": "2026-12-26T16:13:21.601Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d3-20261226",
+        "action": "start",
+        "note": "D1、D2 技术已接受。先回读合同，再开始源码实施。"
+      }
     }
   ]
 }

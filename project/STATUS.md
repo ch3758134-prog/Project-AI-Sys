@@ -1,10 +1,8 @@
 # 当前研发状态
 
-D1 和 D2 只读技术范围已正式接受。后续仅研究日常研发管理，未授权实施。
+D1、D2 已接受。当前只实施 D3 本地跟踪和保存预检。不开放实际写入。
 
-[原合同](design/DESKTOP_READ.md) · [整改合同](design/DESKTOP_DAILY.md) · [正式验收](verification/DESKTOP_ACCEPTANCE.md) · [整改证据](verification/DESKTOP_DAILY.md)
-
-[日常研发管理方案（仅评审）](design/DESKTOP_DAILY_MANAGEMENT.md) · 后续建议先做本地跟踪及保存预检。尚未开工，不安装 Hook，不接管业务仓库。
+[D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。
