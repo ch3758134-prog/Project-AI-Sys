@@ -1,8 +1,8 @@
 # 当前研发状态
 
-D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。
+D1 至 D3 已接受。当前只实施 D4 受管保存及隔离验证。真实写入受专仓验收限制，D5 未授权。
 
-[D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md) · [D3 正式验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [D3 证据](verification/DESKTOP_D3.md)
+[D4 合同](design/DESKTOP_D4.md) · [前置验收](verification/DESKTOP_D3_ACCEPTANCE.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。
