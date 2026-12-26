@@ -1,9 +1,10 @@
+import {tracking,permittedFocus,type LocalRequest,type Mark} from './tracking.ts';
 import {app,dialog,ipcMain,utilityProcess,type BrowserWindow} from 'electron';
 import path from 'node:path';
 import {recents,remoteChoice,same,type Card,type Choice,type Pin,type Result} from './read-model.ts';
 
 type RequestDoc={oid:string,repoId?:number,name:string,item:Result['docs'][number]['item']};
-function inspect<T=Result>(choice:Choice,doc?:RequestDoc):Promise<T>{
+function inspect<T=Result>(choice:Choice,doc?:RequestDoc,local?:{request:LocalRequest,checkpoint?:Mark}):Promise<T>{
   return new Promise((resolve,reject)=>{
     const child=utilityProcess.fork(path.join(__dirname,'read-worker.cjs'),[],{serviceName:'Project read'});
     const timer=setTimeout(()=>{reject(Error('读取超时，未使用上次结果'));child.kill();},45000);
@@ -14,12 +15,12 @@ function inspect<T=Result>(choice:Choice,doc?:RequestDoc):Promise<T>{
       else reject(Error(data.error||'无法读取'));
       child.kill();
     });
-    child.postMessage({choice,doc});
+    child.postMessage({choice,doc,local});
   });
 }
 
 export function registerRead(win:BrowserWindow,origin:string){
-  const recent=recents(app.getPath('userData'));
+  const recent=recents(app.getPath('userData')),marks=tracking(app.getPath('userData'));
   let current:Card|undefined,busy=false;
   const page=origin+'/read.html';
   win.webContents.on('did-start-navigation',()=>{current=undefined;});
@@ -32,6 +33,10 @@ export function registerRead(win:BrowserWindow,origin:string){
       throw Error(diff+'。已保留原入口，请核对后重新选择。');
     }
     if(win.isDestroyed()||win.webContents.getURL()!==page)throw Error('页面已切换');
+    if(choice.kind==='local'&&view.workspaceKey){
+      try{view.mark=await marks.load(view.workspaceKey);}
+      catch{view.markError='停点不可读，已保留原件。仍可查看本地现场。';}
+    }
     return current={choice,view};
   }
   ipcMain.handle('desktop:read',async(event,op:string,arg:unknown)=>{
@@ -41,6 +46,31 @@ export function registerRead(win:BrowserWindow,origin:string){
     busy=true;
     try{
       switch(op){
+        case 'local':{
+          const r=arg as LocalRequest,old=current;
+          if(!old||old.choice.kind!=='local'||!r?.key||r.key!==old.view.workspaceKey||
+              !['check','refresh','mark','pause','resume','remove'].includes(r.action)||
+              typeof r.focus!=='string'||!permittedFocus(old.view,r.focus)||
+              (r.login!==undefined&&(r.action!=='check'||typeof r.login!=='string'||!/^([a-z0-9][a-z0-9-]{0,38})?$/i.test(r.login))))
+            throw Error('当前副本或关注项无效，请重新打开。');
+          const checkpoint=old.view.mark;
+          if((checkpoint?.revision??'')!==r.revision)throw Error('请刷新停点。');
+          const view=await inspect(old.choice,undefined,{request:r,checkpoint});
+          if(view.workspaceKey!==r.key||old!==current||win.isDestroyed()||win.webContents.getURL()!==page)
+            throw Error('来源或副本已变化，请重新选择。');
+          if(r.action==='check'||r.action==='refresh'){
+            try{
+              const now=await marks.load(r.key);
+              if(now?.revision!==checkpoint?.revision)throw Error();
+              view.mark=now;
+            }catch{throw Error('停点已变化或不可读，请重新打开工程。');}
+          }else{
+            if(view.oid!==old.view.oid&&r.action==='mark')throw Error('提交已变化，请先刷新现场。');
+            view.mark=await marks.change(view,r);
+            if(r.action==='mark')view.sinceMark=0;
+          }
+          return current={choice:old.choice,view};
+        }
         case 'readDoc':{
           if(!current||current.view.limited||typeof arg!=='number'||!Number.isInteger(arg))throw Error('资料未选定');
           const {choice,view}=current;

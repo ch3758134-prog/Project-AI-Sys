@@ -5,7 +5,8 @@ import {dirty} from './progress.mjs';
 import {preview,observe} from './preview.mjs';
 import {locations,resolveSource,objects} from './intake.mjs';
 import {context,check,safePath,split0} from './repository.mjs';
-import {fullSha} from '../workflow/state.mjs';
+import fs from 'node:fs';
+import {sha,fullSha} from '../workflow/state.mjs';
 
 const branchOK=s=>typeof s==='string' && s.length<=200 && s.split('/').every(x=>/^[\w-][\w.-]*$/.test(x)&&!x.includes('..')&&!x.endsWith('.')&&!x.endsWith('.lock'));
 export function target({repo,branch,login}){
@@ -102,7 +103,11 @@ function displayChanges(c,x){
   x.lineEndings=mode;
   x.changes=changes;
 }
-export function inspectLocal(root){
+export function workspaceKey(c,repo,branch){
+  const stat=fs.statSync(c.dot,{bigint:true});
+  return sha(JSON.stringify([c.root,repo,branch,String(stat.dev),String(stat.ino),String(stat.birthtimeNs)]));
+}
+export function inspectLocal(root,checkpoint){
   const x=preview(root);
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
   const c=context(root),files=objects(c,x.oid);
@@ -123,6 +128,13 @@ export function inspectLocal(root){
     }catch{return null;}
   }
   const result=project(x,files,docs,[],first);
+  result.workspaceKey=workspaceKey(c,result.repo,result.branch);
+  if(checkpoint?.key===result.workspaceKey&&fullSha(checkpoint.oid)){
+    try{
+      result.sinceMark=c.ancestor(checkpoint.oid,x.oid)?
+        Number(c.g('rev-list','--count',checkpoint.oid+'..'+x.oid)):null;
+    }catch{result.sinceMark=null;}
+  }
   result.docCount=names.length;
   displayChanges(c,result);
   check(c.head()===x.oid&&c.g('symbolic-ref','HEAD')===x.ref,'changed');

@@ -8,7 +8,7 @@ import {at,local,store,checkAssignment,dirty,openWindow} from './progress.mjs';
 
 export const handoffRef=p=>'refs/heads/handoff/'+p.work;
 const inScope=(p,n)=>safePath(n)&&p.paths.some(x=>x.endsWith('/')?n.startsWith(x):n===x);
-function inspectContent(p,name,blob){
+export function inspectContent(p,name,blob){
   check(inScope(p,name)&&!/^(\.github\/|project\/design\/)/i.test(name)&&name!==JOURNAL&&
     !/(^|\/)(\.env($|\.)|\.gitmodules$|\.gitattributes$|\.npmrc$|id_rsa|credentials|secrets?([./]|$))|\.(pem|key|pfx|p12|log|bundle|zip|exe|dll)$/i.test(name),'blocked-path');
   if(blob===null)return;

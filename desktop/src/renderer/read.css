@@ -35,3 +35,16 @@ button[aria-pressed=true]{background:#def5ef;color:#005d53;border-color:#83beb2}
 .reader{display:flow-root}
 .reader summary{width:fit-content}
 .report{margin-top:8px;font-size:14px}.current em{white-space:normal}
+.local{margin-top:12px;padding:14px 18px}
+.localbar,.mark label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.localbar>small{margin-right:auto}
+.localbar button{font-size:14px;padding:5px 12px}
+.localbar input{min-width:140px;flex:1}
+.mark,.outcome{border-top:1px solid #d7e4e4;margin-top:12px;padding-top:12px}
+.mark textarea{font:inherit;color:inherit;resize:vertical;width:100%;border:1px solid #bfd0d4;padding:9px;border-radius:6px}
+.mark label,.mark .localbar{margin:8px 0}
+.compare summary,.outcome summary{font-size:14px}
+.outcome{border-left:4px solid #09776c;background:#edf9f6;padding:12px}
+.outcome.attention{border-color:#ba7116;background:#fffaed}
+.outcome ul{margin:8px 0;padding-left:20px}
+.outcome pre{overflow-wrap:anywhere;white-space:pre-wrap}

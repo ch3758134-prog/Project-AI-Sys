@@ -1,3 +1,10 @@
+import type {Mark,LocalRequest} from './tracking.ts';
+export type Plan={
+  head:string,base:string|null,observedAt:string,finishedAt:string,work:string|null,source:'cache'|'github',
+  relation:string,remaining:number,checked:number,ahead?:number,totalFiles?:number,paths:string[],
+  issues:{code:string,oid?:string,name?:string}[],issueCount:number,scopeChecked:boolean,complete:boolean,
+  repoId?:number,userId?:number,writeAuthorized:false,formalSyncAuthorized:false
+};
 import {randomUUID} from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs/promises';
@@ -5,7 +12,7 @@ import fs from 'node:fs/promises';
 export type Choice={kind:'local',path:string}|{kind:'remote',repo:string,branch:string,login:string};
 export type Pin={id:string,choice:Choice,repo:string,branch:string,repoId?:number};
 export type Result={
-  limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
+  workspaceKey?:string,mark?:Mark,markError?:string,sinceMark?:number|null,plan?:Plan,limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
   changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,cachedOrigin?:string,next:string,
   management:{kind:string,paths:string[],events:number|null,lifecycle:string|null},
   docCount:number,docs:{name:string,text?:string,item?:{sha:string,size:number,mode:string,type:string}}[],
@@ -15,7 +22,7 @@ export type Result={
 };
 export type Card={view:Result,choice:Choice};
 export type ReadBridge={
-  readDoc:(index:number)=>Promise<string>,recent:()=>Promise<Pin[]>,pick:()=>Promise<Card|null>,lookup:(data:Choice)=>Promise<Card>,
+  local:(request:LocalRequest)=>Promise<Card>,readDoc:(index:number)=>Promise<string>,recent:()=>Promise<Pin[]>,pick:()=>Promise<Card|null>,lookup:(data:Choice)=>Promise<Card>,
   reopen:(id:string)=>Promise<Card>,remember:()=>Promise<Pin[]>,forget:(id:string)=>Promise<Pin[]>,
   legacy:()=>Promise<void>
 };

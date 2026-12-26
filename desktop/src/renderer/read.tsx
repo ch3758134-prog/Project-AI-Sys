@@ -4,6 +4,7 @@ import type {Card,ReadBridge,Pin,Result} from '../main/read-model.ts';
 import './read.css';
 declare global{interface Window{intake:ReadBridge}}
 import {docUrl,handover,label,runUrl} from './handover.ts';
+import {LocalProgress} from './local-progress.tsx';
 const api=window.intake;
 function Sha({id}:{id?:string|null}){return id?<code title={id}>{id.slice(0,12)}</code>:<>未查证</>}
 
@@ -22,13 +23,14 @@ function Copy({value}:{value:string}){
  </details>;
 }
 
-function Status({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)=>void}){
+function Status({card:initial,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)=>void}){
+ const [card,replace]=useState(initial);
  const v=card.view;
  if(v.limited)return hidden?null:<div className="note"><b>只能有限查看</b><p>{label(v.limited)}。没有更改配置，请核对独立副本与 Git 环境。</p></div>;
- return <Report card={card} lock={lock} hidden={hidden}/>;
+ return <Report replace={replace} card={card} lock={lock} hidden={hidden}/>;
 }
 
-function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)=>void}){
+function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hidden:boolean,lock:(busy:boolean)=>void}){
  const v=card.view,a=v.accepted,c=v.changes;
  const [selection,select]=useState(''),[index,setIndex]=useState(0),[attached,attach]=useState(false);
  const [texts,update]=useState<Record<number,string>>({}),[error,warn]=useState(''),[loading,setLoading]=useState(false);
@@ -88,6 +90,14 @@ function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)
    <div className={risk?'note risk':'note'}>{risk&&<div><b>先保留现场</b>　{risk}</div>}<b>接下来</b>　{guidance}</div>
    {c&&<div className="scene"><div className="stats" data-modified={c.modified}>{[['已暂存',c.staged],['未暂存',c.modified],['未跟踪',c.untracked],['冲突',c.conflict]].map(([k,n])=><div key={k}><strong>{n}</strong>{k}</div>)}</div>
      <small>相对缓存　{label(v.comparison)}　<Sha id={v.cachedOrigin}/>　未查询实时远端。</small></div>}
+   {c&&v.workspaceKey&&<LocalProgress card={card} replace={next=>{
+     // Invalidate version-specific text while retaining the in-progress local draft.
+     if(next.view.oid!==v.oid){
+       select('');setIndex(0);update({});warn('');attach(false);search('');
+       setTail(/ledger/i.test(next.view.docs[0]?.name??''));
+     }
+     replace(next);
+   }} lock={lock} disabled={loading}/>}
    {!c&&<small>仅核对所选远端分支，其他设备未上传的内容未知。</small>}
    {(focus.length+held.length)>0&&<label className="pick">交接范围<select disabled={loading} value={selection} onChange={e=>{select(e.target.value);attach(false);}}>
      <option value="">当前工作（{focus.length}）</option>{!!v.docs.length&&<option value="@doc">只交接当前资料与版本</option>}{focus.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}
