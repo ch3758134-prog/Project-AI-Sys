@@ -37,6 +37,15 @@ test('CAN-Lab real development on Windows', {skip:process.platform!=='win32',tim
     const initial=run('init').result.head;
     const start=run('begin','--work',one);
     assert.equal(start.result.aligned,true);const R=start.result.head;
+    const cliDll=path.resolve(path.dirname(cli),'../control/bin/Release/net10.0/Pais.Control.dll');
+    const observation=spawnSync(executable('dotnet'),[cliDll,'status',work,'--json'],{env:env(root),encoding:'utf8',cwd:root,timeout:15000});
+    const seen=JSON.parse(observation.stdout);
+    assert.equal(seen.git.head,R);assert.equal(seen.git.state,'available');record({R0Observed:seen.git.head});
+    fs.writeFileSync(file,'invalid C#;\n');
+    const broken=change('Exercise rejection of an actual build failure');
+    const noBuild=phase('submit','--candidate',broken),result=observed();
+    assert.equal(noBuild.code,3,noBuild.message);assert.ok(result.commands[0].exit!==0);
+    assert.equal(result.commands[0].mode,'build');assert.equal(result.passed,false);assert.equal(remoteHead(root),R);
     const body=`using System.Buffers.Binary;
 using System.Text.Json;
 
@@ -84,10 +93,51 @@ return 0;
     const overheadMs=start.ms+sub.ms+accept.ms-verificationMs;
     record({plain,managed:{actions:['begin','submit','accept'],verificationMs,overheadMs}});
     assert.ok(overheadMs>=0&&overheadMs<=60000);
+
+    // Only after LAB-1 has independent evidence and explicit simulated owner acceptance.
+    const assigned=run('authorize','--work',two).result;
+    const R2=run('begin','--work',two).result.head;
+    const current=fs.readFileSync(file,'utf8');
+    assert.ok(current.includes('    return 1;'));
+    fs.writeFileSync(file,current.replace('    return 1;',`{
+    Console.WriteLine(JsonSerializer.Serialize(new { error = "invalid-frame" }));
+    return 2;
+}`));
+    const C2=change('LAB-2 return explicit JSON and exit 2 for invalid frames');
+    const interrupt=spawnSync(process.execPath,[fileURLToPath(new URL('./interrupt-receipt.mjs',import.meta.url)),root,C2],{encoding:'utf8',timeout:205000});
+    assert.equal(interrupt.status,86,interrupt.stderr);
+    const pending=probe();assert.equal(pending.intent.operation,'submit');
+    const M2=remoteHead(root);assert.equal(pending.intent.M,M2);
+    assert.equal(pending.expectedRemote,R2);assert.equal(pending.consistent,false);
+    const receipt=run('recover').result;assert.equal(receipt.recovered,true);
+    assert.equal(receipt.head,M2);
+    const result2=observed();
+    assert.equal(result2.candidate,C2);assert.equal(result2.passed,true);assert.equal(result2.commands.length,9);
+    assert.equal(run('recover').result.aligned,true);
+    assert.equal(git(root,remote,['rev-parse',M2+'^']),C2);
+    assert.equal(git(root,remote,['diff','--name-only',C2,M2]),JOURNAL);
+    const receiptEvents=readJournal(root,remote,M2).j.entries.filter(e=>e.id===pending.intent.eventId);
+    assert.equal(receiptEvents.length,1);
+    const evidence=path.join(root,'state','runs',result2.id,'result.json');
+    const bytes=fs.readFileSync(evidence);fs.writeFileSync(evidence,JSON.stringify({...result2,candidate:C}));
+    assert.equal(phase('accept','--work',two,'--candidate',C2).ok,false);
+    assert.equal(remoteHead(root),M2);fs.writeFileSync(evidence,bytes);
+    const last=run('accept','--work',two,'--candidate',C2).result.head;
+    const completed=probe();
+    assert.equal(completed.active,null);assert.equal(completed.consistent,true);
+    assert.deepEqual(completed.works.map(w=>[w.state,w.candidate]),[['accepted',C],['accepted',C2]]);
+    record({assigned:assigned.head,R2,C2,M2,accepted:last,LAB2:'accepted in lab only',recoveredOnce:true});
+    assert.equal(phase('begin','--work',two).code,3);
+    assert.equal(remoteHead(root),last);
   }finally{
     if(process.env.RUNNER_TEMP&&process.env.GITHUB_ACTIONS==='true'){
       const out=path.join(process.env.RUNNER_TEMP,'r1-evidence');
       fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'development.json'),JSON.stringify(report,null,2));
+      const runs=path.join(root,'state','runs');
+      if(fs.existsSync(runs))for(const id of fs.readdirSync(runs)){
+        const ev=path.join(runs,id,'result.json');
+        if(fs.existsSync(ev))fs.copyFileSync(ev,path.join(out,id+'.json'));
+      }
       if(fs.existsSync(remote))git(root,remote,['bundle','create',path.join(out,'can-lab.bundle'),'refs/heads/main']);
     }
     fs.rmSync(base,{recursive:true,force:true});

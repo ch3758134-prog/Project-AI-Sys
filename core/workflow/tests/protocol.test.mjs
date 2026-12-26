@@ -141,3 +141,26 @@ test('explicit same-intent retry is single-use and real divergent push is reject
   const pushed=git(root,work(root),['push','--',remote,'HEAD:'+REF],{allowFailure:true});
   assert.notEqual(pushed.status,0);assert.equal(remoteHead(root),m);
 });
+test('refuse bad journal, incorrect deadline, bad evidence state and stale locks',async()=>{
+  const root=make('corrupt'), b=init(root),dir=path.join(root,'scratch',id());
+  cloneExact(root,path.join(root,'remote.git'),dir,b.head);
+  const file=path.join(dir,...JOURNAL.split('/')),orig=read(file),remove=structuredClone(orig),dup=structuredClone(orig);
+  remove.entries.pop();dup.entries.push(dup.entries.at(-1));
+  for(const bad of [remove,dup]){
+    fs.writeFileSync(file,json(bad));git(root,dir,['add',JOURNAL]);git(root,dir,['commit','-m','invalid journal']);
+    const c=git(root,dir,['rev-parse','HEAD']);
+    assert.throws(()=>readJournal(root,dir,c,sha(json(orig))),/M2 bytes/);
+    if(bad===dup)assert.throws(()=>readJournal(root,dir,c),/重复/);
+  }
+  const a=statePath(root,'active.json'),saved=read(a);
+  fs.writeFileSync(a,json({...saved,extra:true}));assert.throws(()=>status(root),/fields invalid/);
+  fs.writeFileSync(a,json(saved));
+  const lock=statePath(root,'writer.lock');
+  fs.writeFileSync(lock,'{}');await assert.rejects(recover(root),/fields invalid/);
+  assert.equal(fs.readFileSync(lock,'utf8'),'{}');fs.unlinkSync(lock);
+  const child=spawnSync(process.execPath,['-e','process.exit(0)']);
+  fs.writeFileSync(lock,json({schema:'pais/r1-lab-lock/1',id:id(),pid:child.pid,at:stamp()}));
+  assert.equal((await recover(root)).head,b.head);
+  assert.equal(fs.existsSync(lock),false);
+  assert.equal(remoteHead(root),b.head);
+});

@@ -51,7 +51,7 @@ export function canonical(p, missing = false) {
       const actual = fs.realpathSync.native(cur);
       const equivalent = process.platform === 'win32' && (path.relative(actual, cur) === '' ||
         (cur === path.parse(cur).root && actual.toLowerCase() === cur.slice(0,-1).toLowerCase()));
-      requireThat(actual === cur || equivalent, 'Noncanonical path rejected: '+cur+' -> '+actual, 4);
+      requireThat(actual === cur || equivalent, 'Noncanonical path rejected', 4);
     } else requireThat(missing && cur === p, 'Path missing', 4);
     const parent = path.dirname(cur); if (parent === cur) break; cur = parent;
   }

@@ -65,7 +65,7 @@ jobs:
         run: |
           $env:TEMP = $env:RUNNER_TEMP
           $env:TMP = $env:RUNNER_TEMP
-          node --test --test-reporter=spec --test-concurrency=1 core/workflow/tests/*.test.mjs 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/r1-evidence/tests.txt"
+          node core/workflow/tests/check-host.mjs 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/r1-evidence/tests.txt"
           exit $LASTEXITCODE
       - name: Preserve lab evidence
         if: always()

@@ -110,12 +110,14 @@ export async function submit(root,candidate) {
     catch(e){save(root,receipt(v.actual,v.r.journalSha,{...observed,lastStep:'verification-unavailable'}));throw e;}
     const latest={...observed,lastStep:evidence.passed?'verified':'verification-failed'};
     save(root,receipt(v.actual,v.r.journalSha,latest));
+    verifyAuthority(root);
     requireThat(evidence.passed,'Independent verification failed: '+run);
     requireTime(latest);validateEvidence(root,evidence,a.work,candidate,tree);
     return managed(root,v,'submit',event({kind:'transition',id:a.work,action:'submit',reference:'git:can-lab@'+candidate,version:candidate,note:'Real independent verification run '+run+' evidence '+sha(json(evidence))}),{candidate,clone:dir,active:{...latest,lastStep:'submitted'},alignAfter:true});});
 }
 export async function accept(root,work,candidate) {
   return withLock(root,()=>{const v=checked(root),a=v.r.active;const w=task(v.state,work,'submitted');
+    requireTime(a);
     requireThat(a?.work===work&&a.lastStep==='submitted'&&w.submission?.version===candidate&&a.candidate===candidate&&a.latestRun,'Wrong submission/candidate');
     const evidence=read(path.join(root,'state','runs',a.latestRun,'result.json'));
     const tree=git(root,path.join(root,'remote.git'),['rev-parse',candidate+'^{tree}']);

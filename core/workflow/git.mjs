@@ -18,7 +18,7 @@ export function env(root) {
   const clean = {};
   // No inherited GIT_*, GH_*, GITHUB_*, proxy, credential or MSBuild overrides.
   for (const k of ['PATH','Path','SystemRoot','SYSTEMROOT','WINDIR','TEMP','TMP','TMPDIR','HOME','USERPROFILE','LOCALAPPDATA','APPDATA','ProgramFiles','ProgramFiles(x86)','ProgramData','DOTNET_ROOT']) if (process.env[k]) clean[k] = process.env[k];
-  Object.assign(clean,{GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:path.join(root,'authority','empty.gitconfig'),GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_PROTOCOL_FROM_USER:'0',LC_ALL:'C',DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_NOLOGO:'1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1',DOTNET_CLI_HOME:path.join(root,'state','dotnet-home'),NUGET_PACKAGES:path.join(root,'state','packages')});
+  Object.assign(clean,{GIT_OPTIONAL_LOCKS:'0',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:path.join(root,'authority','empty.gitconfig'),GIT_TERMINAL_PROMPT:'0',GIT_NO_REPLACE_OBJECTS:'1',GIT_PROTOCOL_FROM_USER:'0',LC_ALL:'C',DOTNET_CLI_TELEMETRY_OPTOUT:'1',DOTNET_NOLOGO:'1',DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1',DOTNET_CLI_HOME:path.join(root,'state','dotnet-home'),NUGET_PACKAGES:path.join(root,'state','packages')});
   return clean;
 }
 export function git(root, cwd, args, { allowFailure = false, raw = false } = {}) {
