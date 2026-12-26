@@ -16,10 +16,13 @@ export function githubConnection(c,p){
     {env,encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:8192});
   const token=r.stdout?.trim();
   check(!r.error&&r.status===0&&token&&!/\s/.test(token),'account-unavailable');
+  return githubApi(p,token);
+}
+export function githubApi(p,token,request=fetch){
   const get=async route=>{
     let res;
     try{
-      res=await fetch('https://api.github.com'+route,{method:'GET',redirect:'error',
+      res=await request('https://api.github.com'+route,{method:'GET',redirect:'error',
         headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','User-Agent':'PAIS-D4'},
         signal:AbortSignal.timeout(10000)});
     }catch{check(false,'network');}

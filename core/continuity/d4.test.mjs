@@ -142,3 +142,69 @@ test('D4 production interlock, old target routing, expired permits and stop with
   assert.equal((await host.resume(a,head)).head,head);assert.equal(tip(),base);
   assert.equal((await host.save(a,head)).state,'confirmed');
 });
+
+import {experimentAllowed} from './d4-entry.mjs';
+import {githubApi} from './d4-transport.mjs';
+test('D4 dedicated experiment requires separate consent, marker and no workflows',async t=>{
+  const {tmp,p,a,base,tip,connect}=lab(t);
+  const permit={...p,actor:'private-experiment',dedicated:true,limit:1,feeCeiling:0,paths:['src/']};
+  assert(!experimentAllowed(context(a),permit));
+  permit.base=change(a,'project/PAIS_D4_PRIVATE_LAB.json',JSON.stringify({schema:'pais/private-lab/1',
+    repo:p.repo,ref:p.ref,repoId:p.account.repoId,dedicated:true}));
+  assert(experimentAllowed(context(a),permit));
+  for(const mismatch of [{private:false},{limit:2},{feeCeiling:1},{paths:['docs/']},{account:{repoId:'52'}}])
+    assert(!experimentAllowed(context(a),{...permit,...mismatch}));
+  permit.base=change(a,'.github/workflows/example.yml','disabled\n');
+  assert(!experimentAllowed(context(a),permit));
+});
+test('D4 revocation immediately before persistence keeps the send budget intact',async t=>{
+  const {tmp,p,a,base,tip,connect}=lab(t);
+  let count=0;
+  const host=manager(tmp,p,connect,()=>{if(++count>=3)throw Error('approval-changed');});
+  await host.enable(a,base);
+  await assert.rejects(host.save(a,change(a,'src/meter.txt','3\n')),/approval-changed/);
+  assert.equal(tip(),base);assert.equal(host.status(a).used,0);
+});
+test('D4 API adapter refuses expired login, hidden repo, reused name, transfer, protected branch and wrong identity',async()=>{
+  const p={repo:'demo/isolated',private:true,account:{id:'11',repoId:'51',ownerId:'11',login:'alpha'},direct:true,effectsApproved:true};
+  const head='1'.repeat(40),user={id:11,login:'alpha'},repo={owner:{id:11},id:51,full_name:p.repo,private:true,permissions:{pull:true,push:true}};
+  const main={name:'main',protected:false,commit:{sha:head}};
+  const api=(responses)=>githubApi(p,randomUUID(),async(url,init)=>{
+    assert.equal(init.redirect,'error');assert.equal(init.method,'GET');assert(url.startsWith('https://api.github.com/'));
+    const next=responses.shift();
+    return typeof next==='number'?new Response('{}',{status:next}):Response.json(next);
+  });
+  assert.equal(await api([user,repo,main]).identify(true),head);
+  for(const [data,reason] of [[[401],/account-unavailable/],[[user,404],/private-or-missing/],
+     [[{...user,id:12}],/wrong-account/],[[user,{...repo,id:98}],/wrong-repository/],
+     [[user,{...repo,owner:{id:22}}],/wrong-repository/],[[user,{...repo,full_name:'demo/new'}],/wrong-repository/],
+     [[user,{...repo,private:false}],/wrong-visibility/],[[user,repo,{...main,protected:true}],/policy-unknown/]])
+    await assert.rejects(api(data).identify(true),reason);
+  const previous='2'.repeat(40);
+  assert.equal(await api([{base_commit:{sha:previous},merge_base_commit:{sha:previous},status:'ahead'},main]).contains(previous,head),'included');
+});
+test('D4 approved budget persists on restart, no second write and no source mutation',async t=>{
+  const {tmp,a,p,base,tip,connect}=lab(t);p.limit=1;
+  const host=manager(tmp,p,connect);
+  await host.enable(a,base);
+  const one=change(a,'src/meter.txt','2\n');
+  assert.equal((await host.save(a,one)).state,'confirmed');
+  const two=change(a,'src/meter.txt','3\n'),before=snap(a);
+  await assert.rejects(manager(tmp,p,connect).save(a,two),/budget-exhausted/);
+  assert.equal(tip(),one);assert.deepEqual(snap(a),before);
+});
+test('D4 bad session scope, design hash mismatch, single commit over limit and more than 32 commits',async t=>{
+  const {tmp,p,a,base,tip,connect,host}=lab(t);
+  await assert.rejects(manager(tmp,{...p,paths:['outside/']},connect).enable(a,base),/wider-than-assigned/);
+  await host.enable(a,base);
+  for(let k=1;k<=201;k++)fs.writeFileSync(path.join(a,'src',k+'.txt'),'x');
+  git(a,'add','src');git(a,'commit','-qm','too many files');
+  await assert.rejects(host.save(a,git(a,'rev-parse','HEAD')),/too-many-files/);
+  let head;
+  for(let k=1;k<=32;k++)head=change(a,'src/meter.txt',k+' updates\n');
+  await assert.rejects(host.save(a,head),/too-many-commits/);
+  assert.equal(tip(),base);
+  const extra=lab(t),altered=change(extra.a,'DESIGN.md','altered\n');
+  git(extra.a,'push','origin','main');
+  await assert.rejects(manager(extra.tmp,{...extra.p,base:altered},extra.connect).enable(extra.a,altered),/design-unavailable/);
+});

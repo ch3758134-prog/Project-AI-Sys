@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {registry,controlHome} from '../../desktop/src/shared/managed-targets.ts';
-import {canonical,fullSha} from '../workflow/state.mjs';
+import {canonical,fullSha,strictJson} from '../workflow/state.mjs';
 import {context,check} from './repository.mjs';
 import {manager,receive} from './managed.mjs';
 import {githubConnection} from './d4-transport.mjs';
@@ -14,7 +14,19 @@ export function qualified(q){
     fullSha(r.before)&&fullSha(r.after)&&r.before!==r.after&&r.after===r.readBack&&r.after===r.received);
   return new Set(valid.map(x=>x.userId)).size>=2&&new Set(valid.map(x=>x.repoId)).size>=2;
 }
-export async function dispatch(action,root,expected,parent){
+// A laboratory needs a separate owner permit and a pre-existing, pinned lab marker.
+// It never grants eligibility to a production target. No experiments in business repositories.
+export function experimentAllowed(c,p){
+  if(!(p.actor==='private-experiment'&&p.dedicated===true&&p.private===true&&p.limit===1&&
+    p.feeCeiling===0&&p.effectsApproved===true&&p.direct===true&&fullSha(p.base)&&
+    p.paths?.length===1&&p.paths[0]==='src/'&&Date.parse(p.until)>Date.now()))return false;
+  try{
+    const m=strictJson(c.g('show',p.base+':project/PAIS_D4_PRIVATE_LAB.json'));
+    return m.schema==='pais/private-lab/1'&&m.dedicated===true&&m.repoId===p.account.repoId&&
+      m.repo===p.repo&&m.ref===p.ref&&!c.g('ls-tree','-r','--name-only',p.base,'--','.github/workflows');
+  }catch{return false;}
+}
+export async function dispatch(action,root,expected,parent,channel='desktop'){
   if(action==='exercise')return exercise();
   if(!root&&action==='inspect')return {state:'choose'};
   const c=context(root),r=registry();
@@ -25,19 +37,35 @@ export async function dispatch(action,root,expected,parent){
   const info={repo:p.repo,ref:p.ref,login:p.account.login,work:p.work,head:c.head(),
     until:p.until,paths:p.paths,effects:p.effects};
   check(p.url==='https://github.com/'+p.repo+'.git'&&p.ref==='refs/heads/main','invalid-target');
-  const host=manager(canonical(controlHome()),p,githubConnection);
+  const experiment=p.actor==='private-experiment';
+  const eligible=experiment?experimentAllowed(c,p):qualified(r.qualification)&&
+    (p.actor==='interactive'||p.actor==='automation'&&p.actions?.length===1&&p.actions[0]==='save');
+  const valid=()=>check(JSON.stringify(registry())===JSON.stringify(r),'approval-changed');
+  const host=manager(canonical(controlHome()),p,githubConnection,valid);
   if(action==='inspect'){
-    if(!fs.existsSync(path.join(c.dot,'pais-d4.json')))return {...info,state:qualified(r.qualification)?'available':'not-qualified'};
-    return {...info,...host.status(root)};
+    const approved=eligible&&!experiment;
+    if(!fs.existsSync(path.join(c.dot,'pais-d4.json')))return {...info,state:approved?'available':'not-qualified',experiment};
+    return {...info,...host.status(root),authorized:approved,experiment};
   }
+  if(channel==='batch')check(['stop','reconcile','save'].includes(action),'automation-not-approved');
   if(['stop','reconcile','detach','unlock'].includes(action))return host[action](root);
-  check(qualified(r.qualification)&&p.actor==='interactive'&&typeof p.effects==='string'&&p.effects.trim().length,'not-qualified');
+  if(action==='closeUnsent'){
+    check(channel==='terminal','review-required');
+    return host.closeUnsent(root,expected);
+  }
+  check(eligible&&typeof p.effects==='string'&&p.effects.trim().length,'not-qualified');
+  if(experiment)check(channel==='terminal','lab-terminal-only');
+  if(channel==='batch')check(action==='save'&&p.actor==='automation'&&fullSha(expected),'automation-not-approved');
   if(action==='receive'){
     check(parent&&expected===c.head(),'candidate-changed');
+    for(const target of r.targets){
+      const rel=path.relative(target.root,canonical(path.resolve(parent)));
+      check(path.isAbsolute(rel)||rel==='..'||rel.startsWith('..'+path.sep),'choose-outside-workspace');
+    }
     const net=githubConnection(c,p);
     return receive(parent,p,()=>net,await net.identify(false));
   }
-  if(action==='closeUnsent')return host.closeUnsent(root,expected);
+
   check(['enable','resume','save'].includes(action),'invalid-action');
   return host[action](root,expected);
 }

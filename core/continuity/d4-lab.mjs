@@ -24,6 +24,7 @@ export function change(a,file,bytes){
 }
 export function fixture(){
   const tmp=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'D4 lab ')));
+  try{
   const a=path.join(tmp,'A'),url=path.join(tmp,'private.git'),repo='demo/isolated',ref='refs/heads/main',work='increment';
   git(tmp,'init','--template=','--bare','-qb','main',url);
   git(tmp,'init','--template=','-qb','main',a);
@@ -53,22 +54,31 @@ export function fixture(){
   const tip=()=>git(url,'rev-parse',ref);
   const connect=()=>({identify:async()=>tip()});
   return {tmp,a,url,p,base,tip,connect,clean:()=>fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5})};
+  }catch(e){fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5});throw e;}
 }
 export async function exercise(){
-  const {tmp,a,p,base,tip,connect,clean}=fixture();
+  let stage='init',lab;
   try{
+    lab=fixture();
+    const {tmp,a,p,base,tip,connect}=lab;
+    stage='create';
     const host=manager(tmp,p,connect);
-    await host.enable(a,base);
-    const head=change(a,'src/meter.txt','2\n');
+    stage='enable';await host.enable(a,base);
+    stage='commit';const head=change(a,'src/meter.txt','2\n');
     fs.writeFileSync(path.join(a,'remain.txt'),'local');
     let blocked=false;
     try{git(a,'push','origin','main');}catch(e){blocked=String(e.stderr).includes('Protected copy');}
     check(blocked&&tip()===base,'push-not-blocked');
-    const sent=await host.save(a,head);
+    stage='save';const sent=await host.save(a,head);
     check(sent.state==='confirmed'&&sent.remaining===1&&tip()===head,'wrong-receipt');
-    const copy=await receive(tmp,p,connect,head);
+    stage='receive';const copy=await receive(tmp,p,connect,head);
     check(copy.head===head&&!fs.existsSync(path.join(copy.root,'remain.txt')),'wrong-copy');
-    await host.detach(a);
+    stage='detach';await host.detach(a);
     return {state:'lab-ok',blocked,base,head,remaining:sent.remaining,received:copy.head,formalSyncAuthorized:false};
-  }finally{clean();}
+  }catch(e){
+    if(e.reason)throw e;
+    const type=String(e.code||e.name||'error').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);
+    const line=String(e.stack||'').match(/sync-worker\.cjs:(\d+):/);
+    check(false,'lab-'+stage+'-'+type+(line?'-'+line[1]:''));
+  }finally{lab?.clean();}
 }

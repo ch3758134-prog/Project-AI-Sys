@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './sync.css';
 
-type Reply={state:string,repo?:string,ref?:string,head?:string,login?:string,work?:string,paths?:string[],until?:string,effects?:string,
+type Reply={state:string,authorized?:boolean,experiment?:boolean,used?:number,limit?:number,localIssue?:string,repo?:string,ref?:string,head?:string,login?:string,work?:string,paths?:string[],until?:string,effects?:string,
  base?:string,checked?:number,remaining?:number,pending?:string,last?:{candidate:string},received?:string,root?:string,code?:string,
  issues?:{name?:string,code:string,oid?:string}[]};
 declare global{interface Window{managed:{run:(action:string)=>Promise<Reply>}}}
@@ -16,6 +16,8 @@ const text:Record<string,string>={
  'lab-ok':'独立演练完成','inspect-again':'请刷新并核对现场'
 };
 const advice:Record<string,string>={
+ 'choose-outside-workspace':'选择工程以外的空闲位置。','approval-changed':'许可已变更，请刷新。','budget-exhausted':'已达发送上限，先保留本机进度。',
+ 'dirty-policy':'本机还有管理或验证文件改动，需单独核对。','policy-unknown':'远端规则未确认，本次不发送。',
  'wrong-account':'请核对已绑定账号，未尝试其他账号。','account-unavailable':'请检查指定账号的 gh 登录及版本。',
  'remote-moved':'远端有变化，请比较版本。原文件已保留。','pending-write':'请先核对上次发送。','candidate-changed':'本机版本已改变，请刷新。',
  'private-or-missing':'仓库不可见，请核对私仓授权。','no-approved-target':'此副本未获得受管写入许可。',
@@ -52,18 +54,24 @@ function Sync(){
  <p>共享范围 {v.paths?.join('、')}　{v.effects}</p></>:<p>仅对已完成双账号私仓验证且明确获准的副本开放发送。原有编辑、构建和提交方式保持不变。</p>}
  {v.head&&<p>本机 <code>{v.head}</code></p>}
  {v.base&&<p>上次基线 <code>{v.base}</code></p>}
+ {v.experiment&&<p>独立专仓实验仅限单独授权的交互终端。</p>}
+ {v.authorized===false&&<p>已暂停写入，仅可核对或退出。</p>}
+ {v.used!==undefined&&<p>已用发送次数 {v.used} / {v.limit}　未提交路径 {v.remaining??'待核对'}</p>}
+ {v.localIssue&&<p>{advice[v.localIssue]??'本机现场需核对'}　{v.localIssue}</p>}
+ {v.pending&&<p>待核对操作 <code>{v.pending}</code></p>}
  {v.last&&<p>上次确认 <code>{v.last.candidate}</code></p>}
  <div className="line">
  {v.state==='available'&&button('enable','开启副本保护',true)}
- {v.state==='protected'&&button('save','保存已提交进度',true)}
+ {v.authorized&&!v.localIssue&&v.used!==v.limit&&v.state==='protected'&&button('save','保存已提交进度',true)}
  {managed&&button('stop','停止发送')}
- {['stopped','expired'].includes(v.state)&&button('resume','核对并恢复')}
+ {v.authorized&&['stopped','expired'].includes(v.state)&&button('resume','核对并恢复')}
  {v.pending&&button('reconcile','核对上次发送',true)}
  {managed&&!v.pending&&button('detach','解除保护')}
- {v.repo&&button('receive','另取新副本')}
+ {v.authorized&&button('receive','另取新副本')}
  {r.code==='busy-or-unwritable'&&button('unlock','核对失效锁')}
  {confirm&&<button onClick={()=>ask('')}>取消</button>}</div>
  {confirm==='enable'&&<p>仅为当前副本安装 pre-push，直接推送会被拦截。解除保护时只移除本工具的原件。</p>}
+ {v.used!==undefined&&v.used===v.limit&&<p>{advice['budget-exhausted']}</p>}
  <small>保存只发送已提交版本。未提交文件与私人停点留在本机。远端收到后仍需单独验证和验收。</small>
  </section>
  <section><div className="line"><h2>独立实验工程</h2>{button('exercise','运行隔离演练')}</div>
@@ -76,6 +84,8 @@ function Sync(){
  {error&&<div role="alert">{error}</div>}
  {(result||v.code)&&r.state!=='lab-ok'&&<section role="status"><h2>{text[r.state]??r.state}</h2>
  {r.code&&<p>{advice[r.code]??'请检查本机保护、授权与网络。'} <code>{r.code}</code></p>}
+ {r.state==='received'&&<p>仅含已提交内容。另一台设备还有哪些本地改动未知，未继承写入许可。</p>}
+ {r.checked!==undefined&&<p>已检查 {r.checked} 个提交。测试和正式验收需单独核对。</p>}
  {r.head&&<code>{r.head}</code>}{r.root&&<p>{r.root}</p>}
  {r.remaining!==undefined&&<p>本机仍有 {r.remaining} 个未提交路径</p>}
  {r.issues?.map((x,i)=><p key={i}>{x.oid?.slice(0,8)}　{x.name}　{x.code}</p>)}

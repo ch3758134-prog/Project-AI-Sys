@@ -128,4 +128,13 @@ JSON 的 plan.base 是比较基线，plan.head 是本机候选。退出码 0 表
 
 pending 仅允许核对，reconcile 不发送。只有在原副本停止、原计划过期、已核对远端未变且负责人查明未送达时，才可执行 closeUnsent 并以原意图 ID 代替提交参数，再核对一次并记录未确认关闭。不会退还发送次数。若远端分叉、状态不明或原副本丢失，保留证据人工处理。unlock 只处理确认进程已退出的锁。
 
-登记仅由安装负责人维护在用户目录下 .project-ai-sys/d4/approved.json，禁止从仓库或渲染页导入。schema 为 pais/managed-targets/1。qualification 为负责人独立核验的专仓回执声明，包含两个不同私有实验仓、两位指定用户的前后版本、回读及接续记录，没有内置样本或默认通过值。它依赖可信本机管理，不防故意篡改。targets 每项要求绝对 root、product、repo、url、ref、private、account（login、id、ownerId、repoId，数字以字符串表示）、work、base、paths、until、limit、actor（仅 interactive）、direct、effects 和 effectsApproved。仅 github.com 标准 HTTPS 与既有 main。要求本机 gh 支持指定用户和禁刷新。范围或工作流有变即重新核准。授权到期、缺少专仓实证或设置不明时不得实写。尚未交付、接受或启用 D5。
+登记仅由安装负责人维护在用户目录下 .project-ai-sys/d4/approved.json，禁止从仓库或渲染页导入。schema 为 pais/managed-targets/1。qualification 为负责人独立核验的专仓回执声明，包含两个不同私有实验仓、两位指定用户的前后版本、回读及接续记录，没有内置样本或默认通过值。它依赖可信本机管理，不防故意篡改。targets 每项要求绝对 root、product、repo、url、ref、private、account（login、id、ownerId、repoId，数字以字符串表示）、work、base、paths、until、limit、actor（日常交互为 interactive）、direct、effects 和 effectsApproved。仅 github.com 标准 HTTPS 与既有 main。要求本机 gh 支持指定用户和禁刷新。范围或工作流有变即重新核准。授权到期、缺少专仓实证或设置不明时不得实写。尚未交付、接受或启用 D5。
+
+
+### 专仓验证与非交互发送
+
+正式资格生效前，独立实验只允许安装负责人显式登记的 private-experiment。必须另核对费用和外部集成，明确 dedicated、private、effectsApproved、direct 均为 true，feeCeiling 为 0，limit 为 1，paths 仅含 src/，且满足同样的身份、权限、时限、活动工作与独立批准设计要求。基线必须无 .github/workflows 文件且已具备 project/PAIS_D4_PRIVATE_LAB.json。后者要求 schema 为 pais/private-lab/1、dedicated 为 true、repo、repoId 和 ref 与本机登记完全一致。单靠仓内文件不能获得授权。只能用交互终端开启、发送和另取副本。禁止在现有业务项目添加此标记。本次没有登记或发送真实专仓。
+
+两个专仓各自从基线 enable，独立完成有意义的 src/ 变更并正常提交，核对 HEAD，保存一次，独立回读，另一副本 receive。记录授权用户数字 ID、仓库数字 ID、ref、before、after、readBack、received、操作 ID、时间、最终状态。仅由负责人审阅真实 GitHub 原始凭据以外的证据后登记资格。失败或不确定按上述核对，不做循环发送。
+
+默认拒绝批处理写入。仅已通过真实验证且另有 actor 为 automation、actions 仅含 save 的明确工作许可，才允许非交互 save。必须指定确切提交，不能批量开启、恢复、解锁或解除保护。授权额度以许可为单位，发出前消耗，重启不重置。交互终端依赖可信本机使用环境，无法鉴别人和伪终端，也不尝试阻止故意绕过。

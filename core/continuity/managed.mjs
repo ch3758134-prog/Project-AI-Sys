@@ -65,8 +65,9 @@ export function recoverDeadWriter(file){
   check(read(file).id===owner.id,'lock-drift');fs.unlinkSync(file);
 }
 
-export function manager(directory,policy,connect){
-  const p=structuredClone(policy);
+export function manager(directory,policy,connect,validatePermit=()=>{}){
+  // All authority fields are JSON. Utility processes need not provide browser globals.
+  const p=JSON.parse(JSON.stringify(policy));
   check(p.ref==='refs/heads/main'&&validId(p.product)&&validId(p.work)&&
     /^\d+$/.test(p.account?.repoId)&&/^\d+$/.test(p.account?.ownerId)&&/^\d+$/.test(p.account?.id)&&
     validId(p.account.login),'invalid-target');
@@ -115,6 +116,7 @@ export function manager(directory,policy,connect){
       const old=await remote(c,net,true);
       check(old===p.base&&old===expected,'align-before-enable');
       approved(c,p,old);
+      validatePermit();
       const dir=path.dirname(c.hook);
       if(!exists(dir))fs.mkdirSync(dir,{mode:0o700});
       canonical(dir);
@@ -129,9 +131,12 @@ export function manager(directory,policy,connect){
   }
   function status(root){
     const c=context(root),l=get(),b=verify(c,false);
+    let remaining,localIssue;
+    try{remaining=dirtyState(c).remaining;}catch(e){localIssue=e.reason||'unknown';}
     return {state:l.pending?'pending':exists(stopFile(c))?'stopped':!protectedCopy(c)?'guard-missing':
       b.session!==digest||Date.now()>=Date.parse(p.until)?'expired':'protected',head:c.head(),base:b.old,
-      login:p.account.login,work:p.work,last:l.last,pending:l.pending?.id,formalSyncAuthorized:false};
+      login:p.account.login,work:p.work,last:l.last,pending:l.pending?.id,remaining,localIssue,
+      used:l.used[digest]??0,limit:p.limit,formalSyncAuthorized:false};
   }
   async function finalize(c,l,head,net){
     const i=l.pending;
@@ -175,6 +180,8 @@ export function manager(directory,policy,connect){
       check(!l.pending,'pending-write');
       const b=verify(c),candidate=c.head(),before=dirtyState(c);
       check(fullSha(expected)&&candidate===expected,'candidate-changed');
+      check(Date.parse(p.until)>Date.now(),'expired');
+      validatePermit();
       const net=await connect(c,p),old=await remote(c,net,true);
       check(old===b.old,'remote-moved');
       const {issues,checked}=evaluateRange(c,p,old,candidate);
@@ -187,12 +194,14 @@ export function manager(directory,policy,connect){
       const fresh=context(root);
       check(verify(fresh).old===old&&fresh.head()===candidate&&dirtyState(fresh).digest===before.digest,'candidate-changed');
       check(Date.now()<expires,'expired');
+      validatePermit();
       const intent={id:id(),binding,key:b.key,work:p.work,policy:digest,login:p.account.login,
         repoId:p.account.repoId,ref:p.ref,old,candidate,checked,remaining:before.remaining,expires,started:stamp()};
       l.pending=intent;l.used[digest]=used+1;
       atomic(ledger,l);
       try{
         check(!exists(stopFile(c))&&Date.now()<expires,'stopped');
+        validatePermit();
         sendOnce(c,p,net,intent);
         return await finalize(c,l,await remote(c,net),net);
       }catch{return {state:'pending',id:intent.id,candidate,formalSyncAuthorized:false};}
@@ -225,7 +234,7 @@ export function manager(directory,policy,connect){
       if(b.session!==digest)check(p.base===now,'untrusted-base');
       else if(now!==b.old)check(!evaluateRange(c,p,b.old,now).issues.length,'external-review');
       check(c.head()===expected,'candidate-changed');
-      bindAt(c,now);
+      validatePermit();bindAt(c,now);
       if(exists(stopFile(c)))fs.unlinkSync(stopFile(c));
       return {state:'protected',head:expected,source:b.old===now?'unchanged':'external'};
     });

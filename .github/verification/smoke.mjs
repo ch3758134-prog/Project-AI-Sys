@@ -315,6 +315,9 @@ try{
  await act('受管同步');
  await check('D4 isolated managed bridge','location.pathname==="/sync.html"&&!!window.managed&&!window.intake&&!window.pais');
  await act('运行隔离演练');
+ await until('D4 experiment outcome',()=>evaluate('!!document.querySelector("[data-lab=ok],section[role=status] code,[role=alert]")'));
+ const managedFailure=await evaluate('document.querySelector("section[role=status] code")?.innerText||""');
+ if(managedFailure)throw Error('D4 experiment failure '+managedFailure);
  await check('D4 real Git rehearsal','document.querySelector("[data-lab=ok]")?.innerText.includes("演练通过")');
  await capture('00e-managed');
  await act('返回只读接手');
