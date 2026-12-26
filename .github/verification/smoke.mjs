@@ -208,6 +208,14 @@ const desktop=path.join(root,'desktop');
 const packagedExe=process.argv[5]?path.resolve(process.argv[5]):undefined;
 const electronPath=packagedExe||createRequire(path.join(desktop,'package.json'))('electron');
 if(typeof electronPath!=='string'||!(await fs.stat(electronPath)).isFile())throw Error('Electron runtime unavailable: '+electronPath);
+// Real detached checkout -> isolated complete local branch, without changing the runner's checkout.
+const sample=path.join(profile,'desktop-source');
+execFileSync('git',['clone','--quiet','--no-hardlinks','--no-checkout',root,sample],{windowsHide:true});
+const localGit=(...args)=>execFileSync('git',args,{cwd:sample,windowsHide:true,encoding:'utf8'}).trim();
+localGit('switch','-C','main',expected);
+localGit('remote','set-url','origin','https://github.com/'+repo+'.git');
+const pinId='df1563d0-ba12-4311-b939-e0569d4e49a7';
+await fs.writeFile(path.join(profile,'desktop-read-v1.json'),JSON.stringify([{id:pinId,choice:{kind:'local',path:sample},repo,branch:'main'}]));
 const child=spawn(electronPath,[...(packagedExe?[]:['.']),'--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
 let launchError;child.on('error',e=>{launchError=e;});
 const log=await fs.open(path.join(out,'electron.log'),'w');
@@ -237,6 +245,17 @@ try{
  async function check(label,expr){await until(label,()=>evaluate(expr));checks.push(label);console.log('PASS '+label);}
  async function capture(name){await delay(300);const r=await call('Page.captureScreenshot',{format:'png',fromSurface:true});await fs.writeFile(path.join(out,name+'.png'),Buffer.from(r.data,'base64'));}
  async function input(selector,value){await until('input '+selector,()=>evaluate('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');if(!e||!e.getClientRects().length)return false;Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(e,'+JSON.stringify(value)+');e.dispatchEvent(new Event("input",{bubbles:true}));return true;})()'));}
+ await check('read-only startup without editing bridge','location.pathname==="/read.html"&&!!window.intake&&!window.pais&&!!document.querySelector("[data-pin]")');
+ const readStart=Date.now();
+ await evaluate('document.querySelector("[data-pin]").click();true');
+ await check('actual selected branch and pinned candidate','document.body.innerText.includes('+JSON.stringify(expected.slice(0,12))+')&&!!document.querySelector(".trace")');
+ const trace=await evaluate('Array.from(document.querySelectorAll(".trace code"),e=>e.title)');
+ console.log('DESKTOP_READ',JSON.stringify({expected,trace,elapsedMs:Date.now()-readStart}));
+ if(trace[1]==='034026be02a4e64948a8f4e5880680d2cd7f8e55'&&trace.join(',')!=='32d61f977e55f97f1c5714185461602b19589276,034026be02a4e64948a8f4e5880680d2cd7f8e55,bb4f9f63ffc6732add56ab1ae57c37718d8bc00c,7259422d799e6822fa742750159f856d1118ccba')throw Error('Wrong acceptance lineage');
+ if(localGit('rev-parse','HEAD')!==expected||localGit('status','--porcelain'))throw Error('Read changed sample');
+ await capture('00-desktop-read');
+ await act('进入原工作台（可编辑） →');
+ await check('legacy workspace has its own bridge','location.pathname==="/index.html"&&!!window.pais&&!window.intake');
  await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));
  await check('real isolated workspace opens','!!document.querySelector(".workspace-shell[data-active=true]")&&document.body.innerText.includes("Project-AI-Sys 实际版本验证")');
  await check('desktop starts maximized in available screen','outerWidth>=screen.availWidth-18&&outerHeight>=screen.availHeight-18');

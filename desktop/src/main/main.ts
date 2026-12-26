@@ -1,3 +1,4 @@
+import {registerRead} from './desktop-read.ts';
 import {configureGitHubFetch,githubFetch} from './github-transport.ts';
 import { replay } from '../shared/management.ts';
 import {parseLocalEvidence} from '../shared/local-evidence.ts';
@@ -463,7 +464,7 @@ async function init() {
     }, false);
     register('document', async (pid, sha, file) => { const repo = store.project(pid).repo; return documents.read(repo, sha, file, () => document(repo, sha, file)); });
     Menu.setApplicationMenu(Menu.buildFromTemplate([
-        {label:'文件',submenu:[{label:'关闭窗口',role:'close'},{label:'退出',role:'quit'}]},
+        {label:'文件',submenu:[{label:'返回只读接手',click:()=>{if(win?.webContents.getURL()===origin+'/index.html')void win.loadURL(origin+'/read.html').catch(()=>{});}},{label:'关闭窗口',role:'close'},{label:'退出',role:'quit'}]},
         {label:'编辑',submenu:[{label:'撤销',role:'undo'},{label:'重做',role:'redo'},{type:'separator'},{label:'剪切',role:'cut'},{label:'复制',role:'copy'},{label:'粘贴',role:'paste'},{label:'全选',role:'selectAll'}]},
         {label:'视图',submenu:[{label:'实际大小',role:'resetZoom'},{label:'放大',role:'zoomIn'},{label:'缩小',role:'zoomOut'},{label:'全屏',role:'togglefullscreen'}]},
         {label:'窗口',submenu:[{label:'最小化',role:'minimize'}]}
@@ -477,7 +478,8 @@ async function init() {
     win.webContents.on('will-attach-webview', e => e.preventDefault());
     win.on('closed', () => { win = null; });
     win.maximize();
-    await win.loadURL(origin + '/index.html');
+    registerRead(win,origin);
+    await win.loadURL(origin + '/read.html');
 }
 try {
     const profile = selectProfile(app.getPath('appData'), process.argv);

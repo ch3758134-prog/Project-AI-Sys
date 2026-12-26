@@ -1,0 +1,94 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {recents,remoteChoice,same,type Result} from '../src/main/read-model.ts';
+const {inspectLocal,inspectRemote,jobsFor}=await import('../../core/continuity/'+'desktop.mjs');
+const repo='ch3758134-prog/Project-AI-Sys',branch='main',oid='1'.repeat(40),other='2'.repeat(40);
+const ref='refs/heads/main',login='selected',choice={kind:'remote' as const,repo,branch,login};
+const journal=fs.readFileSync('../project/PROJECT_MANAGEMENT.json');
+const doc='project/PROJECT_MANAGEMENT.json';
+const run={repository:{full_name:repo},head_branch:branch,head_sha:oid,workflow_id:5,id:21,run_attempt:1,status:'completed',conclusion:'success',name:'verify'};
+function client(overrides:Record<string,unknown>={}){
+ const endpoints:Record<string,unknown>={
+  '/user':{login,id:20},'':{id:19,full_name:repo},
+  '/git/ref/heads/main':{ref,object:{sha:oid,type:'commit'}},
+  ['/git/trees/'+oid+'?recursive=1']:{truncated:false,tree:[{type:'blob',path:doc,size:journal.length,mode:'100644',sha:other}]},
+  ['/git/blobs/'+other]:{sha:other,encoding:'base64',content:journal.toString('base64')},
+  '/actions/runs?branch=main&per_page=20':{workflow_runs:[run]},...overrides
+ };
+ return async (url:string)=>{
+  const key=url.replace('/repos/'+repo,'');
+  assert(Object.hasOwn(endpoints,key));return endpoints[key];
+ };
+}
+test('Read page: current work and earlier acceptance are separate',async()=>{
+ const v=await inspectRemote(choice,client());
+ assert.equal(v.writeAuthorized,false);assert.equal(v.formalSyncAuthorized,false);
+ assert.equal(v.oid,oid);assert.equal(v.jobs[0].state,'success');
+ assert(v.rows.some((r:{id:string})=>r.id==='desktop-read-20261226'));
+ assert(v.rows.some((r:{id:string,state:string})=>r.id==='r4-intake-20261226'&&r.state==='accepted'));
+ assert.notEqual(v.accepted.candidate,v.oid);
+});
+test('Read page: account, repository, ref, missing blob and incomplete tree fail closed',async()=>{
+ for(const alt of [{'/user':{id:9,login:'wrong'}},{'':{id:1,full_name:'other/name'}},
+  {'/git/ref/heads/main':{ref:'refs/heads/old'}},{['/git/blobs/'+other]:{}},{['/git/trees/'+oid+'?recursive=1']:{truncated:true,tree:[]}}]){
+   await assert.rejects(inspectRemote(choice,client(alt)));
+ }
+ assert.throws(()=>remoteChoice({...choice,repo:'http://example.invalid'}));
+ assert.throws(()=>remoteChoice({kind:'local',path:'.'}));
+ const v=await inspectRemote(choice,client({'/actions/runs?branch=main&per_page=20':{}}));
+ assert.equal(v.jobs,null);
+ let tips=0;
+ await assert.rejects(inspectRemote(choice,async(url:string)=>url.includes('/git/ref/')&&++tips===2?{ref,object:{sha:other,type:'commit'}}:client()(url)),/changed/);
+});
+test('Read page: retries, old runs and independent product lines',async()=>{
+ const list=jobsFor([run,{...run,status:'in_progress',run_attempt:2},{...run,id:22,head_sha:other},
+   {...run,id:23,head_branch:'elsewhere'},{...run,id:24,repository:{full_name:'wrong/name'}}],repo,branch,oid);
+ assert.deepEqual(list.map((r:{state:string,exact:boolean})=>[r.state,r.exact]),[['in_progress',true],['success',false]]);
+ const selected='UI-demo';
+ const v=await inspectRemote({...choice,branch:selected},client({
+   ['/git/ref/heads/'+selected]:{ref:'refs/heads/'+selected,object:{sha:oid,type:'commit'}},
+   ['/git/trees/'+oid+'?recursive=1']:{truncated:false,tree:[]}
+ }));
+ assert.equal(v.branch,selected);assert.deepEqual(v.rows,[]);assert.equal(v.accepted,null);
+});
+test('Read page: pins are opt-in, validate identity, preserve broken storage',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'read-pin-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const store=recents(dir),view=await inspectRemote(choice,client()) as Result;
+ assert.deepEqual(await store.list(),[]);assert.deepEqual(fs.readdirSync(dir),[]);
+ await store.add({choice,view});const [p]=await recents(dir).list();
+ assert(same(p,view));assert(!same(p,{...view,repoId:555}));assert(!same(p,{...view,branch:'new'}));
+ const file=path.join(dir,'desktop-read-v1.json');
+ assert(!fs.readFileSync(file,'utf8').includes('candidate'));
+ assert.deepEqual(await store.remove(p.id),[]);
+ fs.writeFileSync(file,'broken');await assert.rejects(store.add({choice,view}));
+ assert.equal(fs.readFileSync(file,'utf8'),'broken');
+});
+test('Read page: original mixed worktree and index unchanged, repeated event references do not move first registration',t=>{
+ const dir=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'read-tree-')));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const g=(...args:string[])=>execFileSync('git',['-c','user.name=sample','-c','user.email=sample@example.invalid',...args],{cwd:dir,windowsHide:true,encoding:'utf8'}).trim();
+ assert(inspectLocal(dir).limited);
+ g('init','-b','main');g('remote','add','origin','https://github.com/'+repo+'.git');
+ const m=JSON.parse(journal.toString());
+ fs.mkdirSync(path.join(dir,'project'));
+ function save(count:number){
+   fs.writeFileSync(path.join(dir,doc),JSON.stringify({...m,entries:m.entries.slice(0,count)},null,2));
+   g('add',doc);g('commit','-qm',String(count));return g('rev-parse','HEAD');
+ }
+ const contract=save(175),submitted=save(176),accepted=save(177);save(182);
+ fs.writeFileSync(path.join(dir,'test'),'1');g('add','test');fs.writeFileSync(path.join(dir,'test'),'2');
+ fs.writeFileSync(path.join(dir,'extra'),'3');
+ fs.writeFileSync(path.join(dir,'.git/hooks/pre-push'),'unchanged');
+ const snapshot=()=>['.git/index','.git/config','.git/hooks/pre-push','.git/HEAD','.git/refs/heads/main','test','extra',doc].map(x=>fs.readFileSync(path.join(dir,x)));
+ const before=snapshot(),v=inspectLocal(dir);
+ assert.deepEqual(snapshot(),before);assert.equal(v.changes.staged,1);assert.equal(v.changes.modified,1);assert.equal(v.changes.untracked,1);
+ assert.equal(v.accepted.contractAt,contract);assert.equal(v.accepted.submittedAt,submitted);assert.equal(v.accepted.acceptedAt,accepted);
+ assert.equal(v.accepted.candidate,'034026be02a4e64948a8f4e5880680d2cd7f8e55');assert.equal(v.rows[0].state,'active');
+ fs.mkdirSync(path.join(dir,'docs'));fs.copyFileSync(path.join(dir,doc),path.join(dir,'docs/PROJECT_MANAGEMENT.json'));
+ g('add','docs');g('commit','-qm','conflict');assert.equal(inspectLocal(dir).management.kind,'ambiguous');
+});

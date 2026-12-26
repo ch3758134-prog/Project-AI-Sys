@@ -16,4 +16,4 @@ export default defineConfig({base:'./',plugins:[react(),{name:'local-pdf-assets'
  const out=path.resolve('dist/renderer');
  await bundle({entryPoints:['src/renderer/diagram-frame.ts'],bundle:true,platform:'browser',format:'iife',target:'es2022',outfile:path.join(out,'diagram.js'),minify:true,define:{'process.env.NODE_ENV':'"production"'}});
  await fs.writeFile(path.join(out,'diagram.html'),`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src pais://workbench/diagram.js; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"><style>body{margin:10px;background:white;overflow:auto}#diagram{display:flex;justify-content:center}svg{max-width:100%;height:auto}</style></head><body><div id="diagram"></div><script defer src="./diagram.js"></script></body></html>`);
-}}],build:{outDir:'dist/renderer',emptyOutDir:true}});
+}}],build:{rollupOptions:{input:{index:path.resolve('index.html'),read:path.resolve('read.html')}},outDir:'dist/renderer',emptyOutDir:true}});
