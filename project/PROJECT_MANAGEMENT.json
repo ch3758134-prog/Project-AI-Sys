@@ -3065,6 +3065,22 @@
         "action": "start",
         "note": "D1、D2 技术已接受。先回读合同，再开始源码实施。"
       }
+    },
+    {
+      "id": "desktop-d3-20261226-submit",
+      "at": "2026-12-26T16:37:53.477Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d3-20261226",
+        "action": "submit",
+        "version": "4d7fe81f48b48eb893ec90439f41df2837f615b6",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4d7fe81f48b48eb893ec90439f41df2837f615b6",
+        "note": "P01–P08 及限制见 project/verification/DESKTOP_D3.md。运行 51975668250。仅提交技术范围，未做现场验收。停止。"
+      }
     }
   ]
 }
