@@ -2905,6 +2905,61 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/52fdb2b94de27511741afabae78353a056a828d2",
         "note": "T01–T08 及限制见 project/verification/DESKTOP_READ.md。运行 51957408798。仅提交技术范围，未做现场验收。停止。"
       }
+    },
+    {
+      "id": "design-ready-desktop-daily-20261226",
+      "at": "2026-12-26T14:40:01.621Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "桌面日常接手续修",
+        "note": "D01–D09 补充约定通过。project/design/DESKTOP_DAILY.md 11e2cc7c6927b14da4c28f588cd222b0a83a6b1c8aa99124d65383e24a0b80a8，U1–U5。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-daily-20261226-approved",
+      "at": "2026-12-26T14:40:01.621Z",
+      "actor": {
+        "name": "负责人授权设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-daily-20261226",
+        "approved": true,
+        "note": "负责人明确授权三方面统一设计并连续整改，同步 main。"
+      }
+    },
+    {
+      "id": "desktop-read-20261226-return-daily",
+      "at": "2026-12-26T14:40:01.621Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "return",
+        "note": "交接遗漏候选、本地领先及部分工作，旧工程资料无法直接查阅，取消和移除误清状态。"
+      }
+    },
+    {
+      "id": "desktop-read-20261226-resume-daily",
+      "at": "2026-12-26T14:40:01.621Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "start",
+        "note": "按补充合同 U1–U5 整改同一只读工作，回读合同后实施。"
+      }
     }
   ]
 }
