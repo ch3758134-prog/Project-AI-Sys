@@ -311,3 +311,63 @@ test('P09 intermediate violations, ignored transfer, stale target and branch ali
   git(a,'branch','-m','new-target');
   assert.throws(()=>save(c,p,base,next),/branch/);
 });
+
+test('P06/P11 CLI process exits after real push, lock and intent survive',t=>{
+  const {a,c,p,tmp,base,remote}=lab(t);begin(c,p,base);
+  const target=commit(a,'meter.mjs',fixed);
+  // Terminate the child without returning from the successful Git push.
+  put(tmp,'exit.cjs',`
+    const child=require('node:child_process'),run=child.spawnSync;
+    child.spawnSync=(tool,args,opts)=>{
+      const result=run(tool,args,opts);
+      if(args.includes('push')&&result.status===0)process.exit(86);
+      return result;
+    };
+    require('node:module').syncBuiltinESMExports();
+  `);
+  const child=spawnSync(process.execPath,['--require',path.join(tmp,'exit.cjs'),cli,'save',a,base,target],
+    {encoding:'utf8',timeout:60000,windowsHide:true});
+  assert.equal(child.status,86,child.stderr);
+  const s=command(a,'status');assert.equal(s.writer.pid,child.pid);
+  assert.equal(s.pending,true);assert.equal(remote(),target);
+  assert.equal(command(a,'unlock','wrong').ok,false);
+  assert.equal(command(a,'reconcile').ok,false);
+  assert.equal(command(a,'unlock',s.writer.id).ok,true);
+  assert.equal(command(a,'reconcile').outcome,'confirmed');
+  assert.equal(command(a,'status').pending,false);
+  assert.equal(remote(),target);assert.equal(git(a,'rev-list','--count',target),'2');
+});
+
+test('P01 synthetic gh selection and Git environment are scoped to the requested login',async t=>{
+  const {tmp}=lab(t);
+  const binary=process.platform==='win32'?'gh.exe':'gh';
+  put(tmp,binary,'stub');
+  const cp=(await import('node:child_process')).default;
+  const {syncBuiltinESMExports}=await import('node:module');
+  const original=cp.spawnSync,oldPath=process.env.PATH;
+  const calls=[];
+  try{
+    process.env.PATH=tmp+path.delimiter+oldPath;
+    cp.spawnSync=(exe,args,options)=>{
+      assert.equal(path.relative(tmp,exe),binary);
+      calls.push(args);
+      assert.equal(options.env.GH_TOKEN,args[0]==='api'?'synthetic':undefined);
+      const data=args[0]==='auth'?'synthetic':args.at(-1)==='user'?JSON.stringify({login:'selected',id:22}):
+        JSON.stringify({id:33,owner:{id:44},full_name:'owner/demo',permissions:{push:true,pull:true}});
+      return {status:0,stdout:Buffer.from(data)};
+    };
+    syncBuiltinESMExports();
+    const ref='refs/heads/main',oid='f'.repeat(40);
+    const profile={ref,repo:'owner/demo',transport:'github',url:'https://github.com/owner/demo.git',
+      account:{login:'selected',id:'22',ownerId:'44',repoId:'33'}};
+    const stub={dir:tmp,clean:{},run(args,{env}){
+      assert.deepEqual(args,['push','--porcelain',profile.url,oid+':'+ref]);
+      assert.equal(env.GIT_CONFIG_KEY_0,'http.https://github.com/.extraheader');
+      assert.equal(env.GIT_CONFIG_VALUE_0,'Authorization: Basic '+Buffer.from('x-access-token:synthetic').toString('base64'));
+    }};
+    transport(stub,profile,true).push(oid,ref);
+    assert.deepEqual(calls,[['auth','token','--hostname','github.com','--user','selected'],
+      ['api','--hostname','github.com','user'],['api','--hostname','github.com','repos/owner/demo']]);
+    assert.throws(()=>transport(stub,{...profile,account:{...profile.account,login:'different'}},true),/wrong-account/);
+  }finally{cp.spawnSync=original;syncBuiltinESMExports();process.env.PATH=oldPath;}
+});

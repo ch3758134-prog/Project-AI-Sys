@@ -1,0 +1,86 @@
+# R3 · 本地接续命令
+
+当前交付是可运行的 CLI 和隔离实验，未在用户工程中安装。只依赖 Node 24 和 Git。GitHub 指定身份保存另需已登录且支持按用户名取令牌的 gh。使用独立可信副本中的入口。普通编辑、编译、commit 不要求调用工具。一个产品沿用一条批准的研发主线。
+
+## 快速复验
+
+在管理系统仓库根目录运行。第一条只创建临时工程，执行真实 Git、Hook 和双副本实验。第二条在完整 main 克隆中另行只读核对 GitHub，无需登录。外部命令失败请保留输出和运行版本。不把软件模拟当作真实账号写入、实板或负责人接受。
+
+```sh
+node --test --test-reporter=spec core/continuity/lab.test.mjs
+node core/continuity/public-read.mjs
+```
+
+## 第一次接入
+
+以下路径是操作示例。目标必须是普通完整独立克隆，已有 origin 和分支。先选对项目、账号、完整 ref、工作条目和到期时间。建议用只读副本熟悉流程。将以下示例存放在目标工程之外，保存前按实际条件修改。接入会在目标 .git/pais-r3 下创建本地文件，不在项目源码目录建新管理台账。
+
+```json
+{
+  "schema": "pais/continuity/1",
+  "transport": "public",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "url": "https://github.com/ch3758134-prog/Project-AI-Sys.git",
+  "ref": "refs/heads/main",
+  "account": null,
+  "product": "management",
+  "work": "r2-closure-20261226",
+  "mode": "observe",
+  "entry": "project/STATUS.md",
+  "paths": ["project/STATUS.md"],
+  "until": "2026-12-26T00:00:00.000Z",
+  "temporary": false
+}
+```
+
+- public 只有 observe，示例期限已过仍允许观察。github 使用 HTTPS、精确仓库名和 account 对象，字段 login、id、ownerId、repoId 均为字符串，数值 ID 为十进制，从已有绑定及 GitHub 核对取得，不要填令牌。选择固定账号读取 /user 和仓库并限定本次 Git 进程，不切换 gh 或写全局配置。私有真实写入须先取得该项目授权并验证现场。lab 只用于显式批准的本地 bare 实验，url 是其规范化绝对路径，account 为 null。
+- develop 是限时授权范围。paths 使用精确文件名或末尾带 / 的目录，逐提交检查。不能给本地人员追加比结构性 M2 更大的范围或时间。若有 M2，受管工作须是 active 且具备有效前置、明确授权合同、批准决定、固定设计和预算。begin 仅本机准入，不替 M2 执行 start。无 M2 时需要明确的已有接续文件，不能用其代签接受。产品、工作和分支由批准资料选定，不从最新提交或用户名推断。
+- 每个副本需单独绑定。工作变更时先处理未决状态，卸载本工具 Hook，detach 保存本地历史后再绑定。跳转产品前先核对现场。共享工作树、浅克隆、符号链接目标、替代对象库、额外配置、SSH 和多个 push 目标首版保守拒绝。优先准备干净的独立副本，不自动改写老工程。
+
+## 日常路径
+
+以 REPO 表示目标根目录，PROFILE 表示外部配置文件。Windows 路径带空格时加引号。
+
+```sh
+node core/continuity/pais.mjs bind REPO PROFILE
+node core/continuity/pais.mjs resume REPO
+node core/continuity/pais.mjs status REPO
+```
+
+status 不联网。resume 在线读取所选分支和必要对象，不自动合并、切分支或覆盖文件。先看 remote.oid、changes、comparison、origin、next、remote.management、verification 和 pending。remote.entry 是原接续文件路径和摘要，按该提交读取文件及授权。远端代码已取到不代表工具链可用。其他设备没有上传的内容始终未知。手工 Git 推送或第三方更新需重新 resume。首次观察没有已知回执时先核对差异，缺上下文不能自动继续。
+
+获准研发且完成上述核对后，以下两条分别是本机开始和保存。中间照常编辑、测试和提交，提交说明或既有接续文件记录进度、已知缺项和下一动作。save 不会替你 add 或生成日常源码提交。
+
+```sh
+node core/continuity/pais.mjs begin REPO observed
+node core/continuity/pais.mjs save REPO observed HEAD
+```
+
+observed 指上次已读回的版本，HEAD 在入口解析一次，两者也可直接给出完整提交。若远端已经推进，拒绝替换期望值。已提交版本为保存单位，未提交部分还在原设备。保存前检查最多 32 个线性提交，每个最多 200 个变化文件，普通 UTF-8 文本单件不超过 2 MiB。检查冲突、路径、常见密钥和 whitespace。二进制、子模块、LFS 指针、工作流、设计、M2 文件等需要专门处理。敏感规则不保证识别所有秘密。需另查工程自身的必需构建、测试和已有 Actions 触发成本，不自动调度测试或购买额度。
+
+## 异常和可选操作
+
+所有操作的前缀是 node core/continuity/pais.mjs，命令后紧接 REPO，再接参数。输出为 JSON。参数错误退出 2，拒绝或待核对退出 3，正常退出 0。退出成功仍须区分保存、验证、提案与接受。
+
+|命令|行为|
+|---|---|
+|install / uninstall|显式安装、卸载当前副本的 pre-push。已有自定义 Hook 不覆盖。Hook 内只做快检。实验仓允许通过本地校验的普通 push。GitHub 无法凭普通 Git 推断账号，安装后需使用受管 save。已有其他 Hook 不兼容时先停止，不要删除用户配置。|
+|reconcile|写回执未知时先执行。confirmed 表示精确到达，included 表示已包含但对方又推进。unchanged 或 conflict 保持未决。任何情况均不自动重推。|
+|abandon REPO 意图ID|已人工确认原请求结束、核实旧值或冲突后关闭未决意图，不撤回远端，不标成功。再显式重做。|
+|unlock REPO 锁ID|异常退出后查看 status.writer，确认同机原 PID 已不存在才可显式恢复锁。PID 不明不抢占。恢复后先 reconcile。|
+|halt REPO paused 或 cancelled 或 completed|停止后续受管工作。不会终止外部 AI、已发出的传输或操作系统进程。保留读回能力。|
+|detach REPO 工作ID|需要无未决写入、已卸载本工具 Hook。按 ID 匹配后将侧车保留为 .git 下的本地归档。|
+|handoff REPO new 文件…|仅 temporary=true 的隔离 lab 实验允许。选定普通文件在临时索引形成独立快照，后续以先前交接 SHA 替换 new。同一工作一个短期位置，未选文件不自动传，原索引和主线不动。不支持删除快照文件或自动清理。|
+|inspectHandoff|另一副本取回短期对象。核对 oid，先用 git show 查看所选文件，再在隔离副本恢复修复并重新验证。不要将半成品整段并入主线。|
+
+## 验证和交付
+
+```sh
+node core/continuity/pais.mjs verify REPO COPY DIR PIN ACTOR SHA
+node core/continuity/pais.mjs submit REPO COPY DIR PIN ACTOR SHA
+```
+
+使用 [R2 协议](../../project/verification/R2_CLOSURE.md) 的独立验证副本 COPY、外部原件目录 DIR、当前可信摘要 PIN、执行者、候选完整提交。两个目录均需规范绝对路径。真实工作过期禁止复用历史授权。必须匹配远端 M2 字节、核验目标和候选树。只支持 R2 已覆盖的 main 合同。verify 的成功回执只供观察，不能跳过 submit 的重验。submit 只针对当前已保存且工作仍有效的候选生成固定 M2 提案，交由现有管理流程追加、回读和负责人决定。没有自动接受、发布和生产写许可。
+
+前一项接受可用对应工作 ID 在独立观察副本查询。返回 source-record-only 只证明管理记录中的有效源码引用，不能确认安装包、实板、所有外部更新的来源或负责人真实身份。客户端未运行 Hook、直接 API 更新等只能在下一次比对时发现可见差异。
+

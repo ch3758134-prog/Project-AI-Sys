@@ -153,9 +153,12 @@ export function checkAssignment(c,p,oid){
   const minutes=spec.budget?.totalMinutes;
   check(start&&Date.parse(start.at)<=Date.now()&&Number.isSafeInteger(minutes)&&minutes>0&&minutes<=10080&&
     Date.parse(p.until)<=Date.parse(start.at)+minutes*60000,'work-budget');
-  check(Array.isArray(spec.designFiles)&&spec.designFiles.length>0&&spec.designFiles.every(f=>
-    safePath(f.path)&&hash(f.sha256)&&sha(blob(c,oid,f.path)??Buffer.alloc(0))===f.sha256&&
-    !p.paths.some(x=>x.endsWith('/')?f.path.startsWith(x):x===f.path)),'design-unavailable-or-writable');
+  check(Array.isArray(spec.designFiles)&&spec.designFiles.length>0&&spec.designFiles.every(f=>{
+    if(!safePath(f.path)||!hash(f.sha256))return false;
+    const bytes=blob(c,oid,f.path);
+    return bytes!==null&&sha(bytes)===f.sha256&&
+      !p.paths.some(x=>x.endsWith('/')?f.path.startsWith(x):x===f.path);
+  }),'design-unavailable-or-writable');
   check(p.paths.every(x=>spec.allowedPaths.some(a=>a.endsWith('/**')?
     x.startsWith(a.slice(0,-2)):x===a)),'wider-than-assigned');
 }
