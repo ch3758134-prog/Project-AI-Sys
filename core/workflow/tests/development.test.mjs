@@ -11,7 +11,7 @@ import {sha, read} from '../state.mjs';
 
 const cli=fileURLToPath(new URL('../pais-lab.mjs',import.meta.url));
 test('CAN-Lab real development on Windows', {skip:process.platform!=='win32',timeout:600000},()=>{
-  const base=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'r1-dev-'));
+  const base=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'r1-dev-'));
   const root=path.join(base,'lab'), work=path.join(root,'work'), remote=path.join(root,'remote.git');
   const file=path.join(work,'CanLab','Program.cs');
   const report=[], record=(entry)=>{report.push(entry);console.log(JSON.stringify(entry));};

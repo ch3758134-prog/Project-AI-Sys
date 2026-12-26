@@ -15,7 +15,7 @@ const alive=pid=>{try{process.kill(pid,0);return true;}catch(e){return e.code!==
 const wait=async(fn,ms=6000)=>{const end=Date.now()+ms;while(Date.now()<end){const v=fn();if(v)return v;await sleep(60);}throw Error('Timed out waiting for independent observation');};
 function exit(child){return new Promise((resolve,reject)=>{let stdout='',stderr='';child.stdout?.on('data',x=>stdout+=x);child.stderr?.on('data',x=>stderr+=x);child.once('error',reject);child.once('close',(code,signal)=>resolve({code,signal,stdout,stderr}));});}
 test('E06 owned Windows Job: timeout, stop, runner termination, unrelated process stays alive',{skip:!supported,timeout:180000},async()=>{
-  const base=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'pais-job-')),root=path.join(base,'lab');
+  const base=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'pais-job-')),root=path.join(base,'lab');
   let external;
   try{
     const first=init(root),dotnet=executable('dotnet'),dir=path.join(root,'scratch',id());cloneExact(root,path.join(root,'remote.git'),dir,first.head);

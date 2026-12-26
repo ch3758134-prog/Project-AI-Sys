@@ -10,7 +10,7 @@ import { git, remoteHead, workInfo, checkCandidate, cloneExact, JOURNAL, REF } f
 import { strictJson, atomic, read, sha, json, id, stamp, statePath } from '../state.mjs';
 import { extend, event, readJournal } from '../contract.mjs';
 const here=path.dirname(fileURLToPath(import.meta.url)),cli=path.resolve(here,'../pais-lab.mjs');
-const base=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'pais-r1-protocol-'));
+const base=fs.mkdtempSync(path.join(fs.realpathSync.native(os.tmpdir()),'pais-r1-protocol-'));
 const make=name=>path.join(base,name);
 const work=root=>path.join(root,'work');
 const file=root=>path.join(work(root),'CanLab','Program.cs');
@@ -72,3 +72,53 @@ test('authority tampering and wrong remote are rejected without mutation',async(
   await assert.rejects(begin(root,'lab-decode-1'),/Wrong remote/);assert.equal(remoteHead(root),b.head);
 });
 test.after(()=>{fs.rmSync(base,{recursive:true,force:true});});
+test('malformed state, writer conflicts, expiry and unsupported history fail closed',async()=>{
+  const root=make('gates'), start=init(root),active=statePath(root,'active.json'),lock=statePath(root,'writer.lock');
+  const before=read(active);
+  fs.writeFileSync(lock,json({schema:'pais/r1-lab-lock/1',pid:process.pid,id:id(),at:stamp()}));
+  await assert.rejects(begin(root,'lab-decode-1'),/lock/);
+  await assert.rejects(recover(root),/alive or unknown/);
+  fs.unlinkSync(lock);
+  fs.writeFileSync(active,'{"schema":');
+  assert.throws(()=>status(root),/JSON/);assert.equal(remoteHead(root),start.head);
+  fs.writeFileSync(active,json(before));
+  await assert.rejects(begin(root,'unknown'),/Unknown work/);
+  const began=await begin(root,'lab-decode-1');
+  const saved=read(active),expired=structuredClone(saved);
+  expired.active.started=new Date(Date.now()-1201000).toISOString();
+  expired.active.deadline=new Date(Date.parse(expired.active.started)+1200000).toISOString();
+  atomic(active,expired);
+  await assert.rejects(submit(root,began.head),/expired/);
+  atomic(active,saved);
+  const dir=work(root),R=began.head;
+  git(root,dir,['switch','-c','side']);
+  fs.writeFileSync(file(root),'// side\n');git(root,dir,['add','CanLab/Program.cs']);git(root,dir,['commit','-m','side']);git(root,dir,['switch','main']);
+  git(root,dir,['merge','--no-ff','-m','merge counterexample','side']);
+  const merged=workInfo(root).head;
+  assert.throws(()=>checkCandidate(root,R,merged,merged),/Nonlinear/);
+  assert.equal(remoteHead(root),R);
+});
+test('reject path aliases and fixed design changes, preserve actual Git history',async()=>{
+  const root=make('aliases');const b=init(root);
+  const alias=make('junction');
+  fs.symlinkSync(root,alias,process.platform==='win32'?'junction':'dir');
+  assert.throws(()=>status(alias),/Symlink|Noncanonical/);
+  const target=path.join(root,'authority','verifier','lab','verify.mjs');
+  fs.appendFileSync(target,'\n');
+  await assert.rejects(begin(root,'lab-decode-1'),/authority mismatch/);
+  assert.equal(remoteHead(root),b.head);
+});
+test('candidate touching design, M2 or nonregular paths never reaches verifier',async()=>{
+  const root=make('bounds');init(root);const R=(await begin(root,'lab-decode-1')).head;
+  const dir=work(root);
+  for(const f of ['DESIGN.md',JOURNAL,'CanLab/CanLab.csproj']){
+    const branch='test-'+id();
+    git(root,dir,['switch','-c',branch,R]);fs.appendFileSync(path.join(dir,f),'\n');
+    git(root,dir,['add','--',f]);git(root,dir,['commit','-m','out of scope']);
+    const c=git(root,dir,['rev-parse','HEAD']);assert.throws(()=>checkCandidate(root,R,c,c),/disallowed path/);
+  }
+  git(root,dir,['switch','main']);
+  git(root,dir,['update-index','--chmod=+x','CanLab/Program.cs']);git(root,dir,['commit','-m','mode change']);
+  const changed=workInfo(root).head;assert.throws(()=>checkCandidate(root,R,changed,changed),/mode invalid/);
+  assert.equal(remoteHead(root),R);
+});
