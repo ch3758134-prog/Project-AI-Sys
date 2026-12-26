@@ -2770,6 +2770,81 @@
         "action": "reviewAccept",
         "note": "按负责人明确授权，仅正式接受 R4 技术范围。固定候选 034026be02a4e64948a8f4e5880680d2cd7f8e55，双端 51945608751、主流程 51945608776 和 51946147299 复核。Q09 自动对照与 Q10 远端只读试点有效。真人 A9、真实设备、双账号写入、生产许可和桌面体验未验收。不启动后续工作。见 project/verification/R4_ACCEPTANCE.md。"
       }
+    },
+    {
+      "id": "design-ready-desktop-read-20261226",
+      "at": "2026-12-26T13:21:09.440Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "桌面第一、二阶段 · 现有工程只读接手",
+        "note": "D01–D09 通过。固定桌面合同 34bc71a5d23c72f4e826cb74d83eb669197f54486b377b472712403366636055，T01–T08。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-read-20261226-approved",
+      "at": "2026-12-26T13:21:09.440Z",
+      "actor": {
+        "name": "负责人授权设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-read-20261226",
+        "approved": true,
+        "note": "明确授权合并两阶段、定案并同步 main，连续实施后停止。"
+      }
+    },
+    {
+      "id": "desktop-read-20261226",
+      "at": "2026-12-26T13:21:09.440Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "桌面第一、二阶段 · 现有工程只读接手",
+        "requirements": "按桌面只读冻结合同执行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-read-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-desktop-read-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_READ.md\",\"sha256\":\"34bc71a5d23c72f4e826cb74d83eb669197f54486b377b472712403366636055\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"desktop/**\",\"core/continuity/**\",\".github/verification/**\",\".github/workflows/isolated-desktop-verification.yml\",\"project/verification/DESKTOP_READ.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"独立只读工作入口\",\"真实自测与两项只读试点\",\"验证记录\"],\"nonGoals\":[\"不扩权、不写外部项目、不自动继续\"],\"acceptanceIds\":[\"T01\",\"T02\",\"T03\",\"T04\",\"T05\",\"T06\",\"T07\",\"T08\"],\"budget\":{\"totalMinutes\":120,\"maxExperimentMinutes\":30,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "r4-intake-20261226"
+        ],
+        "expected": "打开工程能区分现场、资料与验收版本",
+        "completion": "技术自查和两个远端只读试点，证据提交后停止。"
+      }
+    },
+    {
+      "id": "desktop-read-20261226-assign",
+      "at": "2026-12-26T13:21:09.440Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-read-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅本仓 main。外部只读。120 分钟，单实验 30 分钟。",
+        "start": false
+      }
+    },
+    {
+      "id": "desktop-read-20261226-start",
+      "at": "2026-12-26T13:21:09.440Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "start",
+        "note": "R4 技术已接受。先回读合同，再开始源码实施。"
+      }
     }
   ]
 }
