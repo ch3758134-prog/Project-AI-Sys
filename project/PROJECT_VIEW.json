@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T09:17:34.786Z",
+  "asOf": "2026-12-26T09:18:59.761Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R1 托管 Windows 真实实验已提交，两项 CAN-Lab 任务均完成。公司电脑未推送成果未知。",
+  "summary": "R1 真实托管 Windows 研发结果已提交。按负责人授权进入 R2，先做脱离公司电脑的只读候选与证据核对。",
   "basis": [
     {
       "ref": "main",
@@ -2604,12 +2604,12 @@
   ],
   "actions": [
     {
-      "id": "r1-hosted-review",
+      "id": "r2-evidence-20261226",
       "topic": "validation",
-      "title": "核对 R1 证据与接续条件",
-      "kind": "审查",
+      "title": "按固定策略复核 R1",
+      "kind": "实施",
       "actor": "研发",
-      "reason": "完成授权的实验交付后继续 R2，独立保留负责人接受语义。",
+      "reason": "从实际 GitHub 证据验证跨工作空间接续。",
       "evidence": [
         "r1-native-report",
         "r1-native-candidate"

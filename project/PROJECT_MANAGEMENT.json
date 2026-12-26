@@ -2336,6 +2336,79 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/78a8e70f7d21152f05578f84a057c046773f483b",
         "note": "托管 Windows E01–E12 证据在 project/verification/R1_WORKFLOW_LAB.md。独立运行 51926812847，真实隔离双任务、停止与恢复、操作负担对照及工作区指纹完成。未接触公司本机现场，不代负责人接受。"
       }
+    },
+    {
+      "id": "design-ready-r2-evidence-20261226",
+      "at": "2026-12-26T09:18:59.761Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "R2 首项：跨工作空间复核候选与证据",
+        "note": "D01–D09 已检查。project/design/R2_EVIDENCE.md sha256=03bd0eb8c1237b839145c9ac34a3d81bfc78f11153a27f675d4f07879eee216b。R1 已提交 a8a3f40127d2ed601f195540a8be725d96ccdf06，固定 Windows 运行 51926812847 成功，13/13，无跳过，已回读。仅研究及实现只读复核入口。"
+      }
+    },
+    {
+      "id": "design-ready-r2-evidence-20261226-approved",
+      "at": "2026-12-26T09:18:59.761Z",
+      "actor": {
+        "name": "负责人授权进入 R2，设计方代录限定范围",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r2-evidence-20261226",
+        "approved": true,
+        "note": "负责人明确要求 R1 完成后进入 R2。依此授权设计方确定首项限定方案，未代负责人接受任何产品或许可真实写入。"
+      }
+    },
+    {
+      "id": "r2-evidence-20261226",
+      "at": "2026-12-26T09:18:59.761Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R2 首项：以本仓真实 R1 交付验证独立只读核对",
+        "requirements": "依 project/design/R2_EVIDENCE.md 实施。使用提交已回读且证据齐备的条件授权，与接受依赖分开。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r2-evidence-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r2-evidence-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R2_EVIDENCE.md\",\"sha256\":\"03bd0eb8c1237b839145c9ac34a3d81bfc78f11153a27f675d4f07879eee216b\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"work-submitted-and-evidence-confirmed\",\"workId\":\"r1-workflow-lab-20261225\"},\"allowedPaths\":[\"core/evidence/**\",\"project/verification/R2_EVIDENCE.md\",\"project/STATUS.md\",\"project/PROJECT_VIEW.json\",\"project/PROJECT_MANAGEMENT.json\"],\"deliverables\":[\"Read-only evidence CLI\",\"R1 actual offline comparison and rejection tests\"],\"nonGoals\":[\"No production permission or acceptance, no R3/R4\"],\"acceptanceIds\":[\"V01\",\"V02\",\"V03\",\"V04\"],\"budget\":{\"totalMinutes\":60,\"maxExperimentMinutes\":15,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [],
+        "expected": "CLI、真实脱敏证据与独立策略、反例、检查报告",
+        "completion": "V01–V04 实测后提交等待验收，不自动进入后续阶段。"
+      }
+    },
+    {
+      "id": "r2-evidence-20261226-assign",
+      "at": "2026-12-26T09:18:59.761Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r2-evidence-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "负责人明确要求 R1 完成后继续 R2。首项仅只读的 GitHub 证据复核，限定 60 分钟，不产生生产许可。",
+        "start": false
+      }
+    },
+    {
+      "id": "r2-evidence-20261226-start",
+      "at": "2026-12-26T09:18:59.761Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r2-evidence-20261226",
+        "action": "start",
+        "note": "R1 提交及 Windows 证据已读回，当前进入首项限定实施。"
+      }
     }
   ]
 }

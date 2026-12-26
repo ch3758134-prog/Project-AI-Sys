@@ -1,5 +1,9 @@
 # Project-AI-Sys — 当前研发入口
 
+**当前接续以 [STATUS](project/STATUS.md)、[M2](project/PROJECT_MANAGEMENT.json) 和 [R2 首项合同](project/design/R2_EVIDENCE.md) 为准。** R0/R0-A 已接受，R1 已提交。负责人已授权完成 R1 实验后继续 R2。只按 R2 首项合同执行，不授予生产写权或 R3/R4 权限。保留未提交内容、完整 M2 历史和 main 单线，禁止 Computer Use。以下 R1 分配与停止规则是历史执行记录，不得据此重启 R1 或重复分配。
+
+## R1 冻结时的历史规则
+
 **R0 与 R0-A 已正式接受。现行决定 `design-ready-r1-workflow-lab-20261225`；唯一下一工作 `r1-workflow-lab-20261225` 仅 planned，未分配、未开始。旧 `r1-local-control-20261225` 已取消；必须另获负责人明确实际实施授权并完成合法分配及前置核对，才可登记 start。R2–R4 与旧 W/S 均未授权。** main 为唯一长期研发/管理来源，全程不用 Computer Use；不新开长期分支、派生会话、背景任务，不固定 AI 或平台。
 
 ## 1. 当前研发路径
