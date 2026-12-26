@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**当前接续以 [STATUS](project/STATUS.md)、[M2](project/PROJECT_MANAGEMENT.json) 和 [R2 首项合同](project/design/R2_EVIDENCE.md) 为准。** R0/R0-A 已接受，R1 已提交。负责人已授权完成 R1 实验后继续 R2。R2 首项已提交，勿重复执行，不授予生产写权或 R3/R4 权限。保留未提交内容、完整 M2 历史和 main 单线，禁止 Computer Use。以下 R1 分配与停止规则是历史执行记录，不得据此重启 R1 或重复分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0、R0-A、R1 和 R2 首项已正式接受。R2 剩余工作待冻结，生产许可关闭。 [R1 和 R2 首项验收](project/verification/R1_R2_FIRST_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不进入 R3，不恢复历史分配。
 
 ## R1 冻结时的历史规则
 

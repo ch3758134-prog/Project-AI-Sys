@@ -2425,6 +2425,34 @@
         "version": "cd2bf220a6065c7e2c29caa0653aca37f0266ab4",
         "note": "R2 首项 V01–V04，4/4 通过。真实 R1 固定证据和 153 项 M2 一致，未发放生产写权。project/verification/R2_EVIDENCE.md。仅本项提交，R2 整体未接受。"
       }
+    },
+    {
+      "id": "r1-workflow-lab-20261225-accept",
+      "at": "2026-12-26T10:19:28.190Z",
+      "actor": {
+        "name": "负责人明确授权，代录正式验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r1-workflow-lab-20261225",
+        "action": "reviewAccept",
+        "note": "E01–E12，Windows 51926812847，R1 13/13。正式接受 78a8e70f7d21152f05578f84a057c046773f483b。范围见 project/verification/R1_R2_FIRST_ACCEPTANCE.md。"
+      }
+    },
+    {
+      "id": "r2-evidence-20261226-accept",
+      "at": "2026-12-26T10:19:28.190Z",
+      "actor": {
+        "name": "负责人明确授权，代录正式验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r2-evidence-20261226",
+        "action": "reviewAccept",
+        "note": "V01–V04，独立复跑 4/4，仅只读一致性。正式接受 cd2bf220a6065c7e2c29caa0653aca37f0266ab4。范围见 project/verification/R1_R2_FIRST_ACCEPTANCE.md。"
+      }
     }
   ]
 }
