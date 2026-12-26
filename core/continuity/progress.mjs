@@ -4,7 +4,7 @@ import {parseJournal,replay,workValid} from '../../desktop/src/shared/management
 import {gate} from '../evidence/gate.mjs';
 import {JOURNAL} from '../workflow/git.mjs';
 import {strictJson,fullSha,hash,atomic,exists,read,sha,canonical} from '../workflow/state.mjs';
-import {check,split0,transport} from './repository.mjs';
+import {check,split0,transport,safePath} from './repository.mjs';
 
 export const at=(c,key)=>path.join(c.dir,key+'.json');
 export const local=(c,key)=>exists(at(c,key))?read(at(c,key)):null;
@@ -64,7 +64,8 @@ export function begin(c,p,expected){
   const intent=local(c,'intent');
   check(!intent||intent.closed,'pending-write');
   const oid=transport(c,p).remote(p.ref);
-  check(oid===expected&&c.head()===oid,'align-before-begin');
+  check(oid===expected&&c.ancestor(oid,c.head()),'align-before-begin');
+  checkAssignment(c,p,oid);
   const snap=snapshot(c,p,oid);
   check(snap.management?snap.management.eligible:snap.context==='read-entry','work-not-active-or-missing');
   check(!local(c,'begin'),'already-started');
@@ -98,7 +99,10 @@ export function status(c,p,online){
     !snap||snap.context==='missing'?'recover-context':stop||p.mode==='observe'?'observe-only':
     snap.management&&!snap.management.eligible?'check-work-state':
     origin==='needs-reconciliation'?'check-external-changes':'check-authorization';
-  return {product:p.product,work:p.work,repo:p.repo,ref:p.ref,branch:branch(c),head:h,changes,comparison,
+  const last=local(c,'review');
+  const verification=!last?'unknown':!online?'offline-history':last.candidate!==oid?'different-commit':
+    Date.now()>=Date.parse(last.expires)?'expired':'previously-checked-reverify-before-submit';
+  return {verification,lastReview:last,product:p.product,work:p.work,repo:p.repo,ref:p.ref,branch:branch(c),head:h,changes,comparison,
     remote:snap,online,lastObserved:local(c,'observed')?.at??null,origin,pending,stop,next,
     saved:!online?'unknown':saved?remaining?'partial':'commit-confirmed':'local-differences',
     ignoredExcluded:true,otherDevicesUnpublished:'unknown',environment:'not-checked',formalSyncAuthorized:false};
@@ -121,9 +125,37 @@ export function review(c,p,mode,copy,dir,pin,actor,oid){
     result.tree===c.g('rev-parse',oid+'^{tree}'),'wrong-reviewed-work');
   check(net.remote(p.ref)===remote&&Date.now()<Date.parse(result.expires),'review-stale');
   openWindow(c,p);
+  store(c,'review',{candidate:oid,seal:result.seal,expires:result.expires,at:new Date().toISOString()});
   if(mode==='verify')return result;
   check(m.eligible&&result.state==='active'&&remote===oid,'not-current-active-candidate');
   return {proposal:{kind:'transition',id:p.work,action:'submit',version:oid,
     reference:'https://github.com/'+p.repo+'/commit/'+oid,note:'Reviewed evidence '+result.seal},
     proof:result.refs,formalSyncAuthorized:false,accepted:false};
+}
+
+// A local request cannot widen the scope or duration of a structural M2 assignment.
+export function checkAssignment(c,p,oid){
+  const m=management(c,p,oid);
+  if(!m)return;
+  check(m.eligible,'work-no-longer-active');
+  const j=parseJournal(strictJson(blob(c,oid,JOURNAL).toString('utf8')));
+  const state=replay(j),w=state.works.find(x=>x.id===p.work);
+  const parts=w.requirements.split('PAIS_DESIGN_CONTRACT_V1:');
+  check(parts.length===2,'missing-design-contract');
+  const spec=strictJson(parts[1]),decision=state.decisions.find(d=>d.id===spec.designDecisionId);
+  const start=j.entries.findLast(e=>e.command.id===p.work&&
+    ((e.command.kind==='transition'&&e.command.action==='start')||(e.command.kind==='assign'&&e.command.start)));
+  check(spec.schema==='pais/design-contract/1'&&spec.workId===w.id&&spec.goalId===w.goalId&&
+    spec.repository?.fullName===p.repo&&spec.repository.ref===p.ref&&spec.repository.host==='github.com'&&
+    spec.startWhen?.kind==='explicit-authorization'&&spec.classification==='structural'&&
+    decision?.state==='approved'&&decision.resolutionEvent.order<=j.entries.findIndex(e=>e.id===w.id)&&
+    JSON.stringify(spec.reviewChecks)==='["D01","D02","D03","D04","D05","D06","D07","D08","D09"]','unapproved-design');
+  const minutes=spec.budget?.totalMinutes;
+  check(start&&Date.parse(start.at)<=Date.now()&&Number.isSafeInteger(minutes)&&minutes>0&&minutes<=10080&&
+    Date.parse(p.until)<=Date.parse(start.at)+minutes*60000,'work-budget');
+  check(Array.isArray(spec.designFiles)&&spec.designFiles.length>0&&spec.designFiles.every(f=>
+    safePath(f.path)&&hash(f.sha256)&&sha(blob(c,oid,f.path)??Buffer.alloc(0))===f.sha256&&
+    !p.paths.some(x=>x.endsWith('/')?f.path.startsWith(x):x===f.path)),'design-unavailable-or-writable');
+  check(p.paths.every(x=>spec.allowedPaths.some(a=>a.endsWith('/**')?
+    x.startsWith(a.slice(0,-2)):x===a)),'wider-than-assigned');
 }

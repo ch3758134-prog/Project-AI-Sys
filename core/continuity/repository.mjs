@@ -50,7 +50,15 @@ export function context(input){
     const r=run(['merge-base','--is-ancestor',a,b],{optional:true});
     check([0,1].includes(r.status),'history-unavailable');return !r.status;
   };
-  return {root,dot,dir,hook,run,g,clean,head,ancestor};
+  const checkHooks=()=>{
+    // Inspect effective settings too: a global hooksPath overrides .git/hooks.
+    const r=spawnSync(git,['config','--get','core.hooksPath'],{
+      cwd:root,env:clean,windowsHide:true,timeout:5000,stdio:'ignore'});
+    check(!r.error&&r.status===1,'custom-hooks-path');
+    const hooks=path.dirname(hook);
+    if(exists(hooks))canonical(hooks);
+  };
+  return {root,dot,dir,hook,run,g,clean,head,ancestor,checkHooks};
 }
 
 export function validate(c,p){

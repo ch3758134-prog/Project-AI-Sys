@@ -6,22 +6,37 @@ import {status,begin,review,store,local} from './progress.mjs';
 import {handoffRef,handoff,reconcile,save,closeUnsent,install,uninstall,installed,hook} from './save.mjs';
 
 const [op,root,...args]=process.argv.slice(2);
-const counts={bind:1,status:0,resume:0,begin:1,halt:1,install:0,uninstall:0,save:2,
+const counts={bind:1,detach:1,status:0,resume:0,begin:1,halt:1,install:0,uninstall:0,save:2,
   reconcile:0,abandon:1,hook:2,unlock:1,inspectHandoff:0,verify:5,submit:5};
 function command(c){
   if(op==='bind')return bind(c,read(path.resolve(args[0])));
   const p=state(c);
   switch(op){
     case 'status':case 'resume':return {...status(c,p,op==='resume'),hook:installed(c)};
-    case 'begin':return begin(c,p,args[0]);
+    case 'begin':return begin(c,p,args[0]==='observed'?local(c,'observed')?.oid:args[0]);
     case 'halt':{
       check(['paused','cancelled','completed'].includes(args[0])&&!local(c,'halt'),'invalid-stop');
       const halt={reason:args[0],at:new Date().toISOString()};store(c,'halt',halt);return halt;
     }
+    case 'detach':{
+      const item=local(c,'intent');
+      check(args[0]===p.work&&(!item||item.closed),'pending-or-wrong-work');
+      check(!installed(c),'uninstall-first');
+      return {detached:true,archive:'pais-r3.archive-'+id()};
+    }
     case 'install':return install(c);
     case 'uninstall':return uninstall(c);
     case 'hook':return hook(c,p,...args,fs.readFileSync(0,'utf8'));
-    case 'save':return save(c,p,...args);
+    case 'save':{
+      // Capture the explicit HEAD selector once. Never substitute a newly discovered remote base.
+      const old=args[0]==='observed'?local(c,'observed')?.oid:args[0];
+      const target=args[1]==='HEAD'?c.head():args[1];
+      check(old,'resume-first');
+      const result=save(c,p,old,target);
+      if(result.closed)store(c,'observed',{oid:result.head,at:new Date().toISOString(),
+        origin:result.outcome==='confirmed'?'read-back':'needs-reconciliation'});
+      return result;
+    }
     case 'reconcile':return reconcile(c,p);
     case 'abandon':return closeUnsent(c,p,args[0]);
     case 'handoff':return handoff(c,p,args[0],args.slice(1));
@@ -51,7 +66,16 @@ function execute(){
   if(op==='status')return {...command(c),writer:exists(lock)?read(lock):null};
   const owner={id:id(),pid:process.pid};
   fs.writeFileSync(lock,JSON.stringify(owner),{flag:'wx',mode:0o600});
-  try{return command(c);}finally{if(read(lock).id===owner.id)fs.unlinkSync(lock);}
+  let release=lock;
+  try{
+    const result=command(c);
+    if(op==='detach'){
+      const dest=path.join(c.dot,result.archive);
+      fs.renameSync(c.dir,dest);
+      release=path.join(dest,'writer.lock');
+    }
+    return result;
+  }finally{if(read(release).id===owner.id)fs.unlinkSync(release);}
 }
 try{
   const data=execute();

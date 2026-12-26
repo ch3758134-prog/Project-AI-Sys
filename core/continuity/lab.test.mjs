@@ -90,11 +90,12 @@ const fixed=wrong.replaceAll('BE','LE');
 
 test('P03/P04/P05 real meter defect saved, B corrects, A diverges without overwrite',t=>{
   const {c,p,a,base,clone,remote}=lab(t);
-  assert.equal(command(a,'begin',base).base,base);
+  assert.equal(command(a,'resume').remote.oid,base);
+  assert.equal(command(a,'begin','observed').base,base);
   const bad=commit(a,'meter.mjs',wrong,'Meter: decode both channels; vector pending');
   assert.notEqual(runMeter(a),'123 456');
   put(a,'private-local','never transfer');
-  const sent=command(a,'save',base,bad);
+  const sent=command(a,'save','observed','HEAD');
   assert.equal(sent.outcome,'confirmed',JSON.stringify(sent));
   const b=clone('independent B');
   assert.equal(fs.existsSync(path.join(b,'private-local')),false);
@@ -227,6 +228,8 @@ test('P03/P08/P13 real M2 proposal, rejected evidence, acceptance followed by la
   const journalPath='project/PROJECT_MANAGEMENT.json';
   fs.mkdirSync(path.join(a,'project'));put(a,'DESIGN.md','two little endian channels');
   git(a,'add','DESIGN.md');const base=commit(a,journalPath,json(j));git(a,'push','origin','main');
+  assert.throws(()=>begin(c,{...p,paths:['not-authorized']},base),/wider-than-assigned/);
+  assert.throws(()=>begin(c,{...p,until:new Date(Date.now()+86400000).toISOString()},base),/budget/);
   begin(c,p,base);
   const candidate=commit(a,'meter.mjs',fixed);save(c,p,base,candidate);
   const copy=clone('verification'),dir=path.join(tmp,'reviewer');
@@ -256,10 +259,12 @@ test('P03/P08/P13 real M2 proposal, rejected evidence, acceptance followed by la
   const result=command(a,'submit',copy,dir,token,actor,candidate);
   assert.equal(result.accepted,false,JSON.stringify(result));
   assert.equal(result.proposal.version,candidate);
+  assert.equal(status(c,p,true).verification,'previously-checked-reverify-before-submit');
   assert.equal(status(c,p,true).remote.management.accepted,null);
   add('submitted',result.proposal);
   commit(a,journalPath,json(j));git(a,'push','origin','main');
   assert.equal(status(c,p,true).remote.management.workState,'submitted');
+  assert.equal(status(c,p,true).verification,'different-commit');
   assert.throws(()=>attempt('submit',token),/stale-authority/);
   add('accept',{kind:'transition',id:p.work,action:'reviewAccept',note:'simulated only'},'owner');
   commit(a,journalPath,json(j));commit(a,'WORK.md','next experiment');git(a,'push','origin','main');
@@ -269,4 +274,40 @@ test('P03/P08/P13 real M2 proposal, rejected evidence, acceptance followed by la
   add('reopen',{kind:'transition',id:p.work,action:'reopen',note:'correct'});
   commit(a,journalPath,json(j));git(a,'push','origin','main');
   assert.equal(status(c,p,true).remote.management.accepted,null);
+});
+
+test('P02/P07/P11 explicit attachment life cycle and foreign hooks preserved',t=>{
+  const {c,p,a,tmp,base,remote}=lab(t);
+  const file=path.join(tmp,'profile.json');put(tmp,'profile.json',json(p));
+  assert.equal(command(a,'detach','other').ok,false);
+  const archive=command(a,'detach',p.work);
+  assert.equal(archive.detached,true);
+  assert.ok(fs.existsSync(path.join(a,'.git',archive.archive,'binding.json')));
+  const next=commit(a,'meter.mjs',fixed);
+  assert.equal(command(a,'bind',file).ok,true);
+  assert.equal(command(a,'begin',base).base,base);
+  put(path.dirname(c.hook),'pre-push','original');
+  assert.throws(()=>save(c,p,base,next),/existing-hook/);
+  assert.equal(remote(),base);
+  assert.equal(command(a,'uninstall').ok,false);
+  assert.equal(fs.readFileSync(c.hook,'utf8'),'original');fs.unlinkSync(c.hook);
+  assert.equal(command(a,'install').installed,true);
+  assert.equal(command(a,'detach',p.work).ok,false);
+  assert.equal(command(a,'uninstall').installed,false);
+  assert.equal(command(a,'halt','paused').ok,true);
+  assert.equal(command(a,'save',base,next).ok,false);
+  assert.equal(remote(),base);
+  git(a,'config','core.hooksPath',tmp);
+  assert.equal(command(a,'install').ok,false);
+});
+test('P09 intermediate violations, ignored transfer, stale target and branch aliases',t=>{
+  const {c,p,a,base,remote}=lab(t,'main',{temporary:true});begin(c,p,base);
+  commit(a,'outside','unexpected');git(a,'rm','outside');
+  const next=commit(a,'meter.mjs',fixed);
+  assert.throws(()=>save(c,p,base,next),/blocked-path/);
+  assert.equal(remote(),base);
+  put(a,'ignored','not allowed');
+  assert.throws(()=>handoff(c,{...p,paths:['ignored']},'new',['ignored']),/ignored/);
+  git(a,'branch','-m','new-target');
+  assert.throws(()=>save(c,p,base,next),/branch/);
 });

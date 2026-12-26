@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {fullSha,id,canonical,exists,read,sha} from '../workflow/state.mjs';
 import {JOURNAL} from '../workflow/git.mjs';
 import {check,safePath,split0,transport} from './repository.mjs';
-import {at,local,store,management,dirty,openWindow} from './progress.mjs';
+import {at,local,store,checkAssignment,dirty,openWindow} from './progress.mjs';
 
 export const handoffRef=p=>'refs/heads/handoff/'+p.work;
 const inScope=(p,n)=>safePath(n)&&p.paths.some(x=>x.endsWith('/')?n.startsWith(x):n===x);
@@ -18,6 +18,8 @@ function inspectContent(p,name,blob){
 }
 function active(c,p){
   openWindow(c,p);
+  c.checkHooks();
+  check(!exists(c.hook)||installed(c),'existing-hook');
   const session=local(c,'begin');
   check(session?.work===p.work&&session.until===p.until&&fullSha(session.base),'begin-required');
   check(!dirty(c).conflict&&!['MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply']
@@ -31,8 +33,7 @@ export function inspectRange(c,p,old,oid,temporary=false){
   check(fullSha(old)&&fullSha(oid)&&old!==oid&&c.ancestor(session.base,old)&&c.ancestor(old,oid),'not-fast-forward');
   if(!temporary){
     check(c.head()===oid,'unexpected-local-version');
-    const m=management(c,p,old);
-    check(!m||m.eligible,'work-no-longer-active');
+    checkAssignment(c,p,old);
   }
   const commits=c.g('rev-list','--reverse','--parents','--max-count=33',old+'..'+oid).split('\n');
   check(commits.length<=32,'split-large-progress');
@@ -100,6 +101,7 @@ export function handoff(c,p,expected,files){
   check((previous??'new')===expected&&files.length>0&&files.length<=64&&
     new Set(files).size===files.length,'wrong-handoff-base-or-selection');
   const base=previous??session.base;
+  checkAssignment(c,p,session.base);
   check(net.remote(p.ref)===session.base&&c.ancestor(session.base,base)&&c.ancestor(session.base,c.head()),'recheck-shared-base');
   const index=path.join(c.dir,'snapshot-'+id());
   const env={GIT_INDEX_FILE:index,GIT_AUTHOR_NAME:'PAIS handoff',GIT_AUTHOR_EMAIL:'handoff@example.invalid',
@@ -134,6 +136,7 @@ export function installed(c){
     fs.readFileSync(c.hook,'utf8')===hookBytes()&&(process.platform==='win32'||(fs.statSync(c.hook).mode&0o111)!==0);
 }
 export function install(c){
+  c.checkHooks();
   const home=path.dirname(c.hook);
   if(!exists(home))fs.mkdirSync(home);
   canonical(home);
