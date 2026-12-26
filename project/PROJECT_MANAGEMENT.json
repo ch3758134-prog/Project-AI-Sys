@@ -2306,6 +2306,20 @@
         "action": "block",
         "note": "负责人明确要求公司电脑不可访问时从 GitHub 继续同一 R1。远端 f912a4a9c7706a38744b16f3c620eb439e368723 只有原 assign/start，未见 core/workflow 或实验报告；现场未推送成果及原进程状态未知。原分配窗口已过去。本轮新增限定路径内源候选 01fac54b1ac816338f518f88a7d8533eb0a6f159，真实独立 Git/M2 协议测试 5/5 通过、Windows native test 1 skipped；现行 Node 24/Git 可用，云端非 Windows 且无 .NET SDK，无法实测 Job 和实际 CAN-Lab 编译/两项任务。E01–E12 未全部通过，不能 submit/accept。按冻结范围保留真实成果并 block，待负责人授权 Windows GitHub Actions 的最小补充（超出旧文件白名单）或恢复真实 Windows 环境；不宣称公司电脑已停止，不进入 R2。详见 project/verification/R1_WORKFLOW_LAB.md。"
       }
+    },
+    {
+      "id": "r1-resume-windows-20261226",
+      "at": "2026-12-26T09:05:50.554Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r1-workflow-lab-20261225",
+        "action": "resume",
+        "note": "负责人明确授权新增独立只读 Windows Actions 流程 .github/workflows/r1-windows.yml 并继续 R1，完成后继续 R2。当前只运行 R1，原有 CI 不改。保留 E01–E12 与原件，独立窗口 150 分钟，云端不能证明公司现场。"
+      }
     }
   ]
 }
