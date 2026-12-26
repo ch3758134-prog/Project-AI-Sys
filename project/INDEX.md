@@ -2,7 +2,7 @@
 
 ## 当前有效入口（先读本节）
 
-- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2](PROJECT_MANAGEMENT.json) · R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。 [R1 和 R2 首项验收](verification/R1_R2_FIRST_ACCEPTANCE.md) · [R2 合同](design/R2_CLOSURE.md) · [交付及复核](verification/R2_CLOSURE.md)
+- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2](PROJECT_MANAGEMENT.json) · R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。 [R2 验收](verification/R2_ACCEPTANCE.md) · [R2 交付](verification/R2_CLOSURE.md)
 - [现行 R1 真实软件研发、强制边界、实施合同及 E01–E12 验收](design/R1_WORKFLOW_LAB_CONTRACT.md)：已按负责人授权加入独立 Windows Actions 验证流程。两项真实 CAN-Lab 任务、最小 CLI/Git/M2、独立验证、停止接续，禁止自行选架构，不影响普通日常研发。 [原 R1 Windows 服务合同](design/R1_LOCAL_CONTROL_CONTRACT.md) 是历史备选，原工作取消，不实施。
 - [R0/R0-A 正式接受](verification/R0_R0A_ACCEPTANCE.md) · [总体架构](design/CONTROL_CORE_ARCHITECTURE.md) · [账号绑定设计](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收门禁](design/DESIGN_HANDOFF_GATE.md)：原件版本保留；当前阶段以最新 M2 和 STATUS 为准。
 - [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影，不作授权或接受。Desktop 仍后移。

@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T10:30:58.148Z",
+  "asOf": "2026-12-26T10:42:40.245Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。",
+  "summary": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
   "basis": [
     {
       "ref": "main",
@@ -2112,6 +2112,11 @@
       "id": "r2-closure-replay",
       "title": "R2 独立复核与两平台结果",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51934789958"
+    },
+    {
+      "id": "r2-submit-ci",
+      "title": "R2 交付提交知识验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51935044356"
     }
   ],
   "topics": [
@@ -2124,7 +2129,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。",
+      "state": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2351,7 +2356,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。",
+      "state": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2511,7 +2516,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。",
+      "state": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2620,14 +2625,15 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "审查 R2 交付候选和独立复核证据",
+      "title": "复核 R3 正式同步边界",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。",
+      "reason": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
       "evidence": [
         "r2-closure-code",
-        "r2-closure-replay"
+        "r2-closure-replay",
+        "r2-submit-ci"
       ]
     }
   ],
@@ -3074,6 +3080,15 @@
       "evidence": [
         "r2-closure-code",
         "r2-closure-replay"
+      ]
+    },
+    {
+      "title": "R2 正式验收",
+      "detail": "R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。",
+      "evidence": [
+        "r2-closure-code",
+        "r2-closure-replay",
+        "r2-submit-ci"
       ]
     }
   ],

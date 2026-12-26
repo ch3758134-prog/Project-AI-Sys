@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。 [R1 和 R2 首项验收](project/verification/R1_R2_FIRST_ACCEPTANCE.md) · [R2 合同](project/design/R2_CLOSURE.md) · [交付及复核](project/verification/R2_CLOSURE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不进入 R3，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。 [R2 验收](project/verification/R2_ACCEPTANCE.md) · [R2 交付](project/verification/R2_CLOSURE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动 R3 实施，不恢复历史分配。
 
 ## R1 冻结时的历史规则
 
