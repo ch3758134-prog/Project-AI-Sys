@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "wrong checkout" }
-          node --test --test-reporter=spec core/continuity/lab.test.mjs core/evidence/check.test.mjs core/evidence/gate.test.mjs
+          node core/continuity/ci-review.mjs
           if ($LASTEXITCODE -ne 0) { throw "regression" }
           if (git status --porcelain) { throw "unexpected checkout mutation" }
       - name: Compare public origin with accepted R2 from an independent checkout
