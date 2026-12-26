@@ -1,0 +1,27 @@
+{
+  "schema": "pais/r1-lab-profile/1",
+  "allowedPath": "CanLab/Program.cs",
+  "tasks": [
+    {
+      "id": "lab-decode-1",
+      "vectors": [
+        {"args":["321","7B00C801"],"exit":0,"output":{"ch1":123,"ch2":456}},
+        {"args":["321","0000FFFF"],"exit":0,"output":{"ch1":0,"ch2":65535}},
+        {"args":["321","00010080"],"exit":0,"output":{"ch1":256,"ch2":32768}}
+      ]
+    },
+    {
+      "id": "lab-invalid-2",
+      "vectors": [
+        {"args":["321","7B00C801"],"exit":0,"output":{"ch1":123,"ch2":456}},
+        {"args":["321","0000FFFF"],"exit":0,"output":{"ch1":0,"ch2":65535}},
+        {"args":["321","00010080"],"exit":0,"output":{"ch1":256,"ch2":32768}},
+        {"args":["322","7B00C801"],"exit":2,"output":{"error":"invalid-frame"}},
+        {"args":["321","7B00"],"exit":2,"output":{"error":"invalid-frame"}},
+        {"args":["321","7B00ZZ01"],"exit":2,"output":{"error":"invalid-frame"}},
+        {"args":["321","7B00C801AA"],"exit":2,"output":{"error":"invalid-frame"}},
+        {"args":["321"],"exit":2,"output":{"error":"invalid-frame"}}
+      ]
+    }
+  ]
+}
