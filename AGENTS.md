@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D1 至 D3 已接受。当前只实施 D4 受管保存及隔离验证。真实写入受专仓验收限制，D5 未授权。 [D4 合同](project/design/DESKTOP_D4.md) · [前置验收](project/verification/DESKTOP_D3_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。 [D4 合同](project/design/DESKTOP_D4.md) · [前置验收](project/verification/DESKTOP_D3_ACCEPTANCE.md) · [D4 证据](project/verification/DESKTOP_D4.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 

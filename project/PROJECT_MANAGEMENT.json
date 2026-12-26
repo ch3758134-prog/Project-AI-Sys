@@ -3170,6 +3170,20 @@
         "action": "start",
         "note": "D1 至 D3 技术已接受。先回读合同，再开始源码实施。"
       }
+    },
+    {
+      "id": "desktop-d4-20261226-blocked",
+      "at": "2026-12-26T18:59:41.157Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-20261226",
+        "action": "block",
+        "note": "缺专用 GitHub 私仓与本机双身份，尚未实写验收。候选 afee7e1d1e1360f0701782f7450b1a1d588256d7。Q01–Q10 及限制见 project/verification/DESKTOP_D4.md。运行 51992664845。不开放生产写入。停止。"
+      }
     }
   ]
 }
