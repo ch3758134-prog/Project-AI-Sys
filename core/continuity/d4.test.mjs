@@ -17,7 +17,7 @@ function lab(t){
 const snap=a=>[git(a,'show-ref'),...['.git/config','.git/index','.git/HEAD','src/meter.txt'].map(f=>fs.readFileSync(path.join(a,f)))];
 
 test('D4 ordinary push refused, one managed send, fresh receiving copy, no private leftovers',async()=>{
-  const data=await exercise();assert.equal(data.received,data.head);assert.equal(data.remaining,1);
+  const data=await exercise();assert.equal(data.cleaned,true);assert.equal(data.received,data.head);assert.equal(data.remaining,1);
 });
 test('D4 no takeover of existing hook, no replacing edited hook or stale binding',async t=>{
   const {host,a,base}=lab(t),hook=path.join(a,'.git','hooks','pre-push');

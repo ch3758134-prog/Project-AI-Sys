@@ -22,6 +22,35 @@ export function change(a,file,bytes){
   git(a,'add','--',file);git(a,'commit','-qm','Update '+file);
   return git(a,'rev-parse','HEAD');
 }
+// Git can mark loose objects read-only on Windows. Only ever clean the directory
+// created by this lab. Never follow a link or change a hard-linked object.
+function eraseLab(tmp){
+  check(path.basename(tmp).startsWith('D4 lab ')&&path.relative(fs.realpathSync.native(os.tmpdir()),path.dirname(tmp))==='','lab-location');
+  function erase(name){
+    const st=fs.lstatSync(name);
+    if(st.isSymbolicLink()){fs.unlinkSync(name);return;}
+    if(st.isDirectory()){
+      for(const part of fs.readdirSync(name))erase(path.join(name,part));
+      fs.rmdirSync(name);
+    }else{
+      if(process.platform==='win32'&&st.nlink===1&&!(st.mode&0o200))fs.chmodSync(name,0o600);
+      fs.unlinkSync(name);
+    }
+  }
+  let failure;
+  for(let i=0;i<6;i++){
+    try{
+      if(fs.lstatSync(tmp,{throwIfNoEntry:false}))erase(tmp);
+      check(!fs.existsSync(tmp),'lab-remains');return;
+    }catch(e){
+      failure=e;
+      if(!['EPERM','EBUSY','ENOTEMPTY','EACCES'].includes(e.code))break;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100*(i+1));
+    }
+  }
+  const cause=String(failure?.code||failure?.name||'error').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,24);
+  check(false,'lab-cleanup-'+cause);
+}
 export function fixture(){
   const tmp=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'D4 lab ')));
   try{
@@ -53,14 +82,14 @@ export function fixture(){
     account:{id:'11',login:'alpha',repoId:'51',ownerId:'11'},until:new Date(Date.now()+1800000).toISOString(),limit:20};
   const tip=()=>git(url,'rev-parse',ref);
   const connect=()=>({identify:async()=>tip()});
-  return {tmp,a,url,p,base,tip,connect,clean:()=>fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5})};
-  }catch(e){fs.rmSync(tmp,{recursive:true,force:true,maxRetries:5});throw e;}
+  return {tmp,a,url,p,base,tip,connect,clean:()=>eraseLab(tmp)};
+  }catch(e){eraseLab(tmp);throw e;}
 }
 export async function exercise(){
   let stage='init',lab;
   try{
     lab=fixture();
-    const {tmp,a,p,base,tip,connect}=lab;
+    const {tmp,a,p,base,tip,connect,clean}=lab;
     stage='create';
     const host=manager(tmp,p,connect);
     stage='enable';await host.enable(a,base);
@@ -74,7 +103,9 @@ export async function exercise(){
     stage='receive';const copy=await receive(tmp,p,connect,head);
     check(copy.head===head&&!fs.existsSync(path.join(copy.root,'remain.txt')),'wrong-copy');
     stage='detach';await host.detach(a);
-    return {state:'lab-ok',blocked,base,head,remaining:sent.remaining,received:copy.head,formalSyncAuthorized:false};
+    const result={state:'lab-ok',blocked,base,head,remaining:sent.remaining,received:copy.head,formalSyncAuthorized:false};
+    stage='cleanup';lab=undefined;clean();
+    return {...result,cleaned:true};
   }catch(e){
     if(e.reason)throw e;
     const type=String(e.code||e.name||'error').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);
