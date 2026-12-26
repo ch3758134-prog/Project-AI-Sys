@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../../desktop/src/shared/managed-targets.ts';
 import {preview,describe} from './preview.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -65,6 +66,10 @@ function execute(){
   }
   check(root&&(op==='handoff'?args.length>=2:Object.hasOwn(counts,op)&&args.length===counts[op]),'usage-see-readme');
   const c=context(root);
+  if(['save','handoff','install','bind'].includes(op)){
+    const target=op==='bind'?read(path.resolve(args[0])):state(c);
+    refuseLegacy(target.repo,target.ref,c.root);
+  }
   if(op==='bind')return command(c);
   canonical(c.dir);
   const lock=path.join(c.dir,'writer.lock');

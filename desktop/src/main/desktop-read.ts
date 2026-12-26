@@ -1,3 +1,4 @@
+import {registerSync} from './sync.ts';
 import {tracking,permittedFocus,type LocalRequest,type Mark} from './tracking.ts';
 import {app,dialog,ipcMain,utilityProcess,type BrowserWindow} from 'electron';
 import path from 'node:path';
@@ -22,6 +23,7 @@ function inspect<T=Result>(choice:Choice,doc?:RequestDoc,local?:{request:LocalRe
 export function registerRead(win:BrowserWindow,origin:string){
   const recent=recents(app.getPath('userData')),marks=tracking(app.getPath('userData'));
   let current:Card|undefined,busy=false;
+  const openSync=registerSync(win,origin);
   const page=origin+'/read.html';
   win.webContents.on('did-start-navigation',()=>{current=undefined;});
   async function open(choice:Choice,pin?:Pin){
@@ -94,6 +96,7 @@ export function registerRead(win:BrowserWindow,origin:string){
         }
         case 'remember':if(current)return await recent.add(current);break;
         case 'forget':if(typeof arg==='string')return await recent.remove(arg);break;
+        case 'sync':return await openSync(current?.choice.kind==='local'?current.choice.path:undefined);
         case 'legacy':current=undefined;await win.loadURL(origin+'/index.html');return;
       }
       throw Error('此操作不可用');

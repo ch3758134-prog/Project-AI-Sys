@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../shared/managed-targets.ts';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import fs from 'node:fs/promises';
@@ -115,6 +116,7 @@ export async function prepareRepositoryAction(directory:string,expected:Reposito
    args=['-c','submodule.recurse=false','merge','--ff-only','--no-edit','--no-autostash','--no-overwrite-ignore',action.target];description='快进本地 '+v.branch+' 到 '+expectedRemote+'\n确切版本：'+action.target+'\n使用已经获取的版本，不隐式联网。';break;
   }
   case 'push':{
+   refuseLegacy(registeredRepo,action.name,root);
    await checkOrigin(root,registeredRepo);await checkOrigin(root,registeredRepo,true);
    if(!v.head||!v.branch||action.target!==v.head)throw Error('当前本地提交已变化或分支无效');
    const expectedRemote=v.tracking?.ref||'origin/'+v.branch;

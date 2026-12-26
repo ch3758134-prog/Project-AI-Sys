@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../shared/managed-targets.ts';
 import {githubFetch,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -101,6 +102,7 @@ export class ManagementStore{
  }
  private async writePending(p:Project,old:ManagementView,auth:string,retry:boolean):Promise<ManagementView>{
   const pending=old.pending;if(!pending)throw Error('没有待核对操作');
+  refuseLegacy(p.repo,p.managementRef);
   const proposal=pending.proposal,e=proposal.entries.at(-1)!;
   const endpoint='/repos/'+p.repo+'/contents/'+target(p);
   let problem='',definite=false;

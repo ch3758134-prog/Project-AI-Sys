@@ -119,3 +119,13 @@ node core/continuity/preview-save.mjs REPO WORK_ID
 ```
 
 JSON 的 plan.base 是比较基线，plan.head 是本机候选。退出码 0 表示所检查范围未提示问题，2 为用法错误，3 表示有问题或范围未查全，4 为现场不可读。任何结果均不授予写入许可。无基线、远端对象未在本机、历史分叉、非规范记录、合同过期均需单独核对。D3 不调用上述 R3 的写操作。
+
+## D4 受管进度保存（技术候选，真实私仓尚未放行）
+
+参见[本轮合同](../../project/design/DESKTOP_D4.md)。在只读接手页进入「受管同步」，可运行隔离演练。命令行等价入口为 Node 24 执行 `node core/continuity/managed-cli.mjs exercise`。另可用 `node --test core/continuity/d4.test.mjs` 和 `node core/continuity/d4-burden.mjs` 重现故障试验与交替计时，不需要令牌。不得用现有业务工程作为实验目标。
+
+受信安装的 CLI 接受 `动作 独立副本 [核对过的完整提交] [新副本父目录]`。inspect 只读。enable 仅在基线完全对齐时安装该副本保护。日常编辑与 commit 无附加步骤。save 只保存已核对的已提交进度。桌面使用页面展示的版本，交互 CLI 可在调用时取当前版本。禁止把交互入口当作无人值守任务授权。停止用 stop，resume 重核授权。receive 要求指定所选副本的当前提交与另一个父目录，独立读取远端并新建副本，不转移凭据或写许可。detach 保留本机回执。已有不兼容钩子或配置时不修改原件。
+
+pending 仅允许核对，reconcile 不发送。只有在原副本停止、原计划过期、已核对远端未变且负责人查明未送达时，才可执行 closeUnsent 并以原意图 ID 代替提交参数，再核对一次并记录未确认关闭。不会退还发送次数。若远端分叉、状态不明或原副本丢失，保留证据人工处理。unlock 只处理确认进程已退出的锁。
+
+登记仅由安装负责人维护在用户目录下 .project-ai-sys/d4/approved.json，禁止从仓库或渲染页导入。schema 为 pais/managed-targets/1。qualification 为负责人独立核验的专仓回执声明，包含两个不同私有实验仓、两位指定用户的前后版本、回读及接续记录，没有内置样本或默认通过值。它依赖可信本机管理，不防故意篡改。targets 每项要求绝对 root、product、repo、url、ref、private、account（login、id、ownerId、repoId，数字以字符串表示）、work、base、paths、until、limit、actor（仅 interactive）、direct、effects 和 effectsApproved。仅 github.com 标准 HTTPS 与既有 main。要求本机 gh 支持指定用户和禁刷新。范围或工作流有变即重新核准。授权到期、缺少专仓实证或设置不明时不得实写。尚未交付、接受或启用 D5。

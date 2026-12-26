@@ -312,6 +312,13 @@ try{
  await check('remove only checkpoint','document.querySelector(".local").innerText.includes("未启用")&&!!document.querySelector("[data-pin]")');
  await act('查看 GitHub 分支');
  await check('manual remote request initially empty without network dispatch','document.querySelectorAll("form input").length===3&&[...document.querySelectorAll("form input")].every(e=>!e.value)&&!document.querySelector(".trace")');
+ await act('受管同步');
+ await check('D4 isolated managed bridge','location.pathname==="/sync.html"&&!!window.managed&&!window.intake&&!window.pais');
+ await act('运行隔离演练');
+ await check('D4 real Git rehearsal','document.querySelector("[data-lab=ok]")?.innerText.includes("演练通过")');
+ await capture('00e-managed');
+ await act('返回只读接手');
+ await check('D4 return to read-only','location.pathname==="/read.html"&&!!window.intake&&!window.managed');
  await act('进入原工作台（可编辑） →');
  await check('legacy workspace has its own bridge','location.pathname==="/index.html"&&!!window.pais&&!window.intake');
  await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));

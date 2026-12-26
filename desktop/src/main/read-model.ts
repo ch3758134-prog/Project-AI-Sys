@@ -22,6 +22,7 @@ export type Result={
 };
 export type Card={view:Result,choice:Choice};
 export type ReadBridge={
+  sync:()=>Promise<void>,
   local:(request:LocalRequest)=>Promise<Card>,readDoc:(index:number)=>Promise<string>,recent:()=>Promise<Pin[]>,pick:()=>Promise<Card|null>,lookup:(data:Choice)=>Promise<Card>,
   reopen:(id:string)=>Promise<Card>,remember:()=>Promise<Pin[]>,forget:(id:string)=>Promise<Pin[]>,
   legacy:()=>Promise<void>

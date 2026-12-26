@@ -153,6 +153,7 @@ function Home(){
  }
  useEffect(()=>{void run(async()=>setPins(await api.recent()));},[]);
  return <><header><b>Project-AI-Sys</b><span>工程接手</span><i>只读</i>
+ <button disabled={busy||reading} onClick={()=>void run(()=>api.sync())}>受管同步</button>
  <button disabled={busy||reading} onClick={()=>void run(()=>api.legacy())}>进入原工作台（可编辑） →</button></header>
  <div className="layout"><aside>
  <h2>打开已有工程</h2>

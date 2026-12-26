@@ -7,7 +7,7 @@ import {inspectContent} from './save.mjs';
 import {checkAssignment,dirty,local} from './progress.mjs';
 import {inspectLocal,target,workspaceKey} from './desktop.mjs';
 
-const protectedPath=n=>/(^|\/)(PROJECT_MANAGEMENT\.json|PROJECT_VIEW\.json|AGENTS\.md|\.github|\.gitmodules|\.gitattributes)(\/|$)|^project\/(design|verification)\//i.test(n);
+export const protectedPath=n=>/(^|\/)(PROJECT_MANAGEMENT\.json|PROJECT_VIEW\.json|AGENTS\.md|\.github|\.gitmodules|\.gitattributes)(\/|$)|^project\/(design|verification)\//i.test(n);
 const matches=(scope,n)=>scope.some(p=>p.endsWith('/')?n.startsWith(p):p===n);
 const content=(name,bytes)=>inspectContent({paths:[name]},name,bytes);
 
@@ -28,7 +28,7 @@ function contract(c,v,old,work,warn){
   }catch{warn('design-check');}
 }
 
-function scan(c,base,head,scope,out,warn){
+export function scan(c,base,head,scope,out,warn,protectedName=protectedPath){
   const commits=c.g('rev-list','--reverse','--parents','--max-count=33',base+'..'+head).split('\n');
   check(commits.length<=32,'too-many-commits');
   let parent=base;
@@ -46,7 +46,7 @@ function scan(c,base,head,scope,out,warn){
       const name=diff[i+1],[from,to,,blob,op]=diff[i].split(' ');
       if(!safePath(name)){warn('unsafe-path',oid);continue;}
       files.add(name);
-      if(protectedPath(name))warn('protected',oid,name);
+      if(protectedName(name))warn('protected',oid,name);
       if(scope&&!matches(scope,name))warn('outside',oid,name);
       if(!/^:(100644|100755|000000)$/.test(from)||!/^(100644|100755|000000)$/.test(to)||
         !['A','M','D'].includes(op)||!fullSha(blob)){warn('mode',oid,name);continue;}
