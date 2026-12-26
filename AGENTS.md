@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R2 已接受。R3 执行本地流程、保存与接续合同，禁止生产授权及 R4。 [R3 合同](project/design/R3_CONTINUITY.md) · [R2 验收](project/verification/R2_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不进入 R4，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R2 已接受。R3 研发与隔离验证完成，已提交负责人验收。未授权生产同步，不进入 R4。 [R3 合同](project/design/R3_CONTINUITY.md) · [R3 验证与接续](project/verification/R3_CONTINUITY.md) 保留单线 main 和所有本地现场，不用 Computer Use，不进入 R4，不恢复历史分配。
 
 ## 当前边界
 
