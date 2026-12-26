@@ -2409,6 +2409,22 @@
         "action": "start",
         "note": "R1 提交及 Windows 证据已读回，当前进入首项限定实施。"
       }
+    },
+    {
+      "id": "r2-evidence-submit-cd2bf22",
+      "at": "2026-12-26T09:21:25.009Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r2-evidence-20261226",
+        "action": "submit",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/cd2bf220a6065c7e2c29caa0653aca37f0266ab4",
+        "version": "cd2bf220a6065c7e2c29caa0653aca37f0266ab4",
+        "note": "R2 首项 V01–V04，4/4 通过。真实 R1 固定证据和 153 项 M2 一致，未发放生产写权。project/verification/R2_EVIDENCE.md。仅本项提交，R2 整体未接受。"
+      }
     }
   ]
 }
