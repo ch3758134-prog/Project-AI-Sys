@@ -1,8 +1,8 @@
 # 当前研发状态
 
-R1、R2 首项正式接受。R2 正在实施候选封存、独立证据复核和接续，禁止生产同步及 R3。
+R1 和 R2 首项已正式接受。R2 余项研发与验证完成，已提交待验收。生产写入关闭，止于 R2。
 
-[验收](verification/R1_R2_FIRST_ACCEPTANCE.md) · [R2 收束合同](design/R2_CLOSURE.md)
+[R1 和 R2 首项验收](verification/R1_R2_FIRST_ACCEPTANCE.md) · [R2 合同](design/R2_CLOSURE.md) · [交付及复核](verification/R2_CLOSURE.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。

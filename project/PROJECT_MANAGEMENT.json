@@ -2529,6 +2529,22 @@
         "action": "start",
         "note": "已回读前置验收并检查设计及授权，按冻结合同执行。"
       }
+    },
+    {
+      "id": "r2-closure-20261226-submit",
+      "at": "2026-12-26T10:30:58.148Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r2-closure-20261226",
+        "action": "submit",
+        "version": "0cddfb91fe2e315b021f8a73b03428d4cba4201d",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/0cddfb91fe2e315b021f8a73b03428d4cba4201d",
+        "note": "V05–V10，Windows 和 Linux 各 10/10。运行 51934544137，独立证据 10f0665446a5699d0866a1838eea1f9a54aa05a3，复核 51934789958，两次真实 CLI 结果一致且篡改拒绝。详见 project/verification/R2_CLOSURE.md。申请验收，止于 R2。"
+      }
     }
   ]
 }
