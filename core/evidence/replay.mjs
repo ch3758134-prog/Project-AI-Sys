@@ -18,7 +18,7 @@ const git=(cwd,...args)=>execFileSync('git',args,{cwd,maxBuffer:2097152});
 const blob=(commit,name)=>git(archive,'cat-file','blob',commit+':'+name);
 function install(commit,files){
   const folder=path.join(root,commit);
-  for(const name of ['desktop/src/shared/management.ts','desktop/src/shared/management-capacity.ts',
+  for(const name of ['desktop/src/shared/continuity.ts','desktop/src/shared/management.ts','desktop/src/shared/management-capacity.ts',
     'core/workflow/state.mjs',...files]){
     const output=path.join(folder,name);
     fs.mkdirSync(path.dirname(output),{recursive:true});
