@@ -2,10 +2,10 @@
 
 ## 当前有效入口（先读本节）
 
-- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2](PROJECT_MANAGEMENT.json) · D3 技术候选已提交待验收。已停止，未开启 D4。 [D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md) · [D3 证据](verification/DESKTOP_D3.md)
+- [AGENTS](../AGENTS.md) · [STATUS](STATUS.md) · [正式 M2](PROJECT_MANAGEMENT.json) · D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。 [D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md) · [D3 正式验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [D3 证据](verification/DESKTOP_D3.md)
 - [已验收的 R1 真实软件研发、强制边界、实施合同及 E01–E12 验收](design/R1_WORKFLOW_LAB_CONTRACT.md)：已按负责人授权加入独立 Windows Actions 验证流程。两项真实 CAN-Lab 任务、最小 CLI/Git/M2、独立验证、停止接续，禁止自行选架构，不影响普通日常研发。 [原 R1 Windows 服务合同](design/R1_LOCAL_CONTROL_CONTRACT.md) 是历史备选，原工作取消，不实施。
 - [R0/R0-A 正式接受](verification/R0_R0A_ACCEPTANCE.md) · [总体架构](design/CONTROL_CORE_ARCHITECTURE.md) · [账号绑定设计](design/GITHUB_ACCOUNT_BINDING.md) · [设计验收门禁](design/DESIGN_HANDOFF_GATE.md)：原件版本保留；当前阶段以最新 M2 和 STATUS 为准。
-- [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影，不作授权或接受。D1、D2 技术范围已接受，D3 已提交，D4 未启动。
+- [PROJECT_VIEW](PROJECT_VIEW.json)：观察投影，不作授权或接受。D1 至 D3 技术范围已接受，D4 仅设计。
 
 以下为专题与历史导航，不是每次必须加载的清单。
 

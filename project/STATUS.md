@@ -1,8 +1,8 @@
 # 当前研发状态
 
-D3 技术候选已提交待验收。已停止，未开启 D4。
+D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。
 
-[D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md) · [D3 证据](verification/DESKTOP_D3.md)
+[D3 合同](design/DESKTOP_D3.md) · [前置验收](verification/DESKTOP_ACCEPTANCE.md) · [D3 正式验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [D3 证据](verification/DESKTOP_D3.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。

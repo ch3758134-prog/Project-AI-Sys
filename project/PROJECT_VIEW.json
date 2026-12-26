@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T16:37:53.477Z",
+  "asOf": "2026-12-26T17:36:41.741Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+  "summary": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
   "basis": [
     {
       "ref": "main",
@@ -2202,6 +2202,11 @@
       "id": "desktop-d3-candidate",
       "title": "桌面 D3 本地跟踪与预检受测源码 4d7fe81f",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4d7fe81f48b48eb893ec90439f41df2837f615b6"
+    },
+    {
+      "id": "desktop-d3-receipt",
+      "title": "D3 交付登记检查",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51976570230"
     }
   ],
   "topics": [
@@ -2214,7 +2219,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+      "state": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "desktop-d3-ci",
@@ -2328,7 +2333,7 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+      "state": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
         "desktop-d3-ci",
@@ -2441,7 +2446,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+      "state": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2601,7 +2606,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+      "state": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "desktop-d3-ci",
@@ -2710,11 +2715,11 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "核对 D3 固定候选",
+      "title": "评审 D4 研发进度保存与交付边界，实施待另行授权",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "D3 技术候选已提交待验收。已停止，未开启 D4。",
+      "reason": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
       "evidence": [
         "desktop-d3-ci",
         "desktop-d3-candidate",
@@ -2729,7 +2734,8 @@
         "desktop-eol-ci",
         "desktop-daily-review",
         "desktop-daily-receipt",
-        "desktop-d3-base"
+        "desktop-d3-base",
+        "desktop-d3-receipt"
       ]
     }
   ],
@@ -3379,13 +3385,22 @@
         "desktop-daily-ci",
         "desktop-daily-candidate"
       ]
+    },
+    {
+      "title": "D3 本机跟踪和预检技术验收",
+      "detail": "D3 本机跟踪与只读保存预检技术范围已正式接受。D4 仅研究设计，未授权实施。",
+      "evidence": [
+        "desktop-d3-ci",
+        "desktop-d3-candidate",
+        "desktop-d3-receipt"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R0 至 R4、D1 和 D2 技术工作已接受，桌面 D3 本机跟踪和保存预检已提交待验收。未开启 D4。",
+      "description": "R0 至 R4 和桌面 D1 至 D3技术范围已接受。生产写入与后续实施尚未授权。",
       "sources": [
         "desktop-d3-ci",
         "desktop-d3-candidate",
@@ -3516,7 +3531,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Windows 候选 4d7fe81f48b48eb893ec90439f41df2837f615b6。运行 51975668250，全测 505/505，已启动源码程序与打包程序。仅跟踪与预检，未在公司电脑上验收。",
+      "description": "Windows 候选 4d7fe81f48b48eb893ec90439f41df2837f615b6。运行 51975668250，全测 505/505，已启动源码程序与打包程序。仅跟踪与预检，未在公司电脑上验收。D3 跟踪及预检技术范围已接受。",
       "sources": [
         "desktop-d3-ci",
         "desktop-d3-candidate",

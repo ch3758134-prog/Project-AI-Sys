@@ -3081,6 +3081,20 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/4d7fe81f48b48eb893ec90439f41df2837f615b6",
         "note": "P01–P08 及限制见 project/verification/DESKTOP_D3.md。运行 51975668250。仅提交技术范围，未做现场验收。停止。"
       }
+    },
+    {
+      "id": "desktop-d3-20261226-accept-tech",
+      "at": "2026-12-26T17:36:41.741Z",
+      "actor": {
+        "name": "负责人明确授权，代录技术验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d3-20261226",
+        "action": "reviewAccept",
+        "note": "正式接受 D3 本机跟踪、停点恢复与只读保存预检技术范围。候选 4d7fe81f48b48eb893ec90439f41df2837f615b6，Windows 51975668250，交付登记 51976570230。未覆盖公司现场、真人用时、双账号与双机实写、生产接管或发布。仅继续研究设计。见 project/verification/DESKTOP_D3_ACCEPTANCE.md。"
+      }
     }
   ]
 }
