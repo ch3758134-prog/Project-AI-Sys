@@ -218,6 +218,7 @@ const {inspectLocal}=await import(pathToFileURL(path.join(root,'core/continuity/
 const localView=inspectLocal(sample);
 console.log('DESKTOP_NODE',JSON.stringify({limited:localView.limited,head:localView.oid,registered:localView.accepted?.contractAt}));
 if(localView.oid!==expected||localView.repo!==repo||localView.branch!=='main')throw Error('Preflight failed on independent source');
+if(localGit('status','--porcelain')!==''||localView.changes.modified!==0)throw Error('Clean checkout count mismatch '+JSON.stringify({changes:localView.changes,mode:localView.lineEndings}));
 const pinId='df1563d0-ba12-4311-b939-e0569d4e49a7';
 await fs.writeFile(path.join(profile,'desktop-read-v1.json'),JSON.stringify([{id:pinId,choice:{kind:'local',path:sample},repo,branch:'main'}]));
 const child=spawn(electronPath,[...(packagedExe?[]:['.']),'--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
@@ -255,6 +256,7 @@ try{
  await until('read result or visible diagnostic',()=>evaluate('!!document.querySelector(".trace,[role=alert]")'));
  if(await evaluate('!!document.querySelector("[role=alert]")'))throw Error('Read rejected: '+await evaluate('document.querySelector("[role=alert]").textContent'));
  await check('actual selected branch and pinned candidate','document.body.innerText.includes('+JSON.stringify(expected.slice(0,12))+')&&!!document.querySelector(".trace")');
+ await check('clean checkout has zero visible changes under Windows Git settings','Array.from(document.querySelectorAll(".stats strong"),e=>e.textContent).join(",")==="0,0,0,0"');
  const trace=await evaluate('Array.from(document.querySelectorAll(".trace code"),e=>e.title)');
  console.log('DESKTOP_READ',JSON.stringify({expected,trace,elapsedMs:Date.now()-readStart}));
  if(trace[1]==='034026be02a4e64948a8f4e5880680d2cd7f8e55'&&trace.join(',')!=='32d61f977e55f97f1c5714185461602b19589276,034026be02a4e64948a8f4e5880680d2cd7f8e55,bb4f9f63ffc6732add56ab1ae57c37718d8bc00c,7259422d799e6822fa742750159f856d1118ccba')throw Error('Wrong acceptance lineage');

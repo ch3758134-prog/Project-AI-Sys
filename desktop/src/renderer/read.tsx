@@ -5,7 +5,7 @@ import './read.css';
 declare global{interface Window{intake:ReadBridge}}
 const api=window.intake;
 const words:Record<string,string>={
-  canonical:'规范记录',alternate:'原项目位置',ambiguous:'多个来源，需核对',incompatible:'旧记录不兼容',
+  unknown:'未知',canonical:'规范记录',alternate:'原项目位置',ambiguous:'多个来源，需核对',incompatible:'旧记录不兼容',
   'source-mismatch':'记录与仓库或分支不符','not-found-at-known-paths':'常用位置没有记录',unreadable:'资料未读全',
   active:'进行中',draft:'草稿',planned:'已计划',submitted:'待验收',accepted:'已接受',assigned:'已分配',
   blocked:'受阻',cancelled:'已取消',paused:'暂停',equal:'一致',diverged:'已分叉',behind:'落后',ahead:'领先',
@@ -54,8 +54,9 @@ function Status({card}:{card:Card}){
     <textarea readOnly aria-label="交接摘要" onFocus={e=>e.target.select()} value={summary} rows={8}/>
    </details>
    <section><h2>工作现场</h2>
-    {c?<><div className="stats">{[['已暂存',c.staged],['未暂存',c.modified],['未跟踪',c.untracked],['冲突',c.conflict]].map(([k,n])=><div key={k}><strong>{n}</strong>{k}</div>)}</div>
+    {c?<><div className="stats" data-modified={c.modified}>{[['已暂存',c.staged],['未暂存',c.modified],['未跟踪',c.untracked],['冲突',c.conflict]].map(([k,n])=><div key={k}><strong>{n}</strong>{k}</div>)}</div>
       <p>相对本机缓存　{label(v.comparison)}　<Sha id={v.cachedOrigin}/>。未查询实时远端。</p></>:<p>已读取所选分支上的提交。本机工作目录及未提交内容未知。</p>}
+    {v.lineEndings&&<small>{v.lineEndings==='unknown'?'换行配置未核实，请与本机 Git 比对。':'本机换行设置 · core.autocrlf='+v.lineEndings}</small>}
     <small>其他设备未上传的内容未知。以下资料均来自固定提交。工作状态不能证明 AI 或进程正在运行。</small>
    </section>
    <section><h2>当前工作 <em>{label(v.management.kind)} · {label(v.management.lifecycle)}</em></h2>

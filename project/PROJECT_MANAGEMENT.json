@@ -2861,6 +2861,34 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/7da0e95cccfe846f42f6bd69202f4bc5528c3e84",
         "note": "T01–T08 及限制见 project/verification/DESKTOP_READ.md。运行 51955705008。仅提交技术范围，未做现场验收。停止。"
       }
+    },
+    {
+      "id": "desktop-read-20261226-return-eol",
+      "at": "2026-12-26T13:53:48.812Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "return",
+        "note": "T02 复查 Windows 运行截图，普通 Git 干净但显示 186 个未暂存。退回同一工作，保留原候选与事件，补计数断言。"
+      }
+    },
+    {
+      "id": "desktop-read-20261226-resume-eol",
+      "at": "2026-12-26T13:53:48.812Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "start",
+        "note": "仅修正只读本机差异计数并复测，不改变写入和授权边界。"
+      }
     }
   ]
 }

@@ -1,4 +1,7 @@
 // One projection for both local clones and pinned remote data. No HTML or commands from a project.
+import {spawnSync} from 'node:child_process';
+import {executable} from '../workflow/git.mjs';
+import {dirty} from './progress.mjs';
 import {preview,observe} from './preview.mjs';
 import {locations,resolveSource,objects} from './intake.mjs';
 import {context,check,safePath} from './repository.mjs';
@@ -44,6 +47,23 @@ function project(x,files,docs,jobs=[],history){
     docs,rows,accepted,jobs,readOnly:true,writeAuthorized:false,formalSyncAuthorized:false};
 }
 
+// The R4 reader deliberately ignores global/system settings. Git for Windows often
+// checks out CRLF under a system setting. Only apply the one validated value to
+// this display count, never a filter, hook, general config or authorization path.
+function displayChanges(c,x){
+  const setting=spawnSync(executable('git'),['config','--no-includes','--get','core.autocrlf'],{
+    cwd:c.root,env:{...c.clean,GIT_OPTIONAL_LOCKS:'0',GIT_TERMINAL_PROMPT:'0'},
+    encoding:'utf8',timeout:4000,windowsHide:true,maxBuffer:512
+  });
+  if(setting.status===1)return;
+  const mode=setting.stdout?.trim().toLowerCase();
+  if(setting.status!==0||!['true','input','false'].includes(mode)){
+    x.lineEndings='unknown';return;
+  }
+  const changes=dirty({run:args=>c.run(['-c','core.autocrlf='+mode,...args])});
+  x.lineEndings=mode;
+  x.changes=changes;
+}
 export function inspectLocal(root){
   const x=preview(root);
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
@@ -67,6 +87,7 @@ export function inspectLocal(root){
     }catch{return null;}
   }
   const result=project(x,files,docs,[],first);
+  displayChanges(c,result);
   check(c.head()===x.oid&&c.g('symbolic-ref','HEAD')===x.ref,'changed');
   return result;
 }

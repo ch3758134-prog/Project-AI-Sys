@@ -92,3 +92,25 @@ test('Read page: original mixed worktree and index unchanged, repeated event ref
  fs.mkdirSync(path.join(dir,'docs'));fs.copyFileSync(path.join(dir,doc),path.join(dir,'docs/PROJECT_MANAGEMENT.json'));
  g('add','docs');g('commit','-qm','conflict');assert.equal(inspectLocal(dir).management.kind,'ambiguous');
 });
+
+test('Read page: global CRLF checkout is clean but subsequent real edit is counted',t=>{
+ const dir=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'read-lines-')));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const home=path.join(dir,'home'),cwd=path.join(dir,'copy');
+ fs.mkdirSync(home);fs.mkdirSync(cwd);
+ const global=path.join(home,'.gitconfig');
+ fs.writeFileSync(global,'[core]\n autocrlf = true\n');
+ const env={...process.env,HOME:home,USERPROFILE:home};
+ const g=(...args:string[])=>execFileSync('git',['-c','user.name=sample','-c','user.email=sample@example.invalid',...args],{cwd,env,windowsHide:true,encoding:'utf8'}).trim();
+ g('init','-b','main');g('remote','add','origin','https://github.com/sample/copy.git');
+ const text=path.join(cwd,'notes.txt');
+ fs.writeFileSync(text,'one\r\ntwo\r\n');g('add','notes.txt');g('commit','-qm','initial');
+ const code="import {inspectLocal} from '../core/continuity/desktop.mjs';console.log(JSON.stringify(inspectLocal(process.argv[1])))";
+ const read=()=>JSON.parse(execFileSync(process.execPath,['--experimental-strip-types','--input-type=module','-e',code,cwd],{env,encoding:'utf8',windowsHide:true}));
+ fs.writeFileSync(text,'one\r\ntwo\r\n');
+ const first=read();assert.equal(first.lineEndings,'true');assert.equal(first.changes.modified,0);
+ assert.equal(g('status','--porcelain'),'');
+ fs.writeFileSync(text,'changed\r\ntwo\r\n');
+ assert.equal(read().changes.modified,1);
+ assert.equal(fs.readFileSync(global,'utf8'),'[core]\n autocrlf = true\n');
+});

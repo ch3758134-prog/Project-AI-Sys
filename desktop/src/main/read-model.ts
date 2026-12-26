@@ -6,7 +6,7 @@ export type Choice={kind:'local',path:string}|{kind:'remote',repo:string,branch:
 export type Pin={id:string,choice:Choice,repo:string,branch:string,repoId?:number};
 export type Result={
   limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
-  changes?:{modified:number,untracked:number,staged:number,conflict:number},comparison?:string,cachedOrigin?:string,next:string,
+  changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,cachedOrigin?:string,next:string,
   management:{kind:string,paths:string[],events:number|null,lifecycle:string|null},
   docs:{name:string,text:string}[],
   rows:{title:string,id:string,state:string,expected:string,candidate:string|null,valid:boolean|null}[],
