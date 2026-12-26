@@ -2976,6 +2976,20 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/b2c97e74e87eb3cac7869d7976ceec958318f284",
         "note": "见 project/verification/DESKTOP_DAILY.md，运行 51964037831。仅提交技术范围，未验收公司现场、双机或正式写入。停止。"
       }
+    },
+    {
+      "id": "desktop-read-20261226-accept-tech",
+      "at": "2026-12-26T15:48:15.733Z",
+      "actor": {
+        "name": "负责人明确授权，代录技术验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "reviewAccept",
+        "note": "正式接受 D1 与 D2 只读接入、工作与版本核对、资料阅读与日常交接技术范围。候选 b2c97e74e87eb3cac7869d7976ceec958318f284，Windows 51964037831，交付登记 51964910537。未覆盖公司现场、真人用时、双账号与双机实写、生产接管或发布。仅继续研究设计。见 project/verification/DESKTOP_ACCEPTANCE.md。"
+      }
     }
   ]
 }

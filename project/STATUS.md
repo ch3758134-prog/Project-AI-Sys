@@ -1,8 +1,8 @@
 # 当前研发状态
 
-桌面日常接手整改已提交待验收，停止。仅只读技术验证，未开放写入。
+D1 和 D2 只读技术范围已正式接受。后续仅研究日常研发管理，未授权实施。
 
-[原合同](design/DESKTOP_READ.md) · [整改合同](design/DESKTOP_DAILY.md) · [整改证据](verification/DESKTOP_DAILY.md)
+[原合同](design/DESKTOP_READ.md) · [整改合同](design/DESKTOP_DAILY.md) · [正式验收](verification/DESKTOP_ACCEPTANCE.md) · [整改证据](verification/DESKTOP_DAILY.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。
