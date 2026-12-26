@@ -2756,6 +2756,20 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/034026be02a4e64948a8f4e5880680d2cd7f8e55",
         "note": "Q01–Q10 技术证据见 project/verification/R4_INTAKE.md 和运行 51945608751。每端 31/31，五组对照、独立接续、冻结复核器和外部只读试点。未实测公司设备、真实人员负担和双账号生产写入，不将自动耗时视作 A9 通过。提交后停止。"
       }
+    },
+    {
+      "id": "r4-intake-20261226-accept",
+      "at": "2026-12-26T12:22:41.345Z",
+      "actor": {
+        "name": "负责人明确授权，代录技术验收",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r4-intake-20261226",
+        "action": "reviewAccept",
+        "note": "按负责人明确授权，仅正式接受 R4 技术范围。固定候选 034026be02a4e64948a8f4e5880680d2cd7f8e55，双端 51945608751、主流程 51945608776 和 51946147299 复核。Q09 自动对照与 Q10 远端只读试点有效。真人 A9、真实设备、双账号写入、生产许可和桌面体验未验收。不启动后续工作。见 project/verification/R4_ACCEPTANCE.md。"
+      }
     }
   ]
 }

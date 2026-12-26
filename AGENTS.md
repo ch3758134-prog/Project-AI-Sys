@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。 [R4 合同](project/design/R4_INTAKE.md) · [R4 验证及对照](project/verification/R4_INTAKE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已接受。R4 技术范围已正式接受。真人操作负担、现场部署和生产写入未验收。当前仅评审日常流程与桌面设计，未启动新研发。 [R4 技术验收](project/verification/R4_ACCEPTANCE.md) · [R4 对照证据](project/verification/R4_INTAKE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 
