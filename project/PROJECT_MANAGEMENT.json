@@ -2559,6 +2559,82 @@
         "action": "reviewAccept",
         "note": "负责人明确要求正式验收 R2。V05–V10，固定候选 0cddfb91fe2e315b021f8a73b03428d4cba4201d，复核运行 51934544137、51934789958 和 51935044356。验收只读评审范围，未授予真实写权限。见 project/verification/R2_ACCEPTANCE.md。"
       }
+    },
+    {
+      "id": "design-ready-r3-continuity-20261226",
+      "at": "2026-12-26T11:07:46.771Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "R3 本地研发防漏、保存与接续合同",
+        "note": "D01–D09 逐项通过。project/design/R3_CONTINUITY.md sha256=d3ec936a42c28ab16f5f8c47c17cb56cc12f2f98ea23ae99138bdb98a84d105d。原 A6 单列未验证，按 P01–P13 验证常规路径。"
+      }
+    },
+    {
+      "id": "design-ready-r3-continuity-20261226-approved",
+      "at": "2026-12-26T11:07:46.771Z",
+      "actor": {
+        "name": "负责人授权设计方限定范围定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-r3-continuity-20261226",
+        "approved": true,
+        "note": "依据负责人要求，定案并连续实施到 R3 交付，允许独立实验和本仓 Actions，止于 R4 之前。"
+      }
+    },
+    {
+      "id": "r3-continuity-20261226",
+      "at": "2026-12-26T11:07:46.771Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "R3 本地研发与跨设备接续",
+        "requirements": "按冻结合同实施。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"r3-continuity-20261226\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-r3-continuity-20261226\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/R3_CONTINUITY.md\",\"sha256\":\"d3ec936a42c28ab16f5f8c47c17cb56cc12f2f98ea23ae99138bdb98a84d105d\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/continuity/**\",\".github/workflows/r3-continuity.yml\",\"project/verification/R3_CONTINUITY.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"Local progress and continuity CLI\",\"Isolated real Git project and CI verification\",\"Evidence and work handover\"],\"nonGoals\":[\"No production exclusivity, no third-party repository writes or R4\"],\"acceptanceIds\":[\"P01\",\"P02\",\"P03\",\"P04\",\"P05\",\"P06\",\"P07\",\"P08\",\"P09\",\"P10\",\"P11\",\"P12\",\"P13\"],\"budget\":{\"totalMinutes\":150,\"maxExperimentMinutes\":15,\"progressMinutes\":15},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "r2-evidence-20261226",
+          "r2-closure-20261226"
+        ],
+        "expected": "本地核心、Git Hook、进度与交付分离、实验及证据",
+        "completion": "按 P01–P13 记录可重复验证与真实环境限制，提交验收后停止。"
+      }
+    },
+    {
+      "id": "r3-continuity-20261226-assign",
+      "at": "2026-12-26T11:07:46.771Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "r3-continuity-20261226",
+        "responsible": "PAIS-MGR",
+        "boundary": "单线 main，独立试验，不操作其他工程。150 分钟，单实验 ≤15 分钟。",
+        "start": false
+      }
+    },
+    {
+      "id": "r3-continuity-20261226-start",
+      "at": "2026-12-26T11:07:46.771Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r3-continuity-20261226",
+        "action": "start",
+        "note": "已回读 R2 验收、设计原件和实际授权，按 R3 合同实施。"
+      }
     }
   ]
 }

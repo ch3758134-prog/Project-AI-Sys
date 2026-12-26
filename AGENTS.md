@@ -1,12 +1,16 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0 至 R2 已正式接受。R3 仅研究设计，未分配实施，生产同步关闭。 [R2 验收](project/verification/R2_ACCEPTANCE.md) · [R2 交付](project/verification/R2_CLOSURE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动 R3 实施，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R2 已接受。R3 执行本地流程、保存与接续合同，禁止生产授权及 R4。 [R3 合同](project/design/R3_CONTINUITY.md) · [R2 验收](project/verification/R2_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不进入 R4，不恢复历史分配。
+
+## 当前边界
+
+R3 合同与最新 M2 优先。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
 
 ## R1 冻结时的历史规则
 
 **R0 与 R0-A 已正式接受。现行决定 `design-ready-r1-workflow-lab-20261225`；唯一下一工作 `r1-workflow-lab-20261225` 仅 planned，未分配、未开始。旧 `r1-local-control-20261225` 已取消；必须另获负责人明确实际实施授权并完成合法分配及前置核对，才可登记 start。R2–R4 与旧 W/S 均未授权。** main 为唯一长期研发/管理来源，全程不用 Computer Use；不新开长期分支、派生会话、背景任务，不固定 AI 或平台。
 
-## 1. 当前研发路径
+## 1. 历史 R1 研发路径
 
 1. 先读 [STATUS](project/STATUS.md)、[现行 R1 真实研发实验合同](project/design/R1_WORKFLOW_LAB_CONTRACT.md)、[设计验收与任务下发](project/design/DESIGN_HANDOFF_GATE.md)、[M2](project/PROJECT_MANAGEMENT.json)、[R0/R0-A 接受记录](project/verification/R0_R0A_ACCEPTANCE.md)。新 R1 合同/M2 对原 R1 Windows 服务合同、历史架构文档 §9.1/9.2 及旧设计门禁的阶段状态有优先效力；固定原件不重写。设计执行者仅实现定案，不另做架构决策。
 2. 安全对齐本仓 main：先查工程路径、origin 与 push 目标、branch、HEAD、index、未提交/未跟踪/ignored、未推送成果；只有干净、仅落后且无冲突 main 可 fetch 核对后 `git merge --ff-only --no-overwrite-ignore --no-autostash FETCH_HEAD`。脏、分叉、其他分支、未推送或忽略路径冲突保护原现场，必要时在获准空闲独立目录建立候选；不 reset/clean/stash/覆盖/强推，不改用户真实 Git/认证配置。
