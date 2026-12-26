@@ -84,7 +84,7 @@ function command(r,op,...args){
   assert.ifError(result.error);
   return JSON.parse((result.status===0?result.stdout:result.stderr||result.stdout).trim());
 }
-const runMeter=r=>execFileSync(process.execPath,[path.join(r,'meter.mjs'),'7b00c801'],{encoding:'utf8'}).trim();
+const runMeter=r=>execFileSync(process.execPath,[path.join(r,'meter.mjs'),'7b00c801'],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 const wrong="const b=Buffer.from(process.argv[2],'hex');console.log(b.readUInt16BE(0),b.readUInt16BE(2))\n";
 const fixed=wrong.replaceAll('BE','LE');
 
@@ -195,4 +195,78 @@ test('Five real primary-line saves and fresh readbacks, no extra branches',t=>{
   }
   assert.equal(git(url,'for-each-ref','--format=%(refname)','refs/heads'),'refs/heads/main');
   console.log('R3_LAB save/readback ms',JSON.stringify(ms));
+});
+
+import {append} from '../../desktop/src/shared/management.ts';
+import {gate} from '../evidence/gate.mjs';
+import {review} from './progress.mjs';
+
+test('P03/P08/P13 real M2 proposal, rejected evidence, acceptance followed by later development',t=>{
+  const {tmp,c,p,a,clone}=lab(t);
+  const time=new Date(Date.now()-1000).toISOString(),actor='meter-developer';
+  const marker='PAIS_DESIGN_CONTRACT_V1:';
+  const contract={schema:'pais/design-contract/1',workId:p.work,goalId:'goal',designDecisionId:'design',
+    classification:'structural',repository:{host:'github.com',fullName:p.repo,ref:p.ref},
+    designFiles:[{path:'DESIGN.md',sha256:sha('two little endian channels')}],
+    reviewChecks:['D01','D02','D03','D04','D05','D06','D07','D08','D09'],startWhen:{kind:'explicit-authorization'},
+    allowedPaths:['meter.mjs','WORK.md','tests/**'],deliverables:['decoder'],nonGoals:['release'],
+    acceptanceIds:['vector'],budget:{totalMinutes:30,maxExperimentMinutes:10,progressMinutes:5},
+    stopOn:['completed','blocked','budget-expired','cancelled']};
+  let j={schema:'project-ai-sys/management/1',name:'Meter',projectId:'meter',source:{repo:p.repo,ref:'main'},entries:[]};
+  function add(id,command,role='manager'){
+    j=append(j,j.entries.length,{id,at:time,actor:{name:role==='owner'?'simulated owner':actor,role},command});
+  }
+  add('definition',{kind:'define',purpose:'meter',scope:'lab',success:'vector',owner:'simulated owner',constraints:'local only'},'owner');
+  add('goal',{kind:'goal',title:'meter',expected:'decoder',conditions:['vector'],dependsOn:[]});
+  add('active',{kind:'lifecycle',target:'active',note:'fixture'},'owner');
+  add('design',{kind:'decision',title:'contract',note:'fixed design'});
+  add('approved',{kind:'resolve',id:'design',approved:true,note:'fixture only'},'owner');
+  add(p.work,{kind:'work',goalId:'goal',title:'decoder',requirements:marker+JSON.stringify(contract),
+    dependsOn:[],expected:'123 456',completion:'vector passes'});
+  add('start',{kind:'assign',id:p.work,responsible:actor,boundary:'lab',start:true});
+  const journalPath='project/PROJECT_MANAGEMENT.json';
+  fs.mkdirSync(path.join(a,'project'));put(a,'DESIGN.md','two little endian channels');
+  git(a,'add','DESIGN.md');const base=commit(a,journalPath,json(j));git(a,'push','origin','main');
+  begin(c,p,base);
+  const candidate=commit(a,'meter.mjs',fixed);save(c,p,base,candidate);
+  const copy=clone('verification'),dir=path.join(tmp,'reviewer');
+  git(copy,'remote','set-url','origin','https://github.com/'+p.repo+'.git');
+  fs.mkdirSync(dir);
+  const bytes=json(j);put(dir,'journal.json',bytes);
+  const verifier=sha('7b00c801 -> 123 456'),policy={repo:p.repo,ref:p.ref,work:p.work,actor,base,candidate,
+    contract:sha(JSON.stringify(contract)),epoch:1,attempt:1,issued:time,expires:p.until,inputs:sha('fixture'),
+    required:[{type:'simulation',verifier,count:1}]};
+  const authority={schema:'pais/review/1',policy,journal:sha(bytes),records:{}};
+  function pin(){const s=json(authority);put(dir,'authority.json',s);return sha(s);}
+  const {seal}=gate('seal',copy,dir,pin(),actor,candidate);
+  const answer=runMeter(copy);assert.equal(answer,'123 456');
+  const proof=answer+'\n';put(dir,'simulation.proof',proof);
+  function record(patch={}){
+    const text=json({seal,type:'simulation',verifier,source:'isolated vector',ended:new Date().toISOString(),
+      exit:0,passed:1,skipped:0,failed:0,original:sha(proof),...patch});
+    put(dir,'simulation.json',text);authority.records.simulation=sha(text);return pin();
+  }
+  const attempt=(which,token,sha=candidate)=>review(c,p,which,copy,dir,token,actor,sha);
+  assert.throws(()=>attempt('submit',pin()));
+  for(const patch of [{skipped:1},{failed:1},{exit:1},{verifier:sha('changed')},{seal:sha('wrong')},{passed:0}])
+    assert.throws(()=>attempt('submit',record(patch)));
+  const token=record();
+  assert.throws(()=>attempt('verify',token,base));
+  assert.equal(attempt('verify',token).reviewEligible,true);
+  const result=command(a,'submit',copy,dir,token,actor,candidate);
+  assert.equal(result.accepted,false,JSON.stringify(result));
+  assert.equal(result.proposal.version,candidate);
+  assert.equal(status(c,p,true).remote.management.accepted,null);
+  add('submitted',result.proposal);
+  commit(a,journalPath,json(j));git(a,'push','origin','main');
+  assert.equal(status(c,p,true).remote.management.workState,'submitted');
+  assert.throws(()=>attempt('submit',token),/stale-authority/);
+  add('accept',{kind:'transition',id:p.work,action:'reviewAccept',note:'simulated only'},'owner');
+  commit(a,journalPath,json(j));commit(a,'WORK.md','next experiment');git(a,'push','origin','main');
+  const latest=status(c,p,true).remote;
+  assert.notEqual(latest.oid,candidate);
+  assert.deepEqual(latest.management.accepted,{candidate,event:'accept',scope:'source-record-only',packageVerified:false});
+  add('reopen',{kind:'transition',id:p.work,action:'reopen',note:'correct'});
+  commit(a,journalPath,json(j));git(a,'push','origin','main');
+  assert.equal(status(c,p,true).remote.management.accepted,null);
 });
