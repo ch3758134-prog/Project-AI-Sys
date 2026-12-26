@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-25T04:53:28.190Z",
+  "asOf": "2026-12-26T09:03:10.881Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0/R0-A 正式接受。R1 改为 CAN-Lab 两项真实研发验证最小管理闭环，旧服务方案撤销，新任务仅 planned 等待明确实施授权。普通本地 Git 自由；E01–E12 尚未实测。R2–R4 未授权。Desktop 484/487 三项已知失败保留。",
+  "summary": "R0/R0-A 正式接受。R1 公司电脑已同步 start，远端续作形成 workflow 源码；真实 Git/M2 协议 5/5，Windows 1 skipped。缺 .NET/Windows 实测及两项真实研发，R1 blocked；未接受。R2–R4 未授权。",
   "basis": [
     {
       "ref": "main",
-      "sha": "e1a49c042832cd7b9973edc92570ffadcfbcd8de"
+      "sha": "01fac54b1ac816338f518f88a7d8533eb0a6f159"
     }
   ],
   "sources": [
@@ -2082,6 +2082,11 @@
       "id": "self-r0-r0a-accept-20261225",
       "title": "R0/R0-A 正式接受固定提交",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/1096f1b418385f879744284bbe021989e3a8f4e0"
+    },
+    {
+      "id": "self-r1-remote-workflow-01fac54",
+      "title": "R1 remote source checkpoint, Linux protocol tests only",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/01fac54b1ac816338f518f88a7d8533eb0a6f159"
     }
   ],
   "topics": [
@@ -2094,8 +2099,8 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R0/R0-A 正式接受；新 R1 设计冻结、planned，旧服务工作取消，R2–R4 未授权。",
-      "gap": "E01–E12 真实研发、范围、验证、同步、停止、接续和负担，尚待实施。",
+      "state": "R0/R0-A 已接受；R1 源码候选已形成，Windows 与真实研发尚未验证，blocked。",
+      "gap": "按 E01–E12 完成 Windows 实测及真实研发，不能由 5 组协议测试替代。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2321,8 +2326,8 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "真实双账号只读验证通过；R1 仅本地模拟远端的正式入口，不保证普通推送不可绕过。",
-      "gap": "实际工作流和本地远端反例待验证；真实 GitHub 正式写权限隔离以后另行授权。",
+      "state": "GitHub 已接续公司电脑已推送的 R1 start；未推送成果未知，普通 Git/M2 入口已验证部分。",
+      "gap": "需要真实 Windows 环境和公司现场回读及对齐；不宣称实际双账号写权。",
       "evidence": [
         "self-41ce154-management",
         "self-41ce154-plan",
@@ -2481,8 +2486,8 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R0 与 R0-A 正式接受；Desktop 484/487 有3项失败；新 R1 仅设计冻结未执行。",
-      "gap": "E01–E12 必须从两项真实代码任务端到端验证，前期设计可行性研究不能替代实测。",
+      "state": "R1 Linux Git/M2 5/5；Windows native 1 skipped，完整验收尚未通过，blocked。",
+      "gap": "Windows Job、.NET 构建、LAB-1/LAB-2 与使用负担仍待实测。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2590,14 +2595,13 @@
   "actions": [
     {
       "id": "r1-workflow-lab-20261225",
-      "title": "决定是否授权已冻结的 R1 真实研发实验",
-      "topic": "product",
-      "reason": "设计同步已完成；待负责人明确实际实施授权，才分配和 start。按 E01–E12 验证后停止，不进入下一阶段。",
+      "title": "解除 R1 Windows 实测阻塞",
+      "topic": "validation",
+      "reason": "已有源候选及 5/5 真实协议测试；明确授权单独 Windows CI 或恢复真实 Windows 环境后继续同一 R1，仍须完整 E01–E12。",
       "actor": "负责人",
       "kind": "决定",
       "evidence": [
-        "self-r0a-b08-live-20261225",
-        "self-r0-r0a-accept-20261225"
+        "self-r1-remote-workflow-01fac54"
       ]
     }
   ],
@@ -2996,6 +3000,13 @@
       "evidence": [
         "self-r0a-b08-live-20261225",
         "self-r0-r0a-accept-20261225"
+      ]
+    },
+    {
+      "title": "R1 GitHub 远端接续",
+      "detail": "已保留原 start 与全部 M2 历史；新增限定目录的工作流源候选、实际协议验证及原生测试源码。未编译 Windows runner，未做真实两项 CAN-Lab 研发，当前 blocked。",
+      "evidence": [
+        "self-r1-remote-workflow-01fac54"
       ]
     }
   ],
