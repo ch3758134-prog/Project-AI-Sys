@@ -167,7 +167,15 @@ test('remote journal content must match its declared Git blob identity, size and
 
 test('actual self W05/W08 contracts and fixed originals survive isolated two-client review, rework and lost response recovery',async t=>{
  const {dir,remote}=await fixture(t),root=new URL('../../',import.meta.url),file=new URL('project/PROJECT_MANAGEMENT.json',root);
- const original=await fs.readFile(file,'utf8'),journal=parseJournal(JSON.parse(original)),state=replay(journal);
+ const original=await fs.readFile(file,'utf8'),live=parseJournal(JSON.parse(original));
+ // W08 was active at 727386e5. Event 117 deliberately blocked it. Run the original
+ // rework test at its real historical prefix, without reactivating a live assignment.
+ const journal=parseJournal({...live,entries:live.entries.slice(0,106)}),state=replay(journal);
+ assert.equal(journal.entries.at(-1)?.id,'self-research-first-20261223-accepted');
+ assert.ok(sameHistory(journal,live));
+ assert.equal(live.entries[116].id,'control-core-defer-v1-w08-20261224');
+ const deferred=replay(parseJournal({...live,entries:live.entries.slice(0,117)}));
+ assert.equal(deferred.works.find(w=>w.id==='v1-w08')?.state,'blocked');
  const project:Project={...p,name:journal.name,repo:journal.source!.repo,managementRef:journal.source!.ref,index:'project/INDEX.md'};
  const work=state.works.find(w=>w.id==='v1-w08');assert.ok(work&&work.state==='active');assert.ok(state.works.some(w=>w.id==='v1-w05'));
  const git=(...args:string[])=>execFileSync('git',args,{cwd:fileURLToPath(root),encoding:'utf8'}).trim();

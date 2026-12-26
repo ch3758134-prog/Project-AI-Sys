@@ -253,7 +253,15 @@ try{
  console.log('DESKTOP_READ',JSON.stringify({expected,trace,elapsedMs:Date.now()-readStart}));
  if(trace[1]==='034026be02a4e64948a8f4e5880680d2cd7f8e55'&&trace.join(',')!=='32d61f977e55f97f1c5714185461602b19589276,034026be02a4e64948a8f4e5880680d2cd7f8e55,bb4f9f63ffc6732add56ab1ae57c37718d8bc00c,7259422d799e6822fa742750159f856d1118ccba')throw Error('Wrong acceptance lineage');
  if(localGit('rev-parse','HEAD')!==expected||localGit('status','--porcelain'))throw Error('Read changed sample');
+ await check('handover available without credentials or workstation path','(()=>{const e=document.querySelector(".handover textarea");return !!e&&e.readOnly&&e.value.includes('+JSON.stringify(expected)+')&&!e.value.includes('+JSON.stringify(sample)+');})()');
  await capture('00-desktop-read');
+ await evaluate('document.querySelector(".pin button+button").click();true');
+ await check('forget only unpins the local shortcut','!document.querySelector("[data-pin]")&&!!document.querySelector(".trace")');
+ if(localGit('rev-parse','HEAD')!==expected)throw Error('Lost original after removing shortcut');
+ await act('记住此工程');
+ await check('one action to remember the inspected copy','!!document.querySelector("[data-pin]")');
+ await act('查看 GitHub 分支');
+ await check('manual remote request initially empty without network dispatch','document.querySelectorAll("form input").length===3&&[...document.querySelectorAll("form input")].every(e=>!e.value)&&!document.querySelector(".trace")');
  await act('进入原工作台（可编辑） →');
  await check('legacy workspace has its own bridge','location.pathname==="/index.html"&&!!window.pais&&!window.intake');
  await until('select real candidate project',()=>evaluate('(()=>{const e=Array.from(document.querySelectorAll(".project-row")).find(e=>e.querySelector("strong")?.textContent==="Project-AI-Sys 实际版本验证");if(!e)return false;e.click();return true;})()'));
