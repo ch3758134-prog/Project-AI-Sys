@@ -1,0 +1,37 @@
+{
+  "schema": "pais/evidence/1",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "ref": "refs/heads/main",
+  "candidate": "78a8e70f7d21152f05578f84a057c046773f483b",
+  "workflow": ".github/workflows/r1-windows.yml",
+  "run": 51926812847,
+  "attempt": 1,
+  "job": 160546575198,
+  "jobName": "lab",
+  "runState": "completed",
+  "runResult": "success",
+  "jobState": "completed",
+  "jobResult": "success",
+  "artifact": 17903962524,
+  "artifactDigest": "sha256:90aaf4746855c7b986e76401f93a1577a38cfecfb1edd5829c0f70e18cea3c78",
+  "expired": false,
+  "expiresAt": "2027-01-09T09:17:06Z",
+  "checkout": "78a8e70f7d21152f05578f84a057c046773f483b",
+  "checks": {
+    "control": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "binding": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "workflow": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}
