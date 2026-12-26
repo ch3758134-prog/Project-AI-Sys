@@ -12,7 +12,7 @@ export const label=(s?:string|null)=>s?words[s]??s:'未知';
 type Job=NonNullable<Result['jobs']>[number];
 export const runUrl=(v:Result,j:Job)=>'https://github.com/'+v.repo+'/actions/runs/'+j.run+'/attempts/'+j.attempt;
 export const docUrl=(v:Result,name:string)=>'https://github.com/'+v.repo+'/blob/'+v.oid+'/'+name.split('/').map(encodeURIComponent).join('/');
-export const workList=(v:Result)=>v.rows.filter(w=>['submitted','review','active','assigned','blocked','paused'].includes(w.state));
+export const workList=(v:Result)=>v.rows.filter(w=>['submitted','review','active','assigned'].includes(w.state));
 
 function precautions(v:Result){
   const c=v.changes,notes:string[]=[];
@@ -28,13 +28,17 @@ function precautions(v:Result){
 }
 
 export function handover(v:Result,selection:string,doc?:string,issue?:string){
-  const focus=workList(v),chosen=focus.find(w=>w.id===selection),byDoc=selection==='@doc',rows=byDoc?[]:chosen?[chosen]:focus;
+  const focus=workList(v);
+  const held=v.rows.filter(w=>w.state==='blocked'||w.state==='paused');
+  const chosen=[...focus,...held].find(w=>w.id===selection);
+  const byDoc=selection==='@doc',rows=byDoc?[]:chosen?[chosen]:focus;
+  const reports=v.docs.filter(d=>rows.some(w=>w.delivery?.includes(d.name)));
   const known=['canonical','alternate'].includes(v.management.kind);
-  const count=known?'当前工作 '+focus.length+' 项':'工作数量未知';
+  const count=known?'当前工作 '+focus.length+' 项'+(held.length?' · 另有 '+held.length+' 项受阻或暂停':''):'工作数量未知';
   const a=v.accepted,c=v.changes,risk=precautions(v);
-  const guidance=byDoc?'仅按资料交接，请对照项目记录核对分工，未选择具体工作。':!known?'先查阅本分支的项目资料，工作数量未知。':
+  const guidance=byDoc?'仅按资料交接，请对照项目记录核对分工，未选择具体工作。':!known?'先查阅本分支的合同和研发记录。':
     v.management.lifecycle!=='active'?'管理记录为'+label(v.management.lifecycle)+'，请结合项目资料核对实际分工。':
-    !rows.length?'核对历史记录和项目资料，未发现当前工作。':
+    !rows.length?(held.length?'暂无可继续的当前工作，先核对受阻和暂停记录。':'核对历史记录和项目资料，未发现当前工作。'):
     rows.length>1?'按分工选择一项交接，或保留全部工作。':
     ({review:'正在审核，先核对候选和证据。',submitted:'已提交待验收，先核对候选和证据，勿自动开工。',active:'核对工作目标和最后回报。',assigned:'核对分工，分配记录不能证明已开工。',blocked:'先查明阻塞原因。',paused:'已暂停，勿自动恢复。'} as Record<string,string>)[rows[0].state];
   const candidates=[...new Set(rows.flatMap(w=>w.candidate?[w.candidate]:[]))];
@@ -47,13 +51,14 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
   const versions=['当前提交  '+v.oid,...rows.filter(w=>w.candidate).map(w=>'待验收  '+w.title+'  '+w.candidate),
     ...(v.cachedOrigin?['本机缓存  '+v.cachedOrigin]:[]),...(a?['此前接受  '+a.title+'  '+a.candidate,
       a.contractAt&&'工作登记  '+a.contractAt,a.submittedAt&&'提交材料  '+a.submittedAt,a.acceptedAt&&'接受记录  '+a.acceptedAt].filter(Boolean):[])];
-  const docs=issue?[]:doc?[doc]:byDoc?[]:v.docs.slice(0,known?1:4).map(d=>d.name);
+  const docs=issue?[]:doc?[doc]:byDoc?[]:(reports.length?reports:v.docs.slice(0,known?1:4)).map(d=>d.name);
   const summary=[
     v.repo+' / '+v.branch+' · '+(v.online?'远端':'本机，实时远端未核实')+' · '+v.observedAt,
     '当前提交  '+v.oid,
     c?'已暂存 '+c.staged+'，未暂存 '+c.modified+'，未跟踪 '+c.untracked+'，冲突 '+c.conflict+'。相对本机缓存 '+label(v.comparison)+' '+(v.cachedOrigin??''):'本机现场未知',
     risk,guidance,
-    label(v.management.kind)+' · '+label(v.management.lifecycle)+' · '+count+(chosen?'，仅交接选中 1 项':''),
+    label(v.management.kind)+(known?' · 项目状态 '+label(v.management.lifecycle):'')+' · '+count,
+    known&&'登记为进行中的工作 '+focus.filter(w=>w.state==='active').length+' 项，待验收或审核 '+focus.filter(w=>['submitted','review'].includes(w.state)).length+' 项。'+(chosen?'，仅交接选中 1 项':''),
     ...rows.flatMap(w=>[label(w.state)+' · '+w.title+' ['+w.id+']',w.expected&&'目标 · '+w.expected,
       ['submitted','review'].includes(w.state)&&('待验收候选  '+(w.candidate??'未核实')),w.delivery&&'提交说明 · '+w.delivery]),
     limitation,...candidates.map(oid=>oid===v.oid?'候选与当前提交相同。':['候选工作流  '+oid,...evidence(oid)].join('\n')),
@@ -62,5 +67,5 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
     issue,byDoc&&!issue&&!doc&&'尚未选定可读资料',...docs.map(p=>'固定版本资料 · '+docUrl(v,p)),
     '其他设备未上传内容未知。工作记录不证明进程在运行，不授权开工或写入。'
   ].filter(Boolean).join('\n');
-  return {focus,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary};
+  return {focus,held,reports,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary};
 }

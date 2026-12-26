@@ -37,10 +37,16 @@ function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)
  const d=v.docs[index],body=d?.text??texts[index],loaded=body!==undefined;
  const model=handover(v,selection,(selection==='@doc'||attached)&&loaded?d.name:undefined,
    error?'所选资料读取失败，内容未知。':loading?'所选资料仍在读取，尚未核实。':undefined);
- const {focus,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary}=model;
- const history=v.rows.filter(w=>!focus.includes(w));
+ const {focus,held,reports,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary}=model;
+ const history=v.rows.filter(w=>!focus.includes(w)&&!held.includes(w));
  const last=body?.lastIndexOf('\n## ')??-1;
  const visible=tail&&body?body.slice(last>=0?last+1:Math.max(0,body.length-2400)):body;
+ const handoff=React.useRef<HTMLDivElement>(null);
+ const papers=React.useRef<HTMLElement>(null);
+ function showSummary(){
+   const el=handoff.current?.querySelector('details');
+   if(el){el.open=true;el.scrollIntoView({block:'start'});el.querySelector('textarea')?.focus({preventScroll:true});}
+ }
  const panel=React.useRef<HTMLPreElement>(null);
  React.useEffect(()=>{if(panel.current)panel.current.scrollTop=0;},[index,tail,body]);
  if(hidden)return null;
@@ -56,7 +62,7 @@ function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)
  const jobs=(items:NonNullable<Result['jobs']>)=>items.map(j=><div className="job" key={j.run}>
    <b>{j.name} · {label(j.state)}</b>　<Sha id={j.oid}/><small>{runUrl(v,j)}</small></div>);
  const review=(oid:string)=>runs(oid).length?jobs(runs(oid)):v.jobs?.length?<small>未见该提交的对应运行，验证结果未知。</small>:null;
- const reader=<section className="reader"><h2>项目资料 <em>固定提交 · 只读</em></h2>
+ const reader=<section className="reader" ref={papers}><h2>项目资料 <em>固定提交 · 只读</em></h2>
    {v.docs.length?<><div className="docbar">
     <input type="search" aria-label="筛选资料" placeholder={'筛选 '+v.docs.length+' 份资料'} value={query} onChange={e=>search(e.target.value)}/>
     <select disabled={loading} aria-label="选择资料" value={index} onChange={e=>void choose(Number(e.target.value))}>
@@ -64,12 +70,14 @@ function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)
     </select></div>
     <div className="files">{v.docs.map((entry,i)=>({entry,i})).filter(({entry})=>entry.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0,query?12:5).map(({entry,i})=>
       <button key={i} title={entry.name} disabled={loading} aria-pressed={i===index} onClick={()=>void choose(i)}>{entry.name.split('/').at(-1)}</button>)}</div>
+    {query&&!v.docs.some(entry=>entry.name.toLowerCase().includes(query.trim().toLowerCase()))&&<small>没有匹配的文件。下方仍是原先选中的资料。</small>}
     {v.docCount>v.docs.length&&<small>共匹配 {v.docCount} 份，列出前 {v.docs.length} 份。</small>}
     <div className="doccontrols"><b>{d.name}</b>
     {loaded&&<button onClick={()=>setTail(!tail)}>{tail?'查看全文':last>=0?'末节':'末尾'}</button>}
-    {loaded&&focus.length>0&&selection!=='@doc'&&<button onClick={()=>{select('@doc');attach(true);}}>只按资料交接</button>}
+    {loaded&&(focus.length+held.length)>0&&selection!=='@doc'&&<button onClick={()=>{select('@doc');attach(true);showSummary();}}>只按资料交接</button>}
     {loaded&&selection!=='@doc'&&<button aria-pressed={attached} onClick={()=>attach(!attached)}>{attached?'已附地址 · 取消':'附上资料地址'}</button>}</div>
     {loaded?<pre key={d.name} ref={panel} tabIndex={0}>{visible||'（空文件）'}</pre>:loading?<p>正在读取所选资料…</p>:<p>{error}<button onClick={()=>void choose(index)}>重新读取资料</button></p>}
+    {loaded&&<button className="backToSummary" onClick={showSummary}>查看本次交接 ↑</button>}
     <small>{tail?'显示文末内容，顺序以原文为准。':''}仅作参考，不能据此授权或认定已验收。</small>
     <details><summary>固定版本地址</summary><small>{docUrl(v,d.name)}{!v.online?'（本机提交在远端是否存在未知）':''}</small></details>
    </>:<small>常用入口未找到说明。</small>}</section>;
@@ -81,19 +89,24 @@ function Report({card,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:boolean)
    {c&&<div className="scene"><div className="stats" data-modified={c.modified}>{[['已暂存',c.staged],['未暂存',c.modified],['未跟踪',c.untracked],['冲突',c.conflict]].map(([k,n])=><div key={k}><strong>{n}</strong>{k}</div>)}</div>
      <small>相对缓存　{label(v.comparison)}　<Sha id={v.cachedOrigin}/>　未查询实时远端。</small></div>}
    {!c&&<small>仅核对所选远端分支，其他设备未上传的内容未知。</small>}
-   {focus.length>0&&<label className="pick">交接范围<select value={selection} onChange={e=>{select(e.target.value);attach(false);}}>
-     <option value="">全部 {focus.length} 项工作</option>{!!v.docs.length&&<option value="@doc">只交接当前资料与版本</option>}{focus.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}</select></label>}
-   <Copy value={summary}/>
+   {(focus.length+held.length)>0&&<label className="pick">交接范围<select disabled={loading} value={selection} onChange={e=>{select(e.target.value);attach(false);}}>
+     <option value="">当前工作（{focus.length}）</option>{!!v.docs.length&&<option value="@doc">只交接当前资料与版本</option>}{focus.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}
+     {!!held.length&&<optgroup label="受阻或暂停 · 单项核对">{held.map(w=><option key={w.id} value={w.id}>{w.title}</option>)}</optgroup>}</select></label>}
+   <div className="handoff" ref={handoff}>
+    {v.docs.length>0&&<button className="findDoc" onClick={()=>papers.current?.scrollIntoView({block:'start'})}>查阅资料 ↓</button>}
+    <Copy value={summary}/></div>
    {(!known||selection==='@doc')&&reader}
-   <section className="current"><h2>{count} <em>{label(v.management.kind)} · {label(v.management.lifecycle)}</em></h2>
+   <section className="current"><h2>{count} <em>{label(v.management.kind)}{known&&' · 项目状态 '+label(v.management.lifecycle)}</em></h2>
     <small>{v.management.paths.join(' · ')||'未定位管理文件'}　{v.management.events!=null?v.management.events+' 条事件 · ':''}记录不能证明进程正在运行。</small>
     {selection==='@doc'&&<p>仅交接资料，工作详情已收起。</p>}
     {rows.map(w=><div className="work" key={w.id}>
       <div className="row"><b>{w.title}</b><em>{label(w.state)}</em></div>
       <p>{w.expected}</p><small>{w.id}</small>
       {['submitted','review'].includes(w.state)&&<div className="candidate"><b>待验收候选　<Sha id={w.candidate}/></b><p>{w.delivery}</p>
-       <small>{limitation}</small>{w.candidate&&review(w.candidate)}</div>}
+       <small>{limitation}</small>{w.candidate&&review(w.candidate)}
+       {reports.filter(r=>w.delivery.includes(r.name)).map(r=><button key={r.name} className="report" disabled={loading} onClick={()=>{void choose(v.docs.indexOf(r));papers.current?.scrollIntoView({block:'start'});}}>查看提交材料 · {r.name.split('/').at(-1)}</button>)}</div>}
     </div>)}
+    {!!held.length&&<details><summary>受阻或暂停（{held.length}）</summary>{held.map(w=><p key={w.id}>{w.title} · {label(w.state)}</p>)}</details>}
     {history.length>0&&<details><summary>计划与历史记录（{history.length}）</summary>{history.map(w=><p key={w.id}>{w.title} · {w.valid===false?'接受需复核':label(w.state)}</p>)}</details>}
    </section>
    {known&&selection!=='@doc'&&reader}
@@ -111,7 +124,7 @@ function Home(){
  const [pins,setPins]=useState<Pin[]>([]),[card,setCard]=useState<Card|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[form,setForm]=useState(false);
  const [login,setLogin]=useState(''),[repo,setRepo]=useState(''),[branch,setBranch]=useState('');
- const [reading,lock]=useState(false),[revision,revise]=useState(0);
+ const [opening,setOpening]=useState(false),[reading,lock]=useState(false),[revision,revise]=useState(0);
  const matches=(p:Pin)=>card&&!card.view.limited&&p.repo===card.view.repo&&p.repoId===card.view.repoId&&p.branch===card.view.branch&&
    p.choice.kind===card.choice.kind&&(p.choice.kind==='local'?card.choice.kind==='local'&&p.choice.path===card.choice.path:
      card.choice.kind==='remote'&&p.choice.login===card.choice.login);
@@ -122,11 +135,11 @@ function Home(){
    finally{setBusy(false);}
  }
  function load(fn:()=>Promise<Card|null>){
-   void run(async()=>{try{
+   void run(async()=>{setOpening(true);try{
      const next=await fn();
      if(!next)return;
      setCard(next);revise(n=>n+1);setForm(false);window.scrollTo?.(0,0);
-   }catch(e){setCard(null);throw e;}});
+   }catch(e){setCard(null);throw e;}finally{setOpening(false);}});
  }
  useEffect(()=>{void run(async()=>setPins(await api.recent()));},[]);
  return <><header><b>Project-AI-Sys</b><span>工程接手</span><i>只读</i>
@@ -161,7 +174,7 @@ function Home(){
  <div className="intro"><b>03　核对结果</b>已有作业与接受记录</div></div>}
  {card&&<>{!form&&<div className="tools"><span>{saved?'已记住 · 从左侧可重新读取':'仅本次查看'}</span>
  {!card.view.limited&&!saved&&<button disabled={busy||reading} className="primary" onClick={()=>void run(async()=>{setPins(await api.remember());})}>记住此工程</button>}
- <button disabled={busy||reading} onClick={()=>setCard(null)}>关闭预览</button></div>}<Status hidden={form} key={revision} card={card} lock={lock}/></>}
+ <button disabled={busy||reading} onClick={()=>setCard(null)}>关闭预览</button></div>}<Status hidden={form||opening} key={revision} card={card} lock={lock}/></>}
  </main></div></>;
 }
 createRoot(document.getElementById('root')!).render(<Home/>);

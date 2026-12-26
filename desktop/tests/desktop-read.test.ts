@@ -163,3 +163,19 @@ test('Daily: fixed document object, identity, size, encoding and mode',async()=>
  const binary=Buffer.alloc(data.length);
  await assert.rejects(remoteDocument(choice,client({['/git/blobs/'+other]:{sha:other,encoding:'base64',content:binary.toString('base64')}}),{repoId:19,item}));
 });
+test('Daily: historical blockers remain selectable without crowding the current handover',async()=>{
+ const v=await inspectRemote(choice,client()) as Result;
+ v.rows=[
+  {id:'now',title:'Current work',state:'submitted',candidate:other,expected:'Check build',valid:null,delivery:'Stop here'},
+  ...Array.from({length:13},(_,i)=>({id:'past'+i,title:'Old work '+i,state:'blocked',candidate:null,expected:'Review blocker',valid:null,delivery:''}))
+ ];
+ const current=handover(v,'');
+ assert.equal(current.focus.length,1);assert.equal(current.held.length,13);
+ assert(current.summary.includes('待验收')&&current.summary.includes('13 项受阻')&&!current.summary.includes('Old work'));
+ const blocked=handover(v,'past12');
+ assert(blocked.summary.includes('Old work 12')&&!blocked.summary.includes('Current work'));
+ const byDoc=handover(v,'@doc','docs/STATUS.md');
+ assert(!byDoc.summary.includes('Check build')&&byDoc.summary.includes('docs/STATUS.md'));
+ const failed=handover(v,'@doc',undefined,'资料读取失败');
+ assert(failed.summary.includes('读取失败')&&!failed.summary.includes('/blob/'));
+});
