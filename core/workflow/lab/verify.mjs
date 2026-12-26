@@ -9,7 +9,7 @@ import { verifierSha } from '../contract.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const MAX=1024*1024;
-function version(root,dotnet){const r=spawnSync(dotnet,['--version'],{env:env(root),encoding:'utf8',timeout:10000,windowsHide:true});requireThat(r.status===0&&/^10\./.test(r.stdout.trim()),'.NET 10 unavailable',4);return r.stdout.trim();}
+function version(root,dotnet){const r=spawnSync(dotnet,['--version'],{cwd:root,env:env(root),encoding:'utf8',timeout:10000,windowsHide:true});requireThat(r.status===0&&/^10\./.test(r.stdout.trim()),'.NET 10 unavailable: '+String(r.stdout||r.stderr||r.error).slice(0,300),4);return r.stdout.trim();}
 function invoke(root,dir,dotnet,dll,mode,index,runDir,timeout) {
   return new Promise((resolve,reject)=>{
     const argv=[dll,mode,dir,runDir,String(index),String(timeout)];
@@ -31,7 +31,7 @@ export async function verifyCandidate(root,dir,profile,work,candidate,tree,run,d
   const remaining=()=>{const ms=Math.min(120000,limit-Date.now());requireThat(ms>0,'Verification time expired');return ms;};
   // Build only the fixed trusted runner, not the candidate, before starting the job.
   const runnerOut=path.join(root,'state','runner-build');fs.mkdirSync(runnerOut,{recursive:true});
-  const build=spawnSync(dotnet,['build',path.join(root,'authority','verifier','runner','Pais.Lab.Runner.csproj'),'-c','Release','-o',runnerOut,'-p:BaseIntermediateOutputPath='+path.join(root,'state','runner-obj')+path.sep,'--nologo','--disable-build-servers','-p:RestoreSources='+path.join(root,'state','packages'),'-p:NuGetAudit=false'],{cwd:here,env:env(root),encoding:'utf8',timeout:Math.min(remaining(),120000),maxBuffer:MAX,windowsHide:true});
+  const build=spawnSync(dotnet,['build',path.join(root,'authority','verifier','runner','Pais.Lab.Runner.csproj'),'-c','Release','-o',runnerOut,'-p:BaseIntermediateOutputPath='+path.join(root,'state','runner-obj')+path.sep,'--nologo','--disable-build-servers','-p:RestoreSources='+path.join(root,'state','packages'),'-p:NuGetAudit=false'],{cwd:root,env:env(root),encoding:'utf8',timeout:Math.min(remaining(),120000),maxBuffer:MAX,windowsHide:true});
   requireThat(build.status===0,'Fixed runner build failed: '+String(build.stdout).slice(-1200),4);
   const dll=path.join(runnerOut,'Pais.Lab.Runner.dll');canonical(dll);
   const spec=profile.tasks.find(t=>t.id===work);requireThat(spec,'Unknown verification task');

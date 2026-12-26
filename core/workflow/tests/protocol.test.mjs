@@ -56,9 +56,11 @@ test('real pushed management commit with missing receipt reconciles exactly once
   fs.writeFileSync(path.join(dir,...JOURNAL.split('/')),payload);git(root,dir,['add',JOURNAL]);git(root,dir,['commit','-m','actual management-only fixture']);
   const m=git(root,dir,['rev-parse','HEAD']),started=stamp();
   const next={schema:'pais/r1-lab-active/1',expectedRemote:m,journalSha:sha(payload),active:{work:'lab-decode-1',startCommit:m,started,deadline:new Date(Date.parse(started)+1200000).toISOString(),lastStep:'begun',candidate:null,latestRun:null}};
-  const intent={schema:'pais/r1-lab-intent/1',id:id(),operation:'begin',R:b.head,C:b.head,M:m,journalSha:sha(payload),next,eventId:e.id,at:stamp()};
+  const intent={schema:'pais/r1-lab-intent/1',id:id(),operation:'begin',R:b.head,C:b.head,M:m,cloneId:path.basename(dir),journalSha:sha(payload),next,eventId:e.id,at:stamp()};
   atomic(statePath(root,'intent.json'),intent);
   assert.equal((await recover(root)).state,'not-applied');assert.equal(remoteHead(root),b.head);
+  await assert.rejects(recover(root,id()),/exact pending ID/);
+  assert.equal(remoteHead(root),b.head);
   // Actual Git transport, deliberately omit receipt update to exercise recovery.
   git(root,dir,['push','--',remote,m+':'+REF]);assert.equal(remoteHead(root),m);
   assert.equal((await recover(root)).recovered,true);assert.equal(status(root).expectedRemote,m);
@@ -121,4 +123,21 @@ test('candidate touching design, M2 or nonregular paths never reaches verifier',
   git(root,dir,['update-index','--chmod=+x','CanLab/Program.cs']);git(root,dir,['commit','-m','mode change']);
   const changed=workInfo(root).head;assert.throws(()=>checkCandidate(root,R,changed,changed),/mode invalid/);
   assert.equal(remoteHead(root),R);
+});
+test('explicit same-intent retry is single-use and real divergent push is rejected',async()=>{
+  const root=make('retry'),b=init(root),remote=path.join(root,'remote.git');
+  const clone=path.join(root,'scratch',id());cloneExact(root,remote,clone,b.head);
+  const v=readJournal(root,remote,b.head),e=event({kind:'transition',id:'lab-decode-1',action:'start',note:'Interrupted before push'});
+  const payload=json(extend(v.j,e));
+  fs.writeFileSync(path.join(clone,...JOURNAL.split('/')),payload);git(root,clone,['add',JOURNAL]);git(root,clone,['commit','-m','start']);
+  const m=git(root,clone,['rev-parse','HEAD']),started=stamp();
+  const next={schema:'pais/r1-lab-active/1',expectedRemote:m,journalSha:sha(payload),active:{work:'lab-decode-1',startCommit:m,started,deadline:new Date(Date.parse(started)+1200000).toISOString(),lastStep:'begun',candidate:null,latestRun:null}};
+  const i={schema:'pais/r1-lab-intent/1',id:id(),operation:'begin',R:b.head,C:b.head,M:m,cloneId:path.basename(clone),journalSha:sha(payload),next,eventId:e.id,at:stamp()};
+  atomic(statePath(root,'intent.json'),i);
+  assert.equal((await recover(root,i.id)).retried,true);
+  assert.equal(remoteHead(root),m);
+  await assert.rejects(recover(root,i.id),/No pending/);
+  commit(root,'// divergent local work\n');
+  const pushed=git(root,work(root),['push','--',remote,'HEAD:'+REF],{allowFailure:true});
+  assert.notEqual(pushed.status,0);assert.equal(remoteHead(root),m);
 });

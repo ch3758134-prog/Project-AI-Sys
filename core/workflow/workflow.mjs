@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonical, exists, read, atomic, keys, requireThat, LabError, hash, sha, fullSha, id, stamp, json, statePath, withLock } from './state.mjs';
-import { REF, JOURNAL, SOURCE, executable, git, remoteHead, workInfo, localConfig, cloneExact, journalBytes, checkCandidate, align, ancestor } from './git.mjs';
+import { REF, JOURNAL, SOURCE, executable, git, remoteHead, workInfo, localConfig, inspectRepo, cloneExact, journalBytes, checkCandidate, align, ancestor } from './git.mjs';
 import { TASKS, DESIGN_SHA, checkFrozenDesign, profileFile, profileSha, verifierSha, copyVerifier, initialJournal, event, extend, verifyAuthority, readJournal, task } from './contract.mjs';
 import { verifyCandidate, validateEvidence } from './lab/verify.mjs';
 
@@ -29,8 +29,8 @@ function checked(root,{allowIntent=false}={}) {
 function requireTime(active) { requireThat(active&&Date.now()<Date.parse(active.deadline),'Task not active or expired'); }
 function requireClean(info,head) { requireThat(!info.dirty&&info.head===head,'Work not clean/aligned; preserve and recover'); }
 function verifyIntent(root,i) {
-  keys(i,['schema','id','operation','R','C','M','journalSha','next','eventId','at'],'intent');
-  requireThat(i.schema==='pais/r1-lab-intent/1'&&/^[a-f0-9-]{36}$/.test(i.id)&&['begin','authorize','submit','accept'].includes(i.operation)&&[i.R,i.C,i.M].every(fullSha)&&hash(i.journalSha)&&typeof i.eventId==='string'&&Number.isFinite(Date.parse(i.at)),'Invalid intent',4);
+  keys(i,['schema','id','operation','R','C','M','cloneId','journalSha','next','eventId','at'],'intent');
+  requireThat(i.schema==='pais/r1-lab-intent/1'&&/^[a-f0-9-]{36}$/.test(i.id)&&['begin','authorize','submit','accept'].includes(i.operation)&&typeof i.cloneId==='string'&&/^[a-f0-9-]{36}$/.test(i.cloneId)&&[i.R,i.C,i.M].every(fullSha)&&hash(i.journalSha)&&typeof i.eventId==='string'&&Number.isFinite(Date.parse(i.at)),'Invalid intent',4);
   checkActive(i.next); requireThat(i.next.expectedRemote===i.M&&i.next.journalSha===i.journalSha,'Intent receipt mismatch',4);
   return i;
 }
@@ -59,7 +59,7 @@ function managed(root,view,operation,evt,{candidate=view.actual,clone=null,activ
   const M=git(root,dir,['rev-parse','HEAD']);
   requireThat(git(root,dir,['rev-list','--parents','-n','1',M])===M+' '+candidate&&git(root,dir,['diff','--name-only',candidate,M])===JOURNAL,'Management-only commit invariant',4);
   if(operation==='begin')active={...active,startCommit:M};
-  const i={schema:'pais/r1-lab-intent/1',id:id(),operation,R:view.actual,C:candidate,M,journalSha:sha(payload),next:receipt(M,sha(payload),active),eventId:evt.id,at:stamp()};
+  const i={schema:'pais/r1-lab-intent/1',id:id(),operation,R:view.actual,C:candidate,M,cloneId:path.basename(dir),journalSha:sha(payload),next:receipt(M,sha(payload),active),eventId:evt.id,at:stamp()};
   verifyIntent(root,i);
   if(operation==='submit')requireTime(view.r.active);
   requireThat(remoteHead(root)===i.R,'Remote changed before push',4);
@@ -72,7 +72,9 @@ function managed(root,view,operation,evt,{candidate=view.actual,clone=null,activ
 export function init(root) {
   checkFrozenDesign(); canonical(root,true); requireThat(!exists(root),'Init refuses existing directory',2);
   requireThat(Number(process.versions.node.split('.')[0])===24,'Node 24 required',4);
-  fs.mkdirSync(root); for(const d of ['authority','state','scratch'])fs.mkdirSync(path.join(root,d));
+  fs.mkdirSync(root);
+  fs.writeFileSync(path.join(root,'global.json'),json({sdk:{version:'10.0.100',rollForward:'latestFeature',allowPrerelease:false}}),{flag:'wx'});
+  for(const d of ['authority','state','scratch'])fs.mkdirSync(path.join(root,d));
   fs.mkdirSync(path.join(root,'authority','empty-hooks'));fs.writeFileSync(path.join(root,'authority','empty.gitconfig'),'');
   fs.copyFileSync(profileFile,path.join(root,'authority','profile.json'));copyVerifier(root);
   fs.mkdirSync(path.join(root,'state','runs')); fs.mkdirSync(path.join(root,'state','dotnet-home'));fs.mkdirSync(path.join(root,'state','packages'));
@@ -130,7 +132,7 @@ export function status(root) {
   const lock=exists(statePath(root,'writer.lock'))?read(statePath(root,'writer.lock')):null;
   return {scope:'lab-protocol',lock,processControl:process.platform==='win32'?'owned-job-only; verification required':'unavailable',ledgerTamperProtected:false,gitWriteIdentity:'unknown',formalSyncAuthorized:false,expectedRemote:r.expectedRemote,remote:actual,consistent:actual===r.expectedRemote&&!intent&&!error,work:info,works:view?.works.map(w=>({id:w.id,state:w.state,candidate:w.submission?.version})),active:r.active,remainingSeconds:r.active?Math.max(0,Math.floor((Date.parse(r.active.deadline)-Date.now())/1000)):null,run,intent,error,externalAI:'unmanaged; last known facts only'};
 }
-export async function recover(root) {
+export async function recover(root,retryId) {
   canonical(root);verifyAuthority(root);
   const lock=statePath(root,'writer.lock');
   if(exists(lock)){
@@ -152,9 +154,46 @@ export async function recover(root) {
   return withLock(root,()=>{verifyAuthority(root);const r=readActive(root),actual=remoteHead(root);if(pending(root)){
     const i=verifyIntent(root,read(intentFile(root)));
     if(actual===i.M)return {...finalizeIntent(root,i),recovered:true};
-    if(actual===i.R)return {recovered:false,state:'not-applied',action:'Preserve intent; no automatic retry'};
+    if(actual===i.R){
+      if(!retryId)return {recovered:false,state:'not-applied',id:i.id,action:'Preserve intent; no automatic retry'};
+      requireThat(retryId===i.id && r.expectedRemote===i.R,'Retry requires the exact pending ID');
+      const dir=path.join(root,'scratch',i.cloneId);
+      inspectRepo(root,dir);
+      const old=readJournal(root,path.join(root,'remote.git'),i.R,r.journalSha);
+      const view=readJournal(root,dir,i.M,i.journalSha);
+      const evt=view.j.entries.at(-1);
+      requireThat(evt.id===i.eventId && json(extend(old.j,evt))===json(view.j),'Retry M2 mismatch',4);
+      const action={begin:'start',authorize:'assign',submit:'submit',accept:'reviewAccept'}[i.operation];
+      requireThat((evt.command.action??evt.command.kind)===action,'Retry action mismatch',4);
+      requireThat(git(root,dir,['rev-list','--parents','-n','1',i.M])===i.M+' '+i.C &&
+        git(root,dir,['diff','--name-only',i.C,i.M])===JOURNAL,'Retry commit mismatch',4);
+      const info=workInfo(root);
+      if(i.operation==='submit'||i.operation==='accept'){
+        const a=r.active;
+        requireTime(a);
+        requireThat(a.work===evt.command.id && a.latestRun && a.candidate,'Invalid retry evidence');
+        if(i.operation==='submit'){
+          requireThat(i.C===a.candidate&&i.C===evt.command.version&&a.startCommit===i.R,'Candidate changed');
+          checkCandidate(root,i.R,i.C,info.head);
+        }else requireThat(i.C===i.R,'Unexpected acceptance parent');
+        const ev=read(path.join(root,'state','runs',a.latestRun,'result.json'));
+        validateEvidence(root,ev,a.work,a.candidate,git(root,dir,['rev-parse',a.candidate+'^{tree}']));
+        const submission=task(i.operation==='submit'?view.state:old.state,a.work,'submitted').submission;
+        requireThat(submission.version===a.candidate&&submission.note.endsWith('evidence '+sha(json(ev))),'Evidence mismatch');
+      }else{
+        requireClean(info,i.R);
+        requireThat(i.C===i.R,'Unexpected management parent');
+        if(i.operation==='begin')requireTime(i.next.active);
+      }
+      requireThat(remoteHead(root)===i.R,'Remote changed before retry',4);
+      const marker=statePath(root,'retry-'+i.id+'.json');
+      requireThat(!exists(marker),'Retry already used');
+      fs.writeFileSync(marker,json({id:i.id,at:stamp(),M:i.M}),{flag:'wx'});
+      git(root,dir,['push','--',path.join(root,'remote.git'),i.M+':'+REF]);
+      return {...finalizeIntent(root,i),recovered:true,retried:true};
+    }
     throw new LabError('Unknown remote state; preserve intent',4);
-  }requireThat(actual===r.expectedRemote,'Unexpected remote; preserve',4);
+  }requireThat(!retryId,'No pending intent to retry');requireThat(actual===r.expectedRemote,'Unexpected remote; preserve',4);
   const v=checked(root);return {head:actual,aligned:!v.info.dirty&&align(root,actual),state:v.r.active?.lastStep??'idle'};});
 }
 export function stop(root,run) {

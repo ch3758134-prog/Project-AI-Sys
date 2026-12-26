@@ -79,6 +79,11 @@ return 0;
     const after=probe();assert.equal(after.works[0].state,'accepted');assert.equal(after.works[1].state,'planned');
     assert.equal(phase('begin','--work',two).code,3);
     record({initial,R,bad,C,M,accepted:accept.result.head,LAB1:'accepted in lab only'});
+    const plain=measureOrdinary(root,fs.readFileSync(file),read(path.join(root,'authority','profile.json')).tasks[0].vectors,base);
+    const verificationMs=Date.parse(good.ended)-Date.parse(good.started);
+    const overheadMs=start.ms+sub.ms+accept.ms-verificationMs;
+    record({plain,managed:{actions:['begin','submit','accept'],verificationMs,overheadMs}});
+    assert.ok(overheadMs>=0&&overheadMs<=60000);
   }finally{
     if(process.env.RUNNER_TEMP&&process.env.GITHUB_ACTIONS==='true'){
       const out=path.join(process.env.RUNNER_TEMP,'r1-evidence');
@@ -88,3 +93,23 @@ return 0;
     fs.rmSync(base,{recursive:true,force:true});
   }
 });
+
+function measureOrdinary(root, source, vectors, base) {
+  const plain=path.join(root,'ordinary');
+  const started=performance.now();
+  git(root,base,['init','--initial-branch=main',plain]);
+  git(root,plain,['config','user.name','Ordinary fixture']);git(root,plain,['config','user.email','ordinary@example.invalid']);
+  fs.copyFileSync(path.resolve(path.dirname(cli),'lab','CanLab.csproj'),path.join(plain,'CanLab.csproj'));
+  fs.copyFileSync(path.resolve(path.dirname(cli),'lab','Program.cs'),path.join(plain,'Program.cs'));
+  git(root,plain,['add','.']);git(root,plain,['commit','-m','baseline']);
+  const prepared=performance.now();
+  fs.writeFileSync(path.join(plain,'Program.cs'),source);git(root,plain,['add','Program.cs']);git(root,plain,['commit','-m','implement decode']);
+  const committed=performance.now(),dotnet=executable('dotnet');
+  const invoke=(args,exit=0)=>{
+    const p=spawnSync(dotnet,args,{cwd:plain,env:env(root),timeout:120000,encoding:'utf8'});
+    assert.equal(p.status,exit,String(p.stderr)+String(p.stdout));return p.stdout.trim();
+  };
+  invoke(['build','CanLab.csproj','-c','Release','--disable-build-servers','-p:NuGetAudit=false','-p:RestoreSources='+path.join(root,'state','packages')]);
+  for(const v of vectors)assert.deepEqual(JSON.parse(invoke(['bin/Release/net10.0/CanLab.dll',...v.args],v.exit)),v.output);
+  return {setupMs:Math.round(prepared-started),editAndCommitMs:Math.round(committed-prepared),buildAndTestMs:Math.round(performance.now()-committed),managementActions:0};
+}
