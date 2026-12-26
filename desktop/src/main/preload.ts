@@ -4,6 +4,6 @@ const methods = ['profileUsage','backupProfile','restoreProfile','chatsRead','ch
 const api = Object.fromEntries(methods.map(name => [name, (...args: unknown[]) => ipcRenderer.invoke('pais:' + name, ...args)])) as unknown as Bridge;
 if(location.href==='pais://workbench/index.html') contextBridge.exposeInMainWorld('pais', api);
 if(location.href==='pais://workbench/read.html'){
-  const calls=['recent','pick','lookup','reopen','remember','forget','legacy'];
+  const calls=['readDoc','recent','pick','lookup','reopen','remember','forget','legacy'];
   contextBridge.exposeInMainWorld('intake',Object.fromEntries(calls.map(name=>[name,(arg?:unknown)=>ipcRenderer.invoke('desktop:read',name,arg)])));
 }

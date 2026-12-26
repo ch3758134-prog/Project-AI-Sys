@@ -1,4 +1,4 @@
-import {inspectLocal, inspectRemote, target} from '../../../core/continuity/desktop.mjs';
+import {inspectLocal, inspectRemote, target, localDocument, remoteDocument} from '../../../core/continuity/desktop.mjs';
 import {spawnSync} from 'node:child_process';
 import {executable} from '../../../core/workflow/git.mjs';
 import {Buffer} from 'node:buffer';
@@ -13,9 +13,9 @@ function credential(login){
   if(r.status!==0||!r.stdout.trim())throw Error('account');
   return r.stdout.trim();
 }
-async function remote(input){
+async function remote(input,doc){
   const {login}=target(input),token=credential(login);
-  return inspectRemote(input,async path=>{
+  const read=async path=>{
     const headers={'Accept':'application/vnd.github+json','User-Agent':'Project-AI-Sys-read'};
     if(token)headers.Authorization='Bearer '+token;
     const r=await fetch('https://api.github.com'+path,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(9000)});
@@ -27,18 +27,21 @@ async function remote(input){
       chunks.push(chunk);
     }
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  });
+  };
+  return doc?remoteDocument(input,read,doc):inspectRemote(input,read);
 }
 process.parentPort.once('message',async({data})=>{
+  const {choice,doc}=data;
   try{
     // The bundled code is loaded. Git paths must always refer to the real filesystem.
     process.noAsar=true;
-    const view=data.kind==='local'?inspectLocal(data.path):await remote(data);
+    const view=choice.kind==='local'?(doc?localDocument(choice.path,doc.oid,doc.name):inspectLocal(choice.path)):await remote(choice,doc);
     process.parentPort.postMessage({view});
   }catch(error){
     const why=error.reason||error.message;
     process.parentPort.postMessage({error:why==='changed'?'版本已变化，请重新读取。':
       ['wrong-account','account'].includes(why)?'请检查指定账号的 gh 登录和版本。未改用其他账号。':
-      data.kind==='local'?'本地读取未完成，请核对 Git、目录和分支。':'远端读取未完成，请核对账号、仓库、分支及访问权限。'});
+      doc?'无法读取此版本的资料。请检查访问权限、UTF-8 编码和 512 KiB 限制。':
+      choice.kind==='local'?'本地读取未完成，请核对 Git、目录和分支。':'远端读取未完成，请核对账号、仓库、分支及访问权限。'});
   }
 });

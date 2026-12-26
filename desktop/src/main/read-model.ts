@@ -8,14 +8,14 @@ export type Result={
   limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
   changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,cachedOrigin?:string,next:string,
   management:{kind:string,paths:string[],events:number|null,lifecycle:string|null},
-  docs:{name:string,text:string}[],
-  rows:{title:string,id:string,state:string,expected:string,candidate:string|null,valid:boolean|null}[],
+  docCount:number,docs:{name:string,text?:string,item?:{sha:string,size:number,mode:string,type:string}}[],
+  rows:{title:string,id:string,state:string,delivery:string,expected:string,candidate:string|null,valid:boolean|null}[],
   jobs:{exact:boolean,oid:string,run:number,attempt:number,name:string,state:string}[]|null,
   accepted:null|{title:string,event:string,candidate:string,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
 };
 export type Card={view:Result,choice:Choice};
 export type ReadBridge={
-  recent:()=>Promise<Pin[]>,pick:()=>Promise<Card|null>,lookup:(data:Choice)=>Promise<Card>,
+  readDoc:(index:number)=>Promise<string>,recent:()=>Promise<Pin[]>,pick:()=>Promise<Card|null>,lookup:(data:Choice)=>Promise<Card>,
   reopen:(id:string)=>Promise<Card>,remember:()=>Promise<Pin[]>,forget:(id:string)=>Promise<Pin[]>,
   legacy:()=>Promise<void>
 };

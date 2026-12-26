@@ -4,7 +4,7 @@ import {executable} from '../workflow/git.mjs';
 import {dirty} from './progress.mjs';
 import {preview,observe} from './preview.mjs';
 import {locations,resolveSource,objects} from './intake.mjs';
-import {context,check,safePath} from './repository.mjs';
+import {context,check,safePath,split0} from './repository.mjs';
 import {fullSha} from '../workflow/state.mjs';
 
 const branchOK=s=>typeof s==='string' && s.length<=200 && s.split('/').every(x=>/^[\w-][\w.-]*$/.test(x)&&!x.includes('..')&&!x.endsWith('.')&&!x.endsWith('.lock'));
@@ -14,13 +14,49 @@ export function target({repo,branch,login}){
   return {repo,branch,login};
 }
 const clean=(s,n=180)=>String(s??'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n);
-const entryPattern=/^(?:AGENTS|README|WORK|(?:project|docs)\/(?:INDEX|STATUS)|docs\/(?:project-management\/|scenarios\/)?[\w-]*(?:contract|scenario|iteration|backend|verification|status|ui-|design)[\w-]*)\.md$/i;
+const entryPattern=/^(?:AGENTS|README|WORK|project\/(?:INDEX|STATUS|(?:design|verification)\/[^/]+)|docs\/(?:(?:project-management|scenarios|evidence\/[^/]+)\/)?[^/]+)\.md$/i;
 function entries(paths){
-  return paths.filter(p=>safePath(p)&&entryPattern.test(p)).sort((a,b)=>Number(b==='AGENTS.md')-Number(a==='AGENTS.md')||a.localeCompare(b)).slice(0,32);
+  const priorities=[/\/(?:STATUS|SCENARIO_LEDGER)\.md$/i,/^AGENTS\.md$/i,/^docs\/(?:project-management\/|BACKEND\.|UI-ITERATION\.)/i,/\/INDEX\.md$/i,/^README\.md$/i];
+  const rank=p=>priorities.findIndex(re=>re.test(p))+1||99;
+  return paths.filter(p=>safePath(p)&&entryPattern.test(p)).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
 }
-function summarize(bytes){
-  if(!bytes||bytes.length>524288)return '';
-  return clean(new TextDecoder().decode(bytes).replace(/[#*\x60]/g,'').replace(/\s+/g,' '),520);
+function documentText(bytes){
+  check(bytes&&bytes.length<=524288&&!bytes.includes(0),'unsupported-document');
+  const body=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]/g,'');
+  return body.replace(/\r?\n/g,'\n');
+}
+export function localDocument(root,oid,name){
+  check(fullSha(oid)&&safePath(name)&&entryPattern.test(name),'invalid-document');
+  const c=context(root);
+  const [entry]=split0(c.run(['ls-tree','-z',oid,'--',name]));
+  const [meta,path]=(entry||'').split('\t');
+  check(path===name&&/^100(?:644|755) blob /.test(meta),'invalid-document');
+  const hash=meta.split(' ')[2];
+  check(Number(c.g('cat-file','-s',hash))<=524288,'document-too-large');
+  return documentText(c.run(['cat-file','blob',hash],{bytes:true}));
+}
+async function remoteBlob(read,base,item,max){
+  check(item.type==='blob'&&/^100(644|755)$/.test(item.mode)&&fullSha(item.sha)&&item.size<=max,'unsupported-object');
+  const response=await read(base+'/git/blobs/'+item.sha);
+  check(response.sha===item.sha&&response.encoding==='base64','wrong-blob');
+  const bytes=Buffer.from(response.content,'base64');
+  check(bytes.length===item.size,'size-mismatch');
+  return bytes;
+}
+async function identify(read,login,repo){
+  if(login){
+    const user=await read('/user');
+    check(user.login===login&&Number.isSafeInteger(user.id),'wrong-account');
+  }
+  const info=await read('/repos/'+repo);
+  check(info.full_name===repo&&Number.isSafeInteger(info.id),'wrong-repository');
+  return info.id;
+}
+// The main process supplies a tree entry from the selected snapshot, never a renderer URL.
+export async function remoteDocument(input,read,{repoId,item}){
+  const {repo,login}=target(input);
+  check(await identify(read,login,repo)===repoId,'wrong-repository');
+  return documentText(await remoteBlob(read,'/repos/'+repo,item,524288));
 }
 function project(x,files,docs,jobs=[],history){
   const source=resolveSource(Object.fromEntries(Object.entries(files).filter(([,v])=>v!==null)),{repo:x.repo,ref:x.ref});
@@ -28,10 +64,12 @@ function project(x,files,docs,jobs=[],history){
   const recent=[...items].reverse();
   const last=recent.find(w=>w.state==='accepted'&&source.valid(w.id)&&fullSha(w.submission?.version)&&
     w.submission.reference==='https://github.com/'+x.repo+'/commit/'+w.submission.version);
-  const current=recent.filter(w=>['active','assigned','submitted','blocked','paused'].includes(w.state));
+  const current=recent.filter(w=>['active','assigned','submitted','review','blocked','paused'].includes(w.state));
   const rows=[...current,...recent.filter(w=>!current.includes(w))].map(w=>({
     title:clean(w.title),id:clean(w.id),state:w.state,expected:clean(w.expected),
-    candidate:fullSha(w.submission?.version)?w.submission.version:null,
+    candidate:['submitted','review','accepted'].includes(w.state)&&fullSha(w.submission?.version)&&
+      w.submission.reference==='https://github.com/'+x.repo+'/commit/'+w.submission.version?w.submission.version:null,
+    delivery:['submitted','review'].includes(w.state)?clean(source.j.entries.findLast(e=>e.command.id===w.id&&e.command.action==='submit')?.command.note,420):'',
     valid:w.state==='accepted'?source.valid(w.id):null
   }));
   let accepted=null;
@@ -68,13 +106,11 @@ export function inspectLocal(root){
   const x=preview(root);
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
   const c=context(root),files=objects(c,x.oid);
-  const names=entries(c.g('ls-tree','-r','--name-only',x.oid,'--','AGENTS.md','WORK.md','README.md','docs','project').split('\n'));
-  const docs=names.map(name=>({name,text:''}));
-  const intro=docs.find(d=>d.name==='AGENTS.md')??docs[0];
-  if(intro){
-    const key=x.oid+':'+intro.name;
-    if(Number(c.g('cat-file','-s',key))<=524288)intro.text=summarize(c.run(['cat-file','blob',key],{bytes:true}));
-  }
+  const paths=split0(c.run(['ls-tree','-r','-z',x.oid,'--','AGENTS.md','WORK.md','README.md','docs','project']))
+    .filter(e=>/^100(644|755) blob /.test(e)).map(e=>e.split('\t')[1]);
+  const names=entries(paths);
+  const docs=names.slice(0,256).map(name=>({name}));
+  if(docs.length)try{docs[0].text=localDocument(root,x.oid,docs[0].name);}catch{/* optional */}
   function first(id){
     if(!id||!/^[-\w.]+$/.test(id))return null;
     // Locate an event on this lineage. Never label today's HEAD as the accepted candidate.
@@ -87,34 +123,30 @@ export function inspectLocal(root){
     }catch{return null;}
   }
   const result=project(x,files,docs,[],first);
+  result.docCount=names.length;
   displayChanges(c,result);
   check(c.head()===x.oid&&c.g('symbolic-ref','HEAD')===x.ref,'changed');
   return result;
 }
 
-export function jobsFor(runs,repo,branch,oid){
+export function jobsFor(runs,repo,branch,oid,candidates=[]){
   const ids=new Map();
   for(const r of runs){
     if(r.repository?.full_name!==repo||r.head_branch!==branch||!fullSha(r.head_sha)||
        !Number.isSafeInteger(r.workflow_id)||!Number.isSafeInteger(r.id)||!Number.isSafeInteger(r.run_attempt))continue;
     const exact=r.head_sha===oid;
-    const key=r.workflow_id+'-'+exact;
+    const key=r.workflow_id+'-'+(exact||candidates.includes(r.head_sha)?r.head_sha:'other');
     const old=ids.get(key);
     if(!old||old.run<r.id||(old.run===r.id&&old.attempt<r.run_attempt))
       ids.set(key,{exact,oid:r.head_sha,run:r.id,attempt:r.run_attempt,name:clean(r.name),state:clean(r.status==='completed'?r.conclusion||'unknown':r.status)});
   }
-  return [...ids.values()].sort((a,b)=>Number(b.exact)-Number(a.exact)||b.run-a.run).slice(0,12);
+  return [...ids.values()].sort((a,b)=>Number(b.exact)-Number(a.exact)||b.run-a.run);
 }
 
 // read is scoped to one GitHub GET client. Tests may supply an offline recording.
 export async function inspectRemote(input,read){
   const {repo,branch,login}=target(input),base='/repos/'+repo,ref='refs/heads/'+branch;
-  if(login){
-    const user=await read('/user');
-    check(user.login===login&&Number.isSafeInteger(user.id),'wrong-account');
-  }
-  const info=await read(base);
-  check(info.full_name===repo&&Number.isSafeInteger(info.id),'wrong-repository');
+  const repoId=await identify(read,login,repo);
   async function tip(){
     const result=await read(base+'/git/ref/heads/'+branch);
     check(result.ref===ref&&result.object?.type==='commit'&&fullSha(result.object.sha),'wrong-ref');
@@ -127,23 +159,24 @@ export async function inspectRemote(input,read){
   async function blob(name,max){
     const item=all.get(name);
     if(!item)return null;
-    check(item.type==='blob'&&/^100(644|755)$/.test(item.mode)&&fullSha(item.sha)&&item.size<=max,'unsupported-object');
-    const response=await read(base+'/git/blobs/'+item.sha);
-    check(response.sha===item.sha&&response.encoding==='base64','wrong-blob');
-    const bytes=Buffer.from(response.content,'base64');
-    check(bytes.length===item.size,'size-mismatch');
-    return bytes;
+    return remoteBlob(read,base,item,max);
   }
   const files={};
   for(const name of locations)files[name]=await blob(name,2097152);
-  const docs=entries([...all.keys()].filter(k=>all.get(k).type==='blob'&&/^100(644|755)$/.test(all.get(k).mode))).map(name=>({name,text:''}));
-  if(docs.length&&all.get(docs[0].name).size<=524288)docs[0].text=summarize(await blob(docs[0].name,524288));
+  const names=entries([...all.keys()].filter(k=>all.get(k).type==='blob'&&/^100(644|755)$/.test(all.get(k).mode)));
+  const docs=names.slice(0,256).map(name=>{
+    const {sha,mode,size,type}=all.get(name);
+    return {name,item:{sha,mode,size,type}};
+  });
+  if(docs.length)try{docs[0].text=documentText(await blob(docs[0].name,524288));}catch{/* optional */}
+  const x=observe({repo,ref,oid,files,entries:docs.map(d=>d.name),online:true});
+  const v=project(x,files,docs);
+  const candidates=v.rows.filter(w=>['submitted','review'].includes(w.state)&&w.candidate).map(w=>w.candidate);
   let jobs=null;
   try{
     const data=await read(base+'/actions/runs?branch='+encodeURIComponent(branch)+'&per_page=20');
-    if(Array.isArray(data.workflow_runs))jobs=jobsFor(data.workflow_runs,repo,branch,oid);
+    if(Array.isArray(data.workflow_runs))jobs=jobsFor(data.workflow_runs.slice(0,20),repo,branch,oid,candidates);
   }catch{/* Actions permissions are independent of contents. */}
-  check(await tip()===oid&&(await read(base)).id===info.id,'changed');
-  const x=observe({repo,ref,oid,files,entries:docs.map(d=>d.name),online:true});
-  return {...project(x,files,docs,jobs),repoId:info.id,login:login||null};
+  check(await tip()===oid&&(await read(base)).id===repoId,'changed');
+  return {...v,jobs,repoId,docCount:names.length,login:login||null};
 }

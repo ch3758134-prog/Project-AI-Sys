@@ -263,6 +263,14 @@ try{
  if(localGit('rev-parse','HEAD')!==expected||localGit('status','--porcelain'))throw Error('Read changed sample');
  await check('handover available without credentials or workstation path','(()=>{const e=document.querySelector(".handover textarea");return !!e&&e.readOnly&&e.value.includes('+JSON.stringify(expected)+')&&!e.value.includes('+JSON.stringify(sample)+');})()');
  await capture('00-desktop-read');
+ await check('pinned status text and cache caveat available in packaged UI','document.querySelector(".reader pre")?.textContent.includes("当前研发状态")&&document.querySelector(".handover textarea").value.includes("实时远端未核实")');
+ await evaluate('document.querySelector(".reader select").value=[...document.querySelector(".reader select").options].find(o=>o.text==="project/design/DESKTOP_DAILY.md").value;document.querySelector(".reader select").dispatchEvent(new Event("change",{bubbles:true}));true');
+ await check('read a second fixed document without opening the editor','document.querySelector(".reader pre")?.textContent.includes("日常接手整改合同")&&document.querySelector(".handover textarea").value.includes("/project/design/DESKTOP_DAILY.md")');
+ await evaluate('document.querySelector(".reader").scrollIntoView();true');
+ await capture('00b-read-document');
+ await evaluate('document.querySelector(".handover summary").click();document.querySelector(".handover").scrollIntoView();true');
+ await capture('00c-read-handover');
+ await evaluate('window.scrollTo(0,0);true');
  await evaluate('document.querySelector(".pin button+button").click();true');
  await check('forget only unpins the local shortcut','!document.querySelector("[data-pin]")&&!!document.querySelector(".trace")');
  if(localGit('rev-parse','HEAD')!==expected)throw Error('Lost original after removing shortcut');

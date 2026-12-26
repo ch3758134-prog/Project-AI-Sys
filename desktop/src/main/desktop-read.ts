@@ -2,18 +2,19 @@ import {app,dialog,ipcMain,utilityProcess,type BrowserWindow} from 'electron';
 import path from 'node:path';
 import {recents,remoteChoice,same,type Card,type Choice,type Pin,type Result} from './read-model.ts';
 
-function inspect(choice:Choice):Promise<Result>{
+type RequestDoc={oid:string,repoId?:number,name:string,item:Result['docs'][number]['item']};
+function inspect<T=Result>(choice:Choice,doc?:RequestDoc):Promise<T>{
   return new Promise((resolve,reject)=>{
     const child=utilityProcess.fork(path.join(__dirname,'read-worker.cjs'),[],{serviceName:'Project read'});
     const timer=setTimeout(()=>{reject(Error('读取超时，未使用上次结果'));child.kill();},45000);
     child.once('exit',()=>{clearTimeout(timer);reject(Error('读取进程已退出'));});
-    child.once('message',(data:{view?:Result,error?:string})=>{
+    child.once('message',(data:{view?:T,error?:string})=>{
       clearTimeout(timer);
-      if(data.view)resolve(data.view);
+      if(data.view!==undefined)resolve(data.view);
       else reject(Error(data.error||'无法读取'));
       child.kill();
     });
-    child.postMessage(choice);
+    child.postMessage({choice,doc});
   });
 }
 
@@ -25,7 +26,11 @@ export function registerRead(win:BrowserWindow,origin:string){
   async function open(choice:Choice,pin?:Pin){
     const view=await inspect(choice);
     if(pin&&view.limited)throw Error('原入口暂不可读（'+view.limited+'），请核对原目录和 Git 配置。');
-    if(pin&&!same(pin,view))throw Error('路径、仓库或分支有变化，或暂不可读。请核实后重新选择。');
+    if(pin&&!same(pin,view)){
+      const diff=pin.repo!==view.repo?'仓库已变更：'+pin.repo+' → '+view.repo:
+        pin.branch!==view.branch?'分支已变更：'+pin.branch+' → '+view.branch:'同名仓库标识已变更';
+      throw Error(diff+'。已保留原入口，请核对后重新选择。');
+    }
     if(win.isDestroyed()||win.webContents.getURL()!==page)throw Error('页面已切换');
     return current={choice,view};
   }
@@ -36,11 +41,18 @@ export function registerRead(win:BrowserWindow,origin:string){
     busy=true;
     try{
       switch(op){
+        case 'readDoc':{
+          if(!current||current.view.limited||typeof arg!=='number'||!Number.isInteger(arg))throw Error('资料未选定');
+          const {choice,view}=current;
+          const d=view.docs[arg];
+          if(!d)throw Error('资料不在当前版本');
+          return d.text??await inspect<string>(choice,{oid:view.oid,repoId:view.repoId,name:d.name,item:d.item});
+        }
         case 'recent':return await recent.list();
         case 'pick':{
-          current=undefined;
           const selection=await dialog.showOpenDialog(win,{title:'选择已有工程根目录',properties:['openDirectory']});
           if(selection.canceled)return null;
+          current=undefined;
           return await open({kind:'local',path:selection.filePaths[0]});
         }
         case 'lookup':current=undefined;return await open(remoteChoice(arg));

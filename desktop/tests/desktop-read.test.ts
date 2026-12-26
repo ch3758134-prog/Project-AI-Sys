@@ -114,3 +114,52 @@ test('Read page: global CRLF checkout is clean but subsequent real edit is count
  assert.equal(read().changes.modified,1);
  assert.equal(fs.readFileSync(global,'utf8'),'[core]\n autocrlf = true\n');
 });
+
+import {handover} from '../src/renderer/handover.ts';
+test('Daily: a submitted build keeps its own attempt even when a later unrelated run wins',async()=>{
+ const data=JSON.parse(journal.toString());
+ const end=data.entries.findIndex((e:{id:string})=>e.id==='desktop-read-20261226-submit-eol');
+ assert(end>0);
+ const bytes=Buffer.from(JSON.stringify({...data,entries:data.entries.slice(0,end+1)}));
+ const candidate=data.entries[end].command.version;
+ const v=await inspectRemote(choice,client({
+   ['/git/trees/'+oid+'?recursive=1']:{truncated:false,tree:[{type:'blob',path:doc,size:bytes.length,mode:'100644',sha:other}]},
+   ['/git/blobs/'+other]:{sha:other,encoding:'base64',content:bytes.toString('base64')},
+   '/actions/runs?branch=main&per_page=20':{workflow_runs:[run,{...run,id:19,head_sha:candidate},
+     {...run,id:19,head_sha:candidate,run_attempt:2,conclusion:'failure'},{...run,id:20,head_sha:other}]}
+ })) as Result;
+ const m=handover(v,'');
+ assert.deepEqual(m.candidates,[candidate]);
+ assert(m.versions.join().includes(candidate)&&m.summary.includes(candidate)&&m.summary.includes(oid));
+ assert(m.summary.includes('/19/attempts/2')&&m.summary.includes('失败')&&!m.summary.includes('/20/'));
+ assert.equal(m.other[0].oid,other);
+ assert(m.summary.includes('具体步骤及制品未核实'));
+ assert(handover({...v,jobs:null},'').summary.includes('不可读取'));
+ assert(handover({...v,jobs:[]},'').summary.includes('未见本分支'));
+});
+test('Daily: no journal is unknown, no silent truncation or cross-task details',async()=>{
+ const v=await inspectRemote(choice,client({['/git/trees/'+oid+'?recursive=1']:{truncated:false,tree:[]}})) as Result;
+ const unknown=handover(v,'','docs/contract.md').summary;
+ assert(unknown.includes('工作数量未知')&&!unknown.includes('0 项')&&unknown.includes('/'+oid+'/docs/contract.md'));
+ v.management.kind='alternate';
+ v.rows=Array.from({length:5},(_,i)=>({id:'item'+i,title:'title'+i,state:'assigned',expected:'goal'+i,delivery:'',candidate:null,valid:null}));
+ const all=handover(v,'').summary, one=handover(v,'item4').summary;
+ assert(v.rows.every(w=>all.includes(w.expected)));
+ assert(one.includes('goal4')&&!one.includes('goal0')&&one.includes('仅交接选中 1 项'));
+ const clean={modified:0,untracked:0,staged:0,conflict:0};
+ for(const comparison of ['ahead','behind','diverged','unknown']){
+  const m=handover({...v,online:false,changes:clean,comparison,cachedOrigin:other},'');
+  assert(m.risk&&m.summary.includes(m.risk)&&m.summary.includes(other)&&m.summary.includes('实时远端未核实'));
+ }
+});
+test('Daily: fixed document object, identity, size, encoding and mode',async()=>{
+ const {remoteDocument}=await import('../../core/continuity/'+'desktop.mjs');
+ const data=Buffer.from('# test\n<img>\n## end\ncomplete');
+ const item={mode:'100644',type:'blob',sha:other,size:data.length};
+ const read=client({['/git/blobs/'+other]:{sha:other,encoding:'base64',content:data.toString('base64')}});
+ assert.equal(await remoteDocument(choice,read,{repoId:19,item}),data.toString());
+ for(const d of [{repoId:999,item},{repoId:19,item:{...item,size:524289}},{repoId:19,item:{...item,mode:'120000'}}])
+   await assert.rejects(remoteDocument(choice,read,d));
+ const binary=Buffer.alloc(data.length);
+ await assert.rejects(remoteDocument(choice,client({['/git/blobs/'+other]:{sha:other,encoding:'base64',content:binary.toString('base64')}}),{repoId:19,item}));
+});
