@@ -1,6 +1,7 @@
+import {sourceAt,unchangedSources,allowUnmanagedLab} from './intake.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {parseJournal,replay,workValid} from '../../desktop/src/shared/management.ts';
+import {parseJournal,replay} from '../../desktop/src/shared/management.ts';
 import {gate} from '../evidence/gate.mjs';
 import {JOURNAL} from '../workflow/git.mjs';
 import {strictJson,fullSha,hash,atomic,exists,read,sha,canonical} from '../workflow/state.mjs';
@@ -30,20 +31,17 @@ function blob(c,oid,name){
   return c.run(['cat-file','blob',oid+':'+name],{bytes:true});
 }
 export function management(c,p,oid){
-  const bytes=blob(c,oid,JOURNAL);
-  if(!bytes)return null;
-  const j=parseJournal(strictJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes)));
-  check(j.source?.repo===p.repo&&'refs/heads/'+j.source.ref===p.ref,'journal-origin');
-  const s=replay(j),w=s.works.find(v=>v.id===p.work);
-  const valid=id=>{const item=s.works.find(v=>v.id===id);return !!item&&workValid(s,item);};
-  const eligible=!!w&&s.lifecycle==='active'&&w.state==='active'&&!!w.responsible&&w.dependsOn.every(valid);
+  const source=sourceAt(c,p,oid);
+  if(source.kind==='not-found-at-known-paths')return null;
+  const {kind,found,digest,j,w,eligible,valid}=source;
+  if(kind!=='canonical')return {kind,found,digest,eligible:false,workState:'unknown',accepted:null};
   let accepted=null;
   if(w?.state==='accepted'&&valid(w.id)){
     const v=w.submission?.version;
     if(fullSha(v)&&w.submission.reference==='https://github.com/'+p.repo+'/commit/'+v&&c.ancestor(v,oid))
       accepted={candidate:v,event:w.acceptance,scope:'source-record-only',packageVerified:false};
   }
-  return {digest:sha(bytes),events:j.entries.length,workState:w?.state??'unknown',eligible,
+  return {kind,digest,events:j.entries.length,workState:w?.state??'unknown',eligible,
     next:w?.progress?.next??w?.note??null,accepted};
 }
 
@@ -52,7 +50,7 @@ export function snapshot(c,p,oid){
   const entry=p.entry&&blob(c,oid,p.entry);
   const subject=c.g('show','--no-show-signature','-s','--format=%s',oid).slice(0,180);
   return {oid,subject,management:m,entry:entry?{path:p.entry,sha256:sha(entry)}:null,
-    context:m?.workState&&m.workState!=='unknown'?'M2':entry?'read-entry':'missing'};
+    context:m?(m.kind==='canonical'?'M2':'check-source'):entry?'read-entry':'missing'};
 }
 export function openWindow(c,p){
   check(p.mode==='develop'&&Date.now()<Date.parse(p.until),'read-only-or-expired');
@@ -65,6 +63,7 @@ export function begin(c,p,expected){
   check(!intent||intent.closed,'pending-write');
   const oid=transport(c,p).remote(p.ref);
   check(oid===expected&&c.ancestor(oid,c.head()),'align-before-begin');
+  unchangedSources(c,oid,c.head());
   checkAssignment(c,p,oid);
   const snap=snapshot(c,p,oid);
   check(snap.management?snap.management.eligible:snap.context==='read-entry','work-not-active-or-missing');
@@ -118,8 +117,14 @@ export function review(c,p,mode,copy,dir,pin,actor,oid){
   const net=transport(c,p);
   const remote=net.remote(p.ref);
   check(c.ancestor(oid,remote),'candidate-not-saved');
+  const session=local(c,'begin');
+  check(session?.work===p.work&&session.until===p.until,'begin-required');
   const m=management(c,p,remote);
-  check(m&&m.digest===sha(fs.readFileSync(canonical(path.join(dir,'journal.json')))),'stale-authority');
+  if(m?.kind==='canonical')check(m.digest===sha(fs.readFileSync(canonical(path.join(dir,'journal.json')))),'stale-authority');
+  unchangedSources(c,session.base,remote);
+  unchangedSources(c,session.base,oid);
+  checkAssignment(c,p,remote);
+  check(m?.kind==='canonical','stale-authority');
   const result=gate('review',copy,dir,pin,actor,oid);
   check(result.work===p.work&&result.candidate===oid&&result.reviewEligible&&
     result.tree===c.g('rev-parse',oid+'^{tree}'),'wrong-reviewed-work');
@@ -135,8 +140,13 @@ export function review(c,p,mode,copy,dir,pin,actor,oid){
 
 // A local request cannot widen the scope or duration of a structural M2 assignment.
 export function checkAssignment(c,p,oid){
+  const started=local(c,'begin');
+  if(started){
+    unchangedSources(c,started.base,c.head());
+    if(oid!==started.base&&oid!==c.head())unchangedSources(c,started.base,oid);
+  }
   const m=management(c,p,oid);
-  if(!m)return;
+  if(!m)return allowUnmanagedLab(c,p,oid);
   check(m.eligible,'work-no-longer-active');
   const j=parseJournal(strictJson(blob(c,oid,JOURNAL).toString('utf8')));
   const state=replay(j),w=state.works.find(x=>x.id===p.work);

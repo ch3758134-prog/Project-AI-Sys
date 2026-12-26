@@ -1,3 +1,4 @@
+import {preview,describe} from './preview.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {exists,canonical,id,read} from '../workflow/state.mjs';
@@ -50,6 +51,18 @@ function command(c){
 }
 
 function execute(){
+  if(op==='preview'){
+    check(root,'usage-see-readme');
+    const opts={};
+    for(let i=0;i<args.length;){
+      const flag=args[i++];
+      if(flag==='--json')opts.json=true;
+      else if(flag==='--source'&&args[i]&&args[i+1]){opts.sourceRef=args[i++];opts.explicit=args[i++];}
+      else if(flag==='--work'&&args[i])opts.work=args[i++];
+      else check(false,'usage-see-readme');
+    }
+    return preview(root,opts);
+  }
   check(root&&(op==='handoff'?args.length>=2:Object.hasOwn(counts,op)&&args.length===counts[op]),'usage-see-readme');
   const c=context(root);
   if(op==='bind')return command(c);
@@ -79,7 +92,8 @@ function execute(){
 }
 try{
   const data=execute();
-  if(op!=='hook')console.log(JSON.stringify({ok:true,...data}));
+  if(op==='preview'&&!args.includes('--json'))console.log(describe(data));
+  else if(op!=='hook')console.log(JSON.stringify({ok:true,...data}));
   if(data.closed===false)process.exitCode=3;
 }catch(e){
   const error=e.reason??(e.code==='EEXIST'?'writer-or-file-exists':e.code==='ENOENT'?'missing-input':'invalid-or-unavailable');
