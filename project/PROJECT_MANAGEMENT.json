@@ -2889,6 +2889,22 @@
         "action": "start",
         "note": "仅修正只读本机差异计数并复测，不改变写入和授权边界。"
       }
+    },
+    {
+      "id": "desktop-read-20261226-submit-eol",
+      "at": "2026-12-26T14:02:29.195Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-read-20261226",
+        "action": "submit",
+        "version": "52fdb2b94de27511741afabae78353a056a828d2",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/52fdb2b94de27511741afabae78353a056a828d2",
+        "note": "T01–T08 及限制见 project/verification/DESKTOP_READ.md。运行 51957408798。仅提交技术范围，未做现场验收。停止。"
+      }
     }
   ]
 }

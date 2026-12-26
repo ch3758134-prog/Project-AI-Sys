@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T13:53:48.812Z",
+  "asOf": "2026-12-26T14:02:29.195Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。",
+  "summary": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
   "basis": [
     {
       "ref": "main",
@@ -2162,6 +2162,11 @@
       "id": "desktop-eol-review",
       "title": "桌面计数复查",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51955705008"
+    },
+    {
+      "id": "desktop-eol-ci",
+      "title": "桌面计数复验",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51957408798"
     }
   ],
   "topics": [
@@ -2174,7 +2179,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。",
+      "state": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2401,7 +2406,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。",
+      "state": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2561,7 +2566,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。",
+      "state": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2670,18 +2675,19 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "按冻结合同自查与试点",
+      "title": "复核桌面只读交付",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。",
+      "reason": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
       "evidence": [
         "r4-intake-code",
         "r4-intake-ci",
         "r4-submit-ci",
         "desktop-read-base",
         "desktop-read-ci",
-        "desktop-eol-review"
+        "desktop-eol-review",
+        "desktop-eol-ci"
       ]
     }
   ],
@@ -3222,6 +3228,19 @@
         "desktop-read-base",
         "desktop-read-ci",
         "desktop-eol-review"
+      ]
+    },
+    {
+      "title": "桌面复验提交",
+      "detail": "R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。",
+      "evidence": [
+        "r4-intake-code",
+        "r4-intake-ci",
+        "r4-submit-ci",
+        "desktop-read-base",
+        "desktop-read-ci",
+        "desktop-eol-review",
+        "desktop-eol-ci"
       ]
     }
   ],

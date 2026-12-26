@@ -1,8 +1,8 @@
 # 当前研发状态
 
-R4 技术范围已接受。桌面只读计数退回修正，复核工作区原件与换行配置，不开放生产写入。
+R4 技术范围已接受。桌面只读接手已提交，等待验收，停止。未开启生产写入与真人试用。
 
-[桌面实施合同](design/DESKTOP_READ.md) · [R4 验收](verification/R4_ACCEPTANCE.md)
+[桌面实施合同](design/DESKTOP_READ.md) · [交付证据](verification/DESKTOP_READ.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。
