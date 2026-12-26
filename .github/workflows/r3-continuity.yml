@@ -1,0 +1,41 @@
+name: R3 local continuity
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/r3-continuity.yml'
+      - 'core/continuity/**'
+      - 'core/evidence/**'
+      - 'core/workflow/*.mjs'
+      - 'desktop/src/shared/management*.ts'
+      - 'desktop/src/shared/continuity.ts'
+permissions:
+  contents: read
+jobs:
+  lab:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fixed checkout and isolated Git tests
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "wrong checkout" }
+          node --test --test-reporter=spec core/continuity/lab.test.mjs core/evidence/check.test.mjs core/evidence/gate.test.mjs
+          if ($LASTEXITCODE -ne 0) { throw "regression" }
+          if (git status --porcelain) { throw "unexpected checkout mutation" }
