@@ -22,6 +22,7 @@ function fixture(t:TestContext){
 }
 test('D3 direct edits, partially staged path and new file remain local; clean ahead is not delivery',async t=>{
  const {cwd,write,git,base,commit,snapshot}=fixture(t);
+ fs.appendFileSync(path.join(cwd,'.git','info','exclude'),'\nignored.tmp\n');write('ignored.tmp','local');
  write('a.md','staged\n');git('add','a.md');write('a.md','later\n');write('b.md','new\n');
  const before=snapshot(),v=await preflight(cwd);
  assert.deepEqual(snapshot(),before);assert.equal(v.plan.remaining,2);
@@ -79,4 +80,35 @@ test('D3 local checkpoints isolate clones, revision conflicts and damaged record
  await marks.change(updated,{...input,action:'remove',revision:c.revision});assert.equal(await marks.load(input.key),undefined);
  const file=path.join(root,'local-d3-'+input.key+'.json');fs.writeFileSync(file,'broken');
  await assert.rejects(marks.change(v,input));assert.equal(fs.readFileSync(file,'utf8'),'broken');
+});
+test('D3 bound reads verify stable identities and both local stop signals',async t=>{
+ const {cwd,base,git}=fixture(t);
+ const {context,bind}=await import('../../core/continuity/'+'repository.mjs');
+ const c=context(cwd);
+ const login='selected',repo='example/demo',work='demo';
+ bind(c,{schema:'pais/continuity/1',product:work,work,ref:'refs/heads/main',mode:'develop',repo,
+   url:git('remote','get-url','origin'),transport:'github',temporary:false,entry:null,paths:['a.md'],
+   until:new Date(Date.now()+600000).toISOString(),account:{id:'11',login,ownerId:'12',repoId:'13'}});
+ let owner=12,user=11;
+ const read=async (url:string)=>url==='/user'?{id:user,login}:url==='/repos/'+repo?
+   {id:13,full_name:repo,owner:{id:owner},permissions:{pull:true}}:{ref:'refs/heads/main',object:{type:'commit',sha:base}};
+ await assert.rejects(preflight(cwd,{read,work}),/wrong-account/);
+ user=88;await assert.rejects(preflight(cwd,{read,work,login}),/wrong-account/);
+ user=11;owner=88;await assert.rejects(preflight(cwd,{read,work,login}),/wrong-repository/);
+ owner=12;
+ const halt=path.join(c.dir,'halt.json'),intent=path.join(c.dir,'intent.json');
+ fs.writeFileSync(intent,'{"closed":false}');
+ fs.writeFileSync(halt,'{"reason":"paused"}');
+ const v=await preflight(cwd,{read,work,login});
+ assert.deepEqual(v.plan.issues.map((x:{code:string})=>x.code),['reconcile','stopped']);
+ assert.equal(fs.readFileSync(intent,'utf8'),'{"closed":false}');
+ assert.equal(fs.readFileSync(halt,'utf8'),'{"reason":"paused"}');
+ await assert.rejects(preflight(cwd,{read:(s:string)=>{fs.rmSync(halt,{force:true});return read(s);},work,login}),/changed/);
+});
+test('D3 detection rules do not flag their own syntax and still reject literal prefixes and key headers',async()=>{
+ const {inspectContent}=await import('../../core/continuity/'+'save.mjs');
+ const inspect=(text:string)=>inspectContent({paths:['a.md']},'a.md',Buffer.from(text));
+ inspect(String(inspectContent));
+ for(const parts of [['github','pat',''],['-----BEGIN','RSA','PRIVATE','KEY-----']])
+   assert.throws(()=>inspect(parts.join(parts.length===3?'_':' ')),/sensitive/);
 });

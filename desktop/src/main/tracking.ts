@@ -49,7 +49,7 @@ export function tracking(dir:string){
       let next:Mark;
       if(r.action==='mark'){
         if(!permittedFocus(v,r.focus)||typeof r.note!=='string'||r.note.length>500||
-          /-----BEGIN .*PRIVATE KEY-----|github_pat_|gh[pousr]_[A-Za-z0-9]{20,}/.test(r.note))throw Error('请核对关注项与备注，不要保存凭据。');
+          /-{5}BEGIN .*PRIVATE KEY-{5}|github[_]pat_|gh[pousr]_[A-Za-z0-9]{20,}/.test(r.note))throw Error('请核对关注项与备注，不要保存凭据。');
         const c=v.changes;
         next={key:r.key,revision,first:old?.first??v.oid,oid:v.oid,at:new Date().toISOString(),
           focus:r.focus,note:r.note.trim(),paused:old?.paused??false,

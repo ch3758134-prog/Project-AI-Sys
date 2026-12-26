@@ -1,10 +1,10 @@
 // D3 returns observations only. There is deliberately no plan ID, receipt or send operation.
 import path from 'node:path';
-import {context,check,split0,safePath} from './repository.mjs';
+import {context,check,split0,safePath,state,verifyIdentity} from './repository.mjs';
 import {strictJson,fullSha,exists} from '../workflow/state.mjs';
 import {sourceAt} from './intake.mjs';
 import {inspectContent} from './save.mjs';
-import {checkAssignment,dirty} from './progress.mjs';
+import {checkAssignment,dirty,local} from './progress.mjs';
 import {inspectLocal,target,workspaceKey} from './desktop.mjs';
 
 const protectedPath=n=>/(^|\/)(PROJECT_MANAGEMENT\.json|PROJECT_VIEW\.json|AGENTS\.md|\.github|\.gitmodules|\.gitattributes)(\/|$)|^project\/(design|verification)\//i.test(n);
@@ -53,7 +53,9 @@ function scan(c,base,head,scope,out,warn){
       try{
         if(op!=='D'&&Number(c.g('cat-file','-s',blob))>2097152){warn('binary-or-size',oid,name);continue;}
         content(name,op==='D'?null:c.run(['cat-file','blob',blob],{bytes:true}));
-      }catch(e){warn(e.reason||'unreadable',oid,name);}
+      }catch(e){
+        if(e.reason!=='blocked-path'||!protectedPath(name))warn(e.reason||'unreadable',oid,name);
+      }
     }
     if(c.run(['diff','--check','--no-ext-diff','--no-textconv',parent,oid,'--'],{optional:true}).status!==0)
       warn('whitespace',oid);
@@ -66,13 +68,20 @@ function scan(c,base,head,scope,out,warn){
   out.complete=true;
 }
 
-async function remoteRef(v,login,read){
+function constraints(c){
+  if(!exists(c.dir))return null;
+  const profile=state(c);
+  return {profile,halt:local(c,'halt'),intent:local(c,'intent')};
+}
+async function remoteRef(v,login,read,profile){
+  if(profile?.account)check(profile.account.login===login,'wrong-account');
   const {repo,branch}=target({repo:v.repo,branch:v.branch,login});
   const base='/repos/'+repo;
   const user=login?await read('/user'):null;
   check(!login||(user?.login===login&&Number.isSafeInteger(user.id)),'wrong-account');
   const info=await read(base);
   check(info.full_name===repo&&Number.isSafeInteger(info.id),'wrong-repository');
+  if(profile?.account)verifyIdentity(profile,user,info,false);
   const r=await read(base+'/git/ref/heads/'+branch);
   check(r.ref==='refs/heads/'+branch&&r.object?.type==='commit'&&fullSha(r.object.sha),'wrong-ref');
   return {oid:r.object.sha,repoId:info.id,userId:user?.id??null};
@@ -90,7 +99,10 @@ export async function preflight(root,{work,login='',read,checkpoint,expected}={}
     out.issueCount++;
     if(out.issues.length<60)out.issues.push({code,oid,name});
   };
-  if(v.next==='stopped'||v.next==='reconcile')warn(v.next);
+  const guard=constraints(c);
+  if(guard?.intent&&!guard.intent.closed)warn('reconcile');
+  if(guard?.halt)warn('stopped');
+  if(guard&&guard.profile.work!==work)warn('different-work');
   if(v.changes.conflict||['MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply']
     .some(f=>exists(path.join(c.dot,f))))warn('unresolved');
   if(v.lineEndings==='unknown')warn('line-endings');
@@ -99,17 +111,17 @@ export async function preflight(root,{work,login='',read,checkpoint,expected}={}
   if(c.g('remote','get-url','--push','--all','origin')!=='https://github.com/'+v.repo+'.git'||
      c.g('config','--local','--get-all','remote.origin.url')!=='https://github.com/'+v.repo+'.git')warn('origin');
   try{c.checkHooks();if(exists(c.hook))warn('hook');}catch{warn('hook');}
-  const statusArgs=['status','--porcelain=v1','-z','--no-renames','-uall'];
+  const statusArgs=['status','--porcelain=v1','-z','--no-renames','--ignored=matching','-uall'];
   const status=()=>c.run(v.lineEndings&&v.lineEndings!=='unknown'?['-c','core.autocrlf='+v.lineEndings,...statusArgs]:statusArgs);
   const initial=status();
-  const counts=dirty({run:args=>v.lineEndings&&v.lineEndings!=='unknown'?c.run(['-c','core.autocrlf='+v.lineEndings,...args]):c.run(args)});
+  const counts=dirty({run:()=>initial});
   check(Object.keys(counts).every(k=>counts[k]===v.changes[k]),'changed');
-  const leftovers=split0(initial);
+  const leftovers=split0(initial).filter(r=>!r.startsWith('!!'));
   out.remaining=leftovers.length;
   if(leftovers.some(r=>protectedPath(r.slice(3))))warn('dirty-policy');
   let observed;
   if(read){
-    observed=await remoteRef(v,login,read);
+    observed=await remoteRef(v,login,read,guard?.profile);
     out.repoId=observed.repoId;out.userId=observed.userId;
   }
   const base=out.base=read?observed.oid:v.cachedOrigin??null;
@@ -127,9 +139,10 @@ export async function preflight(root,{work,login='',read,checkpoint,expected}={}
       scan(c,base,head,scope,out,warn);
     }catch(e){warn(e.reason||'incomplete');}
   }
-  if(read)check(JSON.stringify(await remoteRef(v,login,read))===JSON.stringify(observed),'changed');
+  if(read)check(JSON.stringify(await remoteRef(v,login,read,guard?.profile))===JSON.stringify(observed),'changed');
   const current=c.run(['rev-parse','--verify','--quiet','refs/remotes/origin/'+v.branch+'^{commit}'],{optional:true});
   check((current.status===0?current.stdout.toString().trim():undefined)===v.cachedOrigin&&
+    JSON.stringify(guard)===JSON.stringify(constraints(c))&&
     c.head()===head&&c.g('symbolic-ref','HEAD')==='refs/heads/'+v.branch&&initial===status()&&
     workspaceKey(c,v.repo,v.branch)===v.workspaceKey,'changed');
   out.finishedAt=new Date().toISOString();

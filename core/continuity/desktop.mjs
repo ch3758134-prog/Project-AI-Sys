@@ -27,8 +27,10 @@ function documentText(bytes){
   return body.replace(/\r?\n/g,'\n');
 }
 export function localDocument(root,oid,name){
+  return documentAt(context(root),oid,name);
+}
+function documentAt(c,oid,name){
   check(fullSha(oid)&&safePath(name)&&entryPattern.test(name),'invalid-document');
-  const c=context(root);
   const [entry]=split0(c.run(['ls-tree','-z',oid,'--',name]));
   const [meta,path]=(entry||'').split('\t');
   check(path===name&&/^100(?:644|755) blob /.test(meta),'invalid-document');
@@ -115,7 +117,7 @@ export function inspectLocal(root,checkpoint){
     .filter(e=>/^100(644|755) blob /.test(e)).map(e=>e.split('\t')[1]);
   const names=entries(paths);
   const docs=names.slice(0,256).map(name=>({name}));
-  if(docs.length)try{docs[0].text=localDocument(root,x.oid,docs[0].name);}catch{/* optional */}
+  if(docs.length)try{docs[0].text=documentAt(c,x.oid,docs[0].name);}catch{/* optional */}
   function first(id){
     if(!id||!/^[-\w.]+$/.test(id))return null;
     // Locate an event on this lineage. Never label today's HEAD as the accepted candidate.

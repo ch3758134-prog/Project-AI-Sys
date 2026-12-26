@@ -4,6 +4,7 @@ import type {LocalRequest} from '../main/tracking.ts';
 import {label} from './handover.ts';
 
 const explanations:Record<string,string>={
+  'different-work':'本机绑定与当前关注工作不一致。',
   'no-authority':'基线没有可核验的活动工作授权。仍可核对文件风险。',
   'design-check':'合同、范围、设计原件或前置不符，请复核批准版本。',
   expired:'工作预算已过期，需重新授权。',protected:'受保护文件，需独立审查。',
@@ -22,10 +23,10 @@ const explanations:Record<string,string>={
 };
 function Outcome({p}:{p:Plan}){
   const relation=p.relation==='ahead'?'领先 '+p.ahead+' 个提交':label(p.relation);
-  const title=p.issueCount?'需要核对 '+p.issueCount+' 项':p.relation==='equal'?'没有新增提交':'本次检查范围内未发现阻项';
-  return <div className={'outcome'+(p.issueCount?' attention':'')} data-preflight={p.relation}>
+  const title=p.issueCount?'需要核对 '+p.issueCount+' 项':p.relation==='equal'?(p.remaining?'只有本地改动，尚无新增提交':'没有新增提交'):'本次检查范围内未发现阻项';
+  return <div className={'outcome'+(p.issueCount||p.remaining?' attention':'')} data-preflight={p.relation}>
     <b>{title}</b>　{p.source==='github'?'GitHub 分支':'本机缓存'} · {relation}
-    <small>已检查 {p.checked} 个提交{p.complete?'':'（范围未查全）'} · 仍有 {p.remaining} 个路径未提交，未包含在预检内。</small>
+    <small>已检查 {p.checked} 个提交{p.complete?'':'（范围未查全）'} · {p.remaining?'仍有 '+p.remaining+' 个路径未提交，未包含在预检内。':'工作区没有未提交的改动。'}</small>
     {!!p.issues.length&&<ul>{p.issues.slice(0,4).map((x,i)=><li key={i}>{x.oid&&<code title={x.oid}>{x.oid.slice(0,8)}</code>} {x.name} {explanations[x.code]||'未能完整核对，请检查原件。'}</li>)}</ul>}
     <details><summary>核对版本与路径{p.issueCount>4?' · 更多问题':''}</summary>
      <small>检查时间 {new Date(p.finishedAt).toLocaleString()} · {p.work||'未选择工作'} · {p.scopeChecked?'已比对合同范围':'未确认合同范围'}</small>
@@ -60,13 +61,13 @@ export function LocalProgress({card,replace,lock,disabled}:{card:Card,replace:(n
     finally{lock(false);setBusy(false);}
   }
   return <section className="local">
-    <div className="localbar"><b>本机跟踪</b><small>{m?m.paused?'已暂停':'已记录停点':'未启用'}</small>
+    <div className="localbar"><b>本机跟踪</b><small>{m?m.paused?'已暂停':'已记录停点':'未启用'}{note!==(m?.note??'')?' · 备注未保存':''}</small>
       <button disabled={blocked} onClick={()=>show(!shown)}>{shown?'收起停点':m?'查看停点':'记录停点'}</button>
       <button disabled={blocked} onClick={()=>void act('refresh')}>刷新现场</button>
       <button className="primary" disabled={blocked} onClick={()=>void act('check')}>保存预检</button></div>
     {v.markError&&<small>{v.markError}</small>}
     {shown&&<div className="mark">
-      {m&&<small>上次停点 {new Date(m.at).toLocaleString()} · <code title={m.oid}>{m.oid.slice(0,10)}</code> · {v.sinceMark===null?'历史已不同':v.oid===m.oid?'提交未变':v.sinceMark!==undefined?'此后新增 '+v.sinceMark+' 个提交':'版本已变化，请刷新'} · 暂存/修改/新增/冲突 {m.counts}</small>}
+      {m&&<small>起点 <code title={m.first}>{m.first.slice(0,8)}</code> · 上次停点 {new Date(m.at).toLocaleString()} · <code title={m.oid}>{m.oid.slice(0,10)}</code> · {v.sinceMark===null?'历史已不同':v.oid===m.oid?'提交未变':v.sinceMark!==undefined?'此后新增 '+v.sinceMark+' 个提交':'版本已变化，请刷新'} · 暂存/修改/新增/冲突 {m.counts}</small>}
       <label>关注范围<select disabled={blocked} value={focus} onChange={e=>{choose(e.target.value);setStale(true);}}>
        <option value="">整个副本 · 不关联工作</option>
        {missing&&<option value={focus}>原关注项已失效，请重新选择</option>}

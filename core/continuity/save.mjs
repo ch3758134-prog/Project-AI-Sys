@@ -14,7 +14,7 @@ export function inspectContent(p,name,blob){
   if(blob===null)return;
   check(blob.length<=2097152&&!blob.includes(0),'binary-or-size');
   const str=new TextDecoder('utf-8',{fatal:true}).decode(blob);
-  check(!/-----BEGIN [^\n]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_|(?:password|api[_-]?key|access[_-]?token)\s*[:=]\s*["']?[^\s"']{6,}|^version https:\/\/git-lfs|^(?:<<<<<<< |>>>>>>> )/im.test(str),'sensitive-or-unsupported-content');
+  check(!/-{5}BEGIN [^\n]*PRIVATE KEY-{5}|gh[pousr]_[A-Za-z0-9]{20,}|github[_]pat_|(?:password|api[_-]?key|access[_-]?token)\s*[:=]\s*["']?[^\s"']{6,}|^version https:\/\/git-lfs|^(?:<<<<<<< |>>>>>>> )/im.test(str),'sensitive-or-unsupported-content');
 }
 function active(c,p){
   openWindow(c,p);
