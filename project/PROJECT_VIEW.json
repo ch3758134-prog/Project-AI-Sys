@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T09:07:59.262Z",
+  "asOf": "2026-12-26T09:17:34.786Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0/R0-A 已正式接受。R1 已经恢复，按负责人授权独立执行 Windows 真实实验。Desktop 候选仍以完整 runtime CI 的确切版本为基线。",
+  "summary": "R1 托管 Windows 真实实验已提交，两项 CAN-Lab 任务均完成。公司电脑未推送成果未知。",
   "basis": [
     {
       "ref": "main",
@@ -2087,6 +2087,16 @@
       "id": "self-r1-remote-workflow-01fac54",
       "title": "R1 remote source checkpoint, Linux protocol tests only",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/01fac54b1ac816338f518f88a7d8533eb0a6f159"
+    },
+    {
+      "id": "r1-native-report",
+      "title": "R1 Windows 真实研发和停止验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51926812847"
+    },
+    {
+      "id": "r1-native-candidate",
+      "title": "R1 验证通过的确切候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/78a8e70f7d21152f05578f84a057c046773f483b"
     }
   ],
   "topics": [
@@ -2099,8 +2109,8 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R1 Windows 验证进行中，尚未完成。Desktop 的历史验证结果独立保留。",
-      "gap": "按 E01–E12 完成 Windows 实测及真实研发，不能由 5 组协议测试替代。",
+      "state": "R1 托管 Windows 实验已提交。双任务实验和真实 Git 回读通过。",
+      "gap": "真实公司工作区状态未知，生产同步写权未授权。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2326,8 +2336,8 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "GitHub 已接续公司电脑已推送的 R1 start；未推送成果未知，普通 Git/M2 入口已验证部分。",
-      "gap": "需要真实 Windows 环境和公司现场回读及对齐；不宣称实际双账号写权。",
+      "state": "R1 托管 Windows 实验已提交。双任务实验和真实 Git 回读通过。",
+      "gap": "真实公司工作区状态未知，生产同步写权未授权。",
       "evidence": [
         "self-41ce154-management",
         "self-41ce154-plan",
@@ -2486,8 +2496,8 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R1 Windows 验证进行中，尚未完成。Desktop 的历史验证结果独立保留。",
-      "gap": "Windows Job、.NET 构建、LAB-1/LAB-2 与使用负担仍待实测。",
+      "state": "R1 托管 Windows 实验已提交。双任务实验和真实 Git 回读通过。",
+      "gap": "真实公司工作区状态未知，生产同步写权未授权。",
       "evidence": [
         "self-control-baseline-727386-runtime",
         "self-control-baseline-727386-commit",
@@ -2594,14 +2604,15 @@
   ],
   "actions": [
     {
-      "id": "r1-windows-lab",
+      "id": "r1-hosted-review",
       "topic": "validation",
-      "kind": "验证",
+      "title": "核对 R1 证据与接续条件",
+      "kind": "审查",
       "actor": "研发",
-      "title": "运行独立 Windows 实验并复核各项证据",
-      "reason": "按实际失败修正，保留原始运行记录，R1 完成后按负责人授权推进 R2。",
+      "reason": "完成授权的实验交付后继续 R2，独立保留负责人接受语义。",
       "evidence": [
-        "self-r1-remote-workflow-01fac54"
+        "r1-native-report",
+        "r1-native-candidate"
       ]
     }
   ],
@@ -3007,6 +3018,14 @@
       "detail": "已保留原 start 与全部 M2 历史；新增限定目录的工作流源候选、实际协议验证及原生测试源码。未编译 Windows runner，未做真实两项 CAN-Lab 研发，当前 blocked。",
       "evidence": [
         "self-r1-remote-workflow-01fac54"
+      ]
+    },
+    {
+      "title": "R1 Windows 实验交付",
+      "detail": "R0 13/13、R0-A 7/7、独立 Windows R1 13/13。实际故障恢复、候选验证和进程停止已测试。",
+      "evidence": [
+        "r1-native-report",
+        "r1-native-candidate"
       ]
     }
   ],

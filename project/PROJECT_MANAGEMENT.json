@@ -2320,6 +2320,22 @@
         "action": "resume",
         "note": "负责人明确授权新增独立只读 Windows Actions 流程 .github/workflows/r1-windows.yml 并继续 R1，完成后继续 R2。当前只运行 R1，原有 CI 不改。保留 E01–E12 与原件，独立窗口 150 分钟，云端不能证明公司现场。"
       }
+    },
+    {
+      "id": "r1-hosted-submit-78a8e70",
+      "at": "2026-12-26T09:17:34.786Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "r1-workflow-lab-20261225",
+        "action": "submit",
+        "version": "78a8e70f7d21152f05578f84a057c046773f483b",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/78a8e70f7d21152f05578f84a057c046773f483b",
+        "note": "托管 Windows E01–E12 证据在 project/verification/R1_WORKFLOW_LAB.md。独立运行 51926812847，真实隔离双任务、停止与恢复、操作负担对照及工作区指纹完成。未接触公司本机现场，不代负责人接受。"
+      }
     }
   ]
 }
