@@ -31,6 +31,8 @@ async function remote(input){
 }
 process.parentPort.once('message',async({data})=>{
   try{
+    // The bundled code is loaded. Git paths must always refer to the real filesystem.
+    process.noAsar=true;
     const view=data.kind==='local'?inspectLocal(data.path):await remote(data);
     process.parentPort.postMessage({view});
   }catch(error){

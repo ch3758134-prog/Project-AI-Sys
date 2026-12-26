@@ -209,11 +209,15 @@ const packagedExe=process.argv[5]?path.resolve(process.argv[5]):undefined;
 const electronPath=packagedExe||createRequire(path.join(desktop,'package.json'))('electron');
 if(typeof electronPath!=='string'||!(await fs.stat(electronPath)).isFile())throw Error('Electron runtime unavailable: '+electronPath);
 // Real detached checkout -> isolated complete local branch, without changing the runner's checkout.
-const sample=path.join(profile,'desktop-source');
+const sample=path.join(await fs.realpath(profile),'desktop-source');
 execFileSync('git',['clone','--quiet','--no-hardlinks','--no-checkout',root,sample],{windowsHide:true});
 const localGit=(...args)=>execFileSync('git',args,{cwd:sample,windowsHide:true,encoding:'utf8'}).trim();
 localGit('switch','-C','main',expected);
 localGit('remote','set-url','origin','https://github.com/'+repo+'.git');
+const {inspectLocal}=await import(pathToFileURL(path.join(root,'core/continuity/desktop.mjs')).href);
+const localView=inspectLocal(sample);
+console.log('DESKTOP_NODE',JSON.stringify({limited:localView.limited,head:localView.oid,registered:localView.accepted?.contractAt}));
+if(localView.oid!==expected||localView.repo!==repo||localView.branch!=='main')throw Error('Preflight failed on independent source');
 const pinId='df1563d0-ba12-4311-b939-e0569d4e49a7';
 await fs.writeFile(path.join(profile,'desktop-read-v1.json'),JSON.stringify([{id:pinId,choice:{kind:'local',path:sample},repo,branch:'main'}]));
 const child=spawn(electronPath,[...(packagedExe?[]:['.']),'--pais-data-dir='+profile,'--remote-debugging-port='+port,'--remote-debugging-address=127.0.0.1'],{cwd:desktop,env:{...process.env,ELECTRON_ENABLE_LOGGING:'1'},windowsHide:false,stdio:['ignore','pipe','pipe']});
@@ -248,6 +252,8 @@ try{
  await check('read-only startup without editing bridge','location.pathname==="/read.html"&&!!window.intake&&!window.pais&&!!document.querySelector("[data-pin]")');
  const readStart=Date.now();
  await evaluate('document.querySelector("[data-pin]").click();true');
+ await until('read result or visible diagnostic',()=>evaluate('!!document.querySelector(".trace,[role=alert]")'));
+ if(await evaluate('!!document.querySelector("[role=alert]")'))throw Error('Read rejected: '+await evaluate('document.querySelector("[role=alert]").textContent'));
  await check('actual selected branch and pinned candidate','document.body.innerText.includes('+JSON.stringify(expected.slice(0,12))+')&&!!document.querySelector(".trace")');
  const trace=await evaluate('Array.from(document.querySelectorAll(".trace code"),e=>e.title)');
  console.log('DESKTOP_READ',JSON.stringify({expected,trace,elapsedMs:Date.now()-readStart}));

@@ -24,6 +24,7 @@ export function registerRead(win:BrowserWindow,origin:string){
   win.webContents.on('did-start-navigation',()=>{current=undefined;});
   async function open(choice:Choice,pin?:Pin){
     const view=await inspect(choice);
+    if(pin&&view.limited)throw Error('原入口暂不可读（'+view.limited+'），请核对原目录和 Git 配置。');
     if(pin&&!same(pin,view))throw Error('路径、仓库或分支有变化，或暂不可读。请核实后重新选择。');
     if(win.isDestroyed()||win.webContents.getURL()!==page)throw Error('页面已切换');
     return current={choice,view};
