@@ -28,7 +28,8 @@ function safe(p){
     !/^(\.git|con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(part));
 }
 function file(dir,name){
-  const f=canonical(path.join(dir,name)),s=fs.lstatSync(f);
+  const f=path.join(dir,name),s=fs.lstatSync(f);
+  canonical(f);
   must(s.isFile()&&s.nlink===1&&s.size>0&&s.size<=2097152,'invalid evidence file');
   return fs.readFileSync(f);
 }
@@ -159,6 +160,7 @@ function evidence(dir,p,records,seal,now){
 // now is injectable for historical test vectors only. The CLI always uses wall time.
 export function gate(mode,repo,dir,pin,actor,target,now=Date.now()){
   must(['begin','seal','review'].includes(mode),'unsupported action',2);
+  fs.lstatSync(repo);fs.lstatSync(dir);
   canonical(repo);canonical(dir);
   const separate=(a,b)=>{const s=path.relative(a,b);return path.isAbsolute(s)||s==='..'||s.startsWith('..'+path.sep);};
   must(separate(repo,dir)&&separate(dir,repo),'independent authority required');
@@ -172,10 +174,11 @@ export function gate(mode,repo,dir,pin,actor,target,now=Date.now()){
   const journal=file(dir,'journal.json');
   must(sha(journal)===a.journal,'wrong M2 snapshot');
   const {c,w,start}=task(journal,p,begin,now);
+  if(mode!=='review')exact(a.records,'');
   const tree=inspect(repo,dir,p,c,begin);
   const seal=digest({policy:p,tree,start});
   const refs=mode==='review'?evidence(dir,p,a.records,seal,now):[];
-  if(mode!=='review')exact(a.records,'');
+  must(sha(file(dir,'authority.json'))===pin&&sha(file(dir,'journal.json'))===a.journal,'review inputs changed');
   return {ok:true,mode,work:w.id,state:w.state,submission:w.submission?.reference??null,
     candidate:target,tree,seal,expires:p.expires,refs,reviewEligible:mode==='review',
     formalSyncAuthorized:false};
@@ -184,7 +187,9 @@ if(import.meta.main){
   const args=process.argv.slice(2);
   try{
     must(args.length===6,'usage: gate.mjs begin|seal|review ABS_REPO ABS_AUTHORITY_DIR PIN ACTOR SHA',2);
-    console.log(JSON.stringify(gate(...args)));
+    const result=gate(...args);
+    must(Date.now()<timestamp(result.expires),'expired during verification');
+    console.log(JSON.stringify(result));
   }catch(e){
     const code=e.code===2?2:['ENOENT','EACCES','EPERM'].includes(e.code)?4:3;
     console.log(JSON.stringify({ok:false,reviewEligible:false,formalSyncAuthorized:false,

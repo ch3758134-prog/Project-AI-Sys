@@ -34,6 +34,12 @@ jobs:
         shell: pwsh
         run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Wrong candidate' }
+          if ((git hash-object --no-filters core/evidence/check.test.mjs) -ne '1e60eb18eaebcc3e7d17cf15d944f8acf736e711') { throw 'Frozen input changed: core/evidence/check.test.mjs' }
+          if ((git hash-object --no-filters core/evidence/gate.test.mjs) -ne 'fda21d7bc25a36f52bdd0236f2859fc18975b75e') { throw 'Frozen input changed: core/evidence/gate.test.mjs' }
+          if ((git hash-object --no-filters core/workflow/git.mjs) -ne '292b6f2703fac93c9de0bcad7601755353381be7') { throw 'Frozen input changed: core/workflow/git.mjs' }
+          if ((git hash-object --no-filters core/workflow/state.mjs) -ne '71836516a92e60cacb2f15c68c323d218fdace8e') { throw 'Frozen input changed: core/workflow/state.mjs' }
+          if ((git hash-object --no-filters desktop/src/shared/management-capacity.ts) -ne '7409a1d86d8099ef110c873e56d0c8b274358a74') { throw 'Frozen input changed: desktop/src/shared/management-capacity.ts' }
+          if ((git hash-object --no-filters desktop/src/shared/management.ts) -ne 'a312ab0123a87dee47b17d006f191d959a349573') { throw 'Frozen input changed: desktop/src/shared/management.ts' }
           node --test --test-reporter=spec core/evidence/check.test.mjs core/evidence/gate.test.mjs
           if ($LASTEXITCODE -ne 0) { throw 'Regression failed' }
           if (git status --porcelain) { throw 'Checkout changed' }
