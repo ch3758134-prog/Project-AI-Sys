@@ -1,6 +1,6 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。 [R4 合同](project/design/R4_INTAKE.md) · [R3 验收](project/verification/R3_ACCEPTANCE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。 [R4 合同](project/design/R4_INTAKE.md) · [R4 验证及对照](project/verification/R4_INTAKE.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 

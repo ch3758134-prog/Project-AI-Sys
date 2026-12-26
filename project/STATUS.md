@@ -1,8 +1,8 @@
 # 当前研发状态
 
-R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。
+R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。
 
-[R4 合同](design/R4_INTAKE.md) · [R3 验收](verification/R3_ACCEPTANCE.md)
+[R4 合同](design/R4_INTAKE.md) · [R4 验证及对照](verification/R4_INTAKE.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。

@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T11:58:28.827Z",
+  "asOf": "2026-12-26T12:13:56.745Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。",
+  "summary": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
   "basis": [
     {
       "ref": "main",
@@ -2132,6 +2132,16 @@
       "id": "r3-submit-ci",
       "title": "R3 提交后主流程验证",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51941082358"
+    },
+    {
+      "id": "r4-intake-code",
+      "title": "R4 固定候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/034026be02a4e64948a8f4e5880680d2cd7f8e55"
+    },
+    {
+      "id": "r4-intake-ci",
+      "title": "R4 真实提交与双平台对照",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/51945608751"
     }
   ],
   "topics": [
@@ -2144,7 +2154,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。",
+      "state": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2371,7 +2381,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。",
+      "state": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2531,7 +2541,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。",
+      "state": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-control-baseline-727386-runtime",
@@ -2640,15 +2650,14 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "核对 R4 来源判断和使用负担",
+      "title": "复核 R4 技术范围和未测事项",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "R0–R3 已接受。R4 按合同处理已有工程的管理来源误判，限一次自身研发和一次外部只读试点，禁止生产授权。",
+      "reason": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
       "evidence": [
-        "r3-continuity-code",
-        "r3-continuity-ci",
-        "r3-submit-ci"
+        "r4-intake-code",
+        "r4-intake-ci"
       ]
     }
   ],
@@ -3139,6 +3148,14 @@
         "r3-continuity-code",
         "r3-continuity-ci",
         "r3-submit-ci"
+      ]
+    },
+    {
+      "title": "复核 R4 技术范围和未测事项",
+      "detail": "R0–R3 已接受。R4 技术范围已提交验收并停止。人工操作和真实设备待实测。生产同步未授权，不扩大试用。",
+      "evidence": [
+        "r4-intake-code",
+        "r4-intake-ci"
       ]
     }
   ],
