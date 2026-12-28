@@ -1,8 +1,8 @@
 # 当前研发状态
 
-D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。
+D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。
 
-[D4 合同](design/DESKTOP_D4.md) · [前置验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [D4 证据](verification/DESKTOP_D4.md)
+[D4 本地专仓合同](design/DESKTOP_D4_PRIVATE_LAB.md) · [D4 合同](design/DESKTOP_D4.md) · [前置验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [D4 证据](verification/DESKTOP_D4.md)
 
 - [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。早期入口中的 planned 及未授权描述为历史快照。
 - Windows 原生验证已完成。公司电脑未推送内容仍未知。

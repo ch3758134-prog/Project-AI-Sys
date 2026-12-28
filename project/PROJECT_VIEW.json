@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-26T18:59:41.157Z",
+  "asOf": "2026-12-28T01:22:30.544Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+  "summary": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
   "basis": [
     {
       "ref": "main",
@@ -2234,7 +2234,7 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+      "state": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "desktop-d4-ci",
@@ -2348,7 +2348,7 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+      "state": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
       "gap": "负责人原档案、真实DPI操作与负责人对产品体验的接受仍未验证。",
       "evidence": [
         "desktop-d4-ci",
@@ -2461,7 +2461,7 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+      "state": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "self-41ce154-management",
@@ -2621,7 +2621,7 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+      "state": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
       "gap": "原机现场未知，独立信任来源和通用许可仍待完成。",
       "evidence": [
         "desktop-d4-ci",
@@ -2730,11 +2730,11 @@
   "actions": [
     {
       "id": "r2-review-evidence",
-      "title": "核对 D4 专仓验证条件",
+      "title": "仅按本地接续指令启动 D4 补测",
       "topic": "validation",
       "kind": "审查",
       "actor": "负责人",
-      "reason": "D4 已完成可执行验证，真实专仓验证受阻。已停止，未开启 D5。",
+      "reason": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
       "evidence": [
         "desktop-d4-ci",
         "desktop-d4-candidate",
@@ -3466,6 +3466,30 @@
         "desktop-d4-candidate",
         "desktop-d3-ci",
         "desktop-d3-candidate"
+      ]
+    },
+    {
+      "title": "D4 补测合同已定",
+      "detail": "D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。",
+      "evidence": [
+        "desktop-d4-ci",
+        "desktop-d4-candidate",
+        "desktop-d3-ci",
+        "desktop-d3-candidate",
+        "desktop-daily-ci",
+        "desktop-daily-candidate",
+        "r4-intake-code",
+        "r4-intake-ci",
+        "r4-submit-ci",
+        "desktop-read-base",
+        "desktop-read-ci",
+        "desktop-eol-review",
+        "desktop-eol-ci",
+        "desktop-daily-review",
+        "desktop-daily-receipt",
+        "desktop-d3-base",
+        "desktop-d3-receipt",
+        "desktop-d4-base"
       ]
     }
   ],

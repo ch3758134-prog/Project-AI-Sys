@@ -3184,6 +3184,52 @@
         "action": "block",
         "note": "缺专用 GitHub 私仓与本机双身份，尚未实写验收。候选 afee7e1d1e1360f0701782f7450b1a1d588256d7。Q01–Q10 及限制见 project/verification/DESKTOP_D4.md。运行 51992664845。不开放生产写入。停止。"
       }
+    },
+    {
+      "id": "design-ready-desktop-d4-private-20261227",
+      "at": "2026-12-28T01:22:30.544Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D4 双账号独立私仓补测",
+        "note": "设计方完成 D01–D09 复核，固定补测合同 4610c74cc4c4813e020b26cd8a5d63ec3e4ad258ce82ec36d9a1234df8831bf2。前置为 D3 接受有效、原 D4 外部阻塞及既有证据可核。原任务不启动、不延时。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-d4-private-20261227-approved",
+      "at": "2026-12-28T01:22:30.544Z",
+      "actor": {
+        "name": "负责人委托设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-d4-private-20261227",
+        "approved": true,
+        "note": "负责人明确委托设计双专仓创建及 D4 剩余验证，要求本地执行端经 GitHub CLI 完成并同步 main 后停止。仅确认设计，外部操作仍须本地接续指令中的具体授权。"
+      }
+    },
+    {
+      "id": "desktop-d4-private-20261227",
+      "at": "2026-12-28T01:22:30.544Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 双账号独立私仓补测",
+        "requirements": "仅按 D4 补测合同和本地接续指令执行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-private-20261227\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-desktop-d4-private-20261227\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_PRIVATE_LAB.md\",\"sha256\":\"4610c74cc4c4813e020b26cd8a5d63ec3e4ad258ce82ec36d9a1234df8831bf2\"},{\"path\":\"project/design/DESKTOP_D4.md\",\"sha256\":\"93b2dc5202a8bf3320a0528fddcd3c99e0c4f96d86f36844a8be1fb2091ed154\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"project/verification/DESKTOP_D4_PRIVATE_LAB.md\",\"AGENTS.md\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\"],\"deliverables\":[\"两个独立新私仓的验证记录\",\"脱敏报告及同步证据\"],\"nonGoals\":[\"不改产品、既有业务仓或正式交付权限\",\"不进入 D5 或代验收\"],\"acceptanceIds\":[\"L01\",\"L02\",\"L03\",\"L04\",\"L05\",\"L06\",\"L07\",\"L08\",\"L09\"],\"budget\":{\"totalMinutes\":90,\"maxExperimentMinutes\":15,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "实证各自身份、双仓保存、临时授权撤回和接续，不改日常环境。",
+        "completion": "L01–L09 逐项给出证据和限制，缺关键外部条件记 blocked。全部通过才提交待验收。停止于 D4。"
+      }
     }
   ]
 }
