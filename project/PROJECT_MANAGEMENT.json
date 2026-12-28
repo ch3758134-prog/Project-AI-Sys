@@ -3245,6 +3245,20 @@
         "boundary": "仅本次指定的两个全新私仓，每仓一次基线初始化和一次受管保存；仅一次指定临时协作与撤回。总截止 2026-12-28T03:02:19Z，单实验不超过 15 分钟。不修改产品、其他仓或生产权限。",
         "start": false
       }
+    },
+    {
+      "id": "desktop-d4-private-20261227-blocked-local",
+      "at": "2026-12-28T01:56:43.607Z",
+      "actor": {
+        "name": "PAIS-D4-LOCAL",
+        "role": "worker"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-private-20261227",
+        "action": "block",
+        "note": "L01 双账号无刷新身份核验均为 HTTP 401，无法核验私仓或开展真实写入。独立 D4 14/14、隔离演练通过。L02–L08 真实实验未执行，L09 blocked。证据 https://github.com/ch3758134-prog/Project-AI-Sys/commit/e77f1ba70ab87e20dc2c9d0c704df90529950d37。原 D4 保持 blocked，未进入 D5。恢复需负责人手动恢复既有账号授权及已授权实体设备独立接续条件。"
+      }
     }
   ]
 }

@@ -1,10 +1,10 @@
 # Project-AI-Sys — 当前研发入口
 
-**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D4 真实私仓验证仍受阻，补测合同已冻结，等待本地指令。未启动建仓或 D5。 [D4 本地专仓合同](project/design/DESKTOP_D4_PRIVATE_LAB.md) · [D4 合同](project/design/DESKTOP_D4.md) · [前置验收](project/verification/DESKTOP_D3_ACCEPTANCE.md) · [D4 证据](project/verification/DESKTOP_D4.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
+**以 [STATUS](project/STATUS.md) 和 [M2](project/PROJECT_MANAGEMENT.json) 为准。** D4 私仓补测已按本地授权开展前置核验，因双账号身份核验 401 登记 blocked。未创建实验仓或启动 D5。[本次证据](project/verification/DESKTOP_D4_PRIVATE_LAB.md) [D4 本地专仓合同](project/design/DESKTOP_D4_PRIVATE_LAB.md) · [D4 合同](project/design/DESKTOP_D4.md) · [前置验收](project/verification/DESKTOP_D3_ACCEPTANCE.md) · [D4 证据](project/verification/DESKTOP_D4.md) 保留单线 main 和所有本地现场，不用 Computer Use，不启动下一阶段，不恢复历史分配。
 
 ## 当前边界
 
-D4 私仓补测在其限定范围内依补充合同和最新 M2 执行，收到本地指令才可分配；原 D4 实施时限不得重启。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
+D4 私仓补测已完成独立检查并因身份核验失败阻塞。原 D4 实施时限不得重启。恢复须核对负责人授权和真实前置条件，不自行重复分配或开启 D5。仅对正常受管流程防漏，外部变更接续核对。原 A6 权限独占未实测，另列备选。不得根据历史指令重复开工。下列冻结文字作为历史，保留其中保护工程、授权、证据和非破坏要求。
 
 ## R1 冻结时的历史规则
 
