@@ -3,7 +3,7 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-28T01:56:43.613Z",
+  "asOf": "2026-12-28T02:03:02.033Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
   "summary": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
   "basis": [
@@ -2227,6 +2227,11 @@
       "id": "desktop-d4-private-evidence",
       "title": "D4 私仓补测脱敏证据",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/e77f1ba70ab87e20dc2c9d0c704df90529950d37/project/verification/DESKTOP_D4_PRIVATE_LAB.md"
+    },
+    {
+      "id": "desktop-d4-private-management-ci-failed",
+      "title": "D4 管理投影知识验证失败记录",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52205993986"
     }
   ],
   "topics": [
@@ -2341,8 +2346,7 @@
         "self-4729-runtime-ci",
         "self-current-main-4729",
         "self-ac19-knowledge-ci",
-        "self-main-ac19",
-        "self-13f-knowledge-ci"
+        "self-main-ac19"
       ]
     },
     {
@@ -2632,8 +2636,8 @@
       "state": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
       "gap": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
       "evidence": [
-        "desktop-d4-private-evidence",
         "desktop-d4-ci",
+        "desktop-d4-private-evidence",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
@@ -2731,8 +2735,7 @@
         "self-current-main-4729",
         "self-f1dad-runtime-ci",
         "self-current-main-f1dad",
-        "self-07b4-main",
-        "self-07b4-knowledge-ci"
+        "self-07b4-main"
       ]
     }
   ],
@@ -3490,6 +3493,17 @@
       "evidence": [
         "desktop-d4-private-evidence"
       ]
+    },
+    {
+      "title": "D4 管理投影纠偏",
+      "detail": "保留失败作业记录，恢复完整 Windows CI 的首读证据和状态页标识，主题及产出证据列表遵守 100 项上限。",
+      "evidence": [
+        "desktop-d4-private-management-ci-failed",
+        "desktop-d4-private-evidence",
+        "self-13f-knowledge-ci",
+        "self-07b4-knowledge-ci",
+        "self-main-6fb876"
+      ]
     }
   ],
   "outputs": [
@@ -3597,8 +3611,7 @@
         "self-current-5ca-tests",
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163",
-        "self-main-6fb876"
+        "self-latest-knowledge-508163"
       ]
     },
     {
