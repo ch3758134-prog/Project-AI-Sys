@@ -3230,6 +3230,21 @@
         "expected": "实证各自身份、双仓保存、临时授权撤回和接续，不改日常环境。",
         "completion": "L01–L09 逐项给出证据和限制，缺关键外部条件记 blocked。全部通过才提交待验收。停止于 D4。"
       }
+    },
+    {
+      "id": "desktop-d4-private-20261227-assign-local",
+      "at": "2026-12-28T01:43:39.124Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d4-private-20261227",
+        "responsible": "PAIS-D4-LOCAL",
+        "boundary": "仅本次指定的两个全新私仓，每仓一次基线初始化和一次受管保存；仅一次指定临时协作与撤回。总截止 2026-12-28T03:02:19Z，单实验不超过 15 分钟。不修改产品、其他仓或生产权限。",
+        "start": false
+      }
     }
   ]
 }
