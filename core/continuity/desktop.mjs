@@ -1,12 +1,15 @@
 // One projection for both local clones and pinned remote data. No HTML or commands from a project.
 import {spawnSync} from 'node:child_process';
 import {executable} from '../workflow/git.mjs';
+import {historicalRun} from './read-history.mjs';
 import {dirty} from './progress.mjs';
 import {preview,observe} from './preview.mjs';
 import {locations,resolveSource,objects} from './intake.mjs';
 import {context,check,safePath,split0} from './repository.mjs';
 import fs from 'node:fs';
-import {sha,fullSha} from '../workflow/state.mjs';
+import path from 'node:path';
+import {controlHome,registry} from '../../desktop/src/shared/managed-targets.ts';
+import {sha,fullSha,exists,read} from '../workflow/state.mjs';
 
 const branchOK=s=>typeof s==='string' && s.length<=200 && s.split('/').every(x=>/^[\w-][\w.-]*$/.test(x)&&!x.includes('..')&&!x.endsWith('.')&&!x.endsWith('.lock'));
 export function target({repo,branch,login}){
@@ -16,10 +19,13 @@ export function target({repo,branch,login}){
 }
 const clean=(s,n=180)=>String(s??'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n);
 const entryPattern=/^(?:AGENTS|README|WORK|project\/(?:INDEX|STATUS|(?:design|verification)\/[^/]+)|docs\/(?:(?:project-management|scenarios|evidence\/[^/]+)\/)?[^/]+)\.md$/i;
+// A small fixed set of document families. Never follow links supplied by a project.
+const dailyDoc=/^docs\/(?:project-management\/current|(?:[\w.-]+\/)?product-design|decisions)\/[^/]+\.md$/i;
+const readable=name=>safePath(name)&&(entryPattern.test(name)||dailyDoc.test(name));
 function entries(paths){
-  const priorities=[/\/(?:STATUS|SCENARIO_LEDGER)\.md$/i,/^AGENTS\.md$/i,/^docs\/(?:project-management\/|BACKEND\.|UI-ITERATION\.)/i,/\/INDEX\.md$/i,/^README\.md$/i];
+  const priorities=[/^docs\/project-management\/current\/README\.md$/i,/\/(?:STATUS|SCENARIO_LEDGER)\.md$/i,/^AGENTS\.md$/i,/^docs\/(?:project-management\/|BACKEND\.|UI-ITERATION\.)/i,/\/INDEX\.md$/i,/^README\.md$/i,/\/product-design\//i,dailyDoc];
   const rank=p=>priorities.findIndex(re=>re.test(p))+1||99;
-  return paths.filter(p=>safePath(p)&&entryPattern.test(p)).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
+  return paths.filter(readable).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));
 }
 function documentText(bytes){
   check(bytes&&bytes.length<=524288&&!bytes.includes(0),'unsupported-document');
@@ -30,7 +36,7 @@ export function localDocument(root,oid,name){
   return documentAt(context(root),oid,name);
 }
 function documentAt(c,oid,name){
-  check(fullSha(oid)&&safePath(name)&&entryPattern.test(name),'invalid-document');
+  check(fullSha(oid)&&readable(name),'invalid-document');
   const [entry]=split0(c.run(['ls-tree','-z',oid,'--',name]));
   const [meta,path]=(entry||'').split('\t');
   check(path===name&&/^100(?:644|755) blob /.test(meta),'invalid-document');
@@ -65,8 +71,11 @@ function project(x,files,docs,jobs=[],history){
   const source=resolveSource(Object.fromEntries(Object.entries(files).filter(([,v])=>v!==null)),{repo:x.repo,ref:x.ref});
   const items=source.s?.works??[];
   const recent=[...items].reverse();
-  const last=recent.find(w=>w.state==='accepted'&&source.valid(w.id)&&fullSha(w.submission?.version)&&
-    w.submission.reference==='https://github.com/'+x.repo+'/commit/'+w.submission.version);
+  // Work creation order is unrelated to review order. Never skip a newer
+  // acceptance just because its submitted reference is not a commit URL.
+  const valid=new Map(recent.filter(w=>w.state==='accepted'&&source.valid(w.id)).map(w=>[w.acceptance,w]));
+  const acceptedEvent=source.j?.entries.findLast(e=>valid.has(e.id));
+  const last=acceptedEvent&&valid.get(acceptedEvent.id);
   const current=recent.filter(w=>['active','assigned','submitted','review','blocked','paused'].includes(w.state));
   const rows=[...current,...recent.filter(w=>!current.includes(w))].map(w=>({
     title:clean(w.title),id:clean(w.id),state:w.state,expected:clean(w.expected),
@@ -80,7 +89,11 @@ function project(x,files,docs,jobs=[],history){
     const id=last.id;
     const submit=source.j.entries.findLast(e=>e.command.id===id&&e.command.action==='submit');
     const review=source.j.entries.find(e=>e.id===last.acceptance);
-    accepted={id,title:clean(last.title),event:last.acceptance,candidate:last.submission.version,
+    const proof=source.kind==='canonical'?historicalRun(source.j,last):undefined;
+    const ref=last.submission?.version;
+    const reference=fullSha(ref)&&last.submission.reference==='https://github.com/'+x.repo+'/commit/'+ref?ref:null;
+    accepted={id,title:clean(last.title),event:last.acceptance,reference,
+      candidate:proof?.tested??null,tested:proof?.tested??null,testRun:proof?.run,
       scope:clean(review?.command.note,420),contractAt:history?.(id),submittedAt:history?.(submit?.id),acceptedAt:history?.(last.acceptance)};
   }
   return {repo:x.repo,branch:x.ref.slice(11),oid:x.oid,observedAt:x.observedAt,online:x.online,
@@ -109,6 +122,28 @@ export function workspaceKey(c,repo,branch){
   const stat=fs.statSync(c.dot,{bigint:true});
   return sha(JSON.stringify([c.root,repo,branch,String(stat.dev),String(stat.ino),String(stat.birthtimeNs)]));
 }
+// Only a warning crosses the read bridge. The managed host alone can
+// reconcile a transfer. Never load a target URL or receipt path from a clone.
+function transferWarning(c,x,key){
+  const marker=path.join(c.dot,'pais-d4.json');
+  if(!exists(marker))return;
+  try{
+    const targets=registry().targets.filter(t=>path.relative(t.root,c.root)==='');
+    const p=targets[0];
+    if(targets.length!==1||p.repo!==x.repo||p.ref!==x.ref||!/^\d+$/.test(p.account?.repoId)||
+       fs.lstatSync(marker).size>16384||read(marker).key!==key)return 'check-transfer';
+    const file=path.join(controlHome(),sha(JSON.stringify([p.account.repoId,p.ref]))+'.json');
+    if(exists(file)){
+      const st=fs.lstatSync(file);
+      if(st.nlink!==1||st.size>2097152)return 'check-transfer';
+      const receipt=read(file);
+      if(receipt.pending)return 'reconcile';
+      if(receipt.pending!==null)return 'check-transfer';
+    }
+    if(exists(path.join(c.dot,'pais-d4.stop')))return 'stopped';
+  }catch{return 'check-transfer';}
+}
+
 export function inspectLocal(root,checkpoint){
   const x=preview(root);
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
@@ -116,6 +151,11 @@ export function inspectLocal(root,checkpoint){
   const paths=split0(c.run(['ls-tree','-r','-z',x.oid,'--','AGENTS.md','WORK.md','README.md','docs','project']))
     .filter(e=>/^100(644|755) blob /.test(e)).map(e=>e.split('\t')[1]);
   const names=entries(paths);
+  const key=workspaceKey(c,x.repo,x.ref.slice(11));
+  if(checkpoint?.key===key&&checkpoint.focus?.startsWith('file:')){
+    const index=names.indexOf(checkpoint.focus.slice(5));
+    if(index>0)names.unshift(...names.splice(index,1));
+  }
   const docs=names.slice(0,256).map(name=>({name}));
   if(docs.length)try{docs[0].text=documentAt(c,x.oid,docs[0].name);}catch{/* optional */}
   function first(id){
@@ -130,7 +170,10 @@ export function inspectLocal(root,checkpoint){
     }catch{return null;}
   }
   const result=project(x,files,docs,[],first);
-  result.workspaceKey=workspaceKey(c,result.repo,result.branch);
+  result.workspaceKey=key;
+  if(result.next!=='reconcile')result.next=transferWarning(c,x,key)??result.next;
+  if(result.comparison==='ahead'&&fullSha(result.cachedOrigin))
+    result.ahead=Number(c.g('rev-list','--count',result.cachedOrigin+'..'+x.oid));
   if(checkpoint?.key===result.workspaceKey&&fullSha(checkpoint.oid)){
     try{
       result.sinceMark=c.ancestor(checkpoint.oid,x.oid)?

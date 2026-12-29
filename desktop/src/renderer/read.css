@@ -48,3 +48,13 @@ button[aria-pressed=true]{background:#def5ef;color:#005d53;border-color:#83beb2}
 .outcome.attention{border-color:#ba7116;background:#fffaed}
 .outcome ul{margin:8px 0;padding-left:20px}
 .outcome pre{overflow-wrap:anywhere;white-space:pre-wrap}
+
+.daily{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1px;background:#ccdcdd;border:1px solid #ccdcdd;border-radius:10px;overflow:hidden;margin:12px 0}
+.daily>div{min-width:0;background:white;padding:12px 16px;display:flex;flex-direction:column;gap:4px}
+.daily>div:first-child{background:#ecf8f5;color:#07594f}
+.daily strong{font-size:17px}
+.daily small{line-height:1.45}
+.daily button{align-self:flex-start;font-size:13px}
+.trace{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+@media(max-width:1020px){.daily{grid-template-columns:1fr 1fr}.daily>div:first-child{grid-column:1/-1}}
+@media(max-width:690px){.daily{grid-template-columns:1fr}}

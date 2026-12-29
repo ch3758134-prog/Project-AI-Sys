@@ -10,15 +10,15 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 
 export type Choice={kind:'local',path:string}|{kind:'remote',repo:string,branch:string,login:string};
-export type Pin={id:string,choice:Choice,repo:string,branch:string,repoId?:number};
+export type Pin={id:string,choice:Choice,repo:string,branch:string,repoId?:number,workspaceKey?:string};
 export type Result={
   workspaceKey?:string,mark?:Mark,markError?:string,sinceMark?:number|null,plan?:Plan,limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
-  changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,cachedOrigin?:string,next:string,
+  changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,ahead?:number,cachedOrigin?:string,next:string,
   management:{kind:string,paths:string[],events:number|null,lifecycle:string|null},
   docCount:number,docs:{name:string,text?:string,item?:{sha:string,size:number,mode:string,type:string}}[],
   rows:{title:string,id:string,state:string,delivery:string,expected:string,candidate:string|null,valid:boolean|null}[],
   jobs:{exact:boolean,oid:string,run:number,attempt:number,name:string,state:string}[]|null,
-  accepted:null|{title:string,event:string,candidate:string,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
+  accepted:null|{title:string,event:string,candidate:string|null,reference?:string|null,tested?:string|null,testRun?:number,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
 };
 export type Card={view:Result,choice:Choice};
 export type ReadBridge={
@@ -36,12 +36,12 @@ export function remoteChoice(raw:unknown):Choice {
 function valid(pin:Pin){
   if(!pin||typeof pin.id!=='string'||!/^[0-9a-f-]{36}$/.test(pin.id)||typeof pin.repo!=='string'||typeof pin.branch!=='string')return false;
   const c=pin.choice;
-  if(c.kind==='local')return typeof c.path==='string'&&path.isAbsolute(c.path)&&!c.path.includes('\0');
+  if(c.kind==='local')return (pin.workspaceKey===undefined||/^[a-f0-9]{64}$/.test(pin.workspaceKey))&&typeof c.path==='string'&&path.isAbsolute(c.path)&&!c.path.includes('\0');
   remoteChoice(c);
   return c.repo===pin.repo&&c.branch===pin.branch&&Number.isSafeInteger(pin.repoId);
 }
 export function same(pin:Pin,view:Result){
-  return !view.limited&&pin.repo===view.repo&&pin.branch===view.branch&&pin.repoId===view.repoId;
+  return !view.limited&&pin.repo===view.repo&&pin.branch===view.branch&&pin.repoId===view.repoId&&(!pin.workspaceKey||pin.workspaceKey===view.workspaceKey);
 }
 export function recents(dir:string){
   const file=path.join(dir,'desktop-read-v1.json');
@@ -66,7 +66,7 @@ export function recents(dir:string){
     return rows;
   }
   return {list,async add({view,choice}:Card){
-    const pin={id:randomUUID(),choice,repo:view.repo,branch:view.branch,repoId:view.repoId};
+    const pin={id:randomUUID(),choice,repo:view.repo,branch:view.branch,repoId:view.repoId,workspaceKey:view.workspaceKey};
     if(view.limited||!valid(pin))throw Error('工程未核实');
     const others=(await list()).filter(p=>JSON.stringify(p.choice)!==JSON.stringify(choice));
     return save([pin,...others].slice(0,20));

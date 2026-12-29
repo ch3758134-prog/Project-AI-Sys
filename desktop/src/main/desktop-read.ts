@@ -27,18 +27,33 @@ export function registerRead(win:BrowserWindow,origin:string){
   const page=origin+'/read.html';
   win.webContents.on('did-start-navigation',()=>{current=undefined;});
   async function open(choice:Choice,pin?:Pin){
-    const view=await inspect(choice);
+    // A remembered copy can restore its checkpoint in the first worker read.
+    const refresh=(mark:Mark)=>inspect<Result>(choice,undefined,{checkpoint:mark,request:{
+      action:'refresh',key:mark.key,revision:mark.revision,focus:mark.focus}});
+    const prior=choice.kind==='local'&&pin?.workspaceKey?await marks.load(pin.workspaceKey).catch(()=>undefined):undefined;
+    let view=prior?await refresh(prior):await inspect(choice);
     if(pin&&view.limited)throw Error('原入口暂不可读（'+view.limited+'），请核对原目录和 Git 配置。');
     if(pin&&!same(pin,view)){
       const diff=pin.repo!==view.repo?'仓库已变更：'+pin.repo+' → '+view.repo:
-        pin.branch!==view.branch?'分支已变更：'+pin.branch+' → '+view.branch:'同名仓库标识已变更';
+        pin.branch!==view.branch?'分支已变更：'+pin.branch+' → '+view.branch:choice.kind==='local'?'目录中的副本已更换':'同名仓库标识已变更';
       throw Error(diff+'。已保留原入口，请核对后重新选择。');
     }
     if(win.isDestroyed()||win.webContents.getURL()!==page)throw Error('页面已切换');
     if(choice.kind==='local'&&view.workspaceKey){
-      try{view.mark=await marks.load(view.workspaceKey);}
+      const key=view.workspaceKey;
+      let mark:Mark|undefined;
+      try{mark=await marks.load(key);}
       catch{view.markError='停点不可读，已保留原件。仍可查看本地现场。';}
+      if(prior&&prior.revision!==mark?.revision)throw Error('停点已变化，请重新打开。');
+      if(!prior&&mark&&(mark.oid!==view.oid||mark.focus.startsWith('file:'))){
+        const next=await refresh(mark);
+        if(next.workspaceKey!==key||next.oid!==view.oid||(await marks.load(key))?.revision!==mark.revision)
+          throw Error('停点或副本有变化，请重新打开。');
+        view=next;
+      }
+      view.mark=mark;
     }
+    if(win.isDestroyed()||win.webContents.getURL()!==page)throw Error('页面已切换');
     return current={choice,view};
   }
   ipcMain.handle('desktop:read',async(event,op:string,arg:unknown)=>{

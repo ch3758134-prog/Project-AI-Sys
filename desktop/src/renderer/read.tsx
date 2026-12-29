@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import type {Card,ReadBridge,Pin,Result} from '../main/read-model.ts';
 import './read.css';
 declare global{interface Window{intake:ReadBridge}}
-import {docUrl,handover,label,runUrl} from './handover.ts';
+import {docUrl,handover,label,runUrl,resumeSelection} from './handover.ts';
 import {LocalProgress} from './local-progress.tsx';
 const api=window.intake;
 function Sha({id}:{id?:string|null}){return id?<code title={id}>{id.slice(0,12)}</code>:<>未查证</>}
@@ -32,14 +32,16 @@ function Status({card:initial,lock,hidden}:{card:Card,hidden:boolean,lock:(busy:
 
 function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hidden:boolean,lock:(busy:boolean)=>void}){
  const v=card.view,a=v.accepted,c=v.changes;
- const [selection,select]=useState(''),[index,setIndex]=useState(0),[attached,attach]=useState(false);
+ const [selection,select]=useState(()=>resumeSelection(v)),[index,setIndex]=useState(0),[attached,attach]=useState(false);
  const [texts,update]=useState<Record<number,string>>({}),[error,warn]=useState(''),[loading,setLoading]=useState(false);
  const [tail,setTail]=useState(/ledger/i.test(v.docs[0]?.name??''));
  const [query,search]=useState('');
  const d=v.docs[index],body=d?.text??texts[index],loaded=body!==undefined;
+ const savedDoc=v.mark?.focus.startsWith('file:')?v.mark.focus.slice(5):'';
+ const savedIndex=v.docs.findIndex(x=>x.name===savedDoc);
  const model=handover(v,selection,(selection==='@doc'||attached)&&loaded?d.name:undefined,
    error?'所选资料读取失败，内容未知。':loading?'所选资料仍在读取，尚未核实。':undefined);
- const {focus,held,reports,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary}=model;
+ const {headline,remote,checkpoint,focus,held,reports,rows,count,known,risk,guidance,candidates,runs,other,limitation,versions,summary}=model;
  const history=v.rows.filter(w=>!focus.includes(w)&&!held.includes(w));
  const last=body?.lastIndexOf('\n## ')??-1;
  const visible=tail&&body?body.slice(last>=0?last+1:Math.max(0,body.length-2400)):body;
@@ -71,7 +73,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
      {v.docs.map((entry,i)=>i===index||entry.name.toLowerCase().includes(query.trim().toLowerCase())?<option key={i} value={i}>{entry.name}</option>:null)}
     </select></div>
     <div className="files">{v.docs.map((entry,i)=>({entry,i})).filter(({entry})=>entry.name.toLowerCase().includes(query.trim().toLowerCase())).slice(0,query?12:5).map(({entry,i})=>
-      <button key={i} title={entry.name} disabled={loading} aria-pressed={i===index} onClick={()=>void choose(i)}>{entry.name.split('/').at(-1)}</button>)}</div>
+      <button key={i} title={entry.name} aria-label={entry.name} disabled={loading} aria-pressed={i===index} onClick={()=>void choose(i)}>{entry.name.split('/').at(-1)}</button>)}</div>
     {query&&!v.docs.some(entry=>entry.name.toLowerCase().includes(query.trim().toLowerCase()))&&<small>没有匹配的文件。下方仍是原先选中的资料。</small>}
     {v.docCount>v.docs.length&&<small>共匹配 {v.docCount} 份，列出前 {v.docs.length} 份。</small>}
     <div className="doccontrols"><b>{d.name}</b>
@@ -87,15 +89,31 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
    <div className="head"><div><small>{v.online?'GITHUB · '+(card.choice.kind==='remote'?card.choice.login||'公开读取':''):'本机 · 未联网'}</small><h1>{v.repo}</h1></div>
     <div className="version">{v.branch}　<Sha id={v.oid}/></div></div>
    <p className="sub">{card.choice.kind==='local'?card.choice.path+' · ':''}{new Date(v.observedAt).toLocaleString()} 核对</p>
+   <div className="daily" aria-label="本次接手">
+     <div><small>本次关注 · 执行状态未知</small><strong>{headline}</strong>
+       {checkpoint&&<small>{checkpoint} · 停点不备份文件</small>}
+       {savedIndex>=0&&savedIndex!==index&&<button disabled={loading} onClick={()=>void choose(savedIndex)}>回到停点资料 · {savedDoc.split('/').at(-1)}</button>}
+     </div>
+     <div><small>版本核对</small><b>{v.online?'远端分支快照':v.ahead?'领先缓存 '+v.ahead+' 个提交':'相对缓存 · '+label(v.comparison)}</b>
+       <small>{remote}</small></div>
+     <div><small>最近接受 · 受测源码</small><b><Sha id={a?.tested}/></b>
+       <small>{a?.title??'没有可核对的接受记录'}</small></div>
+   </div>
    <div className={risk?'note risk':'note'}>{risk&&<div><b>先保留现场</b>　{risk}</div>}<b>接下来</b>　{guidance}</div>
    {c&&<div className="scene"><div className="stats" data-modified={c.modified}>{[['已暂存',c.staged],['未暂存',c.modified],['未跟踪',c.untracked],['冲突',c.conflict]].map(([k,n])=><div key={k}><strong>{n}</strong>{k}</div>)}</div>
-     <small>相对缓存　{label(v.comparison)}　<Sha id={v.cachedOrigin}/>　未查询实时远端。</small></div>}
-   {c&&v.workspaceKey&&<LocalProgress card={card} replace={next=>{
+     <small>相对缓存　{label(v.comparison)}　<Sha id={v.cachedOrigin}/>　缓存仅代表上次取得的引用。</small></div>}
+   {c&&v.workspaceKey&&<LocalProgress card={card} selected={selection} documentName={d?.name} onSelect={value=>{
+     if(value.startsWith('file:')){
+       const i=v.docs.findIndex(x=>x.name===value.slice(5));
+       if(i!==-1){select('@doc');void choose(i);}
+     }else{select(value);attach(false);}
+   }} replace={next=>{
      // Invalidate version-specific text while retaining the in-progress local draft.
-     if(next.view.oid!==v.oid){
-       select('');setIndex(0);update({});warn('');attach(false);search('');
+     if(next.view.oid!==v.oid||next.view.docs[0]?.name!==v.docs[0]?.name){
+       select(resumeSelection(next.view));setIndex(0);update({});warn('');attach(false);search('');
        setTail(/ledger/i.test(next.view.docs[0]?.name??''));
      }
+     else if(next.view.mark?.focus!==v.mark?.focus)select(resumeSelection(next.view));
      replace(next);
    }} lock={lock} disabled={loading}/>}
    {!c&&<small>仅核对所选远端分支，其他设备未上传的内容未知。</small>}
@@ -125,7 +143,9 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
     {!!other.length&&<details><summary>其他提交的工作流 · 不计入当前结果</summary>{jobs(other)}</details>}
    </section>
    <section><h2>最近有效接受记录</h2>{a?<><h3>{a.title}</h3>
-    <div className="trace">{[['工作登记',a.contractAt],['受测源码',a.candidate],['提交材料',a.submittedAt],['接受记录',a.acceptedAt]].map(([k,id])=><div key={k}>{k}<br/><Sha id={id}/></div>)}</div>
+    <div className="trace">{[['工作登记',a.contractAt],['受测源码',a.tested],['提交引用',a.reference],['提交事件',a.submittedAt],['接受记录',a.acceptedAt]].map(([k,id])=><div key={k}>{k}<br/><Sha id={id}/></div>)}</div>
+    {a.testRun?<small>历史运行 {a.testRun} · 第 1 次尝试，依据随程序核对的固定记录。</small>:
+      <small>受测源码未核实。提交引用可能只包含报告。</small>}
     <p>{a.scope}</p><small>{a.event} · 仅按原记录展示，未复验制品。接受范围不随新提交扩大。</small></>:<p>未定位到能与该仓库提交对应的接受记录。</p>}</section>
    <details className="versions"><summary>查看完整版本号</summary><pre>{versions.join('\n')}</pre></details>
  </>;
@@ -135,7 +155,7 @@ function Home(){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[form,setForm]=useState(false);
  const [login,setLogin]=useState(''),[repo,setRepo]=useState(''),[branch,setBranch]=useState('');
  const [opening,setOpening]=useState(false),[reading,lock]=useState(false),[revision,revise]=useState(0);
- const matches=(p:Pin)=>card&&!card.view.limited&&p.repo===card.view.repo&&p.repoId===card.view.repoId&&p.branch===card.view.branch&&
+ const matches=(p:Pin)=>card&&!card.view.limited&&(!p.workspaceKey||p.workspaceKey===card.view.workspaceKey)&&p.repo===card.view.repo&&p.repoId===card.view.repoId&&p.branch===card.view.branch&&
    p.choice.kind===card.choice.kind&&(p.choice.kind==='local'?card.choice.kind==='local'&&p.choice.path===card.choice.path:
      card.choice.kind==='remote'&&p.choice.login===card.choice.login);
  const saved=pins.some(matches);

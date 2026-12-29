@@ -39,10 +39,11 @@ function Outcome({p}:{p:Plan}){
     <small>{p.source==='cache'?'未查询实时远端。':''}仅预检，未推送。写入身份、共享政策和交付资格未确认。</small>
   </div>;
 }
-export function LocalProgress({card,replace,lock,disabled}:{card:Card,replace:(next:Card)=>void,lock:(b:boolean)=>void,disabled:boolean}){
+export function LocalProgress({card,replace,lock,disabled,selected,onSelect,documentName}:{card:Card,selected:string,documentName?:string,onSelect:(id:string)=>void,replace:(next:Card)=>void,lock:(b:boolean)=>void,disabled:boolean}){
   const v=card.view,m=v.mark;
   const live=v.rows.filter(w=>w.state==='active');
-  const [focus,choose]=useState(m?.focus??(live.length===1?'work:'+live[0].id:''));
+  const [localFocus,choose]=useState(m?.focus??(live.length===1?'work:'+live[0].id:''));
+  const focus=selected&&selected!=='@doc'?'work:'+selected:selected==='@doc'?(documentName?'file:'+documentName:''):localFocus;
   const [note,edit]=useState(m?.note??''),[login,account]=useState('');
   const [busy,setBusy]=useState(false),[error,fail]=useState(''),[confirm,removing]=useState(false);
   const [shown,show]=useState(!!m),[stale,setStale]=useState(false);
@@ -55,7 +56,7 @@ export function LocalProgress({card,replace,lock,disabled}:{card:Card,replace:(n
       const next=await window.intake.local({action,key:v.workspaceKey!,revision:m?.revision??'',focus:missing?'':focus,
         note:action==='mark'?note:undefined,login:online?login.trim():undefined});
       replace(next);setStale(false);removing(false);
-      if(action==='remove'){edit('');choose('');show(false);}
+      if(action==='remove'){edit('');choose('');onSelect('');show(false);}
       if(action==='mark')edit(next.view.mark?.note??'');
     }catch(e){fail(e instanceof Error?e.message.split('Error: ').pop()||'请重新打开工程。':'读取未完成');}
     finally{lock(false);setBusy(false);}
@@ -68,7 +69,7 @@ export function LocalProgress({card,replace,lock,disabled}:{card:Card,replace:(n
     {v.markError&&<small>{v.markError}</small>}
     {shown&&<div className="mark">
       {m&&<small>起点 <code title={m.first}>{m.first.slice(0,8)}</code> · 上次停点 {new Date(m.at).toLocaleString()} · <code title={m.oid}>{m.oid.slice(0,10)}</code> · {v.sinceMark===null?'历史已不同':v.oid===m.oid?'提交未变':v.sinceMark!==undefined?'此后新增 '+v.sinceMark+' 个提交':'版本已变化，请刷新'} · 暂存/修改/新增/冲突 {m.counts}</small>}
-      <label>关注范围<select disabled={blocked} value={focus} onChange={e=>{choose(e.target.value);setStale(true);}}>
+      <label>关注范围<select disabled={blocked} value={focus} onChange={e=>{const next=e.target.value;choose(next);onSelect(next.startsWith('work:')?next.slice(5):next);setStale(true);}}>
        <option value="">整个副本 · 不关联工作</option>
        {missing&&<option value={focus}>原关注项已失效，请重新选择</option>}
        <optgroup label="工作">{v.rows.map(w=><option key={w.id} value={'work:'+w.id}>{label(w.state)} · {w.title}</option>)}</optgroup>
@@ -89,6 +90,6 @@ export function LocalProgress({card,replace,lock,disabled}:{card:Card,replace:(n
     </details>
     {busy&&<small role="status">正在重新读取 Git 现场…</small>}
     {error&&<div role="alert">{error} 原页面仅为上次观察。</div>}
-    {!stale&&v.plan&&<Outcome p={v.plan}/>}
+    {!stale&&v.plan&&v.plan.work===(focus.startsWith('work:')?focus.slice(5):null)&&<Outcome p={v.plan}/>}
   </section>;
 }
