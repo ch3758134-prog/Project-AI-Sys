@@ -11,7 +11,7 @@ async function trial(kind,managed){
   try{
     let maintenance=0;
     const host=manager(tmp,p,undefined,undefined,async until=>{
-      await maintain(tmp,p.account,undefined,until,{provider:()=>({read:()=>'fixture',rotate:async()=>{maintenance++;return true;}})});
+      await maintain(tmp,p.account,undefined,until,{request:async()=>Response.json({login:p.account.login,id:Number(p.account.id)}),provider:()=>({read:()=>'fixture',rotate:async()=>{maintenance++;return true;}})});
       return connect();
     });
     if(managed)await host.enable(a,base);

@@ -4,6 +4,7 @@ import {registry,controlHome} from '../../desktop/src/shared/managed-targets.ts'
 import {canonical,fullSha,strictJson} from '../workflow/state.mjs';
 import {context,check} from './repository.mjs';
 import {manager,receive} from './managed.mjs';
+import {rotationSummary} from './d4-rotation.mjs';
 import {githubConnection} from './d4-transport.mjs';
 import {exercise} from './d4-lab.mjs';
 
@@ -47,6 +48,7 @@ export async function dispatch(action,root,expected,parent,channel='desktop'){
   const host=manager(home,p,undefined,valid,prepare,requestedAt);
   if(action==='inspect'){
     const approved=eligible&&!experiment;
+    info.rotation=rotationSummary(home,p.account);
     if(!fs.existsSync(path.join(c.dot,'pais-d4.json')))return {...info,state:approved?'available':'not-qualified',experiment};
     return {...info,...host.status(root),authorized:approved,experiment};
   }

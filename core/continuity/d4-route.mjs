@@ -24,11 +24,20 @@ export function routeGuard(policy,proxy,read=systemProxy){
   check(read()===proxy&&policy?.proxy===proxy,'proxy-changed');
 }
 export function routeError(error){
-  const code=error?.cause?.code??error?.code;
-  if(/CERT|TLS|SSL|SELF_SIGNED|ISSUER/.test(code))return 'tls-invalid';
-  if(['ETIMEDOUT','ECONNREFUSED','EAI_AGAIN','ENOTFOUND','ENETUNREACH','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT'].includes(code)||
-    error?.name==='TimeoutError')return 'network';
-  return 'transport-unknown';
+  // Node https wraps AbortSignal.timeout in AbortError with a DOMException cause
+  // whose numeric code is 23. A user abort or numeric code alone is not a timeout.
+  const seen=new Set();
+  let timeout=false,aborted=false,network=false;
+  for(let e=error;e!=null;e=e.cause){
+    if(seen.size===8||seen.has(e)||typeof e!=='object')return 'transport-unknown';
+    seen.add(e);
+    const code=e.code;
+    if(/CERT|TLS|SSL|SELF_SIGNED|ISSUER|VERIFY_LEAF|X509/.test(code))return 'tls-invalid';
+    if(e.name==='TimeoutError')timeout=true;
+    if(e.name==='AbortError'||code==='ABORT_ERR')aborted=true;
+    if(['ETIMEDOUT','ECONNREFUSED','EAI_AGAIN','ENOTFOUND','ENETUNREACH','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT'].includes(code))network=true;
+  }
+  return timeout||(!aborted&&network)?'network':'transport-unknown';
 }
 // Do not inherit a global dispatcher, proxy or relaxed TLS settings. No redirects.
 export function httpsRead(url,{method,headers,signal},proxy){

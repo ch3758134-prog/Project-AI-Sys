@@ -16,7 +16,8 @@ function home(t){
   const d=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'D4 auth ')));
   t.after(()=>fs.rmSync(d,{recursive:true,force:true}));return d;
 }
-const fake=rotate=>({provider:(_home,account)=>{
+const user=async()=>Response.json({login:'alpha',id:11});
+const fake=rotate=>({request:async(url,init)=>init.headers.Authorization.endsWith('bravo')?Response.json({login:'bravo',id:22}):user(),provider:(_home,account)=>{
   let value='old-'+account.login;
   return {read:()=>value,rotate:async record=>{
     record(process.pid);await rotate(account);value='fresh-'+account.login;return true;
@@ -36,7 +37,7 @@ test('auth: rotate selected user, reread secure store, no secrets in control fil
 });
 test('auth: one exchange per concurrent account with independent second account',async t=>{
   const dir=home(t),seen=[],values=new Map();
-  const config={provider:(_,account)=>({read:()=>values.get(account.id)??'prior',
+  const config={request:async(url,init)=>init.headers.Authorization.endsWith('bravo')?Response.json({login:'bravo',id:22}):user(),provider:(_,account)=>({read:()=>values.get(account.id)??'prior-'+account.login,
     rotate:async()=>{seen.push(account.id);await sleep(70);values.set(account.id,account.login);return true;}})};
   const result=await Promise.all([a,a,b].map(v=>maintain(dir,v,undefined,later(),config)));
   assert.deepEqual(seen.sort(),['11','22']);assert.deepEqual(result.map(v=>v.token),['alpha','alpha','bravo']);
@@ -180,13 +181,13 @@ test('auth: exact gh argv, no token-bearing IPC, stale store mismatch and a sing
       changed=true;queueMicrotask(()=>child.emit('exit',0));return child;
     };
     syncBuiltinESMExports();
-    const s=await maintain(dir,a,undefined,later());
+    const s=await maintain(dir,a,undefined,later(),{request:user});
     assert.equal(s.token,'after');
     const secure=['--no-refresh','--secure-storage'],stored=['--no-refresh'];
-    assert.deepEqual(calls,[secure,stored,['--secure-storage'],secure,stored]);
+    assert.deepEqual(calls,[secure,stored,secure,stored,['--secure-storage'],secure,stored,secure,stored]);
     mismatch=true;
-    await assert.rejects(maintain(dir,a,undefined,later()),/credential-source-changed/);
-    assert.equal(calls.length,7);
+    await assert.rejects(maintain(dir,a,undefined,later(),{request:user}),/credential-source-changed/);
+    assert.equal(calls.length,11);
   }finally{Object.assign(cp,original);process.env.PATH=current;syncBuiltinESMExports();}
 });
 test('route: a fast network error cannot mask a certificate error on the second host',async()=>{
@@ -198,4 +199,125 @@ test('route: a fast network error cannot mask a certificate error on the second 
     await sleep(10);throw Object.assign(Error(),{code:'CERT_HAS_EXPIRED'});
   }),assert.fail),/tls-invalid/);
   assert.equal(calls,2);
+});
+
+import {rotationSummary} from './d4-rotation.mjs';
+import {httpsRead} from './d4-route.mjs';
+import net from 'node:net';
+test('route: actual hung TLS handshake hits probe timer, then one approved fallback with no credentials',async t=>{
+  const sockets=new Set(),server=net.createServer(s=>{sockets.add(s);s.on('error',()=>{});s.resume();});
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>{for(const s of sockets)s.destroy();server.close();});
+  const address='http://127.0.0.1:7890',attempts=[];
+  let failure;
+  const testRoute=proxy=>probe(proxy,async(url,init,target)=>{
+    assert.equal(init.method,'HEAD');assert.equal(init.headers.Authorization,undefined);
+    attempts.push(target);
+    if(!target&&url.includes('/oauth/')){
+      try{return await httpsRead('https://127.0.0.1:'+server.address().port+'/',init);}
+      catch(e){failure=e;throw e;}
+    }
+    return {status:url.includes('/oauth/')?404:200,body:{resume(){}}};
+  });
+  assert.equal(await chooseRoute({mode:'fallback',proxy:address},testRoute,()=>address),address);
+  assert.equal(routeError(failure),'network');
+  assert(sockets.size>0);
+  assert.deepEqual(attempts,[undefined,undefined,address,address]);
+});
+test('route: distinguish nested timeout, caller abort, TLS and malformed causes',async()=>{
+  const timeout={name:'AbortError',code:'ABORT_ERR',cause:{name:'TimeoutError',code:23}};
+  assert.equal(routeError(timeout),'network');
+  const cycle={name:'TimeoutError'};cycle.cause=cycle;
+  for(const err of [cycle,{code:23},{name:'AbortError',cause:{code:'ETIMEDOUT'}},{code:'ABORT_ERR'},new Error('timeout')])
+    assert.equal(routeError(err),'transport-unknown');
+  for(const err of [{code:'ERR_TLS_CERT_ALTNAME_INVALID',cause:timeout},{...timeout,cause:{code:'CERT_HAS_EXPIRED'}}])
+    assert.equal(routeError(err),'tls-invalid');
+  for(const code of ['transport-unknown','tls-invalid','probe-denied']){
+    let n=0;
+    await assert.rejects(chooseRoute({mode:'fallback',proxy:'x'},async()=>{n++;throw {reason:code};},assert.fail),{reason:code});
+    assert.equal(n,1);
+  }
+});
+function scenario({values=['pre-secret','pre-secret','post-secret','post-secret'],responses=[a,a],success=true}={}){
+  const trace=[],replies=responses.slice(),reads=values.slice();
+  return {trace,config:{
+    provider:()=>({read:()=>{trace.push('read');return reads.shift();},
+      rotate:async record=>{trace.push('maintain');record(process.pid);return success;}}),
+    request:async(url,opts)=>{
+      const next=replies.shift();trace.push('user');
+      assert.equal(url,'https://api.github.com/user');assert.equal(opts.redirect,'error');assert.equal(opts.method,'GET');
+      assert.equal(opts.headers.Authorization,'Bearer '+(trace.includes('maintain')?values[2]:values[0]));
+      if(next instanceof Error)throw next;
+      if(typeof next==='number')return new Response(null,{status:next,headers:{'Retry-After':'150'}});
+      return Response.json({login:next.login,id:Number(next.id),privateDetail:'never-record-response'});
+    }
+  }};
+}
+function proof(dir){return JSON.parse(fs.readFileSync(path.join(dir,fs.readdirSync(dir).find(f=>/^rotation-.*\.json$/.test(f))),'utf8'));}
+test('rotation: same bound user both sides, stable reread, no secrets, separate latest and last complete',async t=>{
+  const dir=home(t),x=scenario();
+  assert.equal(rotationSummary(dir,a),undefined);
+  await maintain(dir,a,undefined,later(),x.config);
+  assert.deepEqual(x.trace,['read','user','read','maintain','read','user','read']);
+  const original=proof(dir).complete;
+  assert.equal(original.state,'observed');assert.equal(original.before,'matched');assert.equal(original.after,'matched');
+  assert(original.changed&&original.stable);assert.equal(rotationSummary(dir,b),undefined);
+  await sleep(5);
+  await maintain(dir,a,undefined,later(),scenario({values:['fixed','fixed','fixed']}).config);
+  assert.equal(rotationSummary(dir,a).state,'unchanged');assert.deepEqual(proof(dir).complete,original);
+  await sleep(5);
+  await assert.rejects(maintain(dir,a,undefined,later(),scenario({responses:[a,b]}).config),/wrong-account/);
+  assert.equal(rotationSummary(dir,a).state,'incomplete');assert.deepEqual(proof(dir).complete,original);
+  for(const file of fs.readdirSync(dir))assert.doesNotMatch(fs.readFileSync(path.join(dir,file),'utf8'),
+    /secret|alpha|bravo|fixed|never-record|Authorization|Bearer|https?:/);
+});
+test('rotation: old 401 may recover but never counts as complete, even for the expected user',async t=>{
+  const dir=home(t),x=scenario({responses:[401,a]});
+  const session=await maintain(dir,a,undefined,later(),x.config);
+  assert.equal(session.rotated,true);assert.equal(proof(dir).complete,null);
+  assert.equal(rotationSummary(dir,a).state,'missing-before');
+  assert.equal(x.trace.filter(x=>x==='maintain').length,1);
+});
+test('rotation: identity mismatch, rejection, malformed response, timeout or drift before gh never exchanges',async t=>{
+  for(const [opts,reason] of [
+    [{responses:[b]},/wrong-account/],[{responses:[{...a,id:'99'}]},/wrong-account/],
+    [{responses:[{}]},/invalid-identity/],[{responses:[302]},/redirect-refused/],[{responses:[404]},/api-denied/],
+    [{responses:[Object.assign(Error('hidden'),{name:'AbortError',cause:{name:'TimeoutError',code:23}})]},/network/],
+    [{values:['old','swapped']},/credential-source-changed/]
+  ]){
+    const dir=home(t),x=scenario(opts);
+    await assert.rejects(maintain(dir,a,undefined,later(),x.config),reason);
+    assert(!x.trace.includes('maintain'));assert.equal(rotationSummary(dir,a),undefined);
+  }
+});
+test('rotation: failed exchange, wrong post-user, persistent 401 and external change cannot qualify',async t=>{
+  for(const [opts,reason] of [
+    [{success:false},/maintenance-unconfirmed/],[{responses:[a,b]},/wrong-account/],
+    [{responses:[a,401]},/account-unavailable/],[{responses:[401],values:['old','old','old']},/account-unavailable/],
+    [{values:['pre','pre','post','drift']},/credential-source-changed/]
+  ]){
+    const dir=home(t),x=scenario(opts);
+    await assert.rejects(maintain(dir,a,undefined,later(),x.config),reason);
+    assert.equal(proof(dir).complete,null);assert.equal(rotationSummary(dir,a).state,'incomplete');
+    assert.equal(x.trace.filter(k=>k==='maintain').length,1);
+  }
+});
+test('rotation: server cooldown survives restart and is not shared across identities',async t=>{
+  const dir=home(t),x=scenario({responses:[429]});
+  await assert.rejects(maintain(dir,a,undefined,later(),x.config),/rate-limited/);
+  const name=fs.readdirSync(dir).find(f=>/^auth-.*\.json$/.test(f)),state=JSON.parse(fs.readFileSync(path.join(dir,name)));
+  assert(state.retryAt-state.at>=149999);
+  await assert.rejects(maintain(dir,a,undefined,later(),x.config),/cooldown/);
+  await maintain(dir,b,undefined,later(),scenario({responses:[b,b]}).config);
+  assert.equal(rotationSummary(dir,b).state,'observed');assert.equal(rotationSummary(dir,a),undefined);
+});
+test('rotation: damaged local observation cannot be promoted or replaced by a new exchange',async t=>{
+  const dir=home(t);
+  await maintain(dir,a,undefined,later(),scenario().config);
+  const file=path.join(dir,fs.readdirSync(dir).find(f=>/^rotation-.*\.json$/.test(f)));
+  const bad=proof(dir);bad.complete.before='unauthorized';fs.writeFileSync(file,JSON.stringify(bad));
+  assert.deepEqual(rotationSummary(dir,a),{state:'unreadable'});
+  await sleep(5);const x=scenario();
+  await assert.rejects(maintain(dir,a,undefined,later(),x.config),/rotation-invalid/);
+  assert(!x.trace.includes('maintain'));assert.deepEqual(proof(dir),bad);
 });

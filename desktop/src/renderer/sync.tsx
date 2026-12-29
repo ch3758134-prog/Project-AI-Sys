@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './sync.css';
 
-type Reply={state:string,authorized?:boolean,experiment?:boolean,used?:number,limit?:number,localIssue?:string,repo?:string,ref?:string,head?:string,login?:string,work?:string,paths?:string[],until?:string,effects?:string,
+type Reply={state:string,rotation?:{state:string,at?:number,completeAt?:number},authorized?:boolean,experiment?:boolean,used?:number,limit?:number,localIssue?:string,repo?:string,ref?:string,head?:string,login?:string,work?:string,paths?:string[],until?:string,effects?:string,
  base?:string,checked?:number,remaining?:number,pending?:string,last?:{candidate:string},received?:string,root?:string,code?:string,
  issues?:{name?:string,code:string,oid?:string}[]};
 declare global{interface Window{managed:{run:(action:string)=>Promise<Reply>}}}
@@ -15,7 +15,13 @@ const text:Record<string,string>={
  'guard-missing':'保护失效，已停止受管写入',received:'已取到新的独立副本',failed:'操作未确认，请先核对现场',
  'lab-ok':'独立演练完成','inspect-again':'请刷新并核对现场'
 };
+const observations:Record<string,string>={
+ observed:'已核对换值前后身份，轮换原因待审',unchanged:'本次凭据未变化',
+ 'missing-before':'已恢复，缺少换值前的身份核验',incomplete:'维护未完成，尚无本次完整证据',
+ unreadable:'本机记录无法核对，请保留原件'
+};
 const advice:Record<string,string>={
+ 'rotation-invalid':'本机轮换记录异常，已停止。请保留原件并核对。','invalid-identity':'登录身份响应无效，未尝试其他账号。',
  'choose-outside-workspace':'选择工程以外的空闲位置。','approval-changed':'许可已变更，请刷新。','budget-exhausted':'已达发送上限，先保留本机进度。',
  'dirty-policy':'本机还有管理或验证文件改动，需单独核对。','policy-unknown':'远端规则未确认，本次不发送。',
  'wrong-account':'请核对已绑定账号，未尝试其他账号。','account-unavailable':'绑定身份未通过核验，请检查该账号，无需切换默认账号。',
@@ -72,6 +78,9 @@ function Sync(){
  {v.repo?<><p>{v.repo} · {v.ref}　账号 {v.login}</p><p>工作 {v.work}　截止 {v.until}</p>
  <p>共享范围 {v.paths?.join('、')}　{v.effects}</p></>:<p>仅对已完成双账号私仓验证且明确获准的副本开放发送。原有编辑、构建和提交方式保持不变。</p>}
  {v.head&&<p>本机 <code>{v.head}</code></p>}
+ {v.rotation&&<p>账号维护 · {observations[v.rotation.state]??'待核对'}
+ {v.rotation.at&&' · '+new Date(v.rotation.at).toLocaleString()}
+ {v.rotation.completeAt&&v.rotation.state!=='observed'&&' · 上次完整换值观察 '+new Date(v.rotation.completeAt).toLocaleString()}</p>}
  {v.base&&<p>上次基线 <code>{v.base}</code></p>}
  {v.experiment&&<p>独立专仓实验仅限单独授权的交互终端。</p>}
  {v.authorized===false&&<p>已暂停写入，仅可核对或退出。</p>}

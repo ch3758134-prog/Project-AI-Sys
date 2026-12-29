@@ -6,6 +6,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {atomic,canonical,exists,read,id,sha} from '../workflow/state.mjs';
 import {executable} from '../workflow/git.mjs';
 import {check} from './repository.mjs';
+import {beginObservation,observeIdentity} from './d4-rotation.mjs';
 import {chooseRoute,routeGuard} from './d4-route.mjs';
 
 export function environment(env,proxy){
@@ -92,6 +93,14 @@ export async function maintain(directory,account,policy,until,adapters={}){
     };
     if(prev?.phase==='ready'&&(prev.op===observed||prev.at>=start))
       return {token:prior,proxy,failed:cooldown(prev.op)};
+    // Check the actual stored login before allowing one official maintenance attempt.
+    // Old 401 is recoverable, but cannot become a verified pre-rotation identity.
+    check(!adapters.provider||typeof adapters.request==='function','isolated-identity-required');
+    const observe=value=>observeIdentity(account,value,policy,proxy,deadline,adapters.request);
+    const before=await observe(prior);
+    valid();
+    check(client.read()===prior,'credential-source-changed');
+    const record=beginObservation(home,account,owner.op,proxy,before);
     routeGuard(policy,proxy);valid();
     owner.phase='launching';atomic(lock,owner);
     let timer;
@@ -114,10 +123,17 @@ export async function maintain(directory,account,policy,until,adapters={}){
     }
     const token=client.read();
     valid();check(ok,'maintenance-unconfirmed');
+    const changed=prior!==token;
+    check(changed||before==='matched','account-unavailable');
+    const after=changed?await observe(token):null;
+    check(!changed||after==='matched','account-unavailable');
+    valid();
+    if(changed)check(client.read()===token,'credential-source-changed');
+    valid();record(changed,after);valid();
     finish('ready');
     return {token,proxy,rotated:prior!==token,failed:cooldown(owner.op)};
   }catch(e){
-    if(leader&&!keep&&e.reason!=='auth-cooldown')finish('recheck',60000);
+    if(leader&&!keep&&e.reason!=='auth-cooldown')finish('recheck',e.reason==='rate-limited'?e.wait:60000);
     throw e;
   }finally{if(leader&&!keep)release(lock,owner);}
 }
