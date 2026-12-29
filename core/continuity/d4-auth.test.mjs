@@ -159,3 +159,33 @@ test('route: real Node HTTPS uses the selected CONNECT endpoint without exposing
     signal:AbortSignal.timeout(3000)},'http://127.0.0.1:'+server.address().port).then(res=>res.body.resume(),()=>{});
   assert.equal(calls,1);
 });
+test('auth: exact gh argv, no token-bearing IPC, stale store mismatch and a single isolated exchange',async t=>{
+  const {default:cp}=await import('node:child_process'),{syncBuiltinESMExports}=await import('node:module');
+  const {EventEmitter}=await import('node:events');
+  const dir=home(t),gh=path.join(dir,process.platform==='win32'?'gh.exe':'gh');
+  fs.writeFileSync(gh,'fixture');
+  const current=process.env.PATH,original={spawn:cp.spawn,spawnSync:cp.spawnSync};
+  const calls=[];let changed=false,mismatch=false;
+  try{
+    process.env.PATH=dir+path.delimiter+current;
+    cp.spawnSync=(file,args,options)=>{
+      assert.equal(file,gh);calls.push(args.slice(6));assert.deepEqual(args.slice(0,6),['auth','token','--hostname','github.com','--user','alpha']);
+      assert.equal(options.env.GH_TOKEN,undefined);assert.equal(options.stdio[2],'ignore');
+      return {status:0,stdout:mismatch&&!args.includes('--secure-storage')?'wrong':changed?'after':'before'};
+    };
+    cp.spawn=(file,args,options)=>{
+      assert.equal(file,gh);calls.push(args.slice(6));assert.deepEqual(args.slice(0,6),['auth','token','--hostname','github.com','--user','alpha']);
+      assert.equal(options.stdio,'ignore');assert.equal(options.detached,true);assert.equal(options.timeout,undefined);
+      const child=Object.assign(new EventEmitter(),{pid:process.pid,unref(){}});
+      changed=true;queueMicrotask(()=>child.emit('exit',0));return child;
+    };
+    syncBuiltinESMExports();
+    const s=await maintain(dir,a,undefined,later());
+    assert.equal(s.token,'after');
+    const secure=['--no-refresh','--secure-storage'],stored=['--no-refresh'];
+    assert.deepEqual(calls,[secure,stored,['--secure-storage'],secure,stored]);
+    mismatch=true;
+    await assert.rejects(maintain(dir,a,undefined,later()),/credential-source-changed/);
+    assert.equal(calls.length,7);
+  }finally{Object.assign(cp,original);process.env.PATH=current;syncBuiltinESMExports();}
+});

@@ -366,7 +366,7 @@ test('P01 synthetic gh selection and Git environment are scoped to the requested
       assert.equal(env.GIT_CONFIG_VALUE_0,'Authorization: Basic '+Buffer.from('x-access-token:synthetic').toString('base64'));
     }};
     transport(stub,profile,true).push(oid,ref);
-    assert.deepEqual(calls,[['auth','token','--hostname','github.com','--user','selected'],
+    assert.deepEqual(calls,[['auth','token','--hostname','github.com','--user','selected','--no-refresh'],
       ['api','--hostname','github.com','user'],['api','--hostname','github.com','repos/owner/demo']]);
     assert.throws(()=>transport(stub,{...profile,account:{...profile.account,login:'different'}},true),/wrong-account/);
   }finally{cp.spawnSync=original;syncBuiltinESMExports();process.env.PATH=oldPath;}
