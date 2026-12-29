@@ -1,8 +1,8 @@
 # Project-AI-Sys — 当前研发入口
 
-[STATUS](project/STATUS.md) · [M2](project/PROJECT_MANAGEMENT.json) · [认证合同](project/design/DESKTOP_D4_AUTH.md) · [D4 原合同](project/design/DESKTOP_D4.md) · [历史实验](project/verification/DESKTOP_D4_PRIVATE_LAB.md) · [新专仓合同](project/design/DESKTOP_D4_RELAB.md) · [软件证据](project/verification/DESKTOP_D4_AUTH.md)
+[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [分项合同](project/design/DESKTOP_D4_SCOPES.md) · [双仓报告](project/verification/DESKTOP_D4_RELAB.md) · [认证合同](project/design/DESKTOP_D4_AUTH.md)
 
-D4 双私仓单机实测已完成。实体接续及完整轮换前身份链缺证，本轮复验 blocked。原 D4 与历史实验仍 blocked，认证软件保持待审。 [脱敏实测](project/verification/DESKTOP_D4_RELAB.md) 本轮已阻塞收束。新实验须由负责人另行授权，不恢复已结束窗口。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。 仅 main，保留现场，不恢复旧分配，不用 Computer Use，不开启 D5。
+D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。 仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。
 
 ## R1 冻结时的历史规则
 

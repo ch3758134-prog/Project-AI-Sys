@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-29T07:48:13.424Z",
+  "asOf": "2026-12-29T08:06:57.708Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 双私仓单机实测已完成。实体接续及完整轮换前身份链缺证，本轮复验 blocked。原 D4 与历史实验仍 blocked，认证软件保持待审。",
+  "summary": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
   "basis": [
     {
       "ref": "main",
@@ -2279,8 +2279,8 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
-      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
+      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
@@ -2393,8 +2393,8 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
-      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
+      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
@@ -2507,8 +2507,8 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
-      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
+      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
         "desktop-d4-private-evidence",
         "self-41ce154-management",
@@ -2670,8 +2670,8 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
-      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
+      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
         "d4-auth-runtime",
         "d4-auth-code",
@@ -2778,15 +2778,14 @@
   ],
   "actions": [
     {
-      "id": "d4-relab-blocked",
-      "title": "确认实体接续的后续授权条件",
+      "id": "desktop-d4-single-20261229",
+      "title": "单机网络恢复和轮换证据整改",
+      "kind": "实施",
       "topic": "validation",
-      "reason": "本轮已停止。负责人可决定是否另行授权第二台实体设备接续及自然轮换证据。",
-      "actor": "负责人",
-      "kind": "决定",
+      "actor": "研发",
+      "reason": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
       "evidence": [
-        "d4-relab-report",
-        "d4-auth-local-design"
+        "d4-relab-report"
       ]
     }
   ],
@@ -3564,6 +3563,13 @@
       "evidence": [
         "d4-auth-218"
       ]
+    },
+    {
+      "title": "D4 分项管理",
+      "detail": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "evidence": [
+        "d4-relab-report"
+      ]
     }
   ],
   "outputs": [
@@ -3701,7 +3707,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "description": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
       "sources": [
         "d4-auth-runtime",
         "d4-auth-code",

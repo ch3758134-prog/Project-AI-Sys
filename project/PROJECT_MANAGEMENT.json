@@ -3425,6 +3425,105 @@
         "action": "block",
         "note": "单机双私仓 L01–L06、L08 实测通过，L07 单机接续通过。缺已授权第二台实体设备，A 轮换前身份未独立确认，B 未发生轮换。L09 按合同阻塞收束。证据 https://github.com/ch3758134-prog/Project-AI-Sys/commit/57ab1105c4690a48fd0ce317ee3db5926938d57c。须由负责人另行授权实体接续及自然轮换证据，旧窗口不恢复。"
       }
+    },
+    {
+      "id": "design-ready-d4-scopes-20261229",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D4 单机、实体设备、自然轮换分项验收",
+        "note": "设计方完成 D01–D09，DESKTOP_D4_SCOPES.md 原件 e1b1744ae79961abd6e686c467e02efb939f3f1bfdc84d483233e2696f4b8d3f。仅单机整改与验收在本轮授权内。"
+      }
+    },
+    {
+      "id": "design-ready-d4-scopes-20261229-approved",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "负责人委托定案，设计方代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-d4-scopes-20261229",
+        "approved": true,
+        "note": "负责人明确授权整改超时与取证、分项管理并正式验收已验证的单机技术范围。外部两项待独立授权。"
+      }
+    },
+    {
+      "id": "desktop-d4-single-20261229",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 单机技术整改与验收",
+        "requirements": "固定范围见 DESKTOP_D4_SCOPES.md。仅单机。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-single-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d4-scopes-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_SCOPES.md\",\"sha256\":\"e1b1744ae79961abd6e686c467e02efb939f3f1bfdc84d483233e2696f4b8d3f\"},{\"path\":\"project/design/DESKTOP_D4_AUTH.md\",\"sha256\":\"c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f\"},{\"path\":\"project/design/DESKTOP_D4_RELAB.md\",\"sha256\":\"6b6f1c90fc7e9ff5da22c5ce90d5cb01b9d406f9d6b6bd831c6d94da003606c4\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/DESKTOP_D4_SINGLE.md\",\"core/continuity/**\",\"desktop/src/renderer/sync.tsx\"],\"deliverables\":[\"单机技术整改与验收\",\"project/verification/DESKTOP_D4_SINGLE.md\"],\"nonGoals\":[\"不改业务仓或发放生产资格\",\"不恢复旧实验或启动 D5\"],\"acceptanceIds\":[\"S01\",\"S02\",\"S03\",\"S04\",\"S05\"],\"budget\":{\"totalMinutes\":90,\"maxExperimentMinutes\":15,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "单机技术整改与验收，固定脱敏证据。",
+        "completion": "S01、S02、S03、S04、S05 分别给出证据，其他范围不得据此放行。"
+      }
+    },
+    {
+      "id": "desktop-d4-device-20261229",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 第二台实体设备只读接续",
+        "requirements": "固定范围见 DESKTOP_D4_SCOPES.md。须独立授权，禁止重跑旧实验。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-device-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d4-scopes-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_SCOPES.md\",\"sha256\":\"e1b1744ae79961abd6e686c467e02efb939f3f1bfdc84d483233e2696f4b8d3f\"},{\"path\":\"project/design/DESKTOP_D4_AUTH.md\",\"sha256\":\"c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f\"},{\"path\":\"project/design/DESKTOP_D4_RELAB.md\",\"sha256\":\"6b6f1c90fc7e9ff5da22c5ce90d5cb01b9d406f9d6b6bd831c6d94da003606c4\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/DESKTOP_D4_DEVICE.md\"],\"deliverables\":[\"第二台实体设备只读接续\",\"project/verification/DESKTOP_D4_DEVICE.md\"],\"nonGoals\":[\"不改业务仓或发放生产资格\",\"不恢复旧实验或启动 D5\"],\"acceptanceIds\":[\"E01\",\"E02\",\"E03\"],\"budget\":{\"totalMinutes\":30,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "第二台实体设备只读接续，固定脱敏证据。",
+        "completion": "E01、E02、E03 分别给出证据，其他范围不得据此放行。"
+      }
+    },
+    {
+      "id": "desktop-d4-rotation-20261229",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 双账号自然轮换取证",
+        "requirements": "固定范围见 DESKTOP_D4_SCOPES.md。须独立授权，禁止重跑旧实验。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-rotation-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d4-scopes-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_SCOPES.md\",\"sha256\":\"e1b1744ae79961abd6e686c467e02efb939f3f1bfdc84d483233e2696f4b8d3f\"},{\"path\":\"project/design/DESKTOP_D4_AUTH.md\",\"sha256\":\"c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f\"},{\"path\":\"project/design/DESKTOP_D4_RELAB.md\",\"sha256\":\"6b6f1c90fc7e9ff5da22c5ce90d5cb01b9d406f9d6b6bd831c6d94da003606c4\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/DESKTOP_D4_ROTATION.md\"],\"deliverables\":[\"双账号自然轮换取证\",\"project/verification/DESKTOP_D4_ROTATION.md\"],\"nonGoals\":[\"不改业务仓或发放生产资格\",\"不恢复旧实验或启动 D5\"],\"acceptanceIds\":[\"N01\",\"N02\",\"N03\"],\"budget\":{\"totalMinutes\":30,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "双账号自然轮换取证，固定脱敏证据。",
+        "completion": "N01、N02、N03 分别给出证据，其他范围不得据此放行。"
+      }
+    },
+    {
+      "id": "desktop-d4-single-20261229-assign",
+      "at": "2026-12-29T08:06:57.708Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d4-single-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅软件修正、隔离回归与已验证单机技术范围验收，基线 1772b8ab，90 分钟，单实验 15 分钟。",
+        "start": true
+      }
     }
   ]
 }
