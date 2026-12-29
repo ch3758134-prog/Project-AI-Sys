@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../shared/managed-targets.ts';
 import {createHash} from 'node:crypto';
 import {githubFetch} from './github-transport.ts';
 import {parseUniqueJson} from '../shared/strict-json.ts';
@@ -25,11 +26,13 @@ export class GitHubRead {
         if(this.rateLimitError)throw Error(this.rateLimitError);
         const primary=(r:Response)=>[403,429].includes(r.status)&&r.headers.get('x-ratelimit-remaining')==='0';
         const secondary=(r:Response)=>[403,429].includes(r.status)&&(r.headers.has('retry-after')||(r.status===429&&!primary(r)));
+        if(this.token)refuseLegacy(this.repo,'main');
         const usedToken=this.token;
         let response=await send(usedToken);
         // A different configured credential may resolve anonymous primary quota
         // exhaustion or private-repo access, but not an explicit secondary limit.
         if(!usedToken&&[403,404,429].includes(response.status)&&!secondary(response)&&!this.rateLimitError){
+            refuseLegacy(this.repo,'main');
             this.auth??=this.credential();
             const token=await this.auth;
             if(token){

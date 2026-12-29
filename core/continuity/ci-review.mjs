@@ -11,7 +11,7 @@ import {json,sha,stamp} from '../workflow/state.mjs';
 const git=(...args)=>execFileSync('git',args,{maxBuffer:4194304});
 const candidate=git('rev-parse','HEAD').toString().trim();
 assert.equal(candidate,process.env.GITHUB_SHA);
-const managed=spawnSync(process.execPath,['--test','--test-reporter=spec','core/continuity/d4.test.mjs'],{
+const managed=spawnSync(process.execPath,['--test','--test-reporter=spec','core/continuity/d4.test.mjs','core/continuity/d4-auth.test.mjs'],{
   env:{...process.env,NO_COLOR:'1'},timeout:240000,maxBuffer:2097152});
 if(managed.error)throw managed.error;
 process.stdout.write(managed.stdout);process.stderr.write(managed.stderr);

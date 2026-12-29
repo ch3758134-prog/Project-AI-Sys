@@ -21,7 +21,7 @@ const sha=/^[a-f0-9]{40}$/;
 const limit=journalLimits.bytes;
 export type ManagementTransport={credential:()=>Promise<string|undefined>;request:(endpoint:string,token?:string,body?:unknown)=>Promise<Response>};
 export async function credential():Promise<string|undefined>{
- try{const r=await run('gh',['auth','token','--hostname','github.com'],{timeout:5000,windowsHide:true,maxBuffer:8192});const t=r.stdout.trim();return t&&!/\s/.test(t)?t:undefined;}catch{return undefined;}
+ try{const r=await run('gh',['auth','token','--hostname','github.com','--no-refresh'],{timeout:5000,windowsHide:true,maxBuffer:8192});const t=r.stdout.trim();return t&&!/\s/.test(t)?t:undefined;}catch{return undefined;}
 }
 function target(p:Project):string{
  if(!validRepo(p.repo)||!validBranch(p.managementRef)||p.index!==''&&p.index.split('/').some(x=>!x||x==='.'||x==='..'||/[\\\x00-\x1f]/.test(x)))throw Error('共享项目配置无效');
@@ -72,6 +72,7 @@ export class ManagementStore{
  /** Verify a local registration correction without creating or moving any remote record. */
  async verifyEntryChange(p:Project,index:string,revision=p.managementRef):Promise<ManagementView>{
   const old=await this.cache(p);if(old.pending||old.conflict)throw Error('存在待核对操作或冲突，先保留原登记并解决');
+  if(p.repo)refuseLegacy(p.repo,'main');
   const auth=await this.transport.credential(),next={...p,index};
   // Both locations must be compared at one immutable revision, not two branch observations.
   if(!sha.test(revision)){
@@ -97,7 +98,7 @@ export class ManagementStore{
  }
  async read(p:Project,refresh:boolean):Promise<ManagementView>{
   const old=await this.cache(p);if(!p.repo||!refresh)return old;
-  try{return await this.reconcile(p,old,await this.remote(p,await this.transport.credential()));}
+  try{refuseLegacy(p.repo,'main');return await this.reconcile(p,old,await this.remote(p,await this.transport.credential()));}
   catch(e){const failed:ManagementView={...old,state:'failed',error:String(e)};try{return await this.save(p,failed);}catch{return {...failed,error:failed.error+'；本机缓存状态未能保存'};}}
  }
  private async writePending(p:Project,old:ManagementView,auth:string,retry:boolean):Promise<ManagementView>{
@@ -119,6 +120,7 @@ export class ManagementStore{
  }
  async retry(p:Project,confirm:(detail:string)=>Promise<boolean>):Promise<ManagementView>{
   const old=await this.cache(p);if(!p.repo||!old.pending)throw Error('没有待核对的共享操作');
+  if(p.repo)refuseLegacy(p.repo,'main');
   const auth=await this.transport.credential();if(!auth)throw Error('共享写入需要本机 GitHub CLI 已登录');
   const current=await this.reconcile(p,old,await this.remote(p,auth));
   if(!current.pending)return current;
@@ -141,6 +143,7 @@ export class ManagementStore{
  }
  async change(p:Project,expected:number,expectedToken:string|undefined,command:Command,confirm:(detail:string)=>Promise<boolean>,beforeCommit?:(entry:Entry)=>Promise<void>,compound?:LocalCompound):Promise<ManagementView>{
   if(compound!==undefined&&(p.repo||!['start','accept'].includes(compound)))throw Error('组合操作仅限本地项目');
+  if(p.repo)refuseLegacy(p.repo,'main');
   const old=await this.cache(p),auth=p.repo?await this.transport.credential():undefined;
   if(old.pending)throw Error('存在待核对的共享写入，请先刷新或重试原操作');
   if(p.repo&&!auth)throw Error('共享写入需要本机 GitHub CLI 已登录；可复制操作请求交给网页 AI。');

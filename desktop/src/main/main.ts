@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../shared/managed-targets.ts';
 import {registerRead} from './desktop-read.ts';
 import {configureGitHubFetch,githubFetch} from './github-transport.ts';
 import { replay } from '../shared/management.ts';
@@ -273,6 +274,7 @@ async function init() {
             return workspaces.installView(pid,p,next.value,'local');
         }
         if(stored&&stored.origin!=='remote')throw Error('请先同步共享项目认识，再编辑产出；不会覆盖本地或历史认识');
+        refuseLegacy(p.repo,p.managementRef);
         const auth=await credential();if(!auth)throw Error('保存到 GitHub 需要本机 GitHub CLI 已登录');
         const saved=await saveRemoteOutputs(p,expected,command,auth,randomUUID,async detail=>(await dialog.showMessageBox(win!,{type:'question',message:'提交主要产出到 GitHub？',detail,buttons:['取消','提交'],defaultId:0,cancelId:0})).response===1);
         if(!saved)return null;

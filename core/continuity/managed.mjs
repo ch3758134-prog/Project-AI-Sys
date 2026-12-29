@@ -65,7 +65,7 @@ export function recoverDeadWriter(file){
   check(read(file).id===owner.id,'lock-drift');fs.unlinkSync(file);
 }
 
-export function manager(directory,policy,connect,validatePermit=()=>{}){
+export function manager(directory,policy,connect,validatePermit=()=>{},prepare,requestedAt){
   // All authority fields are JSON. Utility processes need not provide browser globals.
   const p=JSON.parse(JSON.stringify(policy));
   check(p.ref==='refs/heads/main'&&validId(p.product)&&validId(p.work)&&
@@ -97,6 +97,51 @@ export function manager(directory,policy,connect,validatePermit=()=>{}){
       try{return await fn(get());}finally{unlock();}
     }finally{release();}
   }
+  // Credential maintenance runs before the target lock. Re-open and compare the exact
+  // local selection after it returns. A late result never re-enters a cancelled save.
+  async function request(c,action,expected,issued,fn){
+    if(!prepare)return locked(c,l=>fn(l,()=>connect(c,p)));
+    const recovery=['reconcile','closeUnsent'].includes(action);
+    const snapshot=()=>{
+      validatePermit();
+      const fresh=context(c.root),l=get();
+      const b=action==='enable'?null:verify(fresh,action==='save');
+      if(recovery){
+        check(l.pending?.key===b.key&&l.pending.binding===binding,'wrong-recovery-copy');
+        if(action==='closeUnsent')check(l.pending.id===expected&&l.pending.observation==='unchanged'&&
+          Date.now()>l.pending.expires&&exists(stopFile(fresh)),'review-required');
+      }else{
+        check(!l.pending,'pending-write');
+        origin(fresh,p);
+        check(fullSha(expected)&&fresh.head()===expected,'candidate-changed');
+        if(action==='enable'){
+          fresh.checkHooks();
+          check(!exists(policyFile(fresh))&&!exists(fresh.hook)&&!exists(stopFile(fresh))&&expected===p.base,'align-before-enable');
+        }else check(protectedCopy(fresh),'guard-missing');
+        const base=action==='resume'&&b.session!==digest?p.base:b?.old??p.base;
+        approved(fresh,p,base);
+        if(action==='save'&&expected!==base){
+          const used=l.used[digest]??0;
+          check(Number.isSafeInteger(used)&&used>=0&&used<p.limit,'budget-exhausted');
+        }
+      }
+      return sha(JSON.stringify([b,l,load(stopFile(fresh)),action==='save'?dirtyState(fresh).digest:null]));
+    };
+    const before=snapshot();
+    const until=Math.min(issued+60000,recovery?Infinity:Date.parse(p.until));
+    check(Date.now()<until,'expired');
+    if(action==='save'){
+      const {issues,checked}=evaluateRange(c,p,verify(c).old,expected);
+      if(issues.length)return {state:'blocked',issues,checked,formalSyncAuthorized:false};
+    }
+    check(Date.now()<until,'expired');
+    const net=await prepare(until);
+    return locked(c,l=>{
+      check(before===snapshot(),'selection-changed');
+      check(Date.now()<until,'expired');
+      return fn(l,()=>net);
+    });
+  }
   async function remote(c,net,write=false){
     const oid=await net.identify(write);
     check(fullSha(oid)&&remoteHead(c,p,net)===oid,'remote-moved');
@@ -107,16 +152,16 @@ export function manager(directory,policy,connect,validatePermit=()=>{}){
   }
   async function enable(root,expected){
     const c=context(root);
-    return locked(c,async l=>{
+    return request(c,'enable',expected,Date.now(),async(l,connection)=>{
       check(!l.pending,'pending-write');
       origin(c,p);c.checkHooks();
       check(!exists(policyFile(c))&&!exists(c.hook)&&!exists(stopFile(c)),'already-managed-or-hook');
       check(fullSha(expected)&&expected===c.head(),'candidate-changed');
-      const net=await connect(c,p);
+      const net=await connection();
       const old=await remote(c,net,true);
       check(old===p.base&&old===expected,'align-before-enable');
       approved(c,p,old);
-      validatePermit();
+      validatePermit();check(Date.now()<Date.parse(p.until),'expired');
       const dir=path.dirname(c.hook);
       if(!exists(dir))fs.mkdirSync(dir,{mode:0o700});
       canonical(dir);
@@ -155,34 +200,34 @@ export function manager(directory,policy,connect,validatePermit=()=>{}){
   }
   async function reconcile(root){
     const c=context(root);
-    return locked(c,async l=>{
+    return request(c,'reconcile',null,Date.now(),async(l,connection)=>{
       const b=verify(c,false);
       check(l.pending?.key===b.key&&l.pending.binding===binding,'wrong-recovery-copy');
-      const net=await connect(c,p);
+      const net=await connection();
       return await finalize(c,l,await remote(c,net),net);
     });
   }
   async function closeUnsent(root,requestId){
     const c=context(root);
-    return locked(c,async l=>{
+    return request(c,'closeUnsent',requestId,Date.now(),async(l,connection)=>{
       const b=verify(c,false),i=l.pending;
       check(i&&i.key===b.key&&i.binding===binding&&i.id===requestId&&i.observation==='unchanged'&&
         Date.now()>i.expires&&exists(stopFile(c)),'review-required');
-      check(await remote(c,await connect(c,p))===i.old,'remote-moved');
+      check(await remote(c,await connection())===i.old,'remote-moved');
       l.reviewed={...i,state:'closed-without-confirmation',at:stamp()};l.pending=null;
       atomic(ledger,l);
       return {state:'stopped',closed:i.id,confirmed:false};
     });
   }
   async function save(root,expected){
-    const c=context(root),issued=Date.now();
-    return locked(c,async l=>{
+    const issued=requestedAt??Date.now(),c=context(root);
+    return request(c,'save',expected,issued,async(l,connection)=>{
       check(!l.pending,'pending-write');
       const b=verify(c),candidate=c.head(),before=dirtyState(c);
       check(fullSha(expected)&&candidate===expected,'candidate-changed');
       check(Date.parse(p.until)>Date.now(),'expired');
       validatePermit();
-      const net=await connect(c,p),old=await remote(c,net,true);
+      const net=await connection(),old=await remote(c,net,true);
       check(old===b.old,'remote-moved');
       const {issues,checked}=evaluateRange(c,p,old,candidate);
       if(issues.length)return {state:'blocked',issues,checked,formalSyncAuthorized:false};
@@ -224,10 +269,10 @@ export function manager(directory,policy,connect,validatePermit=()=>{}){
   }
   async function resume(root,expected){
     const c=context(root);
-    return locked(c,async l=>{
+    return request(c,'resume',expected,Date.now(),async(l,connection)=>{
       check(!l.pending,'pending-write');
       const b=verify(c,false);origin(c,p);check(protectedCopy(c),'guard-missing');
-      const net=await connect(c,p),now=await remote(c,net,true);
+      const net=await connection(),now=await remote(c,net,true);
       check(c.head()===expected&&(now===expected||now===b.old&&b.session===digest&&c.ancestor(now,expected)),'align-before-enable');
       approved(c,p,now);
       // A new assignment needs a separately pinned base. Never invent a receipt for external changes.

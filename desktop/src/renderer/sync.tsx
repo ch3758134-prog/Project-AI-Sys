@@ -18,7 +18,16 @@ const text:Record<string,string>={
 const advice:Record<string,string>={
  'choose-outside-workspace':'选择工程以外的空闲位置。','approval-changed':'许可已变更，请刷新。','budget-exhausted':'已达发送上限，先保留本机进度。',
  'dirty-policy':'本机还有管理或验证文件改动，需单独核对。','policy-unknown':'远端规则未确认，本次不发送。',
- 'wrong-account':'请核对已绑定账号，未尝试其他账号。','account-unavailable':'请检查指定账号的 gh 登录及版本。',
+ 'wrong-account':'请核对已绑定账号，未尝试其他账号。','account-unavailable':'绑定身份未通过核验，请检查该账号，无需切换默认账号。',
+ 'keyring-unavailable':'请核对系统钥匙串及 gh 版本。未读取其他账号。',
+ 'credential-source-changed':'凭据来源变化，请核对该账号的安全存储。',
+ 'maintenance-unconfirmed':'本次登录维护未确认。请检查网络和该账号授权。',
+ 'auth-timeout':'等待登录维护超时，本次请求已取消。','auth-review':'登录维护意外中断，请先检查原进程。',
+ 'auth-cooldown':'该账号正在等待恢复，请稍后再核对。','rate-limited':'GitHub 限流，请等待服务端允许后再核对。',
+ 'tls-invalid':'证书核验失败，已停止联网。','network':'无法连接 GitHub，请检查网络。',
+ 'proxy-changed':'系统代理已改变，请核对本机网络策略。','proxy-unsupported':'此运行环境不支持指定代理。',
+ 'proxy-unavailable':'请检查已批准的系统代理。','selection-changed':'维护期间现场已改变，请刷新后重新选择。',
+ 'api-denied':'请核对此账号的仓库权限。','no-write-permission':'当前账号没有可用写权限。',
  'remote-moved':'远端有变化，请比较版本。原文件已保留。','pending-write':'请先核对上次发送。','candidate-changed':'本机版本已改变，请刷新。',
  'private-or-missing':'仓库不可见，请核对私仓授权。','no-approved-target':'此副本未获得受管写入许可。',
  'not-qualified':'真实私仓验收尚未完成。','guard-missing':'请核对原保护文件，未覆盖。',
@@ -26,6 +35,12 @@ const advice:Record<string,string>={
 };
 function Sync(){
  const [v,view]=useState<Reply>({state:'choose'}),[result,set]=useState<Reply>(),[busy,wait]=useState('');
+ const [slow,showSlow]=useState(false);
+ useEffect(()=>{
+   if(!busy)return;
+   const timer=setTimeout(()=>showSlow(true),3000);
+   return ()=>{clearTimeout(timer);showSlow(false);};
+ },[busy]);
  const [confirm,ask]=useState(''),[error,fail]=useState('');
  async function run(action:string){
    if(busy&&action!=='stop')return;
@@ -80,7 +95,7 @@ function Sync(){
  <ol><li>普通推送被拦截，远端保持原版本。</li><li>受管发送后回读确认，1 个未提交文件留在原机。</li>
  <li>新副本独立取到同一提交，未继承写权限。</li></ol><code>{result.received}</code></div>}
  </section>
- {busy&&<div role="status">{busy==='exercise'?'正在建立临时仓库并验证两份工作副本…':'正在核对版本和操作结果…'}</div>}
+ {busy&&slow&&<div role="status">{busy==='exercise'?'正在建立临时仓库并验证两份工作副本…':'正在核对绑定身份、版本和操作结果…'}</div>}
  {error&&<div role="alert">{error}</div>}
  {(result||v.code)&&r.state!=='lab-ok'&&<section role="status"><h2>{text[r.state]??r.state}</h2>
  {r.code&&<p>{advice[r.code]??'请检查本机保护、授权与网络。'} <code>{r.code}</code></p>}

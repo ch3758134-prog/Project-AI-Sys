@@ -1,3 +1,4 @@
+import {refuseLegacy} from '../shared/managed-targets.ts';
 import {githubFetch,githubFailure,githubStatus} from './github-transport.ts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -58,6 +59,7 @@ export class AssetReader{
   let remoteToken:string|undefined,credentialChecked=false,credentialUnavailable=false;
   const credentialAdvice='；本机未取得 GitHub CLI 凭据，私有仓库可能因此返回 404。请检查 GitHub CLI 是否已安装并登录，再运行 gh auth status';
   const readCredential=async()=>{
+   refuseLegacy(repo,'main');
    if(credentialChecked)return remoteToken;
    credentialChecked=true;remoteToken=await this.credential();credentialUnavailable=!remoteToken;return remoteToken;
   };

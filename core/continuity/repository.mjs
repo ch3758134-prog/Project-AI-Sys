@@ -101,7 +101,7 @@ function network(c,p,write){
       timeout:12000,windowsHide:true,maxBuffer:1048576});
     check(!r.error&&r.status===0,'gh-identity-unavailable');return r.stdout.toString().trim();
   }
-  const token=invoke(['auth','token','--hostname','github.com','--user',p.account.login]);
+  const token=invoke(['auth','token','--hostname','github.com','--user',p.account.login,'--no-refresh']);
   check(token&&!/\s/.test(token),'invalid-credential');
   const api=route=>strictJson(invoke(['api','--hostname','github.com',route],{GH_TOKEN:token}));
   verifyIdentity(p,api('user'),api('repos/'+p.repo),write);

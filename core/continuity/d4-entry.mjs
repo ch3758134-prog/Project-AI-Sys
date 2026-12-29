@@ -27,6 +27,7 @@ export function experimentAllowed(c,p){
   }catch{return false;}
 }
 export async function dispatch(action,root,expected,parent,channel='desktop'){
+  const requestedAt=Date.now();
   if(action==='exercise')return exercise();
   if(!root&&action==='inspect')return {state:'choose'};
   const c=context(root),r=registry();
@@ -41,7 +42,9 @@ export async function dispatch(action,root,expected,parent,channel='desktop'){
   const eligible=experiment?experimentAllowed(c,p):qualified(r.qualification)&&
     (p.actor==='interactive'||p.actor==='automation'&&p.actions?.length===1&&p.actions[0]==='save');
   const valid=()=>check(JSON.stringify(registry())===JSON.stringify(r),'approval-changed');
-  const host=manager(canonical(controlHome()),p,githubConnection,valid);
+  const home=canonical(controlHome());
+  const prepare=until=>{valid();return githubConnection(home,p,until);};
+  const host=manager(home,p,undefined,valid,prepare,requestedAt);
   if(action==='inspect'){
     const approved=eligible&&!experiment;
     if(!fs.existsSync(path.join(c.dot,'pais-d4.json')))return {...info,state:approved?'available':'not-qualified',experiment};
@@ -62,7 +65,8 @@ export async function dispatch(action,root,expected,parent,channel='desktop'){
       const rel=path.relative(target.root,canonical(path.resolve(parent)));
       check(path.isAbsolute(rel)||rel==='..'||rel.startsWith('..'+path.sep),'choose-outside-workspace');
     }
-    const net=githubConnection(c,p);
+    const net=await prepare(Date.parse(p.until));
+    valid();check(c.head()===expected,'candidate-changed');
     return receive(parent,p,()=>net,await net.identify(false));
   }
 

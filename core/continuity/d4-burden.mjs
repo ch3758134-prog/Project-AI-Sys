@@ -3,12 +3,17 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import {fixture,git,change} from './d4-lab.mjs';
+import {maintain} from './d4-auth.mjs';
 import {context} from './repository.mjs';
 import {manager,evaluateRange} from './managed.mjs';
 async function trial(kind,managed){
   const {tmp,a,p,base,tip,connect,clean}=fixture();
   try{
-    const host=manager(tmp,p,connect);
+    let maintenance=0;
+    const host=manager(tmp,p,undefined,undefined,async until=>{
+      await maintain(tmp,p.account,undefined,until,{provider:()=>({read:()=>'fixture',rotate:async()=>{maintenance++;return true;}})});
+      return connect();
+    });
     if(managed)await host.enable(a,base);
     let head=change(a,'src/meter.txt','2\n');
     if(kind==='parallel')head=change(a,'src/render.txt','units\n');
@@ -32,7 +37,7 @@ async function trial(kind,managed){
     }
     const push=performance.now()-t;
     assert.equal(tip(),head);assert.equal(status(),prior);
-    return {check,push};
+    return {check,push,maintenance};
   }finally{clean();}
 }
 for(const kind of ['ordinary','parallel','dirty'])for(let i=0;i<5;i++){

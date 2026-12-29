@@ -2,9 +2,20 @@ import {dialog,ipcMain,utilityProcess,type BrowserWindow} from 'electron';
 import path from 'node:path';
 
 type View={state:string,head?:string,code?:string};
-function invoke(action:string,root?:string,expected?:string,parent?:string){
+function invoke(action:string,root?:string,expected?:string,parent?:string,win?:BrowserWindow){
  return new Promise<View>((resolve,reject)=>{
   const child=utilityProcess.fork(path.join(__dirname,'sync-worker.cjs'),[],{serviceName:'Project sync'});
+  // The detached credential exchange has no send path. Closing the page cancels the worker.
+  const abort=()=>{child.kill();reject(Error('页面已关闭，后续请先核对回执。'));};
+  const page=win?.webContents;
+  page?.once('destroyed',abort);
+  page?.once('did-start-navigation',abort);
+  child.once('exit',()=>{
+    if(page&&!page.isDestroyed()){
+      page.removeListener('destroyed',abort);
+      page.removeListener('did-start-navigation',abort);
+    }
+  });
   const timer=setTimeout(()=>{child.kill();reject(Error('操作超时，请先核对上次结果。'));},120000);
   child.once('exit',()=>{clearTimeout(timer);reject(Error('操作已中断，请核对回执。'));});
   child.once('message',(data:View)=>{clearTimeout(timer);resolve(data);child.kill();});
@@ -37,7 +48,7 @@ export function registerSync(win:BrowserWindow,origin:string){
        const approved=await invoke('inspect',root);
        if(!approved.head||approved.head!==expected)throw Error('版本已变化，请刷新');
      }
-     const result=await invoke(action,root,expected,parent);
+     const result=await invoke(action,root,expected,parent,win);
      if(action==='inspect')expected=result.head;
      return result;
    }finally{busy=false;}

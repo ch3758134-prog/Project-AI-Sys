@@ -1,32 +1,43 @@
 // Credentials are scoped to a single operation. Never pass the credential to UI or argv.
 import fs from 'node:fs';
 import path from 'node:path';
-import {spawnSync} from 'node:child_process';
-import {executable} from '../workflow/git.mjs';
+import {maintain} from './d4-auth.mjs';
+import {httpsRead,routeGuard,routeError} from './d4-route.mjs';
 import {fullSha,strictJson} from '../workflow/state.mjs';
 import {check,verifyIdentity,validId} from './repository.mjs';
 
 const origin='https://github.com/';
-export function githubConnection(c,p){
+export async function githubConnection(home,p,until){
   check(p.account&&validId(p.account.login)&&p.repo.split('/').length===2&&p.repo.split('/').every(validId)&&
     p.url===origin+p.repo+'.git'&&p.ref==='refs/heads/main','unsupported-target');
-  const env={...c.clean,GH_PROMPT_DISABLED:'1',GH_NO_UPDATE_NOTIFIER:'1'};
-  for(const k of ['APPDATA','LOCALAPPDATA','XDG_CONFIG_HOME'])if(process.env[k])env[k]=process.env[k];
-  const r=spawnSync(executable('gh'),['auth','token','--hostname','github.com','--user',p.account.login,'--no-refresh'],
-    {env,encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:8192});
-  const token=r.stdout?.trim();
-  check(!r.error&&r.status===0&&token&&!/\s/.test(token),'account-unavailable');
-  return githubApi(p,token);
+  const session=await maintain(home,p.account,p.network,until);
+  const request=(url,init)=>{
+    routeGuard(p.network,session.proxy);
+    return httpsRead(url,init,session.proxy);
+  };
+  const net=githubApi(p,session.token,request,session);
+  return {...net,proxy:session.proxy};
 }
-export function githubApi(p,token,request=fetch){
+export function githubApi(p,token,request=fetch,session={}){
   const get=async route=>{
     let res;
     try{
       res=await request('https://api.github.com'+route,{method:'GET',redirect:'error',
         headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','User-Agent':'PAIS-D4'},
         signal:AbortSignal.timeout(10000)});
-    }catch{check(false,'network');}
-    check(res.ok&&res.body,res.status===404?'private-or-missing':res.status===401?'account-unavailable':'api-denied');
+    }catch(e){check(false,e.reason??routeError(e));}
+    if(!res.ok||!res.body){
+      res.body?.destroy?.();
+      const header=k=>res.headers?.get(k);
+      if(res.status===429||res.status===403&&(header('retry-after')||header('x-ratelimit-remaining')==='0')){
+        const seconds=Number(header('retry-after'))||0,reset=Number(header('x-ratelimit-reset'))||0;
+        session.failed?.(Math.max(60000,seconds*1000,reset*1000-Date.now()));
+        check(false,'rate-limited');
+      }
+      if(res.status===401)session.failed?.();
+      check(false,res.status===404?'private-or-missing':res.status===401?'account-unavailable':
+        res.status>=300&&res.status<400?'redirect-refused':'api-denied');
+    }
     const chunks=[];let size=0;
     for await(const part of res.body){size+=part.length;check(size<=2097152,'response-limit');chunks.push(part);}
     return strictJson(Buffer.concat(chunks).toString('utf8'));
@@ -44,6 +55,7 @@ export function githubApi(p,token,request=fetch){
     async identify(write){
       const user=await get('/user');
       check(user.login===p.account.login&&String(user.id)===p.account.id,'wrong-account');
+      session.verified?.();session.verified=undefined;
       const repo=await get(base);
       verifyIdentity(p,user,repo,write);
       check(repo.private===p.private&&!repo.disabled,'wrong-visibility');
@@ -65,7 +77,8 @@ export function protectedCopy(c){
 }
 
 function options(p,net){
-  return {env:net.auth?{GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'http.'+p.url+'.extraheader',
+  routeGuard(p.network,net.proxy);
+  return {env:net.auth?{...(net.proxy?{HTTPS_PROXY:net.proxy}:{}),GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'http.'+p.url+'.extraheader',
     GIT_CONFIG_VALUE_0:'Authorization: '+net.auth}:{}};
 }
 const protocol=p=>p.url.startsWith('http://127.0.0.1:')?['-c','protocol.http.allow=always']:[];

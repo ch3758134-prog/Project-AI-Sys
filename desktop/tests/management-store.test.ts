@@ -383,3 +383,21 @@ test('uncertain append retry rechecks unique authority after confirmation and re
  assert.equal(next.state,'available');assert.equal(next.pending,undefined);assert.equal(next.journal?.entries.length,2);
  assert.equal(next.journal?.entries.at(-1)?.id,id);assert.deepEqual(remote.puts.slice(1),[id,id]);
 });
+test('D4 legacy management rejects registered targets before requesting the default login',async t=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'pais-managed-test-'));
+ t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+ const folder=path.join(dir,'.project-ai-sys','d4');await fs.mkdir(folder,{recursive:true});
+ const target={repo:'example/managed',root:dir,ref:'refs/heads/main'};
+ await fs.writeFile(path.join(folder,'approved.json'),JSON.stringify({schema:'pais/managed-targets/1',targets:[target]}));
+ const script=[
+   "import {ManagementStore} from './src/main/management-store.ts';",
+   "const s=new ManagementStore('test-cache',{credential:()=>{throw Error('unexpected default identity');}});",
+   "const v=await s.read({id:'test',repo:'Example/Managed',managementRef:'main'},true);",
+   "if(!v.error?.includes('受管同步保护'))throw Error('registration ignored');"
+ ].join('\n');
+ const source=fileURLToPath(new URL('../src/main/management-store.ts',import.meta.url));
+ const {pathToFileURL}=await import('node:url');
+ execFileSync(process.execPath,['--experimental-strip-types','--input-type=module','-e',
+   script.replace('./src/main/management-store.ts',pathToFileURL(source).href)],{
+   cwd:dir,env:{...process.env,HOME:dir,USERPROFILE:dir},stdio:'pipe',timeout:15000});
+});
