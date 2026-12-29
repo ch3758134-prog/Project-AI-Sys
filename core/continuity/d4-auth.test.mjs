@@ -64,10 +64,19 @@ test('auth: expired request, wrong ref, invalid identity never launch a provider
   assert.equal(fs.readdirSync(d).length,0);
 });
 test('auth: timeout does not kill exchange and late completion cannot return a session',async t=>{
-  const dir=home(t);let done=0,resolve;
-  const wait=new Promise(r=>resolve=r);
-  await assert.rejects(maintain(dir,a,undefined,Date.now()+250,fake(async()=>{await wait;done++;})),/timeout/);
-  assert.equal(done,0);resolve();await sleep(40);assert.equal(done,1);
+  // Start the deadline test only after reaching the exchange, even on slow CI disks.
+  t.mock.timers.enable({apis:['Date','setTimeout'],now:Date.now()});
+  const dir=home(t),started=Promise.withResolvers(),wait=Promise.withResolvers();
+  let done=0;
+  const pending=maintain(dir,a,undefined,Date.now()+250,fake(async()=>{
+    started.resolve();await wait.promise;done++;
+  }));
+  await Promise.race([started.promise,pending.then(assert.fail)]);
+  const rejected=assert.rejects(pending,/auth-timeout/);
+  t.mock.timers.tick(250);
+  await rejected;
+  assert.equal(done,0);wait.resolve();await new Promise(r=>setImmediate(r));assert.equal(done,1);
+  assert.equal(fs.readdirSync(dir).some(name=>name.endsWith('.lock')),false);
   await assert.rejects(maintain(dir,a,undefined,later(),fake(()=>done++)),/cooldown/);
   assert.equal(done,1);
 });

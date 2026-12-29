@@ -28,7 +28,7 @@ const advice:Record<string,string>={
  'keyring-unavailable':'请核对系统钥匙串及 gh 版本。未读取其他账号。',
  'credential-source-changed':'凭据来源变化，请核对该账号的安全存储。',
  'maintenance-unconfirmed':'本次登录维护未确认。请检查网络和该账号授权。',
- 'auth-timeout':'等待登录维护超时，本次请求已取消。','auth-review':'登录维护意外中断，请先检查原进程。',
+ 'auth-timeout':'等待登录维护超时，已停止后续操作。维护可能仍在进行，请稍后核对。','auth-review':'登录维护意外中断，请先检查原进程。',
  'auth-cooldown':'该账号正在等待恢复，请稍后再核对。','rate-limited':'GitHub 限流，请等待服务端允许后再核对。',
  'tls-invalid':'证书核验失败，已停止联网。','network':'无法连接 GitHub，请检查网络。',
  'transport-unknown':'连接结果不明确，先核对当前网络和上次回执。','redirect-refused':'目标发生跳转，已停止。请核对原仓库。',
@@ -40,7 +40,7 @@ const advice:Record<string,string>={
  'api-denied':'请核对此账号的仓库权限。','no-write-permission':'当前账号没有可用写权限。',
  'remote-moved':'远端有变化，请比较版本。原文件已保留。','pending-write':'请先核对上次发送。','candidate-changed':'本机版本已改变，请刷新。',
  'private-or-missing':'仓库不可见，请核对私仓授权。','no-approved-target':'此副本未获得受管写入许可。',
- 'not-qualified':'真实私仓验收尚未完成。','guard-missing':'请核对原保护文件，未覆盖。',
+ 'not-qualified':'当前副本尚未获准用于生产同步。','guard-missing':'请核对原保护文件，未覆盖。',
  'unfinished-git-operation':'请先处理未完成的 Git 操作。','busy-or-unwritable':'另一操作仍在执行或本机记录不可写。'
 };
 function Sync(){
