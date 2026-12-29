@@ -1,8 +1,8 @@
 # Project-AI-Sys — 当前研发入口
 
-[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [分项合同](project/design/DESKTOP_D4_SCOPES.md) · [双仓报告](project/verification/DESKTOP_D4_RELAB.md) · [认证合同](project/design/DESKTOP_D4_AUTH.md)
+[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [分项合同](project/design/DESKTOP_D4_SCOPES.md) · [双仓报告](project/verification/DESKTOP_D4_RELAB.md) · [认证合同](project/design/DESKTOP_D4_AUTH.md) · [单机验收](project/verification/DESKTOP_D4_SINGLE.md)
 
-D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。 仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。
+D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。 仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。
 
 ## R1 冻结时的历史规则
 

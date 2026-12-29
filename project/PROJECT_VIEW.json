@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-29T08:06:57.708Z",
+  "asOf": "2026-12-29T08:19:22.103Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+  "summary": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
   "basis": [
     {
       "ref": "main",
-      "sha": "8ce4c8710e467b1a1e20f6e7a756f17354af1444"
+      "sha": "e9ca9fdf28ebc22d032e819e50d429f84a75e9f5"
     }
   ],
   "sources": [
@@ -2267,6 +2267,31 @@
       "id": "d4-relab-report",
       "title": "D4 双私仓真实复验脱敏证据",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/57ab1105c4690a48fd0ce317ee3db5926938d57c/project/verification/DESKTOP_D4_RELAB.md"
+    },
+    {
+      "id": "d4-single-report",
+      "title": "D4 单机技术范围验收依据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/8bfc97e3919d35d2a49684b3a90b5ccea7fe4003/project/verification/DESKTOP_D4_SINGLE.md"
+    },
+    {
+      "id": "d4-single-runtime",
+      "title": "D4 单机技术范围 Windows 完整验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52479410769"
+    },
+    {
+      "id": "d4-single-code",
+      "title": "D4 单机软件受测版本",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/e9ca9fdf28ebc22d032e819e50d429f84a75e9f5"
+    },
+    {
+      "id": "d4-single-continuity",
+      "title": "D4 单机双平台验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52479411003"
+    },
+    {
+      "id": "d4-single-design",
+      "title": "D4 分项验收固定合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/6b5bd41978a656645988dacf84db3bad901cd829/project/design/DESKTOP_D4_SCOPES.md"
     }
   ],
   "topics": [
@@ -2279,9 +2304,15 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "state": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
         "d4-auth-218",
@@ -2375,13 +2406,7 @@
         "self-current-fa-candidate",
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
-        "self-current-9c-remote",
-        "self-6fb876-runtime-ci",
-        "self-main-6fb876",
-        "self-03551-runtime-ci",
-        "self-current-main-03551",
-        "self-4729-runtime-ci",
-        "self-current-main-4729"
+        "self-current-9c-remote"
       ]
     },
     {
@@ -2393,9 +2418,15 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "state": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
         "d4-auth-218",
@@ -2489,13 +2520,7 @@
         "self-03551-runtime-ci",
         "self-current-main-03551",
         "self-4729-runtime-ci",
-        "self-current-main-4729",
-        "self-f1dad-runtime-ci",
-        "self-current-main-f1dad",
-        "self-ac19-knowledge-ci",
-        "self-main-ac19",
-        "self-13f-knowledge-ci",
-        "self-main-13f"
+        "self-current-main-4729"
       ]
     },
     {
@@ -2507,9 +2532,15 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "state": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "desktop-d4-private-evidence",
         "self-41ce154-management",
         "d4-auth-218",
@@ -2670,12 +2701,17 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "state": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "gap": "仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。",
       "evidence": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "d4-auth-runtime",
         "d4-auth-code",
-        "d4-relab-report",
         "d4-auth-continuity",
         "d4-auth-local-design",
         "desktop-d4-ci",
@@ -2767,25 +2803,33 @@
         "self-current-391-candidate",
         "self-current-391-tests",
         "self-full-windows-d4-ci",
-        "self-remote-latest-b0bad",
-        "self-current-fa-candidate",
-        "self-current-0bf-citation-fix",
-        "self-current-0bf-windows-ci",
-        "self-current-9c-remote",
-        "self-main-6fb876"
+        "self-remote-latest-b0bad"
       ]
     }
   ],
   "actions": [
     {
-      "id": "desktop-d4-single-20261229",
-      "title": "单机网络恢复和轮换证据整改",
-      "kind": "实施",
+      "id": "desktop-d4-device-20261229",
+      "title": "待授权后第二设备只读接续",
+      "kind": "验证",
       "topic": "validation",
-      "actor": "研发",
-      "reason": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "actor": "负责人",
+      "reason": "仅计划、需另行授权。不重跑双仓写入实验。",
       "evidence": [
-        "d4-relab-report"
+        "d4-single-design",
+        "d4-single-report"
+      ]
+    },
+    {
+      "id": "desktop-d4-rotation-20261229",
+      "title": "分别补两账号自然轮换证据",
+      "kind": "验证",
+      "topic": "validation",
+      "actor": "负责人",
+      "reason": "仅计划、需另行授权。不重跑双仓写入实验。",
+      "evidence": [
+        "d4-single-design",
+        "d4-single-report"
       ]
     }
   ],
@@ -3570,14 +3614,27 @@
       "evidence": [
         "d4-relab-report"
       ]
+    },
+    {
+      "title": "D4 单机技术范围正式验收",
+      "detail": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
+      "evidence": [
+        "d4-single-report"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "R0 至 R4 和 D1 至 D3 技术范围已接受。D4 及私仓补测因外部条件不足 blocked，未进入 D5。",
+      "description": "R0 至 R4、D1 至 D3 技术范围已接受。D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "sources": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
         "desktop-d4-candidate",
@@ -3671,13 +3728,7 @@
         "self-c4-score-review",
         "self-full-windows-765-ci",
         "self-current-391-source",
-        "self-current-391-tests",
-        "self-current-391-candidate",
-        "self-current-5ca-source",
-        "self-current-5ca-tests",
-        "self-current-5ca-candidate",
-        "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163"
+        "self-current-391-tests"
       ]
     },
     {
@@ -3707,11 +3758,16 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D4 单机项正在整改网络恢复和轮换取证。实体接续及自然轮换各自仅计划，未获执行许可。",
+      "description": "D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。",
       "sources": [
+        "d4-single-runtime",
+        "d4-single-code",
+        "d4-single-report",
+        "d4-single-continuity",
+        "d4-single-design",
+        "d4-relab-report",
         "d4-auth-runtime",
         "d4-auth-code",
-        "d4-relab-report",
         "d4-auth-continuity",
         "d4-auth-local-design",
         "desktop-d4-ci",
@@ -3803,16 +3859,11 @@
         "self-full-windows-765-ci",
         "self-current-391-source",
         "self-current-391-tests",
-        "self-current-391-candidate",
-        "self-current-5ca-source",
-        "self-current-5ca-tests",
-        "self-current-5ca-candidate",
-        "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163"
+        "self-current-391-candidate"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "d4-auth-code"
+        "headSource": "d4-single-code"
       }
     },
     {

@@ -3524,6 +3524,78 @@
         "boundary": "仅软件修正、隔离回归与已验证单机技术范围验收，基线 1772b8ab，90 分钟，单实验 15 分钟。",
         "start": true
       }
+    },
+    {
+      "id": "desktop-d4-single-20261229-single-scope-submit",
+      "at": "2026-12-29T08:19:22.103Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-single-20261229",
+        "action": "submit",
+        "note": "S01–S05 单机证据。双私仓受测 8ce4c871，软件整改受测 e9ca9fdf28ebc22d032e819e50d429f84a75e9f5。仅本次授权范围，独立外部项不计通过。",
+        "version": "8bfc97e3919d35d2a49684b3a90b5ccea7fe4003",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/8bfc97e3919d35d2a49684b3a90b5ccea7fe4003"
+      }
+    },
+    {
+      "id": "desktop-d4-auth-20261228-single-scope-review",
+      "at": "2026-12-29T08:19:22.103Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-auth-20261228",
+        "action": "review",
+        "note": "复核原件 61f367af 与单机修订依据 8bfc97e3919d35d2a49684b3a90b5ccea7fe4003。原版超时分类及维护前身份缺口由新软件修正，原实测不追认为完整轮换。"
+      }
+    },
+    {
+      "id": "desktop-d4-auth-20261228-single-scope-accept",
+      "at": "2026-12-29T08:19:22.103Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-auth-20261228",
+        "action": "accept",
+        "note": "依负责人授权及分项合同 D09 接受认证维护已验证的单机软件技术范围。原件及新版修复分列，排除真实自然轮换、个人网络保证、换机与生产放行。"
+      }
+    },
+    {
+      "id": "desktop-d4-single-20261229-single-scope-review",
+      "at": "2026-12-29T08:19:22.103Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-single-20261229",
+        "action": "review",
+        "note": "按分项合同逐项检查 S01–S05，核对双仓历史、受测树、双平台回归、Windows 打包、独立演练、负担及 M2 前置。E01–E03、N01–N03 未接受。"
+      }
+    },
+    {
+      "id": "desktop-d4-single-20261229-single-scope-accept",
+      "at": "2026-12-29T08:19:22.103Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-single-20261229",
+        "action": "accept",
+        "note": "负责人明确要求正式验收 D4 已验证通过的单机技术范围，现依授权接受本次单机项。外部两项保持独立且未分配。原 D4 与历史实验仍 blocked，不发放生产资格，不启动 D5。"
+      }
     }
   ]
 }
