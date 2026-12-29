@@ -2751,7 +2751,7 @@
       "title": "D4 按绑定账号维护",
       "topic": "validation",
       "kind": "审查",
-      "actor": "执行方",
+      "actor": "研发",
       "reason": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
         "d4-auth-214"
