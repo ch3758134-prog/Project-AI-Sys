@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-29T05:18:26.318Z",
+  "asOf": "2026-12-29T07:05:33.473Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+  "summary": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验保持 blocked。本轮双私仓复验已授权开展，尚待实测。",
   "basis": [
     {
       "ref": "main",
@@ -2773,15 +2773,15 @@
   ],
   "actions": [
     {
-      "id": "d4-auth-218",
-      "title": "D4 专仓复验与接续",
+      "id": "d4-relab-active",
+      "title": "执行 D4 双私仓复验",
       "topic": "validation",
-      "kind": "验证",
+      "reason": "按负责人本轮授权逐项核对真实私仓、账号隔离、受管保存与独立接续。",
       "actor": "研发",
-      "reason": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
+      "kind": "验证",
       "evidence": [
         "d4-auth-local-design",
-        "d4-auth-218"
+        "d4-auth-code"
       ]
     }
   ],

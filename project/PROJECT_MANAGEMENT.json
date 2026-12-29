@@ -3382,6 +3382,35 @@
         "expected": "两个独立新私仓的验证记录，脱敏报告及同步证据",
         "completion": "L01–L09 逐项真实回读，缺项 block。"
       }
+    },
+    {
+      "id": "desktop-d4-relab-20261228-assign-local",
+      "at": "2026-12-29T07:05:33.473Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d4-relab-20261228",
+        "responsible": "PAIS-MGR",
+        "boundary": "负责人本轮明确授权，依 DESKTOP_D4_RELAB 执行 L01–L09。基线 ce117061，受测 8ce4c871。开始 2026-12-29T06:50:52Z，截止 2026-12-29T08:20:52Z，单实验 15 分钟。仅两个全新个人私仓，各一次初始化和一次受管保存，临时协作及独占切号各一次并恢复。不得修改产品或业务仓、扩权、收费、重开旧工作或进入 D5。",
+        "start": false
+      }
+    },
+    {
+      "id": "desktop-d4-relab-20261228-start-local",
+      "at": "2026-12-29T07:05:33.473Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-relab-20261228",
+        "action": "start",
+        "note": "前置已核对。M2 可回放，D3 有效接受，历史 D4 与旧实验保持 blocked，认证软件已提交；设计五份原件摘要及受测代码树一致。双号按绑定维护后分别禁刷新核对身份。"
+      }
     }
   ]
 }
