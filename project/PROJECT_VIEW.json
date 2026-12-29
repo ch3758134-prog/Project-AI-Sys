@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-29T05:00:41.106Z",
+  "asOf": "2026-12-29T05:18:26.318Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+  "summary": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
   "basis": [
     {
       "ref": "main",
-      "sha": "afee7e1d1e1360f0701782f7450b1a1d588256d7"
+      "sha": "8ce4c8710e467b1a1e20f6e7a756f17354af1444"
     }
   ],
   "sources": [
@@ -2237,6 +2237,31 @@
       "id": "d4-auth-214",
       "title": "D4 按绑定账号维护",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/862ddee38bd26381c5929cb2cfc771adc6cc268d/project/design/DESKTOP_D4_AUTH.md"
+    },
+    {
+      "id": "d4-auth-218",
+      "title": "D4 专仓复验与接续",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/61f367af7ab84b6fd527206f43f6fdb7eb81d9d4/project/verification/DESKTOP_D4_AUTH.md"
+    },
+    {
+      "id": "d4-auth-runtime",
+      "title": "D4 认证维护 Windows 完整验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52454372087"
+    },
+    {
+      "id": "d4-auth-code",
+      "title": "D4 认证维护受测原件",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/8ce4c8710e467b1a1e20f6e7a756f17354af1444"
+    },
+    {
+      "id": "d4-auth-continuity",
+      "title": "D4 双平台连续性验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52454372096"
+    },
+    {
+      "id": "d4-auth-local-design",
+      "title": "D4 双私仓复验冻结合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/61f367af7ab84b6fd527206f43f6fdb7eb81d9d4/project/design/DESKTOP_D4_RELAB.md"
     }
   ],
   "topics": [
@@ -2249,11 +2274,12 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
-      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
+      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
+        "d4-auth-218",
         "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
@@ -2350,8 +2376,7 @@
         "self-03551-runtime-ci",
         "self-current-main-03551",
         "self-4729-runtime-ci",
-        "self-current-main-4729",
-        "self-ac19-knowledge-ci"
+        "self-current-main-4729"
       ]
     },
     {
@@ -2363,11 +2388,12 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
-      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
+      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
+        "d4-auth-218",
         "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
@@ -2464,8 +2490,7 @@
         "self-ac19-knowledge-ci",
         "self-main-ac19",
         "self-13f-knowledge-ci",
-        "self-main-13f",
-        "self-main-c5f"
+        "self-main-13f"
       ]
     },
     {
@@ -2477,11 +2502,12 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
-      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
+      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
         "desktop-d4-private-evidence",
         "self-41ce154-management",
+        "d4-auth-218",
         "d4-auth-214",
         "self-41ce154-plan",
         "self-41ce154-rules",
@@ -2639,11 +2665,16 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
-      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
+      "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
+        "d4-auth-runtime",
+        "d4-auth-code",
+        "d4-auth-continuity",
+        "d4-auth-local-design",
         "desktop-d4-ci",
         "desktop-d4-private-evidence",
+        "d4-auth-218",
         "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
@@ -2736,25 +2767,21 @@
         "self-current-0bf-windows-ci",
         "self-current-9c-remote",
         "self-main-6fb876",
-        "self-03551-runtime-ci",
-        "self-current-main-03551",
-        "self-4729-runtime-ci",
-        "self-current-main-4729",
-        "self-f1dad-runtime-ci",
-        "self-current-main-f1dad"
+        "self-03551-runtime-ci"
       ]
     }
   ],
   "actions": [
     {
-      "id": "d4-auth-214",
-      "title": "D4 按绑定账号维护",
+      "id": "d4-auth-218",
+      "title": "D4 专仓复验与接续",
       "topic": "validation",
-      "kind": "审查",
+      "kind": "验证",
       "actor": "研发",
-      "reason": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
+      "reason": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
-        "d4-auth-214"
+        "d4-auth-local-design",
+        "d4-auth-218"
       ]
     }
   ],
@@ -3517,6 +3544,13 @@
       "evidence": [
         "d4-auth-214"
       ]
+    },
+    {
+      "title": "D4 专仓复验与接续",
+      "detail": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
+      "evidence": [
+        "d4-auth-218"
+      ]
     }
   ],
   "outputs": [
@@ -3654,8 +3688,12 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "description": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
       "sources": [
+        "d4-auth-runtime",
+        "d4-auth-code",
+        "d4-auth-continuity",
+        "d4-auth-local-design",
         "desktop-d4-ci",
         "desktop-d4-candidate",
         "self-previous-c4-candidate-21bf",
@@ -3751,15 +3789,11 @@
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
         "self-latest-knowledge-508163",
-        "self-main-6fb876",
-        "self-03551-runtime-ci",
-        "self-current-main-03551",
-        "self-4729-runtime-ci",
-        "self-current-main-4729"
+        "self-main-6fb876"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "desktop-d4-candidate"
+        "headSource": "d4-auth-code"
       }
     },
     {

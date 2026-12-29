@@ -3320,6 +3320,68 @@
         "boundary": "仅 main 软件实现与隔离验证，90 分钟，单实验 15 分钟，不触碰外部私仓。",
         "start": true
       }
+    },
+    {
+      "id": "desktop-d4-auth-20261228-submit",
+      "at": "2026-12-29T05:18:26.318Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d4-auth-20261228",
+        "action": "submit",
+        "version": "61f367af7ab84b6fd527206f43f6fdb7eb81d9d4",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/61f367af7ab84b6fd527206f43f6fdb7eb81d9d4",
+        "note": "D4 认证软件待审。固定 862ddee3 设计，受测 8ce4c8710e467b1a1e20f6e7a756f17354af1444，88/88 联合回归、隔离双仓及独立 CI。个人登录、专仓及实体设备须另验。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-d4-relab-20261228",
+      "at": "2026-12-29T05:18:26.318Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D4 双私仓复验与独立接续",
+        "note": "设计方 D01–D09 已复核。固定 6b6f1c90fc7e9ff5da22c5ce90d5cb01b9d406f9d6b6bd831c6d94da003606c4。D3 接受有效，历史 D4 与旧实验保持 blocked。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-d4-relab-20261228-approved",
+      "at": "2026-12-29T05:18:26.318Z",
+      "actor": {
+        "name": "负责人委托定案，设计方代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-d4-relab-20261228",
+        "approved": true,
+        "note": "负责人委托将认证维护正式纳入 D4，修订合同、实施和验证，另行下发本地实验。仅设计定案，不代验收。须收到指定本地指令方可分配。"
+      }
+    },
+    {
+      "id": "desktop-d4-relab-20261228",
+      "at": "2026-12-29T05:18:26.318Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 双私仓复验与独立接续",
+        "requirements": "执行 DESKTOP_D4_RELAB 固定合同。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-relab-20261228\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-desktop-d4-relab-20261228\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_RELAB.md\",\"sha256\":\"6b6f1c90fc7e9ff5da22c5ce90d5cb01b9d406f9d6b6bd831c6d94da003606c4\"},{\"path\":\"project/design/DESKTOP_D4_AUTH.md\",\"sha256\":\"c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f\"},{\"path\":\"project/design/DESKTOP_D4_PRIVATE_LAB.md\",\"sha256\":\"4610c74cc4c4813e020b26cd8a5d63ec3e4ad258ce82ec36d9a1234df8831bf2\"},{\"path\":\"project/design/DESKTOP_D4.md\",\"sha256\":\"93b2dc5202a8bf3320a0528fddcd3c99e0c4f96d86f36844a8be1fb2091ed154\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/DESKTOP_D4_RELAB.md\"],\"deliverables\":[\"两个独立新私仓的验证记录\",\"脱敏报告及同步证据\"],\"nonGoals\":[\"不改产品、既有业务仓或正式交付权限\",\"不进入 D5 或代验收\"],\"acceptanceIds\":[\"L01\",\"L02\",\"L03\",\"L04\",\"L05\",\"L06\",\"L07\",\"L08\",\"L09\"],\"budget\":{\"totalMinutes\":90,\"maxExperimentMinutes\":15,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "两个独立新私仓的验证记录，脱敏报告及同步证据",
+        "completion": "L01–L09 逐项真实回读，缺项 block。"
+      }
     }
   ]
 }

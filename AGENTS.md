@@ -1,8 +1,8 @@
 # Project-AI-Sys — 当前研发入口
 
-[STATUS](project/STATUS.md) · [M2](project/PROJECT_MANAGEMENT.json) · [认证合同](project/design/DESKTOP_D4_AUTH.md) · [D4 原合同](project/design/DESKTOP_D4.md) · [历史实验](project/verification/DESKTOP_D4_PRIVATE_LAB.md)
+[STATUS](project/STATUS.md) · [M2](project/PROJECT_MANAGEMENT.json) · [认证合同](project/design/DESKTOP_D4_AUTH.md) · [D4 原合同](project/design/DESKTOP_D4.md) · [历史实验](project/verification/DESKTOP_D4_PRIVATE_LAB.md) · [新专仓合同](project/design/DESKTOP_D4_RELAB.md) · [软件证据](project/verification/DESKTOP_D4_AUTH.md)
 
-D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。 现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。 仅 main，保留现场，不恢复旧分配，不用 Computer Use，不开启 D5。
+D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。 仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。 仅 main，保留现场，不恢复旧分配，不用 Computer Use，不开启 D5。
 
 ## R1 冻结时的历史规则
 
