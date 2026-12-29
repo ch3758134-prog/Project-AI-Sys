@@ -1,10 +1,8 @@
 # 当前研发状态
 
-D4 单机技术范围已正式接受。双仓实测与新版软件回归分别留证。实体接续、两账号自然轮换独立待证，D4 整体未验收。
+D5.1 正在核对日常接手、版本与停点，尚未交付。 D4 单机技术已接受，整体未接受。实体接续和两账号自然轮换仍仅计划。无生产写许可，不进入 D5.2。
 
-仅本仓 main，不恢复旧实验，不触碰业务仓或修改生产资格，不用 Computer Use，未授权 D5。
-
-[正式 M2](PROJECT_MANAGEMENT.json) · [分项合同](design/DESKTOP_D4_SCOPES.md) · [双仓报告](verification/DESKTOP_D4_RELAB.md) · [认证合同](design/DESKTOP_D4_AUTH.md) · [单机验收](verification/DESKTOP_D4_SINGLE.md)
+[正式 M2](PROJECT_MANAGEMENT.json) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D4 分项](design/DESKTOP_D4_SCOPES.md)
 
 - Desktop 最新完整成功：[CI 52479410769](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52479410769) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/e9ca9fdf28ebc22d032e819e50d429f84a75e9f5)。
 - [双平台回归](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52479411003) · [固定验收依据](https://github.com/ch3758134-prog/Project-AI-Sys/blob/8bfc97e3919d35d2a49684b3a90b5ccea7fe4003/project/verification/DESKTOP_D4_SINGLE.md) · [分项合同原件](https://github.com/ch3758134-prog/Project-AI-Sys/blob/6b5bd41978a656645988dacf84db3bad901cd829/project/design/DESKTOP_D4_SCOPES.md)。

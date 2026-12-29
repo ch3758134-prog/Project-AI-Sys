@@ -3596,6 +3596,69 @@
         "action": "accept",
         "note": "负责人明确要求正式验收 D4 已验证通过的单机技术范围，现依授权接受本次单机项。外部两项保持独立且未分配。原 D4 与历史实验仍 blocked，不发放生产资格，不启动 D5。"
       }
+    },
+    {
+      "id": "design-ready-d51-20261229",
+      "at": "2026-12-29T11:01:33.444Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D5.1 日常研发接手和历史版本核对",
+        "note": "D01–D09 已审查。固定设计 0378e3a4e825508e50719a54a6af221af279497bedd04d946e2be072cd069254。限只读接手、隔离验证和本机跟踪。"
+      }
+    },
+    {
+      "id": "design-ready-d51-20261229-approved",
+      "at": "2026-12-29T11:01:33.444Z",
+      "actor": {
+        "name": "负责人委托定案，设计方代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-d51-20261229",
+        "approved": true,
+        "note": "负责人授权 D5.1 设计定案、同步 main、实施及复验，完成后停止，不进入 D5.2。"
+      }
+    },
+    {
+      "id": "desktop-d51-20261229",
+      "at": "2026-12-29T11:01:33.444Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D5.1 日常研发接手",
+        "requirements": "按 DESKTOP_D5_1.md 限定范围交付。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d51-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d51-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D5_1.md\",\"sha256\":\"0378e3a4e825508e50719a54a6af221af279497bedd04d946e2be072cd069254\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"},{\"path\":\"project/design/DESKTOP_D4_SCOPES.md\",\"sha256\":\"e1b1744ae79961abd6e686c467e02efb939f3f1bfdc84d483233e2696f4b8d3f\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"core/continuity/desktop.mjs\",\"core/continuity/read-history.mjs\",\"desktop/src/main/read-model.ts\",\"desktop/src/main/desktop-read.ts\",\"desktop/src/renderer/handover.ts\",\"desktop/src/renderer/read.tsx\",\"desktop/src/renderer/read.css\",\"desktop/src/renderer/local-progress.tsx\",\"desktop/tests/daily-intake.test.ts\",\"project/verification/DESKTOP_D5_1.md\"],\"deliverables\":[\"日常接手及版本核对\",\"project/verification/DESKTOP_D5_1.md\"],\"nonGoals\":[\"不改业务工程及认证和推送流程\",\"不启动外部补证或 D5.2\"],\"acceptanceIds\":[\"H01\",\"H02\",\"H03\",\"H04\",\"H05\",\"H06\"],\"budget\":{\"totalMinutes\":45,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226",
+          "desktop-d4-single-20261229",
+          "desktop-d4-auth-20261228"
+        ],
+        "expected": "打开工程核对工作、分支、现场、真实受测版本和下一步，保留现有研发方式。",
+        "completion": "H01–H06 真实证据和隔离重放，提交待审，停止。"
+      }
+    },
+    {
+      "id": "desktop-d51-20261229-assign",
+      "at": "2026-12-29T11:01:33.444Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d51-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。外部项目只读取样，隔离重放。",
+        "start": true
+      }
     }
   ]
 }
