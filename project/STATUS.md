@@ -1,12 +1,13 @@
 # 当前研发状态
 
-D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。
+D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。
 
-[D4 本次补测证据](verification/DESKTOP_D4_PRIVATE_LAB.md) · [D4 本地专仓合同](design/DESKTOP_D4_PRIVATE_LAB.md) · [D4 合同](design/DESKTOP_D4.md) · [前置验收](verification/DESKTOP_D3_ACCEPTANCE.md) · [原 D4 证据](verification/DESKTOP_D4.md)
+现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。 仅 main，保留现场，不恢复旧分配，不用 Computer Use，不开启 D5。
 
-- [正式 M2](PROJECT_MANAGEMENT.json) 记录真实状态。补测已分配，前置身份核验失败后直接 blocked。原 D4 仍 blocked，D3 接受有效。
-- 需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。
-- 本次未修改产品源码、业务仓、凭据配置或生产许可。
+[正式 M2](PROJECT_MANAGEMENT.json) · [认证合同](design/DESKTOP_D4_AUTH.md) · [D4 原合同](design/DESKTOP_D4.md) · [历史实验](verification/DESKTOP_D4_PRIVATE_LAB.md)
+
+## 历史证据
+
 - 脱敏证据 [验证作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52205518732) 的 scope、knowledge 通过，runtime 按变更范围跳过。
 - 管理分配 [验证作业](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52204594176) 的 scope、knowledge 通过，runtime 按变更范围跳过。
 - 管理投影验证 [CI 52205993986](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52205993986) 失败，已纠正主题和产出证据列表长度及完整 Windows CI 标识。本机 Node 24 同组知识测试 130/130 通过，等待远端复核。

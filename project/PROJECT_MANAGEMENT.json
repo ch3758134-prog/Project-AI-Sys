@@ -3259,6 +3259,67 @@
         "action": "block",
         "note": "L01 双账号无刷新身份核验均为 HTTP 401，无法核验私仓或开展真实写入。独立 D4 14/14、隔离演练通过。L02–L08 真实实验未执行，L09 blocked。证据 https://github.com/ch3758134-prog/Project-AI-Sys/commit/e77f1ba70ab87e20dc2c9d0c704df90529950d37。原 D4 保持 blocked，未进入 D5。恢复需负责人手动恢复既有账号授权及已授权实体设备独立接续条件。"
       }
+    },
+    {
+      "id": "design-ready-desktop-d4-auth-20261228",
+      "at": "2026-12-29T05:00:41.106Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D4 绑定账号维护与恢复",
+        "note": "设计方 D01–D09 已复核。固定 c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f。D3 接受有效，历史 D4 与旧实验保持 blocked。"
+      }
+    },
+    {
+      "id": "design-ready-desktop-d4-auth-20261228-approved",
+      "at": "2026-12-29T05:00:41.106Z",
+      "actor": {
+        "name": "负责人委托定案，设计方代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-desktop-d4-auth-20261228",
+        "approved": true,
+        "note": "负责人委托将认证维护正式纳入 D4，修订合同、实施和验证，另行下发本地实验。仅设计定案，不代验收。仅本仓软件验证。"
+      }
+    },
+    {
+      "id": "desktop-d4-auth-20261228",
+      "at": "2026-12-29T05:00:41.106Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D4 绑定账号维护与恢复",
+        "requirements": "执行 DESKTOP_D4_AUTH 固定合同。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d4-auth-20261228\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-desktop-d4-auth-20261228\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D4_AUTH.md\",\"sha256\":\"c5506d54eb9be0b71ebc4fd1fe1329f0f08f05eaf81b0e5b217c7bd662f30f6f\"},{\"path\":\"project/design/DESKTOP_D4_PRIVATE_LAB.md\",\"sha256\":\"4610c74cc4c4813e020b26cd8a5d63ec3e4ad258ce82ec36d9a1234df8831bf2\"},{\"path\":\"project/design/DESKTOP_D4.md\",\"sha256\":\"93b2dc5202a8bf3320a0528fddcd3c99e0c4f96d86f36844a8be1fb2091ed154\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"core/continuity/**\",\"desktop/src/main/**\",\"desktop/src/shared/managed-targets.ts\",\"desktop/src/renderer/sync.tsx\",\"desktop/tests/**\",\"project/verification/DESKTOP_D4_AUTH.md\",\"project/design/DESKTOP_D4_RELAB.md\"],\"deliverables\":[\"绑定维护实现与回归证据\",\"脱敏复验交接\"],\"nonGoals\":[\"不动业务仓、生产许可、实际登录和全局配置\",\"不代验收或开启 D5\"],\"acceptanceIds\":[\"A01\",\"A02\",\"A03\",\"A04\",\"A05\",\"A06\",\"A07\",\"A08\",\"A09\"],\"budget\":{\"totalMinutes\":90,\"maxExperimentMinutes\":15,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d3-20261226"
+        ],
+        "expected": "绑定维护实现与回归证据，脱敏复验交接",
+        "completion": "A01–A09 区分软件证据和外部缺口，固定候选与报告，不开启 D5。"
+      }
+    },
+    {
+      "id": "desktop-d4-auth-20261228-assign",
+      "at": "2026-12-29T05:00:41.106Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d4-auth-20261228",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅 main 软件实现与隔离验证，90 分钟，单实验 15 分钟，不触碰外部私仓。",
+        "start": true
+      }
     }
   ]
 }

@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-28T02:03:02.033Z",
+  "asOf": "2026-12-29T05:00:41.106Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
+  "summary": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
   "basis": [
     {
       "ref": "main",
@@ -2232,6 +2232,11 @@
       "id": "desktop-d4-private-management-ci-failed",
       "title": "D4 管理投影知识验证失败记录",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52205993986"
+    },
+    {
+      "id": "d4-auth-214",
+      "title": "D4 按绑定账号维护",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/main/project/design/DESKTOP_D4_AUTH.md"
     }
   ],
   "topics": [
@@ -2244,11 +2249,12 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
-      "gap": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
+      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
+        "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
@@ -2345,8 +2351,7 @@
         "self-current-main-03551",
         "self-4729-runtime-ci",
         "self-current-main-4729",
-        "self-ac19-knowledge-ci",
-        "self-main-ac19"
+        "self-ac19-knowledge-ci"
       ]
     },
     {
@@ -2358,11 +2363,12 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
-      "gap": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
+      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
         "desktop-d4-private-evidence",
         "desktop-d4-ci",
+        "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
@@ -2459,8 +2465,7 @@
         "self-main-ac19",
         "self-13f-knowledge-ci",
         "self-main-13f",
-        "self-main-c5f",
-        "self-c5f-runtime-ci"
+        "self-main-c5f"
       ]
     },
     {
@@ -2472,11 +2477,12 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
-      "gap": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
+      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
         "desktop-d4-private-evidence",
         "self-41ce154-management",
+        "d4-auth-214",
         "self-41ce154-plan",
         "self-41ce154-rules",
         "self-41ce154-knowledge",
@@ -2633,11 +2639,12 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
-      "state": "D4 私仓补测因本机双账号身份核验均返回 HTTP 401 而阻塞。离线 14/14 和隔离演练通过，真实私仓未创建或写入。未进入 D5。",
-      "gap": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
+      "state": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "gap": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
         "desktop-d4-ci",
         "desktop-d4-private-evidence",
+        "d4-auth-214",
         "desktop-d4-candidate",
         "self-main-cc666-runtime-ci",
         "self-main-cc666-code",
@@ -2734,21 +2741,20 @@
         "self-4729-runtime-ci",
         "self-current-main-4729",
         "self-f1dad-runtime-ci",
-        "self-current-main-f1dad",
-        "self-07b4-main"
+        "self-current-main-f1dad"
       ]
     }
   ],
   "actions": [
     {
-      "id": "d4-private-external-recovery",
-      "title": "恢复 D4 私仓补测的外部条件",
+      "id": "d4-auth-214",
+      "title": "D4 按绑定账号维护",
       "topic": "validation",
       "kind": "审查",
-      "actor": "负责人",
-      "reason": "需负责人手动恢复现有双账号的有效授权，并提供已授权实体设备的独立接续条件；未验证真实私仓权限、受管发送和跨设备接续。",
+      "actor": "执行方",
+      "reason": "现场已证明可恢复，按需复核，不预设需要人工重新登录。尚未进行新私仓实验。",
       "evidence": [
-        "desktop-d4-private-evidence"
+        "d4-auth-214"
       ]
     }
   ],
@@ -3504,6 +3510,13 @@
         "self-07b4-knowledge-ci",
         "self-main-6fb876"
       ]
+    },
+    {
+      "title": "D4 按绑定账号维护",
+      "detail": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
+      "evidence": [
+        "d4-auth-214"
+      ]
     }
   ],
   "outputs": [
@@ -3641,7 +3654,7 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "Windows 候选 afee7e1d1e1360f0701782f7450b1a1d588256d7。运行 51992664845，全测 505/505，已启动源码程序与打包程序。独立实验已复验。真实双账号私仓、公司电脑和正式交付均未验收。",
+      "description": "D4 认证维护合同已冻结，正在实施。原 D4 和旧私仓任务保持 blocked。",
       "sources": [
         "desktop-d4-ci",
         "desktop-d4-candidate",
