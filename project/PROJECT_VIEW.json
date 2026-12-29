@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-29T07:05:33.473Z",
+  "asOf": "2026-12-29T07:48:13.424Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验保持 blocked。本轮双私仓复验已授权开展，尚待实测。",
+  "summary": "D4 双私仓单机实测已完成。实体接续及完整轮换前身份链缺证，本轮复验 blocked。原 D4 与历史实验仍 blocked，认证软件保持待审。",
   "basis": [
     {
       "ref": "main",
@@ -2262,6 +2262,11 @@
       "id": "d4-auth-local-design",
       "title": "D4 双私仓复验冻结合同",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/61f367af7ab84b6fd527206f43f6fdb7eb81d9d4/project/design/DESKTOP_D4_RELAB.md"
+    },
+    {
+      "id": "d4-relab-report",
+      "title": "D4 双私仓真实复验脱敏证据",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/57ab1105c4690a48fd0ce317ee3db5926938d57c/project/verification/DESKTOP_D4_RELAB.md"
     }
   ],
   "topics": [
@@ -2664,12 +2669,13 @@
         "product"
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
-      "understanding": "软件 CI 与新核心 A1–A9、阶段接受、远程权限效果严格分开；每阶段有独立硬门槛和停止点。",
+      "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
       "state": "D4 双账号认证维护软件已提交待审。原 D4 与历史实验仍 blocked。新双私仓复验仅 planned，未创建真实实验仓。",
       "gap": "仅在收到负责人新指令后按固定合同启动 desktop-d4-relab-20261228。核验真实身份、专仓各一次保存、撤权和独立接续，缺实体设备单列。",
       "evidence": [
         "d4-auth-runtime",
         "d4-auth-code",
+        "d4-relab-report",
         "d4-auth-continuity",
         "d4-auth-local-design",
         "desktop-d4-ci",
@@ -2766,26 +2772,33 @@
         "self-current-0bf-citation-fix",
         "self-current-0bf-windows-ci",
         "self-current-9c-remote",
-        "self-main-6fb876",
-        "self-03551-runtime-ci"
+        "self-main-6fb876"
       ]
     }
   ],
   "actions": [
     {
-      "id": "d4-relab-active",
-      "title": "执行 D4 双私仓复验",
+      "id": "d4-relab-blocked",
+      "title": "确认实体接续的后续授权条件",
       "topic": "validation",
-      "reason": "按负责人本轮授权逐项核对真实私仓、账号隔离、受管保存与独立接续。",
-      "actor": "研发",
-      "kind": "验证",
+      "reason": "本轮已停止。负责人可决定是否另行授权第二台实体设备接续及自然轮换证据。",
+      "actor": "负责人",
+      "kind": "决定",
       "evidence": [
-        "d4-auth-local-design",
-        "d4-auth-code"
+        "d4-relab-report",
+        "d4-auth-local-design"
       ]
     }
   ],
   "changes": [
+    {
+      "title": "D4 双私仓复验按实测阻塞收束",
+      "detail": "两仓单机初始化、受管保存、交叉身份、误推拦截、独立接续和清理已核对。实体接续与轮换前身份链仍缺。",
+      "evidence": [
+        "d4-relab-report",
+        "d4-auth-code"
+      ]
+    },
     {
       "title": "固定版本私有资料失败时提供可执行诊断",
       "detail": "BrakeSync 私有固定版本原件返回404时，旧路径不能说明本机缺少CLI凭据。cc666326将每次远程读取的凭据查询限制为一次；无凭据时提供 gh auth status 恢复提示，凭据存在但访问仍拒绝时保留原HTTP诊断。测试覆盖两种分支，Windows精确候选CI全量通过。未验证负责人原profile或实际登录环境。",
@@ -3692,6 +3705,7 @@
       "sources": [
         "d4-auth-runtime",
         "d4-auth-code",
+        "d4-relab-report",
         "d4-auth-continuity",
         "d4-auth-local-design",
         "desktop-d4-ci",
@@ -3788,8 +3802,7 @@
         "self-current-5ca-tests",
         "self-current-5ca-candidate",
         "self-full-windows-d4-ci",
-        "self-latest-knowledge-508163",
-        "self-main-6fb876"
+        "self-latest-knowledge-508163"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
