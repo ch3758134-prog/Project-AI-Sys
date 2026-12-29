@@ -3659,6 +3659,22 @@
         "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。外部项目只读取样，隔离重放。",
         "start": true
       }
+    },
+    {
+      "id": "desktop-d51-20261229-submit",
+      "at": "2026-12-29T11:19:30.227Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d51-20261229",
+        "action": "submit",
+        "version": "dc67558171c632a9ee2dd58bf5e6048443b814d7",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/dc67558171c632a9ee2dd58bf5e6048443b814d7",
+        "note": "D5.1 日常研发接手 H01–H06 提交待审。受测程序 dc67558171c632a9ee2dd58bf5e6048443b814d7。验证报告 project/verification/DESKTOP_D5_1.md 固定版本 https://github.com/ch3758134-prog/Project-AI-Sys/blob/2ef0e0779635294cdc266b3e2a6fd1ab4ec20860/project/verification/DESKTOP_D5_1.md。隔离接续不代表生产接管。D4 两项补证未启动，未进入 D5.2。"
+      }
     }
   ]
 }
