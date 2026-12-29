@@ -92,11 +92,14 @@ export async function maintain(directory,account,policy,until,adapters={}){
     };
     if(prev?.phase==='ready'&&(prev.op===observed||prev.at>=start))
       return {token:prior,proxy,failed:cooldown(prev.op)};
-    routeGuard(policy,proxy);
+    routeGuard(policy,proxy);valid();
     owner.phase='launching';atomic(lock,owner);
     let timer;
+    valid();
     const exchange=client.rotate(pid=>{
-      owner.phase='running';owner.child=pid;atomic(lock,owner);
+      // If the PID cannot be published, leave the ambiguous marker in place for review.
+      owner.phase='running';owner.child=pid;
+      try{atomic(lock,owner);}catch{keep=true;check(false,'auth-review');}
     });
     let ok;
     try{

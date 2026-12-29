@@ -25,6 +25,10 @@ const advice:Record<string,string>={
  'auth-timeout':'等待登录维护超时，本次请求已取消。','auth-review':'登录维护意外中断，请先检查原进程。',
  'auth-cooldown':'该账号正在等待恢复，请稍后再核对。','rate-limited':'GitHub 限流，请等待服务端允许后再核对。',
  'tls-invalid':'证书核验失败，已停止联网。','network':'无法连接 GitHub，请检查网络。',
+ 'transport-unknown':'连接结果不明确，先核对当前网络和上次回执。','redirect-refused':'目标发生跳转，已停止。请核对原仓库。',
+ 'probe-denied':'网络预检未通过，未尝试其他登录。','invalid-network-policy':'请核对副本登记的网络策略。',
+ 'auth-lock-unavailable':'无法写入本机认证状态，请检查控制目录。','auth-lock-invalid':'本机认证记录异常，请保留原件并核对。',
+ 'gh-unavailable':'未能启动 GitHub CLI。请核对安装路径。','stopped':'保存已停止，本机进度已保留。',
  'proxy-changed':'系统代理已改变，请核对本机网络策略。','proxy-unsupported':'此运行环境不支持指定代理。',
  'proxy-unavailable':'请检查已批准的系统代理。','selection-changed':'维护期间现场已改变，请刷新后重新选择。',
  'api-denied':'请核对此账号的仓库权限。','no-write-permission':'当前账号没有可用写权限。',
@@ -85,7 +89,7 @@ function Sync(){
  {v.authorized&&button('receive','另取新副本')}
  {r.code==='busy-or-unwritable'&&button('unlock','核对失效锁')}
  {confirm&&<button onClick={()=>ask('')}>取消</button>}</div>
- {confirm==='enable'&&<p>仅为当前副本安装 pre-push，直接推送会被拦截。解除保护时只移除本工具的原件。</p>}
+ {confirm==='enable'&&<p>仅在联网时由 GitHub CLI 维护此副本绑定的账号，不切换默认账号。安装 pre-push 后将拦截直接推送。解除保护时只移除本工具的原件。</p>}
  {v.used!==undefined&&v.used===v.limit&&<p>{advice['budget-exhausted']}</p>}
  <small>保存只发送已提交版本。未提交文件与私人停点留在本机。远端收到后仍需单独验证和验收。</small>
  </section>

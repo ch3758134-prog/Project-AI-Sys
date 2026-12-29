@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {maintain,environment} from './d4-auth.mjs';
-import {chooseRoute,routeError,parseSettings,routeGuard} from './d4-route.mjs';
+import {probe,chooseRoute,routeError,parseSettings,routeGuard} from './d4-route.mjs';
 import {githubApi,githubConnection} from './d4-transport.mjs';
 import {manager} from './managed.mjs';
 import {fixture,change,git} from './d4-lab.mjs';
@@ -188,4 +188,14 @@ test('auth: exact gh argv, no token-bearing IPC, stale store mismatch and a sing
     await assert.rejects(maintain(dir,a,undefined,later()),/credential-source-changed/);
     assert.equal(calls.length,7);
   }finally{Object.assign(cp,original);process.env.PATH=current;syncBuiltinESMExports();}
+});
+test('route: a fast network error cannot mask a certificate error on the second host',async()=>{
+  let calls=0;
+  const policy={mode:'fallback',proxy:'http://127.0.0.1:4567'};
+  await assert.rejects(chooseRoute(policy,proxy=>probe(proxy,async(url,init)=>{
+    calls++;assert.equal(init.method,'HEAD');assert(!init.headers.Authorization);
+    if(url.includes('api.github.com'))throw Object.assign(Error(),{code:'ETIMEDOUT'});
+    await sleep(10);throw Object.assign(Error(),{code:'CERT_HAS_EXPIRED'});
+  }),assert.fail),/tls-invalid/);
+  assert.equal(calls,2);
 });

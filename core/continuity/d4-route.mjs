@@ -44,14 +44,17 @@ export function httpsRead(url,{method,headers,signal},proxy){
     req.end();
   });
 }
-async function probe(proxy){
-  await Promise.all(['https://api.github.com/','https://github.com/login/oauth/access_token'].map(async url=>{
+export async function probe(proxy,send=httpsRead){
+  // A fast connection failure must not mask a certificate or redirect failure on the other host.
+  const results=await Promise.allSettled(['https://api.github.com/','https://github.com/login/oauth/access_token'].map(async url=>{
     let r;
-    try{r=await httpsRead(url,{method:'HEAD',headers:{'User-Agent':'PAIS-D4'},signal:AbortSignal.timeout(3500)},proxy);}
+    try{r=await send(url,{method:'HEAD',headers:{'User-Agent':'PAIS-D4'},signal:AbortSignal.timeout(3500)},proxy);}
     catch(e){check(false,e.reason??routeError(e));}
     r.body.resume();
     check(r.status>=200&&r.status<300||url.includes('/oauth/')&&[404,405].includes(r.status),'probe-denied');
   }));
+  const errors=results.filter(r=>r.status==='rejected').map(r=>r.reason);
+  if(errors.length)throw errors.find(e=>e.reason!=='network')??errors[0];
 }
 export async function chooseRoute(policy,test=probe,read=systemProxy){
   if(policy===undefined||policy?.mode==='direct')return;
