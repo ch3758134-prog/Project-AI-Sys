@@ -50,5 +50,7 @@
     "ready": true,
     "writeAuthorized": false
   },
-  "submission": "control-d53-20261229-guide-submit-once-submit"
+  "submission": "control-d53-20261229-guide-submit-once-submit",
+  "acceptance": "control-d53-owner-accept-20261229-accept",
+  "submittedAt": "bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e"
 }

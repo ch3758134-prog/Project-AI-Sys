@@ -3949,6 +3949,34 @@
         "version": "208bbc93c95ba7baf586061ae0eea449118ca5d2",
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/208bbc93c95ba7baf586061ae0eea449118ca5d2"
       }
+    },
+    {
+      "id": "control-d53-owner-accept-20261229-review",
+      "at": "2026-12-30T05:12:04.667Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "review",
+        "id": "desktop-d53-guide-20261229",
+        "note": "独立复核 8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65"
+      }
+    },
+    {
+      "id": "control-d53-owner-accept-20261229-accept",
+      "at": "2026-12-30T05:12:04.671Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "accept",
+        "id": "desktop-d53-guide-20261229",
+        "note": "负责人决定 8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65 bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e"
+      }
     }
   ]
 }
