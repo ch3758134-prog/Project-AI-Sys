@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-30T05:55:56.105Z",
+  "asOf": "2026-12-30T06:46:41.232Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+  "summary": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
   "basis": [
     {
       "ref": "main",
@@ -2417,6 +2417,26 @@
       "id": "d54-lab",
       "title": "双平台回归",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192133"
+    },
+    {
+      "id": "d54-a-accept",
+      "title": "A 历史恢复 H01–H02 技术接受",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/382e2a1c07c750509025f6c4d564f065b4ebdd86"
+    },
+    {
+      "id": "d54-a-deliver",
+      "title": "A 历史恢复 H01–H02 仓内交付",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/50e4126aa0065b11da822846b8f0268ba96c5ecd"
+    },
+    {
+      "id": "d54-b-accept",
+      "title": "B 并行、接入与接续 P01–P04 技术接受",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/d4afad82a6406914cf969d8d34abbed3306aacbd"
+    },
+    {
+      "id": "d54-b-deliver",
+      "title": "B 并行、接入与接续 P01–P04 仓内交付",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/3396bcd65189e05d298b195a2d9ee0e9f50c3800"
     }
   ],
   "topics": [
@@ -2429,9 +2449,13 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "state": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。",
+      "gap": "仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "evidence": [
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-runtime",
         "d54-code",
         "d54-history",
@@ -2527,11 +2551,7 @@
         "self-bb5477-local-report",
         "self-1dbfa72-independent-test-narrowing",
         "self-924d2b-main-failure-visible",
-        "self-77bd-reviewed-head",
-        "self-77bd-ci-failure",
-        "self-77bd-local-report",
-        "self-main-status",
-        "self-main-research"
+        "self-77bd-reviewed-head"
       ]
     },
     {
@@ -2543,9 +2563,13 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "state": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。",
+      "gap": "仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "evidence": [
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-runtime",
         "d54-code",
         "d54-history",
@@ -2641,11 +2665,7 @@
         "self-main-status",
         "self-main-research",
         "self-r123-errors",
-        "self-r121-ci",
-        "self-r121-check",
-        "self-r120-ci",
-        "self-r118-ci",
-        "self-r120-copy"
+        "self-r121-ci"
       ]
     },
     {
@@ -2657,9 +2677,13 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "state": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。",
+      "gap": "仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "evidence": [
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-runtime",
         "d54-code",
         "d54-history",
@@ -2851,11 +2875,15 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "state": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。",
+      "gap": "仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "evidence": [
         "d54-runtime",
         "d54-code",
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-history",
         "d54-lab",
         "d53-runtime",
@@ -2949,44 +2977,11 @@
         "self-77bd-ci-failure",
         "self-77bd-local-report",
         "self-77bd-reviewed-head",
-        "self-current-5ca-candidate",
-        "self-main-status",
-        "self-main-research",
-        "self-r123-errors",
-        "self-r121-ci"
+        "self-current-5ca-candidate"
       ]
     }
   ],
-  "actions": [
-    {
-      "id": "desktop-d54-history-20261229",
-      "title": "独立恢复历史受测程序及交付状态",
-      "kind": "验证",
-      "topic": "validation",
-      "actor": "负责人",
-      "reason": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "evidence": [
-        "d54-runtime",
-        "d54-code",
-        "d54-history",
-        "d54-lab"
-      ]
-    },
-    {
-      "id": "desktop-d54-resume-20261229",
-      "title": "并行工作、原项目接入与跨会话接续",
-      "kind": "验证",
-      "topic": "validation",
-      "actor": "负责人",
-      "reason": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
-      "evidence": [
-        "d54-runtime",
-        "d54-code",
-        "d54-history",
-        "d54-lab"
-      ]
-    }
-  ],
+  "actions": [],
   "changes": [
     {
       "title": "D4 双私仓复验按实测阻塞收束",
@@ -3877,14 +3872,30 @@
         "d54-history",
         "d54-lab"
       ]
+    },
+    {
+      "title": "D5.4 限定技术验收与仓内交付",
+      "detail": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
+      "evidence": [
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
+        "d54-code",
+        "d54-runtime"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "description": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "sources": [
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-runtime",
         "d54-code",
         "d54-history",
@@ -3980,11 +3991,7 @@
         "self-409-runtime-ci",
         "self-baa1-knowledge-ci",
         "self-409-shared-preflight",
-        "self-embedded-firmware-409",
-        "self-embedded-research-409",
-        "self-77bd-reviewed-head",
-        "self-77bd-ci-failure",
-        "self-77bd-local-report"
+        "self-embedded-firmware-409"
       ]
     },
     {
@@ -4014,10 +4021,14 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "description": "D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。",
       "sources": [
         "d54-runtime",
         "d54-code",
+        "d54-a-accept",
+        "d54-a-deliver",
+        "d54-b-accept",
+        "d54-b-deliver",
         "d54-history",
         "d54-lab",
         "d53-runtime",
@@ -4111,11 +4122,7 @@
         "self-77bd-ci-failure",
         "self-77bd-local-report",
         "self-77bd-reviewed-head",
-        "self-main-status",
-        "self-main-research",
-        "self-r123-errors",
-        "self-r121-ci",
-        "self-r121-check"
+        "self-main-status"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",

@@ -2,7 +2,7 @@
 
 [STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [日常接续](project/verification/DAILY_HANDOVER.md) · [D5.4 报告](project/verification/DESKTOP_D5_4.md) · [D5.4 合同](project/design/DESKTOP_D5_4.md) · [D5.3 报告](project/verification/DESKTOP_D5_3.md) · [D5.3 合同](project/design/DESKTOP_D5_3.md) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.2 报告](project/verification/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
 
-D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。 仅本仓 main，不用 Computer Use，不开新会话。
+D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。 仅本仓 main，不用 Computer Use，不开新会话。
 
 ## R1 冻结时的历史规则
 

@@ -1,6 +1,6 @@
 # 当前研发状态
 
-D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。
+D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
 [正式 M2](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [D5.4 报告](verification/DESKTOP_D5_4.md) · [D5.4 合同](design/DESKTOP_D5_4.md) · [D5.3 报告](verification/DESKTOP_D5_3.md) · [D5.3 合同](design/DESKTOP_D5_3.md) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
@@ -9,6 +9,19 @@ D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 �
 - Desktop 上一轮完整成功：[CI 52673298174](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190)。
 
 - Desktop 过往完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
+
+## D5.4 正式验收与试用版本
+
+负责人已分别接受两项实际验证的技术范围。两份仓内登记分别指向各自固定候选。试用统一使用 [65ce3293 全部程序](https://github.com/ch3758134-prog/Project-AI-Sys/tree/65ce32933b70be55911c5f5ba5d38934c47ab239)，后续管理提交不改变受测软件。
+
+| 范围 | 受测提交 | 提审 | 正式接受 | 仓内交付 |
+|---|---|---|---|---|
+| A 历史恢复 H01–H02 | [603e19b0](https://github.com/ch3758134-prog/Project-AI-Sys/commit/603e19b017ffc52af33bf379436f95c7a5773d91) | [53269111](https://github.com/ch3758134-prog/Project-AI-Sys/commit/532691117245c14106fc1c72d474874e53c001b0) | [382e2a1c](https://github.com/ch3758134-prog/Project-AI-Sys/commit/382e2a1c07c750509025f6c4d564f065b4ebdd86) | [50e4126a](https://github.com/ch3758134-prog/Project-AI-Sys/commit/50e4126aa0065b11da822846b8f0268ba96c5ecd) |
+| B 并行、接入与接续 P01–P04 | [65ce3293](https://github.com/ch3758134-prog/Project-AI-Sys/commit/65ce32933b70be55911c5f5ba5d38934c47ab239) | [ef41bfb8](https://github.com/ch3758134-prog/Project-AI-Sys/commit/ef41bfb8591d86f88ba7566d0fa5f81e078c6d7c) | [d4afad82](https://github.com/ch3758134-prog/Project-AI-Sys/commit/d4afad82a6406914cf969d8d34abbed3306aacbd) | [3396bcd6](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3396bcd65189e05d298b195a2d9ee0e9f50c3800) |
+
+Windows [运行 52689192211，第 1 次](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192211/attempts/1) 的[试用制品](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192211/artifacts/18214874231)由 GitHub 限期保存，制品外层 ZIP 的登记 SHA-256 为 `9ed820a49053da7c83d210a8b091692f3a487ef4d01f6e48c517ca1ff8ffea01`。永久依据为源码提交 `65ce32933b70be55911c5f5ba5d38934c47ab239` 和两份分项索引。未签发生产许可、发布版本或业务项目写入资格。
+
+实地试点只跟随下一次正常工作。观察同线后续提交、另一个 AI 无人工补述的接手、负责人从工作台作出单项决定并回读。尚未发生的动作不计通过。证据留在原业务项目中。原有 D4 外部缺口和全量依赖审计 12 项单列。
 
 ## D5.3 正式验收与仓内交付
 
