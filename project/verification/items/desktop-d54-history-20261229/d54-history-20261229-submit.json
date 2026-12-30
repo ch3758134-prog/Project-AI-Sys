@@ -1,0 +1,75 @@
+{
+  "schema": "pais/item/1",
+  "proof": {
+    "schema": "pais/fixed/1",
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "repoId": 1478730581,
+    "branch": "main",
+    "work": "desktop-d54-history-20261229",
+    "candidate": "603e19b017ffc52af33bf379436f95c7a5773d91",
+    "tree": "100f011bbcc3f550b74154f37bdf24ee1e5ef70f",
+    "requirements": "9d30acca2233a64e75cf9fc5ec481302c7ceb1d47bced580427e2504d246e411",
+    "contract": "a522f0d1c1a6f1aff5621ae0e38dca7995e02a531e9be51c6b005e90fa9cac52",
+    "baseline": "5dae0a8194a19df66c592c671e6196d9db54e025ce65dcdcb13ac3bd2257efa6",
+    "dependencies": [
+      [
+        "desktop-d53-20261229",
+        "desktop-d53-20261229-accept"
+      ],
+      [
+        "desktop-d53-guide-20261229",
+        "control-d53-owner-accept-20261229-accept"
+      ]
+    ],
+    "files": [
+      {
+        "path": "core/continuity/history.test.mjs",
+        "sha256": "305423caf95ee708a6f9d93aa6360c93f2afa0eb925bfb1a7f86e7a337a93b2e"
+      },
+      {
+        "path": "core/continuity/read-history.mjs",
+        "sha256": "174d8b8c64d22ec7daaab178b72e3cd44b786f9493eeca16ffa6441c417c7bff"
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".github/workflows/isolated-desktop-verification.yml",
+        "sha256": "fed53c4ef391913f296e08a1990605e0f93962ac8f2726aa9afefd70de305b32"
+      },
+      {
+        "path": "core/continuity/intake.mjs",
+        "sha256": "616f9e834eb8405f91dcfa26b1acbdb534b33f06b6a83715ac25ed7dafe65993"
+      },
+      {
+        "path": "core/evidence/reviewed.json",
+        "sha256": "1a03f14d5338f7d3fb5553935ff4dea0f0503c4df60b0fae36b90be5004a5f17"
+      },
+      {
+        "path": "core/workflow/state.mjs",
+        "sha256": "9f9695ce50feb8add7a98a663b51befe4dd87cce2434c6393d28648dc611d0b2"
+      },
+      {
+        "path": "project/design/DESIGN_HANDOFF_GATE.md",
+        "sha256": "0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda"
+      },
+      {
+        "path": "project/design/DESKTOP_D5_3.md",
+        "sha256": "e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977"
+      },
+      {
+        "path": "project/design/DESKTOP_D5_4.md",
+        "sha256": "e0e6a906a2a6aa19043b115c9be9a9d7666680d6ff3f5342372a2716fca7b7bc"
+      }
+    ],
+    "independent": "f5a22f685c5eaab09ee1f77fb5846993c996731cfa502f43afca5f4602972734",
+    "run": 52686970235,
+    "number": 1,
+    "checks": [
+      "H01",
+      "H02"
+    ],
+    "original": "64899ce60d05c06ca8346b3a36669c14c7f1e33c83b742b1c7d0c3abf332ce27"
+  },
+  "stamp": "eccae2e6cf5c85ee0c3b23d5ff067e6ea4ff671de9df2c5bebc91d4fa2de6b4a",
+  "submission": "d54-history-20261229-submit"
+}
