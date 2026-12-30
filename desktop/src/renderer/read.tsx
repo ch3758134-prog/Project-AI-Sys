@@ -124,7 +124,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
    <div className="handoff" ref={handoff}>
     {v.docs.length>0&&<button className="findDoc" onClick={()=>papers.current?.scrollIntoView({block:'start'})}>查阅资料 ↓</button>}
     <Copy value={summary}/></div>
-   {c&&v.workspaceKey&&<Delivery key={JSON.stringify([v.observedAt,selection,v.mark?.revision,index])} v={v} work={selection} lock={lock} disabled={loading}/>}
+   {c&&v.workspaceKey&&<Delivery key={JSON.stringify([v.observedAt,selection,v.mark?.revision,index,attached])} doc={loaded&&(selection==='@doc'||attached||!known)?index:undefined} v={v} work={selection} lock={lock} disabled={loading}/>}
    {(!known||selection==='@doc')&&reader}
    <section className="current"><h2>{count} <em>{label(v.management.kind)}{known&&' · 项目状态 '+label(v.management.lifecycle)}</em></h2>
     <small>{v.management.paths.join(' · ')||'未定位管理文件'}　{v.management.events!=null?v.management.events+' 条事件 · ':''}记录不能证明进程正在运行。</small>

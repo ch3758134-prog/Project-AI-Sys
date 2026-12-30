@@ -8,7 +8,7 @@ import path from 'node:path';
 import {canonical,exists,fullSha,hash,sha,strictJson} from '../workflow/state.mjs';
 import {check,context,safePath,validId} from '../continuity/repository.mjs';
 import {objects,resolveSource} from '../continuity/intake.mjs';
-import {inspectLocal} from '../continuity/desktop.mjs';
+import {inspectLocal,localDocument} from '../continuity/desktop.mjs';
 import {append,replay,workValid,sameHistory} from '../../desktop/src/shared/management.ts';
 import {attempt,targetHead} from './attempt.mjs';
 
@@ -132,6 +132,7 @@ export async function review({view,source,requested,policy,load,read,tree,scope=
   if(!bound)errors.push(policy?'policy-mismatch':'no-policy');
   else {
     packet.policy=digest(policy);packet.repoId=policy.repoId;
+    if(errors.length)read=undefined;
     if(read){
       try{
         packet.remote=await targetHead(read,policy);
@@ -191,13 +192,25 @@ function scopeOf(c,view,source,work,rule,candidate,p){
   }catch{return false;}
 }
 
-export async function prepare(root,{work='',login,transport,expected,head,prior,checkpoint}={}){
+export async function prepare(root,{work='',login,transport,expected,head,prior,checkpoint,doc}={}){
   check(work===''||work==='@doc'||validId(work),'selection');
   const view=inspectLocal(root,checkpoint);
   check(view.workspaceKey&&(!expected||expected===view.workspaceKey)&&(!head||head===view.oid),'changed');
   const c=context(root),ref='refs/heads/'+view.branch;
   const source=resolveSource(objects(c,view.oid),{repo:view.repo,ref});
   const {w,r,candidate}=plan(view,source,work);
+  // Choose only from this pinned tree, never a path taken from an imported packet.
+  const focus=checkpoint?.key===view.workspaceKey?checkpoint.focus:null;
+  const chosen=doc??(work==='@doc'&&focus?.startsWith('file:')?focus.slice(5):
+    !w||work==='@doc'?view.docs[0]?.name:undefined);
+  let document;
+  if(chosen!==undefined){
+    check(view.docs.some(d=>d.name===chosen),'document');
+    localDocument(root,view.oid,chosen);
+    const blob=c.g('rev-parse','--verify',view.oid+':'+chosen);
+    check(fullSha(blob),'document');
+    document={name:chosen,blob};
+  }
   let tree,policy,read;
   const issues=[];
   if(candidate)try{tree=c.g('rev-parse','--verify',candidate+'^{tree}');}catch{issues.push('object');}
@@ -212,7 +225,11 @@ export async function prepare(root,{work='',login,transport,expected,head,prior,
   if(login!==undefined&&policy){
     if(login===true)login=policy.login;
     if(login!==policy.login||typeof login!=='string'||!/^(?:[a-zA-Z0-9-]{1,39})?$/.test(login))issues.push('identity');
-    else try{read=transport(login);}catch{issues.push('identity');}
+    else {
+      // Do not resolve credentials until the source and the pinned policy match.
+      let session;
+      read=url=>(session??=transport(login))(url);
+    }
   }
   const guard=v=>[v.workspaceKey,v.oid,v.next,v.comparison,v.changes];
   if(['reconcile','check-transfer','stopped'].includes(view.next)||checkpoint?.paused)issues.push('stop');
@@ -220,12 +237,15 @@ export async function prepare(root,{work='',login,transport,expected,head,prior,
       .some(x=>exists(path.join(c.dot,x))))issues.push('conflict');
   if(issues.length||!['active','review','submitted'].includes(w?.state))read=undefined;
   const scope=scopeOf(c,view,source,w,r,candidate,policy);
+  if(!scope)read=undefined;
   const packet=await review({view,source,requested:work,tree,scope,policy,load,read,issues});
   check(encode(guard(inspectLocal(root,checkpoint)))===encode(guard(view)),'changed');
   if(policy){
     check(encode(policy)===encode(trust()),'changed');
     for(const row of packet.checks)if(row.record)check(sha(load(row.id+'.json'))===row.record&&sha(load(row.id+'.proof'))===row.original,'changed');
   }
+  if(packet.preview.length)check(scopeOf(c,view,source,w,r,candidate,policy),'changed');
+  if(document)packet.document=document;
   if(prior!==undefined)check(compare(packet,prior),'mismatch');
   return {packet,matched:prior!==undefined,remaining:view.changes};
 }

@@ -21,10 +21,10 @@ export type Result={
   accepted:null|{title:string,event:string,candidate:string|null,reference?:string|null,tested?:string|null,testRun?:number,reportAt?:string,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
 };
 export type Card={view:Result,choice:Choice};
-export type ReviewRequest={work:string,head:string,online:boolean,prior?:string};
+export type ReviewRequest={doc?:number,work:string,head:string,online:boolean,prior?:string};
 export type ReviewResult={matched:boolean,remaining:NonNullable<Result['changes']>,packet:{
   work:string|null,state:string|null,repo:string,branch:string,source:string,head:string,candidate:string|null,
-  remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
+  document?:{name:string,blob:string},remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
   errors:string[],preview:{steps:string[],state:string}[]
 }};
 export type ReadBridge={

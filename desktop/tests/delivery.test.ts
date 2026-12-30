@@ -164,6 +164,8 @@ test('D5.2: trusted policy outside Git binds the actual revision and never autho
    fs.mkdirSync(path.dirname(path.join(root,f.path)),{recursive:true});
    fs.writeFileSync(path.join(root,f.path),fs.readFileSync('../'+f.path,'utf8').replaceAll('\r\n','\n'));
  }
+ fs.mkdirSync(path.join(root,'docs/evidence/check/sample'),{recursive:true});
+ fs.writeFileSync(path.join(root,'docs/evidence/check/sample/README.md'),'# Private content never sent');
  fs.writeFileSync(path.join(root,journal),JSON.stringify(j));git('add','.');git('commit','-qm','begin');
  const base=git('rev-parse','HEAD');
  fs.mkdirSync(path.join(root,'desktop/tests'),{recursive:true});fs.writeFileSync(path.join(root,'desktop/tests/delivery.test.ts'),'// ordinary input\n');
@@ -181,6 +183,16 @@ test('D5.2: trusted policy outside Git binds the actual revision and never autho
  }
  fs.writeFileSync(path.join(trust,'policy.json'),JSON.stringify(policy));
  const transport=()=>async(u:string)=>u.includes('/git/ref/')?{ref:'refs/heads/main',object:{sha:candidate,type:'commit'}}:f.read(u);
+ const doc='docs/evidence/check/sample/README.md';
+ const material=await prepare(root,{work:'@doc',doc});
+ assert.equal(material.packet.document.blob,git('rev-parse','HEAD:'+doc));
+ assert.equal(material.packet.work,null);assert.equal(material.packet.decision,'hold');
+ assert(!JSON.stringify(material.packet).includes('Private content'));
+ await assert.rejects(prepare(root,{doc:journal}));
+ await assert.rejects(prepare(root,{work:'@doc',doc:spec.designFiles[0].path,prior:JSON.stringify(material.packet)}));
+ let attempts=0;
+ const stopped=await prepare(root,{login:true,checkpoint:{paused:true},transport:()=>{attempts++;return transport();}});
+ assert.equal(stopped.packet.decision,'hold');assert.equal(attempts,0);
  const scoped=await prepare(root,{login:true,transport});
  assert.equal(scoped.packet.decision,'review',scoped.packet.errors.join(','));
  assert(!scoped.packet.writeAuthorized);

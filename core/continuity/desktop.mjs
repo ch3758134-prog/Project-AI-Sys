@@ -20,7 +20,7 @@ export function target({repo,branch,login}){
 const clean=(s,n=180)=>String(s??'').replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,n);
 const entryPattern=/^(?:AGENTS|README|WORK|project\/(?:INDEX|STATUS|(?:design|verification)\/[^/]+)|docs\/(?:(?:project-management|scenarios|evidence\/[^/]+)\/)?[^/]+)\.md$/i;
 // A small fixed set of document families. Never follow links supplied by a project.
-const dailyDoc=/^docs\/(?:project-management\/current|(?:[\w.-]+\/)?product-design|decisions)\/[^/]+\.md$/i;
+const dailyDoc=/^docs\/(?:evidence\/[\w.-]+\/[\w.-]+|project-management\/current|(?:[\w.-]+\/)?product-design|decisions)\/[^/]+\.md$/i;
 const readable=name=>safePath(name)&&(entryPattern.test(name)||dailyDoc.test(name));
 function entries(paths){
   const priorities=[/^docs\/project-management\/current\/README\.md$/i,/\/(?:STATUS|SCENARIO_LEDGER)\.md$/i,/^AGENTS\.md$/i,/^docs\/(?:project-management\/|BACKEND\.|UI-ITERATION\.)/i,/\/INDEX\.md$/i,/^README\.md$/i,/\/product-design\//i,dailyDoc];
