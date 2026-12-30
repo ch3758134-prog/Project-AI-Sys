@@ -2,10 +2,10 @@ import {registerSync} from './sync.ts';
 import {tracking,permittedFocus,type LocalRequest,type Mark} from './tracking.ts';
 import {app,dialog,ipcMain,utilityProcess,type BrowserWindow} from 'electron';
 import path from 'node:path';
-import {recents,remoteChoice,same,type Card,type Choice,type Pin,type Result} from './read-model.ts';
+import {recents,remoteChoice,same,type ReviewRequest,type ReviewResult,type Card,type Choice,type Pin,type Result} from './read-model.ts';
 
 type RequestDoc={oid:string,repoId?:number,name:string,item:Result['docs'][number]['item']};
-function inspect<T=Result>(choice:Choice,doc?:RequestDoc,local?:{request:LocalRequest,checkpoint?:Mark}):Promise<T>{
+function inspect<T=Result>(choice:Choice,doc?:RequestDoc,local?:{request:LocalRequest,checkpoint?:Mark},delivery?:object):Promise<T>{
   return new Promise((resolve,reject)=>{
     const child=utilityProcess.fork(path.join(__dirname,'read-worker.cjs'),[],{serviceName:'Project read'});
     const timer=setTimeout(()=>{reject(Error('读取超时，未使用上次结果'));child.kill();},45000);
@@ -16,7 +16,7 @@ function inspect<T=Result>(choice:Choice,doc?:RequestDoc,local?:{request:LocalRe
       else reject(Error(data.error||'无法读取'));
       child.kill();
     });
-    child.postMessage({choice,doc,local});
+    child.postMessage({choice,doc,local,delivery});
   });
 }
 
@@ -63,6 +63,20 @@ export function registerRead(win:BrowserWindow,origin:string){
     busy=true;
     try{
       switch(op){
+        case 'delivery':{
+          const old=current,q=arg as ReviewRequest;
+          if(!old||old.choice.kind!=='local'||!old.view.workspaceKey||old.view.limited||old.view.markError||
+            !q||q.head!==old.view.oid||typeof q.work!=='string'||typeof q.online!=='boolean'||
+            (q.work&&q.work!=='@doc'&&!old.view.rows.some(w=>w.id===q.work))||
+            (q.prior!==undefined&&(typeof q.prior!=='string'||Buffer.byteLength(q.prior)>524288)))
+            throw Error('请先核对本机副本与选中工作。');
+          const key=old.view.workspaceKey,previous=old.view.mark;
+          const result=await inspect<ReviewResult>(old.choice,undefined,undefined,{
+            work:q.work,head:q.head,prior:q.prior,login:q.online?true:undefined,expected:key,checkpoint:previous});
+          if(old!==current||win.isDestroyed()||win.webContents.getURL()!==page||
+            (await marks.load(key))?.revision!==previous?.revision)throw Error('现场已经变化，请重开副本。');
+          return result;
+        }
         case 'local':{
           const r=arg as LocalRequest,old=current;
           if(!old||old.choice.kind!=='local'||!r?.key||r.key!==old.view.workspaceKey||

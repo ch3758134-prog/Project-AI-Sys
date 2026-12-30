@@ -68,6 +68,10 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
     plan?.issueCount?'查看预检列出的阻项，保留本机现场。':
     byDoc?'仅按资料交接，请对照项目记录核对分工，未选择具体工作。':!known?'先查阅本分支的合同和研发记录。':
     v.management.lifecycle!=='active'?'管理记录为'+label(v.management.lifecycle)+'，请结合项目资料核对实际分工。':
+    rows.some(w=>w.prerequisiteGap)?'前置资格需复核，不自动继续。':
+    !rows.length&&v.attention?'近期重点受阻，请核对该项。':
+    !rows.length&&c&&(c.modified||c.staged||c.untracked)?'本机尚有未提交内容，请先保留现场。':
+    !rows.length&&a?'本轮已完成，暂无需要操作的工作。':
     !rows.length?(held.length?'暂无可继续的当前工作，先核对受阻和暂停记录。':'核对历史记录和项目资料，未发现当前工作。'):
     rows.length>1?'按分工选择一项交接，或保留全部工作。':
     ({review:'正在审核，先核对候选和证据。',submitted:'已提交待验收，先核对候选和证据，勿自动开工。',active:'核对工作目标和最后回报。',assigned:'核对分工，分配记录不能证明已开工。',blocked:'先查明阻塞原因。',paused:'已暂停，勿自动恢复。'} as Record<string,string>)[rows[0].state];
@@ -81,7 +85,7 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
   const trace=a?['已接受范围 · '+a.title,'提交引用  '+(a.reference??'未核实'),
     '受测源码  '+(a.tested??'未知，提交引用不证明已运行'),
     a.testRun&&'历史核对依据  https://github.com/'+v.repo+'/actions/runs/'+a.testRun+'/attempts/1',
-    a.contractAt&&'工作登记  '+a.contractAt,a.submittedAt&&'提交事件  '+a.submittedAt,
+    a.reportAt&&'验证报告  '+a.reportAt,a.contractAt&&'工作登记  '+a.contractAt,a.submittedAt&&'提交事件  '+a.submittedAt,
     a.acceptedAt&&'接受记录  '+a.acceptedAt].filter(Boolean):[];
   const remote=plan?'联机核对 '+plan.finishedAt+' · '+label(plan.relation)+' · '+(plan.base??'未知'):
     v.online?'远端快照 · 本机余量未知':'实时远端未核实';

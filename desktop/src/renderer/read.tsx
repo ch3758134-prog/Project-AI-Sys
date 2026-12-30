@@ -4,6 +4,7 @@ import type {Card,ReadBridge,Pin,Result} from '../main/read-model.ts';
 import './read.css';
 declare global{interface Window{intake:ReadBridge}}
 import {docUrl,handover,label,runUrl,resumeSelection} from './handover.ts';
+import {Delivery} from './delivery.tsx';
 import {LocalProgress} from './local-progress.tsx';
 const api=window.intake;
 function Sha({id}:{id?:string|null}){return id?<code title={id}>{id.slice(0,12)}</code>:<>未查证</>}
@@ -123,6 +124,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
    <div className="handoff" ref={handoff}>
     {v.docs.length>0&&<button className="findDoc" onClick={()=>papers.current?.scrollIntoView({block:'start'})}>查阅资料 ↓</button>}
     <Copy value={summary}/></div>
+   {c&&v.workspaceKey&&<Delivery key={JSON.stringify([v.observedAt,selection,v.mark?.revision,index])} v={v} work={selection} lock={lock} disabled={loading}/>}
    {(!known||selection==='@doc')&&reader}
    <section className="current"><h2>{count} <em>{label(v.management.kind)}{known&&' · 项目状态 '+label(v.management.lifecycle)}</em></h2>
     <small>{v.management.paths.join(' · ')||'未定位管理文件'}　{v.management.events!=null?v.management.events+' 条事件 · ':''}记录不能证明进程正在运行。</small>
@@ -143,7 +145,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
     {!!other.length&&<details><summary>其他提交的工作流 · 不计入当前结果</summary>{jobs(other)}</details>}
    </section>
    <section><h2>最近有效接受记录</h2>{a?<><h3>{a.title}</h3>
-    <div className="trace">{[['工作登记',a.contractAt],['受测源码',a.tested],['提交引用',a.reference],['提交事件',a.submittedAt],['接受记录',a.acceptedAt]].map(([k,id])=><div key={k}>{k}<br/><Sha id={id}/></div>)}</div>
+    <div className="trace">{[['工作登记',a.contractAt],['受测源码',a.tested],['提交引用',a.reference],...(a.reportAt?[['验证报告',a.reportAt]]:[]),['提交事件',a.submittedAt],['接受记录',a.acceptedAt]].map(([k,id])=><div key={k}>{k}<br/><Sha id={id}/></div>)}</div>
     {a.testRun?<small>历史运行 {a.testRun} · 第 1 次尝试，依据随程序核对的固定记录。</small>:
       <small>受测源码未核实。提交引用可能只包含报告。</small>}
     <p>{a.scope}</p><small>{a.event} · 仅按原记录展示，未复验制品。接受范围不随新提交扩大。</small></>:<p>未定位到能与该仓库提交对应的接受记录。</p>}</section>

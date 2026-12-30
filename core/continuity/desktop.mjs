@@ -82,6 +82,7 @@ function project(x,files,docs,jobs=[],history){
     candidate:['submitted','review','accepted'].includes(w.state)&&fullSha(w.submission?.version)&&
       w.submission.reference==='https://github.com/'+x.repo+'/commit/'+w.submission.version?w.submission.version:null,
     delivery:['submitted','review'].includes(w.state)?clean(source.j.entries.findLast(e=>e.command.id===w.id&&e.command.action==='submit')?.command.note,420):'',
+    prerequisiteGap:w.dependsOn.some(dep=>!source.valid(dep)),
     valid:w.state==='accepted'?source.valid(w.id):null
   }));
   let accepted=null;
@@ -93,10 +94,11 @@ function project(x,files,docs,jobs=[],history){
     const ref=last.submission?.version;
     const reference=fullSha(ref)&&last.submission.reference==='https://github.com/'+x.repo+'/commit/'+ref?ref:null;
     accepted={id,title:clean(last.title),event:last.acceptance,reference,
-      candidate:proof?.tested??null,tested:proof?.tested??null,testRun:proof?.run,
-      scope:clean(review?.command.note,420),contractAt:history?.(id),submittedAt:history?.(submit?.id),acceptedAt:history?.(last.acceptance)};
+      candidate:proof?.tested??null,tested:proof?.tested??null,testRun:proof?.run,reportAt:proof?.report,
+      scope:clean(review?.command.note,420),contractAt:history?.(id),submittedAt:proof?.submitted??history?.(submit?.id),acceptedAt:proof?.accepted??history?.(last.acceptance)};
   }
-  return {repo:x.repo,branch:x.ref.slice(11),oid:x.oid,observedAt:x.observedAt,online:x.online,
+  const attention=source.s?.priorities?.ids?.some(id=>current.some(w=>w.id===id&&w.state==='blocked'));
+  return {attention,repo:x.repo,branch:x.ref.slice(11),oid:x.oid,observedAt:x.observedAt,online:x.online,
     comparison:x.comparison,changes:x.changes,cachedOrigin:x.cachedOrigin,next:x.next,management:x.management,
     docs,rows,accepted,jobs,readOnly:true,writeAuthorized:false,formalSyncAuthorized:false};
 }

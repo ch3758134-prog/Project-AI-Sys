@@ -58,3 +58,9 @@ button[aria-pressed=true]{background:#def5ef;color:#005d53;border-color:#83beb2}
 .trace{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
 @media(max-width:1020px){.daily{grid-template-columns:1fr 1fr}.daily>div:first-child{grid-column:1/-1}}
 @media(max-width:690px){.daily{grid-template-columns:1fr}}
+.delivery { padding:14px 18px; border:1px solid #c4d7d4; border-radius:12px; margin:16px 0; background:#f5fbfa; overflow-wrap:anywhere }
+.delivery .row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:4px 0 }
+.delivery details { margin-top:10px }
+.delivery textarea { box-sizing:border-box; width:100%; resize:vertical; padding:8px; margin:8px 0; font:13px/1.5 monospace }
+.delivery input[type=checkbox] { width:auto }
+.delivery h3 { margin:14px 0 8px; color:#17574e }

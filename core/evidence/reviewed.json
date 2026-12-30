@@ -1,0 +1,41 @@
+[
+  {
+    "event": "r4-intake-20261226-accept",
+    "prefix": "c7aa93649b00082032acb3b780013917d48ae9c9727a8384519e9d4dbc2c82f8",
+    "tested": "034026be02a4e64948a8f4e5880680d2cd7f8e55",
+    "run": 51945608751
+  },
+  {
+    "event": "desktop-read-20261226-accept-tech",
+    "prefix": "eec4e1891f42ac777808f0628a6f7d056ba69df87e0da975c0c9fca503af8ebb",
+    "tested": "b2c97e74e87eb3cac7869d7976ceec958318f284",
+    "run": 51964037831
+  },
+  {
+    "event": "desktop-d3-20261226-accept-tech",
+    "prefix": "8ec30ef49ce39333899309cd35c9cac1bd0dfbfa8189c37930bbaf8e0e038123",
+    "tested": "4d7fe81f48b48eb893ec90439f41df2837f615b6",
+    "run": 51975668250
+  },
+  {
+    "event": "desktop-d4-auth-20261228-single-scope-accept",
+    "prefix": "0d263ef413a0246392100cd3330f728bfb2f9bf4600d9f3d115a7d477146ada8",
+    "tested": "8ce4c8710e467b1a1e20f6e7a756f17354af1444",
+    "run": 52454372087
+  },
+  {
+    "event": "desktop-d4-single-20261229-single-scope-accept",
+    "prefix": "7a9f108d1f9bdf1f9983ee5f33390549b4e331e76e0b007365fe5c24fbed292e",
+    "tested": "e9ca9fdf28ebc22d032e819e50d429f84a75e9f5",
+    "run": 52479410769
+  },
+  {
+    "event": "desktop-d51-20261229-technical-accept",
+    "prefix": "6d1b0debbb3ff2fe48c781dc75b0d10fff44e7ce9fce7a93504627f2bd723204",
+    "tested": "dc67558171c632a9ee2dd58bf5e6048443b814d7",
+    "run": 52507910353,
+    "report": "2ef0e0779635294cdc266b3e2a6fd1ab4ec20860",
+    "submitted": "979e08a8f3ff1f22616a05e562213f0791a87f33",
+    "accepted": "a4f1c3789faa8d8fb703cedbb0cb2da7c697b915"
+  }
+]
