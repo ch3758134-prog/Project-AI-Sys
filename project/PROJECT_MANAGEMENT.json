@@ -3808,6 +3808,101 @@
         "action": "accept",
         "note": "依负责人明确授权正式接受 D5.2 P01–P06 技术范围，含只读准备、独立复核与分项决定预览。业务仅隔离试验。未验收完整按钮路径、独立人员审查、生产部署或放行。保留开发依赖审计风险。D4 外部补证不变。D5.3 仅研究，未授权实施。"
       }
+    },
+    {
+      "id": "design-ready-d53-20261229",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D5.3 自动验证、受控管理与内部交付",
+        "note": "冻结 D01–D09 及 Q01–Q05、T01–T03。e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977"
+      }
+    },
+    {
+      "id": "design-ready-d53-20261229-approved",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "负责人明确授权，设计方代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-d53-20261229",
+        "approved": true,
+        "note": "依本轮明确授权实施及验证，不授予生产写入或代验收权限。"
+      }
+    },
+    {
+      "id": "desktop-d53-20261229",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D5.3 自动验证与受控管理",
+        "requirements": "按 DESKTOP_D5_3.md 分项实施。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d53-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d53-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D5_3.md\",\"sha256\":\"e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977\"},{\"path\":\"project/design/DESKTOP_D5_2.md\",\"sha256\":\"c273d4aa0bceb74a1117bfa19b3edccfdae7b84bf94ed43f05ebb8d447f05c0f\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"core/continuity/read-history.mjs\",\"core/continuity/desktop.mjs\",\"core/evidence/delivery.mjs\",\"core/evidence/collect.mjs\",\"core/evidence/release.mjs\",\"core/evidence/control-cli.mjs\",\"desktop/src/main/read-model.ts\",\"desktop/src/renderer/delivery.tsx\",\"desktop/src/renderer/handover.ts\",\"desktop/src/renderer/read.tsx\",\"desktop/tests/d53.test.ts\",\".github/verification/smoke.mjs\",\"project/verification/DESKTOP_D5_3.md\"],\"deliverables\":[\"自动生成和复核、有限管理写入、桌面接手与试验\",\"project/verification/DESKTOP_D5_3.md\"],\"nonGoals\":[\"生产放行、业务工程写入、修改 D4 资格\",\"自行验收、下一阶段\"],\"acceptanceIds\":[\"Q01\",\"Q02\",\"Q03\",\"Q04\",\"Q05\"],\"budget\":{\"totalMinutes\":45,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d52-20261229"
+        ],
+        "expected": "独立验证、受控登记及负担对照",
+        "completion": "Q01–Q05 通过后提交"
+      }
+    },
+    {
+      "id": "desktop-d53-20261229-assign",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d53-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。软件实现及隔离复验。",
+        "start": true
+      }
+    },
+    {
+      "id": "desktop-d53-guide-20261229",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "D5.3 接续指引交付试点",
+        "requirements": "按 DESKTOP_D5_3.md 分项实施。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d53-guide-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d53-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D5_3.md\",\"sha256\":\"e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977\"},{\"path\":\"project/design/DESKTOP_D5_2.md\",\"sha256\":\"c273d4aa0bceb74a1117bfa19b3edccfdae7b84bf94ed43f05ebb8d447f05c0f\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"project/verification/DAILY_HANDOVER.md\",\"project/verification/DAILY_RECEIPT.json\"],\"deliverables\":[\"project/verification/DAILY_HANDOVER.md\",\"固定内部交付及可复核记录\"],\"nonGoals\":[\"生产放行、业务工程写入、修改 D4 资格\",\"自行验收、下一阶段\"],\"acceptanceIds\":[\"T01\",\"T02\",\"T03\"],\"budget\":{\"totalMinutes\":45,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d52-20261229"
+        ],
+        "expected": "单项交付，登记与真实渠道分开",
+        "completion": "T01–T03，具备许可才实施真实写入。"
+      }
+    },
+    {
+      "id": "desktop-d53-guide-20261229-assign",
+      "at": "2026-12-30T03:28:13.432Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d53-guide-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。先准备，专门许可前不发起真实试点发送。",
+        "start": false
+      }
     }
   ]
 }

@@ -1,8 +1,8 @@
 # 当前研发状态
 
-D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。
+D5.3 自动验证与受控管理研发中。接续指引试点已分配，尚未正式启动。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。
 
-[正式 M2](PROJECT_MANAGEMENT.json) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
+[正式 M2](PROJECT_MANAGEMENT.json) · [D5.3 合同](design/DESKTOP_D5_3.md) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
 - Desktop 最新完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
 
