@@ -1,10 +1,12 @@
 # 当前研发状态
 
-D5.4 历史恢复与并行接续研发中。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。
+D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。
 
-[正式 M2](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [D5.4 合同](design/DESKTOP_D5_4.md) · [D5.3 报告](verification/DESKTOP_D5_3.md) · [D5.3 合同](design/DESKTOP_D5_3.md) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
+[正式 M2](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [D5.4 报告](verification/DESKTOP_D5_4.md) · [D5.4 合同](design/DESKTOP_D5_4.md) · [D5.3 报告](verification/DESKTOP_D5_3.md) · [D5.3 合同](design/DESKTOP_D5_3.md) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
-- Desktop 最新完整成功：[CI 52673298174](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190)。
+- Desktop 最新完整成功：[CI 52689192211](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192211) · [受测源码](https://github.com/ch3758134-prog/Project-AI-Sys/commit/65ce32933b70be55911c5f5ba5d38934c47ab239) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192133)。
+
+- Desktop 上一轮完整成功：[CI 52673298174](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190)。
 
 - Desktop 过往完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
 

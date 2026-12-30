@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-30T05:26:09.334Z",
+  "asOf": "2026-12-30T05:55:56.105Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D5.4 历史恢复与并行接续研发中。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+  "summary": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
   "basis": [
     {
       "ref": "main",
-      "sha": "0d733a879870cc0a96bc3d8224ed10937a9280a0"
+      "sha": "65ce32933b70be55911c5f5ba5d38934c47ab239"
     }
   ],
   "sources": [
@@ -2397,6 +2397,26 @@
       "id": "d53-internal-ci",
       "title": "交付管理回读",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52685117042"
+    },
+    {
+      "id": "d54-runtime",
+      "title": "D5.4 Windows",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192211"
+    },
+    {
+      "id": "d54-code",
+      "title": "受测程序",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/65ce32933b70be55911c5f5ba5d38934c47ab239"
+    },
+    {
+      "id": "d54-history",
+      "title": "历史候选",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/603e19b017ffc52af33bf379436f95c7a5773d91"
+    },
+    {
+      "id": "d54-lab",
+      "title": "双平台回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192133"
     }
   ],
   "topics": [
@@ -2409,9 +2429,13 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D5.4 历史恢复与并行接续研发中。",
+      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "evidence": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -2507,11 +2531,7 @@
         "self-77bd-ci-failure",
         "self-77bd-local-report",
         "self-main-status",
-        "self-main-research",
-        "self-w09-review-guard",
-        "self-w09-path-guard",
-        "self-r119-management",
-        "self-r118-management"
+        "self-main-research"
       ]
     },
     {
@@ -2523,9 +2543,13 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D5.4 历史恢复与并行接续研发中。",
+      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "evidence": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -2621,11 +2645,7 @@
         "self-r121-check",
         "self-r120-ci",
         "self-r118-ci",
-        "self-r120-copy",
-        "self-r118-route",
-        "self-r103-ci",
-        "self-r102-ci",
-        "self-r95-ci"
+        "self-r120-copy"
       ]
     },
     {
@@ -2637,9 +2657,13 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D5.4 历史恢复与并行接续研发中。",
+      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "evidence": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -2827,9 +2851,13 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D5.4 历史恢复与并行接续研发中。",
+      "state": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "gap": "D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "evidence": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -2925,11 +2953,7 @@
         "self-main-status",
         "self-main-research",
         "self-r123-errors",
-        "self-r121-ci",
-        "self-r120-ci",
-        "self-r118-ci",
-        "self-r117-ci",
-        "self-r115-ci"
+        "self-r121-ci"
       ]
     }
   ],
@@ -2937,25 +2961,29 @@
     {
       "id": "desktop-d54-history-20261229",
       "title": "独立恢复历史受测程序及交付状态",
-      "kind": "实施",
+      "kind": "验证",
       "topic": "validation",
-      "actor": "研发",
-      "reason": "D5.4 历史恢复与并行接续研发中。",
+      "actor": "负责人",
+      "reason": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "evidence": [
-        "d53-runtime",
-        "d53-code"
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab"
       ]
     },
     {
       "id": "desktop-d54-resume-20261229",
       "title": "并行工作、原项目接入与跨会话接续",
-      "kind": "实施",
+      "kind": "验证",
       "topic": "validation",
-      "actor": "研发",
-      "reason": "D5.4 历史恢复与并行接续研发中。",
+      "actor": "负责人",
+      "reason": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
       "evidence": [
-        "d53-runtime",
-        "d53-code"
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab"
       ]
     }
   ],
@@ -3839,14 +3867,28 @@
         "d53-runtime",
         "d53-code"
       ]
+    },
+    {
+      "title": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。",
+      "detail": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "evidence": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "D5.4 历史恢复与并行接续研发中。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "description": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "sources": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -3942,11 +3984,7 @@
         "self-embedded-research-409",
         "self-77bd-reviewed-head",
         "self-77bd-ci-failure",
-        "self-77bd-local-report",
-        "self-main-status",
-        "self-main-research",
-        "self-w09-review-guard",
-        "self-w09-path-guard"
+        "self-77bd-local-report"
       ]
     },
     {
@@ -3976,8 +4014,12 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D5.4 历史恢复与并行接续研发中。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
+      "description": "D5.4 历史恢复与并行接续已分别提审，等待负责人决定。D5.3 已接受。业务项目只读，保留构建依赖风险与 D4 外部补证。无生产写入，完成后停止。",
       "sources": [
+        "d54-runtime",
+        "d54-code",
+        "d54-history",
+        "d54-lab",
         "d53-runtime",
         "d53-code",
         "d53-submit",
@@ -4073,15 +4115,11 @@
         "self-main-research",
         "self-r123-errors",
         "self-r121-ci",
-        "self-r121-check",
-        "self-r120-ci",
-        "self-r118-ci",
-        "self-r118-route",
-        "self-r117-ci"
+        "self-r121-check"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "d53-code"
+        "headSource": "d54-code"
       }
     },
     {
