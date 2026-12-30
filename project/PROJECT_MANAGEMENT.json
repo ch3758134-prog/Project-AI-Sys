@@ -4162,6 +4162,34 @@
         "id": "desktop-d54-history-20261229",
         "note": "Owner accept eccae2e6cf5c85ee0c3b23d5ff067e6ea4ff671de9df2c5bebc91d4fa2de6b4a 532691117245c14106fc1c72d474874e53c001b0"
       }
+    },
+    {
+      "id": "d54-b-accept-20261229-review",
+      "at": "2026-12-30T06:42:41.769Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "review",
+        "id": "desktop-d54-resume-20261229",
+        "note": "Independent review d8c91c2cc2184b5b3df0c344e219406620d15b10c0b15db9c0a3203b06129f09"
+      }
+    },
+    {
+      "id": "d54-b-accept-20261229-accept",
+      "at": "2026-12-30T06:42:41.789Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "accept",
+        "id": "desktop-d54-resume-20261229",
+        "note": "Owner accept d8c91c2cc2184b5b3df0c344e219406620d15b10c0b15db9c0a3203b06129f09 ef41bfb8591d86f88ba7566d0fa5f81e078c6d7c"
+      }
     }
   ]
 }
