@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-30T02:52:13.577Z",
+  "asOf": "2026-12-30T03:03:50.135Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+  "summary": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
   "basis": [
     {
       "ref": "main",
@@ -2337,6 +2337,21 @@
       "id": "d52-design",
       "title": "D5.2 冻结合同",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/d99cac35161fb109850a4b63188dc749e80dab27/project/design/DESKTOP_D5_2.md"
+    },
+    {
+      "id": "d52-report",
+      "title": "D5.2 固定验证报告",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/0f63ef35a6443069ec593a2e1138b17db6c08bf8/project/verification/DESKTOP_D5_2.md"
+    },
+    {
+      "id": "d52-evidence",
+      "title": "D5.2 证据回归",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211181"
+    },
+    {
+      "id": "d52-management",
+      "title": "D5.2 提交管理验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52666322607"
     }
   ],
   "topics": [
@@ -2349,13 +2364,16 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D5.2 日常研发与分项交付已提交，等待负责人验收。",
-      "gap": "D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "state": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。",
+      "gap": "D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "evidence": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -2448,10 +2466,7 @@
         "self-r63-history",
         "self-candidate-65-search",
         "self-candidate-65-shared",
-        "self-candidate-65-test",
-        "self-current-5bd-source",
-        "self-current-5bd-tests",
-        "self-current-5bd-candidate"
+        "self-candidate-65-test"
       ]
     },
     {
@@ -2463,13 +2478,16 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D5.2 日常研发与分项交付已提交，等待负责人验收。",
-      "gap": "D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "state": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。",
+      "gap": "D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "evidence": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -2562,10 +2580,7 @@
         "self-candidate-65-shared",
         "self-candidate-65-test",
         "self-current-5bd-consumers",
-        "self-current-5bd-tests",
-        "self-current-391-candidate",
-        "self-current-391-tests",
-        "self-current-fa-candidate"
+        "self-current-5bd-tests"
       ]
     },
     {
@@ -2577,13 +2592,16 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D5.2 日常研发与分项交付已提交，等待负责人验收。",
-      "gap": "D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "state": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。",
+      "gap": "D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "evidence": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -2755,13 +2773,16 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D5.2 日常研发与分项交付已提交，等待负责人验收。",
-      "gap": "D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "state": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。",
+      "gap": "D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "evidence": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -2854,26 +2875,11 @@
         "self-r95-ci",
         "self-r93-ci",
         "self-r95-code",
-        "self-r63-verify",
-        "self-r63-history",
-        "self-candidate-65-search",
-        "self-candidate-65-test"
+        "self-r63-verify"
       ]
     }
   ],
-  "actions": [
-    {
-      "id": "desktop-d52-20261229",
-      "title": "审查 D5.2 交付",
-      "kind": "验证",
-      "topic": "validation",
-      "actor": "负责人",
-      "reason": "D5.2 日常研发与分项交付已提交，等待负责人验收。",
-      "evidence": [
-        "d52-code"
-      ]
-    }
-  ],
+  "actions": [],
   "changes": [
     {
       "title": "D4 双私仓复验按实测阻塞收束",
@@ -3701,18 +3707,34 @@
       "evidence": [
         "d52-code"
       ]
+    },
+    {
+      "title": "正式接受 D5.2 技术范围",
+      "detail": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
+      "evidence": [
+        "d52-design",
+        "d52-code",
+        "d52-report",
+        "d52-runtime",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "description": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "sources": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -3805,10 +3827,7 @@
         "self-r104-history",
         "self-r95-ci",
         "self-r93-ci",
-        "self-r63-history",
-        "research",
-        "self-candidate-65-search",
-        "self-candidate-65-shared"
+        "self-r63-history"
       ]
     },
     {
@@ -3838,12 +3857,15 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。",
+      "description": "D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。",
       "sources": [
         "d52-runtime",
         "d52-code",
-        "d52-continuity",
         "d52-design",
+        "d52-report",
+        "d52-continuity",
+        "d52-evidence",
+        "d52-management",
         "d51-runtime",
         "d51-code",
         "d51-report",
@@ -3936,10 +3958,7 @@
         "self-r95-ci",
         "self-r95-code",
         "self-r63-verify",
-        "self-r63-history",
-        "self-candidate-65-search",
-        "self-candidate-65-shared",
-        "self-candidate-65-test"
+        "self-r63-history"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",

@@ -1,10 +1,20 @@
 # 当前研发状态
 
-D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。
+D5.2 日常研发与分项交付 P01–P06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与自然轮换继续单列。无生产写许可。D5.3 仅研究设计，未立项、未分配、未授权实施。
 
 [正式 M2](PROJECT_MANAGEMENT.json) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
 - Desktop 最新完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
+
+## D5.2 正式验收记录
+
+M2 第 245、246 条依负责人授权审查及接受。保留原 244 条事件及原始[提交与实测报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/0f63ef35a6443069ec593a2e1138b17db6c08bf8/project/verification/DESKTOP_D5_2.md)。程序与提交之间只有管理和报告差异，core、desktop、.github 树完全一致。三份冻结设计摘要一致，D5.1 前置有效。
+
+- P01–P04 通过。已核对历史受测版本和空闲提示修复、材料准备、独立复算、缺证与失效保护、事前分项的决定预览。本次专项复跑 24/24。仅接受只读技术能力，独立复算不代替审查人。
+- P05 通过。按原报告的五个隔离现场、25 对对照、150 项接手断言及操作负担门槛审查。未部署至业务工程，未认定用户体验、实际客户交付或实体跨设备通过。
+- P06 通过。Windows 520/520，源码和打包程序均已启动。双平台各 42/42、31/31 和[证据回归](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211181)各 10/10。[提交管理验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52666322607) 130/130，runtime 按范围跳过。各运行不能互相替代。
+- 保留限制。新增按钮全路径未实点。生产依赖审计 0，开发链 tar 高危 1 条，另有低危 10 条，未修复，构建链治理须单独处理。不得据此签发生产或发送许可。
+- 当前程序的历史证据表尚未包含本次接受，显示未知时按本页受测提交和固定报告核对。禁止用最新管理提交代替程序，不为显示状态回改受测代码。
 
 ## 历史验收依据
 

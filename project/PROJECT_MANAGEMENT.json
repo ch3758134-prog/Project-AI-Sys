@@ -3780,6 +3780,34 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45",
         "note": "D5.2 技术范围提交待审。见 project/verification/DESKTOP_D5_2.md。程序 c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45，Windows 52665211149，双平台 52665211160。仅预演，不授予写权限。未进入 D5.3。"
       }
+    },
+    {
+      "id": "desktop-d52-20261229-technical-review",
+      "at": "2026-12-30T03:03:50.135Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d52-20261229",
+        "action": "review",
+        "note": "核对 D5.2 冻结合同 P01–P06、三份设计摘要、D5.1 前置、程序 c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45、报告与提交 0f63ef35a6443069ec593a2e1138b17db6c08bf8。Windows 52665211149，双平台 52665211160 和 52665211181，提交管理 52666322607。专项复跑 24/24。"
+      }
+    },
+    {
+      "id": "desktop-d52-20261229-technical-accept",
+      "at": "2026-12-30T03:03:50.135Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d52-20261229",
+        "action": "accept",
+        "note": "依负责人明确授权正式接受 D5.2 P01–P06 技术范围，含只读准备、独立复核与分项决定预览。业务仅隔离试验。未验收完整按钮路径、独立人员审查、生产部署或放行。保留开发依赖审计风险。D4 外部补证不变。D5.3 仅研究，未授权实施。"
+      }
     }
   ]
 }
