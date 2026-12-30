@@ -2,7 +2,7 @@
 
 [STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [日常接续](project/verification/DAILY_HANDOVER.md) · [D5.3 报告](project/verification/DESKTOP_D5_3.md) · [D5.3 合同](project/design/DESKTOP_D5_3.md) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.2 报告](project/verification/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
 
-D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。 仅本仓 main，不用 Computer Use，不开新会话。
+D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。 仅本仓 main，不用 Computer Use，不开新会话。
 
 ## R1 冻结时的历史规则
 

@@ -1,12 +1,22 @@
 # 当前研发状态
 
-D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。
+D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。
 
 [正式 M2](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [D5.3 报告](verification/DESKTOP_D5_3.md) · [D5.3 合同](design/DESKTOP_D5_3.md) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
 - Desktop 最新完整成功：[CI 52673298174](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190)。
 
 - Desktop 过往完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
+
+## D5.3 正式验收与仓内交付
+
+本节更新提审前的状态说明。以 [M2](PROJECT_MANAGEMENT.json) 第 254–259 条及固定提交为准。负责人本轮明确接受两项，独立授权一次指引内部交付。
+
+- 软件 Q01–Q05 已接受。[受测源码](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0)、[提审时的原报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/5e847c3ea7451f7f914d6d5d37aba98883011471/project/verification/DESKTOP_D5_3.md)、[提审验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52674676477)。本轮复测 31/31 和 96/96。Windows 527/527，源码和打包版各 135 项。开发依赖仍有 10 低、1 中、1 高风险。没有生产发布。
+
+- 接续指引 T01–T03 仅限本次仓内交付。[指引候选](https://github.com/ch3758134-prog/Project-AI-Sys/blob/208bbc93c95ba7baf586061ae0eea449118ca5d2/project/verification/DAILY_HANDOVER.md) → [提审](https://github.com/ch3758134-prog/Project-AI-Sys/commit/bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e) → [接受](https://github.com/ch3758134-prog/Project-AI-Sys/commit/e49a723c0b375268e4eb1b9a4c098d4bec7914a5) → [交付回执](https://github.com/ch3758134-prog/Project-AI-Sys/blob/d9752262a30d86c77bbf0e87e8a05e281aef9c31/project/verification/DAILY_RECEIPT.json)。[接受验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52684843524)和[交付验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52685117042)均成功。已核对三个单父提交、文件及私有回执，未决为零。新建本机镜像副本复原同一候选和接受事件。未将此项算作第二台物理设备。
+
+- 接受和交付由固定控制核心生成，单次宿主通过连接器传输，回读后停止。原提审许可未复用。状态页所称内部交付仅为仓库内指引登记，不含桌面安装包发布、客户发送或业务工程部署。D4 外部验证、人员体验与生产资格仍须单独核对。
 
 ## D5.2 正式验收记录
 

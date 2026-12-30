@@ -3,9 +3,9 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-30T03:54:11.480Z",
+  "asOf": "2026-12-30T05:15:47.144Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+  "summary": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
   "basis": [
     {
       "ref": "main",
@@ -2372,6 +2372,31 @@
       "id": "d53-design",
       "title": "D5.3 冻结合同",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/549db073102ecece1ad4b548ed13306e41188ea7/project/design/DESKTOP_D5_3.md"
+    },
+    {
+      "id": "d53-submit",
+      "title": "软件提审及原报告",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/5e847c3ea7451f7f914d6d5d37aba98883011471"
+    },
+    {
+      "id": "d53-guide-submit",
+      "title": "指引提审",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e"
+    },
+    {
+      "id": "d53-guide-accepted",
+      "title": "指引接受",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/e49a723c0b375268e4eb1b9a4c098d4bec7914a5"
+    },
+    {
+      "id": "d53-internal",
+      "title": "指引仓内交付",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/d9752262a30d86c77bbf0e87e8a05e281aef9c31"
+    },
+    {
+      "id": "d53-internal-ci",
+      "title": "交付管理回读",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52685117042"
     }
   ],
   "topics": [
@@ -2384,11 +2409,16 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D5.3 软件已提交待负责人审查。",
-      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "state": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。",
+      "gap": "本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "evidence": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -2481,12 +2511,7 @@
         "self-w09-review-guard",
         "self-w09-path-guard",
         "self-r119-management",
-        "self-r118-management",
-        "self-r118-ci",
-        "self-r95-ci",
-        "self-r95-code",
-        "self-r93-ci",
-        "self-r63-management"
+        "self-r118-management"
       ]
     },
     {
@@ -2498,11 +2523,16 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D5.3 软件已提交待负责人审查。",
-      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "state": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。",
+      "gap": "本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "evidence": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -2595,12 +2625,7 @@
         "self-r118-route",
         "self-r103-ci",
         "self-r102-ci",
-        "self-r95-ci",
-        "self-r94-legacy",
-        "self-r95-code",
-        "self-r63-verify",
-        "self-r63-history",
-        "self-candidate-65-search"
+        "self-r95-ci"
       ]
     },
     {
@@ -2612,11 +2637,16 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D5.3 软件已提交待负责人审查。",
-      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "state": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。",
+      "gap": "本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "evidence": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -2797,11 +2827,16 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D5.3 软件已提交待负责人审查。",
-      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "state": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。",
+      "gap": "本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "evidence": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -2894,31 +2929,11 @@
         "self-r120-ci",
         "self-r118-ci",
         "self-r117-ci",
-        "self-r115-ci",
-        "self-r116-ci",
-        "self-r103-ci",
-        "self-r102-ci",
-        "self-r101-ci",
-        "self-r99-ci"
+        "self-r115-ci"
       ]
     }
   ],
-  "actions": [
-    {
-      "id": "desktop-d53-20261229",
-      "title": "核对 D5.3 软件与独立指引",
-      "kind": "验证",
-      "topic": "validation",
-      "actor": "负责人",
-      "reason": "D5.3 软件已提交待负责人审查。",
-      "evidence": [
-        "d53-runtime",
-        "d53-code",
-        "d53-continuity",
-        "d53-design"
-      ]
-    }
-  ],
+  "actions": [],
   "changes": [
     {
       "title": "D4 双私仓复验按实测阻塞收束",
@@ -3776,16 +3791,36 @@
         "d53-continuity",
         "d53-design"
       ]
+    },
+    {
+      "title": "D5.3 技术接受与单项仓内交付",
+      "detail": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
+      "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
+        "d53-continuity",
+        "d53-design"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "description": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "sources": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -3878,12 +3913,7 @@
         "self-main-status",
         "self-main-research",
         "self-w09-review-guard",
-        "self-w09-path-guard",
-        "self-r118-ci",
-        "self-r118-view",
-        "self-r117-ci",
-        "self-r115-ci",
-        "self-r116-ci"
+        "self-w09-path-guard"
       ]
     },
     {
@@ -3913,10 +3943,15 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "description": "D5.3 软件技术范围与接续指引已正式接受，指引已完成一次仓内交付。本次受限许可已用完。保留构建依赖风险与 D4 外部补证。未授权生产或业务写入。D5.4 仅研究，未启动实施。",
       "sources": [
         "d53-runtime",
         "d53-code",
+        "d53-submit",
+        "d53-guide-submit",
+        "d53-guide-accepted",
+        "d53-internal",
+        "d53-internal-ci",
         "d53-continuity",
         "d53-design",
         "d52-runtime",
@@ -4009,12 +4044,7 @@
         "self-r120-ci",
         "self-r118-ci",
         "self-r118-route",
-        "self-r117-ci",
-        "self-r115-ci",
-        "self-r103-ci",
-        "self-r102-ci",
-        "self-r101-ci",
-        "self-r99-ci"
+        "self-r117-ci"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",

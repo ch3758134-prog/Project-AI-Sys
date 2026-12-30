@@ -3977,6 +3977,34 @@
         "id": "desktop-d53-guide-20261229",
         "note": "负责人决定 8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65 bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e"
       }
+    },
+    {
+      "id": "desktop-d53-20261229-review",
+      "at": "2026-12-30T05:15:47.144Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "id": "desktop-d53-20261229",
+        "kind": "transition",
+        "action": "review",
+        "note": "D5.3 Q01–Q05。核对程序 0d733a879870cc0a96bc3d8224ed10937a9280a0、软件提审及报告 5e847c3ea7451f7f914d6d5d37aba98883011471。Windows 52673298174，管理 52674676477。复测 31/31 与 96/96。指引提交 bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e、接受 e49a723c0b375268e4eb1b9a4c098d4bec7914a5、交付 d9752262a30d86c77bbf0e87e8a05e281aef9c31，交付管理 52685117042。"
+      }
+    },
+    {
+      "id": "desktop-d53-20261229-accept",
+      "at": "2026-12-30T05:15:47.144Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "id": "desktop-d53-20261229",
+        "kind": "transition",
+        "action": "accept",
+        "note": "依本轮负责人明确决定接受 D5.3 Q01–Q05 技术范围。T01–T03 仅接续指引的一次仓内交付。保留开发依赖风险，未接受生产写入、业务部署、客户交付或 D4 外部补证。D5.4 仅研究。"
+      }
     }
   ]
 }
