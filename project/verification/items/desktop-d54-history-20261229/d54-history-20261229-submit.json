@@ -73,5 +73,13 @@
   "stamp": "eccae2e6cf5c85ee0c3b23d5ff067e6ea4ff671de9df2c5bebc91d4fa2de6b4a",
   "submission": "d54-history-20261229-submit",
   "submittedAt": "532691117245c14106fc1c72d474874e53c001b0",
-  "acceptance": "d54-a-accept-20261229-accept"
+  "acceptance": "d54-a-accept-20261229-accept",
+  "delivery": {
+    "candidate": "603e19b017ffc52af33bf379436f95c7a5773d91",
+    "acceptedAt": "382e2a1c07c750509025f6c4d564f065b4ebdd86",
+    "operation": "d54-a-deliver-20261229",
+    "stamp": "eccae2e6cf5c85ee0c3b23d5ff067e6ea4ff671de9df2c5bebc91d4fa2de6b4a",
+    "target": "repository",
+    "at": "2026-12-30T06:44:14.559Z"
+  }
 }
