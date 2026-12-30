@@ -9,7 +9,8 @@ const bounded=n=>safePath(n)&&!/(^|\/)(?:\.|credentials|secrets?|private|tokens?
 const report=n=>bounded(n)&&/^(?:docs|project)\//.test(n)&&
   /(?:^|\/)(?:verification|evidence|scenarios|[^/]*(?:STATUS|VERIFICATION|TEST-RESULT|LEDGER|REPORT))/i.test(n)&&
   !n.startsWith('project/verification/items/')&&/\.(md|json|tap|trx|xml)$/i.test(n);
-const rank=n=>/SCENARIO_LEDGER|STATUS\.md$/i.test(n)?0:/\/evidence\/.*README\.md$/i.test(n)?1:
+const rank=n=>/\/(?:TEST_MANIFEST|verification|test-results?)\.json$/i.test(n)?-1:
+  /SCENARIO_LEDGER|STATUS\.md$/i.test(n)?0:/\/evidence\/.*README\.md$/i.test(n)?1:
   /(?:\.trx|\.tap|test-results?\.json)$/i.test(n)?2:/\/evidence\//i.test(n)?3:4;
 export function sources(files,paths){
   const valid=paths.filter(report).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b));

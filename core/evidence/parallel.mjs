@@ -83,8 +83,16 @@ export async function assess(host,p){
   for(const s of await history(host,p.candidate,p.head)){
     const local=s.paths.includes(index),changed=s.paths.includes(journal);
     const other=s.paths.filter(n=>n!==journal&&n!==index);
-    check(other.every(n=>p.independent.includes(n)||(/^project\/verification\/items\/[a-z0-9_-]+\/[a-z0-9_-]+\.json$/.test(n)&&
-      !n.startsWith(root+p.work+'/'))),'related-change');
+    // A later projection/report must not strand a previously submitted item.
+    // Only a separate, independently pinned, management-only commit qualifies.
+    const secondary=other.filter(n=>!p.independent.includes(n)&&
+      !(/^project\/verification\/items\/[a-z0-9_-]+\/[a-z0-9_-]+\.json$/.test(n)&&!n.startsWith(root+p.work+'/')));
+    if(secondary.length){
+      check(submission&&!local&&!changed&&secondary.length===s.paths.length&&
+        secondary.every(n=>/^(?:AGENTS\.md|project\/(?:STATUS\.md|INDEX\.md|PROJECT_VIEW\.json|verification\/[\w.-]+\.md))$/.test(n)&&
+          source.rule.allowedPaths.includes(n)&&!proof.inputs.some(x=>x.path===n)&&!p.files.includes(n))&&
+        await host.materialsVerified?.(s.oid,secondary)===true&&await host.managementVerified(s.oid)===true,'related-change');
+    }
     const next=changed?fixedSource(await host.file(s.oid,journal),p):last;
     check(sameHistory(last.j,next.j)&&source.w.requirements===next.w.requirements&&
       proof.dependencies.every(([id,event])=>next.s.works.find(w=>w.id===id)?.acceptance===event),'prerequisite');
@@ -196,7 +204,9 @@ export function parallel(dir,host){
     s.pending={key,identity:{userId,ownerId,repoId,login,branch,repo},operation:p.operation,
       action,parent:p.head,stamp:seal,files:Object.fromEntries(Object.entries(files).map(([n,v])=>[n,sha(v)]))};
     atomic(file,s);
-    await guard();
+    // A changed ref before transport starts is a known non-send. Once the
+    // transport is invoked, ambiguous outcomes must instead be reconciled.
+    try{await guard();}catch(e){s.pending=null;atomic(file,s);throw e;}
     await host.commit({parent:p.head,files,message:'Internal '+action+' '+p.operation});
     return confirm(s);
   }

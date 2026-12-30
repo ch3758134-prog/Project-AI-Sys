@@ -26,7 +26,7 @@ function pair(t:TestContext){
  const tree:Record<string,string>={[journal]:json(j)};
  for(const f of JSON.parse(rules[0]).designFiles)tree[f.path]=fs.readFileSync('../'+f.path,'utf8').replaceAll('\r\n','\n');
  const states=new Map<string,any>();
- let tip='',lost=false,sends=0,wrong=false;
+ let tip='',lost=false,sends=0,wrong=false,verified='',count=0,move=0;
  const commit=(data:Record<string,string>)=>{
   for(const [name,value] of Object.entries(data)){
    fs.mkdirSync(path.dirname(path.join(root,name)),{recursive:true});fs.writeFileSync(path.join(root,name),value);
@@ -38,7 +38,8 @@ function pair(t:TestContext){
  };
  commit(tree);
  let p:any;
- const host={identity:()=>({...account,userId:wrong?10:8,head:tip}),permit:()=>p,
+ const host={materialsVerified:(oid:string)=>oid===verified,
+  identity:()=>({...account,userId:wrong?10:8,head:++count===move?'a'.repeat(40):tip}),permit:()=>p,
   snapshot:(oid:string)=>states.get(oid),file:(oid:string,n:string)=>Buffer.from(states.get(oid).data[n]),
   absent:(oid:string,n:string)=>!Object.hasOwn(states.get(oid).data,n),managementVerified:()=>true,
   verifyCandidate:(oid:string)=>({oid,passed:true,run:10,number:1,original:sha('fixed'),checks:JSON.parse(rules[files.indexOf(states.get(oid).paths[0])]).acceptanceIds}),
@@ -55,7 +56,7 @@ function pair(t:TestContext){
   if(prior)p.decision={work:p.work,repo:p.repo,branch:p.branch,candidate:p.candidate,submission:p.submission,prior:prior.commit,stamp:prior.stamp,action,target:p.target,...override};
   return api.perform(action);
  };
- return {api,restart:()=>parallel(dir,host),candidate,perform,root,dir,git,commit,read:()=>JSON.parse(states.get(tip).data[journal]),assess:(job:any)=>assess(host,{...job,head:tip}),
+ return {api,race:()=>{move=count+3;},pin:(oid:string)=>{verified=oid;},restart:()=>parallel(dir,host),candidate,perform,root,dir,git,commit,read:()=>JSON.parse(states.get(tip).data[journal]),assess:(job:any)=>assess(host,{...job,head:tip}),
   lost:()=>{lost=true;},wrong:(value:boolean)=>{wrong=value;},sends:()=>sends};
 }
 for(const first of [0,1])test('fixed candidates across a peer submission and independent decisions, first '+first,async t=>{
@@ -148,4 +149,22 @@ test('remote coordination is repo-scoped, with plans and historical runs distinc
  assert.match(JSON.stringify(v.resume),/未运行 Windows/);assert.match(JSON.stringify(v.resume),/报告所指版本/);
  assert.doesNotMatch(JSON.stringify(v.resume),/do not expose/);
  assert.equal(v.resume.writeAuthorized,false);
+});
+test('only independently pinned projection commits may follow a submission, a pre-send race leaves no intent',async t=>{
+ const x=pair(t),a=x.candidate(0);
+ x.race();await assert.rejects(x.perform(a,'submit'),/moved/);
+ assert.equal(x.sends(),0);assert.equal(x.api.inspect().pending,null);
+ const sa=await x.perform(a,'submit');
+ const report=x.commit({'project/STATUS.md':'Projection'});
+ await assert.rejects(x.assess(a),/related-change/);x.pin(report);
+ assert.equal((await x.assess(a)).stamp,sa.stamp);
+ await x.perform(a,'accept',sa);
+ x.pin(x.commit({'project/STATUS.md':'Mixed', 'core/continuity/read-history.mjs':'new'}));
+ await assert.rejects(x.assess(a),/related-change/);
+});
+test('the verification manifest remains visible among older documents',async()=>{
+ const {sources}=await import('../../core/continuity/'+'resume.mjs');
+ const manifest='docs/verification/TEST_MANIFEST.json';
+ const result=sources({},[...Array.from({length:50},(_,i)=>'docs/evidence/old'+i+'/README.md'),manifest]);
+ assert.equal(result.names[0],manifest);assert.equal(result.more,19);
 });
