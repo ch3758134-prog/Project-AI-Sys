@@ -1,10 +1,14 @@
 # 当前研发状态
 
-D5.2 日常研发与分项交付正在实施。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。
+D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。
 
-[正式 M2](PROJECT_MANAGEMENT.json) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
+[正式 M2](PROJECT_MANAGEMENT.json) · [D5.2 合同](design/DESKTOP_D5_2.md) · [D5.2 报告](verification/DESKTOP_D5_2.md) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md)
 
-- Desktop 最新完整成功：[CI 52507910353](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52507910353) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/dc67558171c632a9ee2dd58bf5e6048443b814d7)。
+- Desktop 最新完整成功：[CI 52665211149](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211149) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52665211160)。
+
+## 历史验收依据
+
+- Desktop 过往完整成功：[CI 52507910353](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52507910353) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/dc67558171c632a9ee2dd58bf5e6048443b814d7)。
 - [固定报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/2ef0e0779635294cdc266b3e2a6fd1ab4ec20860/project/verification/DESKTOP_D5_1.md) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52507910553) · [冻结合同](https://github.com/ch3758134-prog/Project-AI-Sys/blob/95c0df9f7be075dd7bdf42445c0df3a3e80b937e/project/design/DESKTOP_D5_1.md)。
 - 打开本机独立副本，核对首页的工作、版本和余量。需要时保存本机停点。停点不上传，预检不推送。未向业务仓库部署。
 

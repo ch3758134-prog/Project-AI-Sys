@@ -3764,6 +3764,22 @@
         "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。业务只读、隔离模拟。",
         "start": true
       }
+    },
+    {
+      "id": "desktop-d52-20261229-submit",
+      "at": "2026-12-30T02:52:13.577Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "desktop-d52-20261229",
+        "version": "c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45",
+        "note": "D5.2 技术范围提交待审。见 project/verification/DESKTOP_D5_2.md。程序 c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45，Windows 52665211149，双平台 52665211160。仅预演，不授予写权限。未进入 D5.3。"
+      }
     }
   ]
 }

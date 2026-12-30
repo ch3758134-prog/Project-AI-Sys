@@ -1,8 +1,8 @@
 # Project-AI-Sys — 当前研发入口
 
-[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
+[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.2 报告](project/verification/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
 
-D5.2 日常研发与分项交付正在实施。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。 仅本仓 main，不用 Computer Use，不开新会话。
+D5.2 日常研发与分项交付已提交，等待负责人验收。D5.1 已接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换仅计划。无生产写许可，不进入 D5.3。 仅本仓 main，不用 Computer Use，不开新会话。
 
 ## R1 冻结时的历史规则
 
