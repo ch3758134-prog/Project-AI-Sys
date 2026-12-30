@@ -1,0 +1,54 @@
+{
+  "schema": "pais/internal/1",
+  "work": "desktop-d53-guide-20261229",
+  "repo": "ch3758134-prog/Project-AI-Sys",
+  "branch": "main",
+  "candidate": "208bbc93c95ba7baf586061ae0eea449118ca5d2",
+  "stamp": "8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65",
+  "packet": {
+    "schema": "pais/automatic/1",
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "branch": "main",
+    "repoId": 1478730581,
+    "work": "desktop-d53-guide-20261229",
+    "candidate": "208bbc93c95ba7baf586061ae0eea449118ca5d2",
+    "tree": "1e6329a66a777a302196924497977dce4f7551d8",
+    "journal": "65a92ba578ed0572f60058ebba337cb9d3823e77b12bfbd950347e97a2f9f25f",
+    "contract": "73c16a8ef4b749e809f52994ceda4107484c2d98dddc1b2e4c080c24742d0b97",
+    "requirements": "c93def6facb10c7f1512f9771a134acb4664abe1cc4697c5b8b45b1617b55e1a",
+    "checks": [
+      {
+        "id": "T01",
+        "result": "passed",
+        "original": "694f33b0d2529517ea180c3d07fc50f3663114a4b64e9e5192dfb6319b316b76"
+      },
+      {
+        "id": "T02",
+        "result": "passed",
+        "run": 52674866582,
+        "number": 1,
+        "jobs": [
+          {
+            "id": 163014628518,
+            "result": "passed"
+          },
+          {
+            "id": 163014825034,
+            "result": "passed"
+          }
+        ],
+        "workflow": 448193065,
+        "original": "46021f0426048c54c64712a7dd8bfd6d45b311f70a089c58467d5bc79c14a44f"
+      },
+      {
+        "id": "T03",
+        "result": "passed",
+        "original": "694f33b0d2529517ea180c3d07fc50f3663114a4b64e9e5192dfb6319b316b76"
+      }
+    ],
+    "stamp": "8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65",
+    "ready": true,
+    "writeAuthorized": false
+  },
+  "submission": "control-d53-20261229-guide-submit-once-submit"
+}

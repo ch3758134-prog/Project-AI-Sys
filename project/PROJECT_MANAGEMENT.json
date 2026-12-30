@@ -3933,6 +3933,22 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0",
         "note": "D5.3 软件提交待审，见 project/verification/DESKTOP_D5_3.md。Windows 52673298174，双平台 52673298190。负责人仅许可一次非生产接续指引试点，限本仓主线的单文档与产品生成的提审登记。负责人保留决定，禁止代验收、交付或取得 D4 生产资格。"
       }
+    },
+    {
+      "id": "control-d53-20261229-guide-submit-once-submit",
+      "at": "2026-12-30T03:57:37.371Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "desktop-d53-guide-20261229",
+        "note": "内部成果待审 8af9ea4f24a7513361793d43dc8fa1a36d5111f52791dd96816ee2902ebf7d65",
+        "version": "208bbc93c95ba7baf586061ae0eea449118ca5d2",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/208bbc93c95ba7baf586061ae0eea449118ca5d2"
+      }
     }
   ]
 }
