@@ -4005,6 +4005,103 @@
         "action": "accept",
         "note": "依本轮负责人明确决定接受 D5.3 Q01–Q05 技术范围。T01–T03 仅接续指引的一次仓内交付。保留开发依赖风险，未接受生产写入、业务部署、客户交付或 D4 外部补证。D5.4 仅研究。"
       }
+    },
+    {
+      "id": "design-ready-d54-20261229",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "D5.4 独立验收、无损接入与自动接续",
+        "note": "已审 D01–D09。e0e6a906a2a6aa19043b115c9be9a9d7666680d6ff3f5342372a2716fca7b7bc"
+      }
+    },
+    {
+      "id": "design-ready-d54-20261229-approved",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "负责人授权设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-d54-20261229",
+        "approved": true,
+        "note": "按本轮授权下发，非产品验收或生产许可。"
+      }
+    },
+    {
+      "id": "desktop-d54-history-20261229",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "独立恢复历史受测程序及交付状态",
+        "requirements": "按 DESKTOP_D5_4.md 执行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d54-history-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d54-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D5_4.md\",\"sha256\":\"e0e6a906a2a6aa19043b115c9be9a9d7666680d6ff3f5342372a2716fca7b7bc\"},{\"path\":\"project/design/DESKTOP_D5_3.md\",\"sha256\":\"e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"core/continuity/read-history.mjs\",\"core/continuity/history.test.mjs\",\"project/verification/DESKTOP_D5_4.md\",\"project/verification/items/desktop-d54-history-20261229/**\"],\"deliverables\":[\"独立恢复历史受测程序及交付状态\",\"project/verification/DESKTOP_D5_4.md\"],\"nonGoals\":[\"生产放行、业务工程写入、修改 D4 资格\",\"自行验收、下一阶段\"],\"acceptanceIds\":[\"H01\",\"H02\"],\"budget\":{\"totalMinutes\":55,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d53-20261229",
+          "desktop-d53-guide-20261229"
+        ],
+        "expected": "独立恢复历史受测程序及交付状态",
+        "completion": "按冻结分项 H01、H02 核对，成果与缺口分列。"
+      }
+    },
+    {
+      "id": "desktop-d54-history-20261229-assign",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d54-history-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "本仓 main，55 分钟内完成，原有业务来源只读，禁止代验收。",
+        "start": true
+      }
+    },
+    {
+      "id": "desktop-d54-resume-20261229",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "并行工作、原项目接入与跨会话接续",
+        "requirements": "按 DESKTOP_D5_4.md 执行。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"desktop-d54-resume-20261229\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-d54-20261229\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/DESKTOP_D5_4.md\",\"sha256\":\"e0e6a906a2a6aa19043b115c9be9a9d7666680d6ff3f5342372a2716fca7b7bc\"},{\"path\":\"project/design/DESKTOP_D5_3.md\",\"sha256\":\"e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977\"},{\"path\":\"project/design/DESIGN_HANDOFF_GATE.md\",\"sha256\":\"0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"AGENTS.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/PROJECT_VIEW.json\",\"core/continuity/desktop.mjs\",\"core/continuity/resume.mjs\",\"core/continuity/resume-cli.mjs\",\"core/evidence/parallel.mjs\",\"core/evidence/delivery.mjs\",\"desktop/src/main/read-model.ts\",\"desktop/src/renderer/read.tsx\",\"desktop/src/renderer/handover.ts\",\"desktop/src/renderer/read.css\",\"desktop/tests/d54.test.ts\",\".github/verification/smoke.mjs\",\"project/verification/DESKTOP_D5_4.md\",\"project/verification/items/desktop-d54-resume-20261229/**\"],\"deliverables\":[\"并行工作、原项目接入与跨会话接续\",\"project/verification/DESKTOP_D5_4.md\"],\"nonGoals\":[\"生产放行、业务工程写入、修改 D4 资格\",\"自行验收、下一阶段\"],\"acceptanceIds\":[\"P01\",\"P02\",\"P03\",\"P04\"],\"budget\":{\"totalMinutes\":55,\"maxExperimentMinutes\":10,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "desktop-d53-20261229",
+          "desktop-d53-guide-20261229"
+        ],
+        "expected": "并行工作、原项目接入与跨会话接续",
+        "completion": "按冻结分项 P01、P02、P03、P04 核对，成果与缺口分列。"
+      }
+    },
+    {
+      "id": "desktop-d54-resume-20261229-assign",
+      "at": "2026-12-30T05:26:09.334Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "desktop-d54-resume-20261229",
+        "responsible": "PAIS-MGR",
+        "boundary": "本仓 main，55 分钟内完成，原有业务来源只读，禁止代验收。",
+        "start": true
+      }
     }
   ]
 }
