@@ -1,6 +1,10 @@
 # 能力发现目录
 
-框架实际版本以项目声明的不可变 commit 为准。以下 Skill 是可读取的文本能力，不依赖客户端原生安装。每项正文位于同名目录。先根据任务匹配描述，再加载正文及必要参考；未命中不必加载。跨仓库读取时沿用项目声明的框架 ref。
+按问题选读。保留项目声明的完整框架提交，链接相对该版本解析。正文是可直接阅读的工程方法，无需安装插件。相同版本已读且仍可用的依据可以复用。项目事实和授权依[治理](../core/GOVERNANCE.md)核对。
+
+- 接手先用[项目接管](project-context/SKILL.md)找当前决定、原件和禁改范围。方向已定就进入相应专业方法，避免重做设计。
+- 遇到反馈先辨别哪一步出错。已验证产品查保留能力，获准重设计的对象从角色和任务重新推导。一个项目可同时使用两种方法。
+- [已有项目采用改进](../core/INITIALIZATION.md#已有项目怎样采用改进)按实际固定引用和授权处理，不整套加载或重建资料。
 
 | Skill | 激活条件 |
 |---|---|
@@ -17,11 +21,7 @@
 | [mobile-engineering](mobile-engineering/SKILL.md) | Android/iOS、移动交互、手机端应用 |
 
 ## 组合示例
-- 新会话接管：project-context + project-progression；按目标追加专业能力。
-- 整体重构：project-context + system-research + system-design + engineering-decision + delivery-engineering + quality-review + knowledge-management。
-- 现场故障：system-research + 相关领域 + delivery-engineering + quality-review；有新有效认知则更新知识。
-- 新产品：project-context + system-design + engineering-decision + 对应领域；不要求所有工作一次完成。
-- 长期研究：project-context + system-research + knowledge-management + project-progression；没有软件时跳过软件专属流程。
 
-新增 Skill 必须有清楚的适用条件、实际方法和输出标准；使用 name 与 description frontmatter，避免同名能力和含混依赖。框架核心规则高于具体方法；项目事实由项目决定。
-- 持续专业研发与多会话成果交换：[协作协议](../orchestration/COLLABORATION.md)。嵌入式专业方法含目标工程、运行模型、驱动和实测证据的具体工作方法。
+更换执行者时按[接续路径](../context/RECOVERY.md)先找最近结果和下一步理由。有真实分工才用[协作协议](../orchestration/COLLABORATION.md)。交付前按证据强度和影响范围选择复核。纯研究沿问题与论证展开，不附加软件步骤。
+
+改进优先修订已有方法。新能力才单设目录并写明 name、description、适用条件、方法与成果要求。
