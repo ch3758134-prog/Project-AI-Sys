@@ -1,8 +1,8 @@
 # Project-AI-Sys — 当前研发入口
 
-[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [D5.3 合同](project/design/DESKTOP_D5_3.md) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.2 报告](project/verification/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
+[STATUS](project/STATUS.md) · [正式 M2](project/PROJECT_MANAGEMENT.json) · [日常接续](project/verification/DAILY_HANDOVER.md) · [D5.3 报告](project/verification/DESKTOP_D5_3.md) · [D5.3 合同](project/design/DESKTOP_D5_3.md) · [D5.2 合同](project/design/DESKTOP_D5_2.md) · [D5.2 报告](project/verification/DESKTOP_D5_2.md) · [D5.1 合同](project/design/DESKTOP_D5_1.md) · [D5.1 报告](project/verification/DESKTOP_D5_1.md)
 
-D5.3 自动验证与受控管理研发中。接续指引试点正在准备 T01，未授权发送。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。 仅本仓 main，不用 Computer Use，不开新会话。
+D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。 仅本仓 main，不用 Computer Use，不开新会话。
 
 ## R1 冻结时的历史规则
 

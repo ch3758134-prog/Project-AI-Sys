@@ -3,13 +3,13 @@
   "project": "Project-AI-Sys",
   "repo": "ch3758134-prog/Project-AI-Sys",
   "managementRef": "main",
-  "asOf": "2026-12-30T03:49:01.219Z",
+  "asOf": "2026-12-30T03:54:11.480Z",
   "goal": "在远程仓库、本地工程、实际研发、验证、同步及中断接续之间建立工具中立、低负担、有真实约束的通用项目管理体系。",
-  "summary": "D5.3 自动验证与受控管理研发中。接续指引试点正在准备 T01，未授权发送。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+  "summary": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
   "basis": [
     {
       "ref": "main",
-      "sha": "c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45"
+      "sha": "0d733a879870cc0a96bc3d8224ed10937a9280a0"
     }
   ],
   "sources": [
@@ -2352,6 +2352,26 @@
       "id": "d52-management",
       "title": "D5.2 提交管理验证",
       "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52666322607"
+    },
+    {
+      "id": "d53-runtime",
+      "title": "D5.3 Windows 完整验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174"
+    },
+    {
+      "id": "d53-code",
+      "title": "D5.3 受测程序",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0"
+    },
+    {
+      "id": "d53-continuity",
+      "title": "D5.3 双平台验证",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190"
+    },
+    {
+      "id": "d53-design",
+      "title": "D5.3 冻结合同",
+      "url": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/549db073102ecece1ad4b548ed13306e41188ea7/project/design/DESKTOP_D5_3.md"
     }
   ],
   "topics": [
@@ -2364,9 +2384,13 @@
       ],
       "goal": "独立、低负担、可持续的本地研发治理与远端归档",
       "understanding": "保留 R0/R0-A 和 M2；以真实独立研发项目验证最小工作流入口，不先建设 Windows 特权服务。设计方定案、实施者不选架构。",
-      "state": "D5.3 自动验证与受控管理研发中。",
-      "gap": "T01 准备中，未取得产品发送和代验收权限。",
+      "state": "D5.3 软件已提交待负责人审查。",
+      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -2462,11 +2486,7 @@
         "self-r95-ci",
         "self-r95-code",
         "self-r93-ci",
-        "self-r63-management",
-        "self-r63-history",
-        "self-candidate-65-search",
-        "self-candidate-65-shared",
-        "self-candidate-65-test"
+        "self-r63-management"
       ]
     },
     {
@@ -2478,9 +2498,13 @@
       ],
       "goal": "成为人实际掌握、阅读、操作和验证项目的工作环境。",
       "understanding": "桌面端须让多工作树、固定资料与工程文件保持真实来源边界，并让专业阅读能力按实际操作加载。",
-      "state": "D5.3 自动验证与受控管理研发中。",
-      "gap": "T01 准备中，未取得产品发送和代验收权限。",
+      "state": "D5.3 软件已提交待负责人审查。",
+      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -2576,11 +2600,7 @@
         "self-r95-code",
         "self-r63-verify",
         "self-r63-history",
-        "self-candidate-65-search",
-        "self-candidate-65-shared",
-        "self-candidate-65-test",
-        "self-current-5bd-consumers",
-        "self-current-5bd-tests"
+        "self-candidate-65-search"
       ]
     },
     {
@@ -2592,9 +2612,13 @@
       ],
       "goal": "人和 AI 通过真实原件、授权、版本和成果衔接工作。",
       "understanding": "工具中立；设计方定案与固定合同、负责人授权范围、执行者按合同实施。GitHub 保存正式资料和证据，实际 API 读身份与普通 Git 推送身份分离。",
-      "state": "D5.3 自动验证与受控管理研发中。",
-      "gap": "T01 准备中，未取得产品发送和代验收权限。",
+      "state": "D5.3 软件已提交待负责人审查。",
+      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -2773,9 +2797,13 @@
       ],
       "goal": "以真实应用、确切版本和证据验证产品，而非以任务状态推断。",
       "understanding": "软件 CI、真实私仓实验、自然轮换和实体接续分别取证。双私仓单机操作已实测，实体接续及完整轮换前身份链仍缺。",
-      "state": "D5.3 自动验证与受控管理研发中。",
-      "gap": "T01 准备中，未取得产品发送和代验收权限。",
+      "state": "D5.3 软件已提交待负责人审查。",
+      "gap": "接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -2871,24 +2899,23 @@
         "self-r103-ci",
         "self-r102-ci",
         "self-r101-ci",
-        "self-r99-ci",
-        "self-r95-ci",
-        "self-r93-ci",
-        "self-r95-code",
-        "self-r63-verify"
+        "self-r99-ci"
       ]
     }
   ],
   "actions": [
     {
       "id": "desktop-d53-20261229",
-      "title": "研发及复验",
-      "kind": "实施",
+      "title": "核对 D5.3 软件与独立指引",
+      "kind": "验证",
       "topic": "validation",
-      "actor": "研发",
-      "reason": "D5.3 自动验证与受控管理研发中。接续指引试点正在准备 T01，未授权发送。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "actor": "负责人",
+      "reason": "D5.3 软件已提交待负责人审查。",
       "evidence": [
-        "d52-report"
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design"
       ]
     }
   ],
@@ -3739,14 +3766,28 @@
       "evidence": [
         "d52-report"
       ]
+    },
+    {
+      "title": "D5.3 软件交付待审",
+      "detail": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "evidence": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design"
+      ]
     }
   ],
   "outputs": [
     {
       "id": "product-reassessment",
       "title": "系统再研究与综合产品定义",
-      "description": "D5.3 自动验证与受控管理研发中。接续指引试点正在准备 T01，未授权发送。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "description": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "sources": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -3842,11 +3883,7 @@
         "self-r118-view",
         "self-r117-ci",
         "self-r115-ci",
-        "self-r116-ci",
-        "self-r104-history",
-        "self-r95-ci",
-        "self-r93-ci",
-        "self-r63-history"
+        "self-r116-ci"
       ]
     },
     {
@@ -3876,8 +3913,12 @@
     {
       "id": "desktop-candidate",
       "title": "Desktop V0.15 实际软件候选",
-      "description": "D5.3 自动验证与受控管理研发中。接续指引试点正在准备 T01，未授权发送。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
+      "description": "D5.3 软件已提交待负责人审查。接续指引试点仅授权一次非生产提审，最新结果查 M2 与指引回执，决定保留给负责人。D5.2 技术范围已接受。D4 外部补证单列。无生产写许可，完成后停止。",
       "sources": [
+        "d53-runtime",
+        "d53-code",
+        "d53-continuity",
+        "d53-design",
         "d52-runtime",
         "d52-code",
         "d52-design",
@@ -3973,15 +4014,11 @@
         "self-r103-ci",
         "self-r102-ci",
         "self-r101-ci",
-        "self-r99-ci",
-        "self-r95-ci",
-        "self-r95-code",
-        "self-r63-verify",
-        "self-r63-history"
+        "self-r99-ci"
       ],
       "comparison": {
         "baseSource": "self-previous-c4-candidate-21bf",
-        "headSource": "d52-code"
+        "headSource": "d53-code"
       }
     },
     {

@@ -3917,6 +3917,22 @@
         "action": "start",
         "note": "仅 T01 准备。现有说明未集中区分已保存、已测试、已接受与有正式回执。核对独立版本指引及固定运行。不授权产品发送或业务写入。"
       }
+    },
+    {
+      "id": "desktop-d53-20261229-submit",
+      "at": "2026-12-30T03:54:11.480Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "desktop-d53-20261229",
+        "version": "0d733a879870cc0a96bc3d8224ed10937a9280a0",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0",
+        "note": "D5.3 软件提交待审，见 project/verification/DESKTOP_D5_3.md。Windows 52673298174，双平台 52673298190。负责人仅许可一次非生产接续指引试点，限本仓主线的单文档与产品生成的提审登记。负责人保留决定，禁止代验收、交付或取得 D4 生产资格。"
+      }
     }
   ]
 }
