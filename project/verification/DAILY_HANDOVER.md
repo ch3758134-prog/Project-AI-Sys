@@ -23,3 +23,9 @@
 - D5.2 的[受测源码](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c1dc8b8405ab3a18502f7ea962eb74a3b3e07f45)、[报告与提审](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0f63ef35a6443069ec593a2e1138b17db6c08bf8)、[技术接受](https://github.com/ch3758134-prog/Project-AI-Sys/commit/e1f17d436445fc7db0c121316b31dfc21c852fbf) 是三个不同的提交。
 - D5.3 按[冻结合同](https://github.com/ch3758134-prog/Project-AI-Sys/blob/549db073102ecece1ad4b548ed13306e41188ea7/project/design/DESKTOP_D5_3.md)核对[程序](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0)和[完整 Windows 运行](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174)。审计风险与技术范围分别查看。
 - 本指引准备时未交付。只有后续实际决定与回执可以改变交付结论。本文不授予试点或生产权限。
+
+## 本次自动核对结果
+
+[软件报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/5e847c3ea7451f7f914d6d5d37aba98883011471/project/verification/DESKTOP_D5_3.md)对应 0d733a87，5 项技术检查已有依据，软件仍待负责人审查。核对编号为 `98fc0c674d133808`。
+
+本指引单独提审。查 [M2](../PROJECT_MANAGEMENT.json) 中 desktop-d53-guide-20261229 的提交事件和同一提交的 DAILY_RECEIPT.json。索引中 ready 表示提审材料齐全。缺少负责人决定和实际交付回执时，状态仍为未交付。普通研发无需维护这些记录。
