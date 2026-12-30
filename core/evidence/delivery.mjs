@@ -45,7 +45,8 @@ function plan(view,source,requested){
   const original=w?.submission,submitted=['accepted','review','submitted'].includes(w?.state);
   const ref=submitted&&fullSha(original?.version)&&original.reference==='https://github.com/'+view.repo+'/commit/'+original.version?original.version:null;
   const historical=w?.state==='accepted'&&source.kind==='canonical'&&source.valid(w.id)?historicalRun(source.j,w):null;
-  const candidate=w?.state==='accepted'?historical?.tested??null:submitted?ref:w?.state==='active'?view.oid:null;
+  const candidate=w?.state==='accepted'?historical?.tested??
+    view.resume?.items?.find(x=>x.id===w.id&&x.index&&x.version===ref)?.version??null:submitted?ref:w?.state==='active'?view.oid:null;
   const r=rules(w);
   const errors=[];
   if(!w)errors.push(live.length?'select-work':'documents-only');

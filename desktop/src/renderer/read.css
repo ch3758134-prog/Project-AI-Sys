@@ -64,3 +64,7 @@ button[aria-pressed=true]{background:#def5ef;color:#005d53;border-color:#83beb2}
 .delivery textarea { box-sizing:border-box; width:100%; resize:vertical; padding:8px; margin:8px 0; font:13px/1.5 monospace }
 .delivery input[type=checkbox] { width:auto }
 .delivery h3 { margin:14px 0 8px; color:#17574e }
+
+.resume54 { margin: .65rem 0; padding: .6rem .85rem; border-inline-start: 3px solid #5386af; overflow-wrap: anywhere; line-height: 1.55 }
+.resume54 summary { cursor: pointer; font-weight: 600 }
+.resume54 p { margin: .4rem 0 }

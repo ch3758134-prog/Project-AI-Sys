@@ -124,6 +124,18 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
    <div className="handoff" ref={handoff}>
     {v.docs.length>0&&<button className="findDoc" onClick={()=>papers.current?.scrollIntoView({block:'start'})}>查阅资料 ↓</button>}
     <Copy value={summary}/></div>
+   {v.resume&&<details className="resume54">
+    <summary>接续依据 · {v.resume.documents.length+v.resume.more} 份资料 · {v.resume.gaps.length} 条提醒</summary>
+    {v.resume.suggestion&&<p>可接手 · {v.rows.find(w=>w.id===v.resume?.suggestion)?.title}</p>}
+    {v.resume.gaps.map(g=><p key={g}>{g}</p>)}
+    {v.resume.locations.map(n=><div key={n}>沿用记录 · {n}</div>)}
+    {v.resume.items.map(i=><p key={i.id}>{v.rows.find(w=>w.id===i.id)?.title} · {i.delivered?'已登记仓内交付':i.state==='accepted'?'技术接受':'待验收'}<br/>
+     {i.index?i.version+' · 运行 '+i.run+' / '+i.attempt:'缺少依据，需核对'}</p>)}
+    {!!v.resume.omitted&&<p>另有 {v.resume.omitted} 项未展示</p>}
+    <p>按当前提交查到的资料，仅供核对。历史记录不代表本次通过。</p>
+    {v.resume.details.map(d=><div key={d.name}>{d.name} · {d.sha256?d.tags?.join('，')||'已定位':'不可读'}</div>)}
+    {v.resume.documents.length+v.resume.more>v.resume.details.length&&<p>其余仅统计数量，未逐项解析</p>}
+   </details>}
    {c&&v.workspaceKey&&<Delivery key={JSON.stringify([v.observedAt,selection,v.mark?.revision,index,attached])} doc={loaded&&(selection==='@doc'||attached||!known)?index:undefined} v={v} work={selection} lock={lock} disabled={loading}/>}
    {(!known||selection==='@doc')&&reader}
    <section className="current"><h2>{count} <em>{label(v.management.kind)}{known&&' · 项目状态 '+label(v.management.lifecycle)}</em></h2>

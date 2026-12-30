@@ -101,6 +101,10 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
     known&&'登记为进行中的工作 '+focus.filter(w=>w.state==='active').length+' 项，待验收或审核 '+focus.filter(w=>['submitted','review'].includes(w.state)).length+' 项。'+(chosen?'，仅交接选中 1 项':''),
     ...rows.flatMap(w=>[label(w.state)+' · '+w.title+' ['+w.id+']',w.expected&&'目标 · '+w.expected,
       ['submitted','review'].includes(w.state)&&('待验收候选  '+(w.candidate??'未核实')),w.delivery&&'提交说明 · '+w.delivery]),
+    ...(v.resume&&!stale?['接续依据 · '+v.resume.gaps.join('。'),
+      ...v.resume.items.filter(i=>rows.some(w=>w.id===i.id)&&i.index).map(i=>i.id+' · '+i.version+' · 运行 '+i.run+' / '+i.attempt),
+      ...v.resume.details.filter(d=>!byDoc&&!chosen||d.name===doc||reports.some(r=>r.name===d.name))
+        .map(d=>'资料（未复验） '+d.name+' '+(d.tags?.join(' ')||'')+' '+(d.sha256??'不可读'))]:[]),
     limitation,...candidates.map(oid=>oid===v.oid?'候选与当前提交相同。':['候选工作流  '+oid,...evidence(oid)].join('\n')),
     ...(!byDoc&&v.jobs?.length?['当前提交工作流',...evidence(v.oid)]:[]),
     ...(!byDoc?(a?trace:['未核实接受版本']):[]),

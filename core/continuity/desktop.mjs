@@ -146,6 +146,8 @@ function transferWarning(c,x,key){
   }catch{return 'check-transfer';}
 }
 
+import {localResume,remoteResume} from './resume.mjs';
+
 export function inspectLocal(root,checkpoint){
   const x=preview(root);
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
@@ -189,6 +191,12 @@ export function inspectLocal(root,checkpoint){
   }
   result.docCount=names.length;
   displayChanges(c,result);
+  localResume(result,files,paths,receipt,name=>{
+    const spec=x.oid+':'+name;
+    check(Number(c.g('cat-file','-s',spec))<=524288,'size');
+    return c.run(['cat-file','blob',spec],{bytes:true});
+  });
+  if(c.g('rev-parse','--is-shallow-repository')==='true')result.resume.gaps.push('浅副本，历史尚不完整');
   check(c.head()===x.oid&&c.g('symbolic-ref','HEAD')===x.ref,'changed');
   return result;
 }
@@ -237,6 +245,7 @@ export async function inspectRemote(input,read){
   let receipt;
   if(all.has(receiptFile))try{receipt=await blob(receiptFile,524288);}catch{/* optional */}
   const v=project(x,files,docs,[],undefined,receipt);
+  await remoteResume(v,files,[...all.keys()].filter(k=>all.get(k).type==='blob'&&/^100(644|755)$/.test(all.get(k).mode)),receipt,blob);
   const candidates=v.rows.filter(w=>['submitted','review'].includes(w.state)&&w.candidate).map(w=>w.candidate);
   let jobs=null;
   try{

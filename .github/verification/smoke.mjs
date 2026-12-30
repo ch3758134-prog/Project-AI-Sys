@@ -264,6 +264,10 @@ try{
  if(localGit('rev-parse','HEAD')!==expected||localGit('status','--porcelain'))throw Error('Read changed sample');
  await check('handover available without credentials or workstation path','(()=>{const e=document.querySelector(".handover textarea");return !!e&&e.readOnly&&e.value.includes('+JSON.stringify(expected)+')&&!e.value.includes('+JSON.stringify(sample)+');})()');
  await capture('00-desktop-read');
+ await check('D5.4 read-only continuity in the existing handover','!!document.querySelector(".resume54")&&document.querySelector(".handover textarea")?.value.includes("接续依据")');
+ await evaluate('document.querySelector(".resume54 summary").click();document.querySelector(".resume54").scrollIntoView();true');
+ await capture('00d-resume');
+ await evaluate('document.querySelector(".resume54 summary").click();true');
  await check('pinned status text and cache caveat available in packaged UI','document.querySelector(".reader pre")?.textContent.includes("当前研发状态")&&document.querySelector(".handover textarea").value.includes("实时远端未核实")');
  await evaluate('document.querySelector(".reader select").value=[...document.querySelector(".reader select").options].find(o=>o.text==="project/design/DESKTOP_DAILY.md").value;document.querySelector(".reader select").dispatchEvent(new Event("change",{bubbles:true}));true');
  await check('read a second fixed document without opening the editor','document.querySelector(".reader pre")?.textContent.includes("日常接手整改合同")&&document.querySelector(".handover textarea").value.includes("/project/design/DESKTOP_DAILY.md")');

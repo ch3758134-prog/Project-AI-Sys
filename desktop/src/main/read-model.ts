@@ -12,6 +12,8 @@ import fs from 'node:fs/promises';
 export type Choice={kind:'local',path:string}|{kind:'remote',repo:string,branch:string,login:string};
 export type Pin={id:string,choice:Choice,repo:string,branch:string,repoId?:number,workspaceKey?:string};
 export type Result={
+  resume?:{locations:string[],items:{id:string,state:string,version:string|null,run?:number,attempt?:number,index:boolean,record:string,delivered:boolean}[],
+    gaps:string[],details:{name:string,kind:string,tags?:string[],sha256?:string}[],documents:string[],more:number,omitted:number,suggestion?:string|null},
   attention?:boolean,workspaceKey?:string,mark?:Mark,markError?:string,sinceMark?:number|null,plan?:Plan,limited?:string,repo:string,branch:string,oid:string,repoId?:number,observedAt:string,online:boolean,
   changes?:{modified:number,untracked:number,staged:number,conflict:number},lineEndings?:string,comparison?:string,ahead?:number,cachedOrigin?:string,next:string,
   management:{kind:string,paths:string[],events:number|null,lifecycle:string|null},
