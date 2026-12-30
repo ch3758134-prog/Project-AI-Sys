@@ -9,7 +9,7 @@ import {context,check,safePath,split0} from './repository.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {controlHome,registry} from '../../desktop/src/shared/managed-targets.ts';
-import {sha,fullSha,exists,read} from '../workflow/state.mjs';
+import {canonical,sha,fullSha,exists,read} from '../workflow/state.mjs';
 
 const branchOK=s=>typeof s==='string' && s.length<=200 && s.split('/').every(x=>/^[\w-][\w.-]*$/.test(x)&&!x.includes('..')&&!x.endsWith('.')&&!x.endsWith('.lock'));
 export function target({repo,branch,login}){
@@ -32,8 +32,40 @@ function documentText(bytes){
   const body=new TextDecoder('utf-8',{fatal:true}).decode(bytes).replace(/[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]/g,'');
   return body.replace(/\r?\n/g,'\n');
 }
+// Standard linked worktrees have a two-way registration. Only observe them,
+// using the common checkout's existing config checks. Do not issue a key.
+function linkedContext(input){
+  const root=canonical(path.resolve(input)),marker=canonical(path.join(root,'.git'));
+  const line=n=>{
+    const s=fs.lstatSync(canonical(n));check(s.isFile()&&s.size<=4096,'marker');
+    const value=fs.readFileSync(n,'utf8').trimEnd();
+    check(!/[\r\n\0]/.test(value),'marker');return value;
+  };
+  const link=line(marker);
+  check(link.startsWith('gitdir: '),'marker');
+  const dot=canonical(path.resolve(root,link.slice(8)));
+  const parent=path.dirname(dot),common=path.dirname(parent);
+  check(path.basename(parent)==='worktrees'&&path.basename(common)==='.git'&&
+    path.resolve(dot,line(path.join(dot,'commondir')))===common&&
+    !path.relative(marker,path.resolve(dot,line(path.join(dot,'gitdir')))),'backlink');
+  const base=context(path.dirname(common));
+  for(const n of ['HEAD','index'])canonical(path.join(dot,n));
+  check(!exists(base.dir)&&!['config.worktree','pais-r3','shallow'].some(n=>exists(path.join(dot,n))),'managed-or-custom');
+  const run=(args,options)=>base.run(['-C',root,'--git-dir='+dot,'--work-tree='+root,...args],options);
+  const g=(...args)=>run(args).trimEnd();
+  check(!path.relative(dot,g('rev-parse','--absolute-git-dir')),'worktree');
+  return {...base,root,dot,g,run,head:()=>g('rev-parse','--verify','HEAD')};
+}
+function linkedView(c){
+  const url=c.g('config','--local','--get-all','remote.origin.url');
+  const repo=/^(?:https:\/\/github\.com\/|git@github\.com:)([\w.-]+\/[\w.-]+?)(?:\.git)?$/i.exec(url)?.[1];
+  const ref=c.g('symbolic-ref','HEAD'),oid=c.head();
+  check(repo&&ref.startsWith('refs/heads/'),'linked-source');
+  const raw=objects(c,oid),files=Object.fromEntries(locations.map(n=>[n,raw[n]??null]));
+  return {...observe({repo,ref,oid,files}),changes:dirty(c),comparison:'unknown'};
+}
 export function localDocument(root,oid,name){
-  return documentAt(context(root),oid,name);
+  return documentAt(fs.lstatSync(path.join(root,".git")).isFile()?linkedContext(root):context(root),oid,name);
 }
 function documentAt(c,oid,name){
   check(fullSha(oid)&&readable(name),'invalid-document');
@@ -149,11 +181,16 @@ function transferWarning(c,x,key){
 import {localResume,remoteResume} from './resume.mjs';
 
 export function inspectLocal(root,checkpoint){
-  const x=preview(root);
+  let x=preview(root),linked;
+  if(x.local==='linked-or-unsupported'){
+    try{linked=linkedContext(root);x=linkedView(linked);}catch{/* Preserve the limited view. */}
+  }
   if(!x.management)return {limited:x.reason||x.local||x.next,readOnly:true,writeAuthorized:false};
-  const c=context(root),files=objects(c,x.oid);
-  const paths=split0(c.run(['ls-tree','-r','-z',x.oid,'--','AGENTS.md','WORK.md','README.md','docs','project']))
-    .filter(e=>/^100(644|755) blob /.test(e)).map(e=>e.split('\t')[1]);
+  const c=linked??context(root),files=objects(c,x.oid);
+  const listing=split0(c.run(['ls-tree','-r','-l','-z',x.oid,'--','AGENTS.md','WORK.md','README.md','docs','project']))
+    .filter(e=>/^100(644|755) blob /.test(e));
+  const sizes=new Map(listing.map(e=>[e.slice(e.indexOf('\t')+1),Number(e.split('\t')[0].split(/ +/).at(-1))]));
+  const paths=[...sizes.keys()];
   const names=entries(paths);
   const key=workspaceKey(c,x.repo,x.ref.slice(11));
   if(checkpoint?.key===key&&checkpoint.focus?.startsWith('file:')){
@@ -179,11 +216,11 @@ export function inspectLocal(root,checkpoint){
       receipt=c.run(['cat-file','blob',x.oid+':'+receiptFile],{bytes:true});
   }catch{/* Unavailable archive stays unknown. */}
   const result=project(x,files,docs,[],first,receipt);
-  result.workspaceKey=key;
+  if(!linked)result.workspaceKey=key;
   if(result.next!=='reconcile')result.next=transferWarning(c,x,key)??result.next;
   if(result.comparison==='ahead'&&fullSha(result.cachedOrigin))
     result.ahead=Number(c.g('rev-list','--count',result.cachedOrigin+'..'+x.oid));
-  if(checkpoint?.key===result.workspaceKey&&fullSha(checkpoint.oid)){
+  if(!linked&&checkpoint?.key===result.workspaceKey&&fullSha(checkpoint.oid)){
     try{
       result.sinceMark=c.ancestor(checkpoint.oid,x.oid)?
         Number(c.g('rev-list','--count',checkpoint.oid+'..'+x.oid)):null;
@@ -193,10 +230,10 @@ export function inspectLocal(root,checkpoint){
   displayChanges(c,result);
   localResume(result,files,paths,receipt,name=>{
     const spec=x.oid+':'+name;
-    check(Number(c.g('cat-file','-s',spec))<=524288,'size');
+    check(sizes.get(name)<=524288,'size');
     return c.run(['cat-file','blob',spec],{bytes:true});
   });
-  if(c.g('rev-parse','--is-shallow-repository')==='true')result.resume.gaps.push('浅副本，历史尚不完整');
+  if(linked)result.resume.gaps.push('关联工作树仅查看，未启用受管保存或交付');
   check(c.head()===x.oid&&c.g('symbolic-ref','HEAD')===x.ref,'changed');
   return result;
 }
@@ -245,7 +282,7 @@ export async function inspectRemote(input,read){
   let receipt;
   if(all.has(receiptFile))try{receipt=await blob(receiptFile,524288);}catch{/* optional */}
   const v=project(x,files,docs,[],undefined,receipt);
-  await remoteResume(v,files,[...all.keys()].filter(k=>all.get(k).type==='blob'&&/^100(644|755)$/.test(all.get(k).mode)),receipt,blob);
+  await remoteResume(v,files,[...all.keys()].filter(k=>all.get(k).type==='blob'&&/^100(644|755)$/.test(all.get(k).mode)),receipt,blob,read);
   const candidates=v.rows.filter(w=>['submitted','review'].includes(w.state)&&w.candidate).map(w=>w.candidate);
   let jobs=null;
   try{

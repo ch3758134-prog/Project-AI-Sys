@@ -55,7 +55,7 @@ function pair(t:TestContext){
   if(prior)p.decision={work:p.work,repo:p.repo,branch:p.branch,candidate:p.candidate,submission:p.submission,prior:prior.commit,stamp:prior.stamp,action,target:p.target,...override};
   return api.perform(action);
  };
- return {api,candidate,perform,root,dir,git,commit,read:()=>JSON.parse(states.get(tip).data[journal]),assess:(job:any)=>assess(host,{...job,head:tip}),
+ return {api,restart:()=>parallel(dir,host),candidate,perform,root,dir,git,commit,read:()=>JSON.parse(states.get(tip).data[journal]),assess:(job:any)=>assess(host,{...job,head:tip}),
   lost:()=>{lost=true;},wrong:(value:boolean)=>{wrong=value;},sends:()=>sends};
 }
 for(const first of [0,1])test('fixed candidates across a peer submission and independent decisions, first '+first,async t=>{
@@ -82,7 +82,7 @@ test('lost response reconciles once after another commit',async t=>{
  const x=pair(t),a=x.candidate(0);x.lost();
  await assert.rejects(x.perform(a,'submit'),/lost/);x.candidate(1);
  await assert.rejects(x.perform(a,'submit'),/pending/);
- assert.equal((await x.api.reconcile()).stamp,(await x.assess(a)).stamp);
+ assert.equal((await x.restart().reconcile()).stamp,(await x.assess(a)).stamp);
  assert.equal(x.sends(),1);
 });
 test('change then revert, stale head, stopped writer and reopened prerequisite are held',async t=>{
@@ -111,4 +111,41 @@ test('resume from a new process reuses documents without touching chats, drafts 
  assert.equal(v.changes.untracked,1);assert.equal(v.writeAuthorized,false);
  assert.match(raw,/fail 1/);assert.doesNotMatch(raw,/private payload|secrets.json|prior-session|private note|local only/);
  assert.equal(x.git('status','--porcelain'),status);assert.deepEqual(await chats.read('sample'),before);
+});
+test('a registered linked worktree remains readable without acquiring managed authority',async t=>{
+ const x=pair(t),other=path.join(x.dir,'other');
+ x.commit({'docs/STATUS.md':'open','docs/UI-ITERATION.md':'https://github.com/ch3758134-prog/Project-AI-Sys/issues/42 https://github.com/else/other/issues/71'});
+ x.git('worktree','add','-qb','other',other);
+ fs.writeFileSync(path.join(other,'draft'),'only here');
+ const view=inspectLocal(other);
+ assert.equal(view.branch,'other');assert.equal(view.changes.untracked,1);
+ assert.equal(view.workspaceKey,undefined);assert.equal(view.writeAuthorized,false);
+ assert.equal(view.management.kind,'source-mismatch');assert.deepEqual(view.resume.issues,[{id:42}]);
+ assert.equal(inspectLocal(x.root).changes.untracked,0);
+});
+test('an independent return leaves the other candidate deliverable',async t=>{
+ const x=pair(t),a=x.candidate(0),sa=await x.perform(a,'submit'),b=x.candidate(1),sb=await x.perform(b,'submit');
+ await x.perform(b,'return',sb);
+ const ac=await x.perform(a,'accept',sa);await x.perform(a,'deliver',ac);
+ assert.ok((await x.assess(a)).delivered);
+ await assert.rejects(x.perform(b,'accept',sb));
+});
+test('remote coordination is repo-scoped, with plans and historical runs distinct',async()=>{
+ const {remoteResume}=await import('../../core/continuity/'+'resume.mjs');
+ const repo='fixture/repo',v:any={repo,branch:'main',online:true,rows:[]};
+ const docs:Record<string,string>={
+  'AGENTS.md':'https://github.com/fixture/repo/issues/7 https://github.com/unrelated/repo/issues/20',
+  'docs/verification/plan.json':JSON.stringify({windows_build:'NOT_RUN',real_hardware:'NOT_AUTHORIZED',tests:[{}]}),
+  'docs/evidence/check.json':JSON.stringify({source:{commit:'a'.repeat(40)},notVerified:['pending']})
+ };
+ const base='/repos/'+repo+'/issues/7',calls:string[]=[];
+ await remoteResume(v,{},Object.keys(docs),null,(n:string)=>Buffer.from(docs[n]),(url:string)=>{
+  calls.push(url);return url===base?{number:7,state:'open',comments:2,updated_at:'2026-01-01T00:00:00Z'}:
+   [{issue_url:'https://api.github.com'+base,id:99,body:'do not expose this'}];
+ });
+ assert.deepEqual(calls,[base,base+'/comments?per_page=1&page=2']);
+ assert.equal(v.resume.issues[0].comment,99);
+ assert.match(JSON.stringify(v.resume),/未运行 Windows/);assert.match(JSON.stringify(v.resume),/报告所指版本/);
+ assert.doesNotMatch(JSON.stringify(v.resume),/do not expose/);
+ assert.equal(v.resume.writeAuthorized,false);
 });

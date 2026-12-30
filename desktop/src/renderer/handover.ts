@@ -102,6 +102,7 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
     ...rows.flatMap(w=>[label(w.state)+' · '+w.title+' ['+w.id+']',w.expected&&'目标 · '+w.expected,
       ['submitted','review'].includes(w.state)&&('待验收候选  '+(w.candidate??'未核实')),w.delivery&&'提交说明 · '+w.delivery]),
     ...(v.resume&&!stale?['接续依据 · '+v.resume.gaps.join('。'),
+      ...(v.resume.issues??[]).map(i=>'项目并行记录（非决定） https://github.com/'+v.repo+'/issues/'+i.id+(i.comment?'#issuecomment-'+i.comment:'')+' '+(i.updatedAt??'未实时核对')),
       ...v.resume.items.filter(i=>rows.some(w=>w.id===i.id)&&i.index).map(i=>i.id+' · '+i.version+' · 运行 '+i.run+' / '+i.attempt),
       ...v.resume.details.filter(d=>!byDoc&&!chosen||d.name===doc||reports.some(r=>r.name===d.name))
         .map(d=>'资料（未复验） '+d.name+' '+(d.tags?.join(' ')||'')+' '+(d.sha256??'不可读'))]:[]),

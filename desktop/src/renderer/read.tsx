@@ -128,6 +128,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
     <summary>接续依据 · {v.resume.documents.length+v.resume.more} 份资料 · {v.resume.gaps.length} 条提醒</summary>
     {v.resume.suggestion&&<p>可接手 · {v.rows.find(w=>w.id===v.resume?.suggestion)?.title}</p>}
     {v.resume.gaps.map(g=><p key={g}>{g}</p>)}
+    {v.resume.issues?.map(i=><div key={i.id}>并行记录 #{i.id} · {i.updatedAt??'未实时核对'}{i.comment?' · 评论 '+i.comment:''}</div>)}
     {v.resume.locations.map(n=><div key={n}>沿用记录 · {n}</div>)}
     {v.resume.items.map(i=><p key={i.id}>{v.rows.find(w=>w.id===i.id)?.title} · {i.delivered?'已登记仓内交付':i.state==='accepted'?'技术接受':'待验收'}<br/>
      {i.index?i.version+' · 运行 '+i.run+' / '+i.attempt:'缺少依据，需核对'}</p>)}
