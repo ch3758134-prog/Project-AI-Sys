@@ -18,13 +18,13 @@ export type Result={
   docCount:number,docs:{name:string,text?:string,item?:{sha:string,size:number,mode:string,type:string}}[],
   rows:{title:string,id:string,state:string,delivery:string,expected:string,candidate:string|null,prerequisiteGap?:boolean,valid:boolean|null}[],
   jobs:{exact:boolean,oid:string,run:number,attempt:number,name:string,state:string}[]|null,
-  accepted:null|{title:string,event:string,candidate:string|null,reference?:string|null,tested?:string|null,testRun?:number,reportAt?:string,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
+  accepted:null|{title:string,event:string,candidate:string|null,reference?:string|null,tested?:string|null,testRun?:number,testAttempt?:number,archived?:boolean,reportAt?:string,scope:string,contractAt?:string,submittedAt?:string,acceptedAt?:string}
 };
 export type Card={view:Result,choice:Choice};
 export type ReviewRequest={doc?:number,work:string,head:string,online:boolean,prior?:string};
 export type ReviewResult={matched:boolean,remaining:NonNullable<Result['changes']>,packet:{
   work:string|null,state:string|null,repo:string,branch:string,source:string,head:string,candidate:string|null,
-  document?:{name:string,blob:string},remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
+  automatic?:{matched:number,total:number,inputs:string},document?:{name:string,blob:string},remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
   errors:string[],preview:{steps:string[],state:string}[]
 }};
 export type ReadBridge={

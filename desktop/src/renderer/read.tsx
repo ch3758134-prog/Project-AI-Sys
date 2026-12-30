@@ -146,7 +146,7 @@ function Report({card,lock,hidden,replace}:{replace:(c:Card)=>void,card:Card,hid
    </section>
    <section><h2>最近有效接受记录</h2>{a?<><h3>{a.title}</h3>
     <div className="trace">{[['工作登记',a.contractAt],['受测源码',a.tested],['提交引用',a.reference],...(a.reportAt?[['验证报告',a.reportAt]]:[]),['提交事件',a.submittedAt],['接受记录',a.acceptedAt]].map(([k,id])=><div key={k}>{k}<br/><Sha id={id}/></div>)}</div>
-    {a.testRun?<small>历史运行 {a.testRun} · 第 1 次尝试，依据随程序核对的固定记录。</small>:
+    {a.testRun?<small>历史运行 {a.testRun} · 第 {a.testAttempt??1} 次尝试 · {a.archived?'依据仓内验收索引，未联机复验。':'依据随程序核对的固定记录。'}</small>:
       <small>受测源码未核实。提交引用可能只包含报告。</small>}
     <p>{a.scope}</p><small>{a.event} · 仅按原记录展示，未复验制品。接受范围不随新提交扩大。</small></>:<p>未定位到能与该仓库提交对应的接受记录。</p>}</section>
    <details className="versions"><summary>查看完整版本号</summary><pre>{versions.join('\n')}</pre></details>

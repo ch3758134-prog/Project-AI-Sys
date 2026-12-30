@@ -43,6 +43,7 @@ export function Delivery({v,doc,work,lock,disabled}:{doc?:number,v:Result,work:s
       <p>管理记录　{label(p.state)}　·　{p.work??'未选定工作'}</p>
       <p>受审候选　{p.candidate?.slice(0,12)??'未知'}　·　远端　{p.remote?.slice(0,12)??'未核实'}</p>
       <small>本机余量（不随清单发送）　已暂存 {result.remaining.staged} · 未暂存 {result.remaining.modified} · 未跟踪 {result.remaining.untracked} · 冲突 {result.remaining.conflict}</small>
+      {p.automatic&&<p>自动核对设计原件　{p.automatic.matched} / {p.automatic.total} 一致 · 仍须核对实际验证结果</p>}
       {p.document&&<p>固定资料　{p.document.name} · {p.document.blob.slice(0,12)}</p>}
       {p.checks.map(c=><div className="row" key={c.id}><span>{c.id} {c.run?' · '+c.run+' / '+c.number:''}</span><b>{say(c.result)}</b></div>)}
       {!!p.errors.length&&<details><summary>查看核对依据与缺项（{p.errors.length}）</summary>{p.errors.map(say).join(' · ')}</details>}

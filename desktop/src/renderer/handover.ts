@@ -84,7 +84,7 @@ export function handover(v:Result,selection:string,doc?:string,issue?:string){
     v.jobs?.length?['未见该提交的对应运行，结果未知。']:[];
   const trace=a?['已接受范围 · '+a.title,'提交引用  '+(a.reference??'未核实'),
     '受测源码  '+(a.tested??'未知，提交引用不证明已运行'),
-    a.testRun&&'历史核对依据  https://github.com/'+v.repo+'/actions/runs/'+a.testRun+'/attempts/1',
+    a.testRun&&'历史核对依据  https://github.com/'+v.repo+'/actions/runs/'+a.testRun+'/attempts/'+(a.testAttempt??1),
     a.reportAt&&'验证报告  '+a.reportAt,a.contractAt&&'工作登记  '+a.contractAt,a.submittedAt&&'提交事件  '+a.submittedAt,
     a.acceptedAt&&'接受记录  '+a.acceptedAt].filter(Boolean):[];
   const remote=plan?'联机核对 '+plan.finishedAt+' · '+label(plan.relation)+' · '+(plan.base??'未知'):

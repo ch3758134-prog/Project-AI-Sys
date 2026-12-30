@@ -271,6 +271,27 @@ try{
  await capture('00b-read-document');
  await evaluate('document.querySelector(".handover summary").click();document.querySelector(".handover").scrollIntoView();true');
  await capture('00c-read-handover');
+ // D5.3: use the current work if there is one, otherwise exercise the
+ // document-only handover. Neither path grants access to the write channel.
+ const chosen=await evaluate('(()=>{const e=document.querySelector(".pick select");if(!e)return "";const o=[...e.options].find(x=>x.value==="desktop-d53-20261229")||[...e.options].find(x=>x.value==="@doc");if(!o)return "";e.value=o.value;e.dispatchEvent(new Event("change",{bubbles:true}));return e.value})()');
+ await act('准备交付');
+ await check('D5.3 local evidence without implicit write','document.querySelector(".delivery h3")?.innerText.includes("暂缓")');
+ const handoverBytes=await evaluate('document.querySelector(".delivery textarea[readonly]").value');
+ const entry=JSON.parse(handoverBytes);
+ if(entry.writeAuthorized!==false||entry.formalSyncAuthorized!==false||entry.decision!=='hold'||entry.remote!==null)throw Error('unexpected authority');
+ if(chosen==='desktop-d53-20261229'&&(entry.work!==chosen||entry.automatic?.matched!==3||entry.checks.length!==5))throw Error('missing design originals');
+ await evaluate('document.querySelector(".delivery summary").click();document.querySelector(".delivery").scrollIntoView();true');
+ async function pasteReview(value){
+  await evaluate('(()=>{const t=document.querySelector(".delivery textarea:not([readonly])");Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set.call(t,'+JSON.stringify(value)+');t.dispatchEvent(new Event("input",{bubbles:true}));return true;})()');
+  await act('独立复核');
+ }
+ await pasteReview(JSON.stringify({...entry,writeAuthorized:true}));
+ await check('D5.3 rejected changed material','!!document.querySelector(".delivery [role=alert]")');
+ await pasteReview(handoverBytes);
+ await check('D5.3 rechecked exact material, still held','document.querySelector(".delivery h3")?.innerText.includes("重读一致")&&!document.querySelector(".delivery [role=alert]")');
+ await capture('00c2-independent-review');
+ if(chosen)await evaluate('(()=>{const e=document.querySelector(".pick select");e.value="";e.dispatchEvent(new Event("change",{bubbles:true}));return true;})()');
+
  await evaluate('window.scrollTo(0,0);true');
  await evaluate('document.querySelector(".pin button+button").click();true');
  await check('forget only unpins the local shortcut','!document.querySelector("[data-pin]")&&!!document.querySelector(".trace")');

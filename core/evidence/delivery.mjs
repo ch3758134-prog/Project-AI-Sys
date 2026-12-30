@@ -1,3 +1,4 @@
+import {inputsAt} from './collect.mjs';
 import {historicalRun} from '../continuity/read-history.mjs';
 import {scan} from '../continuity/preflight.mjs';
 // Review packets have no write capability. Never use packet fields to locate
@@ -246,6 +247,14 @@ export async function prepare(root,{work='',login,transport,expected,head,prior,
   }
   if(packet.preview.length)check(scopeOf(c,view,source,w,r,candidate,policy),'changed');
   if(document)packet.document=document;
+  if(w&&r&&candidate&&source.kind==='canonical'){
+    try{
+      packet.automatic=inputsAt(c,candidate,w);
+      check(packet.automatic.matched===packet.automatic.total,'design');
+    }catch{
+      packet.decision='hold';packet.preview=[];packet.errors.push('design');
+    }
+  }
   if(prior!==undefined)check(compare(packet,prior),'mismatch');
   return {packet,matched:prior!==undefined,remaining:view.changes};
 }

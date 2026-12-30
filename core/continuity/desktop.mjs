@@ -1,7 +1,7 @@
 // One projection for both local clones and pinned remote data. No HTML or commands from a project.
 import {spawnSync} from 'node:child_process';
 import {executable} from '../workflow/git.mjs';
-import {historicalRun} from './read-history.mjs';
+import {historicalRun,archived,receiptFile} from './read-history.mjs';
 import {dirty} from './progress.mjs';
 import {preview,observe} from './preview.mjs';
 import {locations,resolveSource,objects} from './intake.mjs';
@@ -67,7 +67,7 @@ export async function remoteDocument(input,read,{repoId,item}){
   check(await identify(read,login,repo)===repoId,'wrong-repository');
   return documentText(await remoteBlob(read,'/repos/'+repo,item,524288));
 }
-function project(x,files,docs,jobs=[],history){
+function project(x,files,docs,jobs=[],history,receipt){
   const source=resolveSource(Object.fromEntries(Object.entries(files).filter(([,v])=>v!==null)),{repo:x.repo,ref:x.ref});
   const items=source.s?.works??[];
   const recent=[...items].reverse();
@@ -90,11 +90,11 @@ function project(x,files,docs,jobs=[],history){
     const id=last.id;
     const submit=source.j.entries.findLast(e=>e.command.id===id&&e.command.action==='submit');
     const review=source.j.entries.find(e=>e.id===last.acceptance);
-    const proof=source.kind==='canonical'?historicalRun(source.j,last):undefined;
+    const proof=source.kind==='canonical'?historicalRun(source.j,last)??archived(receipt,source,last):undefined;
     const ref=last.submission?.version;
     const reference=fullSha(ref)&&last.submission.reference==='https://github.com/'+x.repo+'/commit/'+ref?ref:null;
     accepted={id,title:clean(last.title),event:last.acceptance,reference,
-      candidate:proof?.tested??null,tested:proof?.tested??null,testRun:proof?.run,reportAt:proof?.report,
+      candidate:proof?.tested??null,tested:proof?.tested??null,testRun:proof?.run,testAttempt:proof?.number,archived:proof?.archived,reportAt:proof?.report,
       scope:clean(review?.command.note,420),contractAt:history?.(id),submittedAt:proof?.submitted??history?.(submit?.id),acceptedAt:proof?.accepted??history?.(last.acceptance)};
   }
   const attention=source.s?.priorities?.ids?.some(id=>current.some(w=>w.id===id&&w.state==='blocked'));
@@ -171,7 +171,12 @@ export function inspectLocal(root,checkpoint){
       return past.j?.entries.some(e=>e.id===id)?first:null;
     }catch{return null;}
   }
-  const result=project(x,files,docs,[],first);
+  let receipt;
+  if(paths.includes(receiptFile))try{
+    if(Number(c.g('cat-file','-s',x.oid+':'+receiptFile))<=524288)
+      receipt=c.run(['cat-file','blob',x.oid+':'+receiptFile],{bytes:true});
+  }catch{/* Unavailable archive stays unknown. */}
+  const result=project(x,files,docs,[],first,receipt);
   result.workspaceKey=key;
   if(result.next!=='reconcile')result.next=transferWarning(c,x,key)??result.next;
   if(result.comparison==='ahead'&&fullSha(result.cachedOrigin))
@@ -229,7 +234,9 @@ export async function inspectRemote(input,read){
   });
   if(docs.length)try{docs[0].text=documentText(await blob(docs[0].name,524288));}catch{/* optional */}
   const x=observe({repo,ref,oid,files,entries:docs.map(d=>d.name),online:true});
-  const v=project(x,files,docs);
+  let receipt;
+  if(all.has(receiptFile))try{receipt=await blob(receiptFile,524288);}catch{/* optional */}
+  const v=project(x,files,docs,[],undefined,receipt);
   const candidates=v.rows.filter(w=>['submitted','review'].includes(w.state)&&w.candidate).map(w=>w.candidate);
   let jobs=null;
   try{
