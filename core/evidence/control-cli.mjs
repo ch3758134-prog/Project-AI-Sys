@@ -59,12 +59,13 @@ function send(auth,repo,{parent,message,files}){
     message:{headline:message},fileChanges:{additions:Object.entries(files).map(([path,b])=>({path,contents:Buffer.from(b).toString('base64')}))}};
   check(auth.startsWith('Basic '),'credential');
   const credential=Buffer.from(auth.slice(6),'base64').toString();
-  check(credential.startsWith('x-access-token:')&&credential.length>15,'credential');
+  const [scheme,token,...extra]=credential.split(':');
+  check(scheme==='x-access-token'&&token&&!extra.length&&!/\s/.test(token),'credential');
   const body=JSON.stringify({query:'mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}',variables:{input}});
   check(Buffer.byteLength(body)<=2097152,'limit');
   return new Promise((resolve,reject)=>{
     const req=request('https://api.github.com/graphql',{method:'POST',agent:false,rejectUnauthorized:true,
-      signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','User-Agent':'PAIS-internal',Authorization:'Bearer '+credential.slice(15)}},res=>{
+      signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','User-Agent':'PAIS-internal',Authorization:'Bearer '+token}},res=>{
       res.resume();res.on('error',reject);
       res.on('end',()=>resolve()); // The independent readback alone determines success.
     });
@@ -96,11 +97,18 @@ async function launch(){
   if(action==='reconcile')return control(dir,host).reconcile();
   const candidate=recipe.candidate??identity.head;
   const p=await derive(recipe,candidate,host);
-  if(action==='prepare')return collect(p,host);
+  check(digest(load('recipe.json'))===digest(recipe),'changed');
+  if(action==='prepare'){
+    const packet=await collect(p,host);
+    check(digest(load('recipe.json'))===digest(recipe)&&await first.identity().then(x=>x.head===identity.head),'changed');
+    return packet;
+  }
   if(action==='verify'){
     const parts=[];let total=0;
     for await(const chunk of process.stdin){total+=chunk.length;check(total<=1048576,'material');parts.push(chunk);}
-    return verify(p,host,strictJson(Buffer.concat(parts).toString('utf8')));
+    const packet=await verify(p,host,strictJson(Buffer.concat(parts).toString('utf8')));
+    check(digest(load('recipe.json'))===digest(recipe)&&await first.identity().then(x=>x.head===identity.head),'changed');
+    return packet;
   }
   // Dedicated internal authorizations can only narrow a valid D4 registration.
   const r=registry(),matches=r.targets.filter(t=>t.repo===p.repo&&t.ref==='refs/heads/main');
@@ -111,7 +119,7 @@ async function launch(){
   function validate(){
     check(digest(load('recipe.json'))===digest(recipe)&&digest(load('operation.json'))===digest(grant)&&
       digest(registry())===digest(r)&&grant.recipe===digest(recipe)&&grant.action===action&&grant.candidate===candidate&&
-      grant.mode==='internal'&&grant.enabled===true&&grant.head===identity.head&&target.work===p.work&&
+      grant.mode==='internal'&&grant.target==='repository'&&validId(grant.operation)&&Number.isSafeInteger(grant.epoch)&&grant.epoch>0&&grant.enabled===true&&grant.head===identity.head&&target.work===p.work&&
       target.actor==='interactive'&&target.direct===true&&target.effectsApproved===true&&
       target.account.login===p.login&&target.account.id===String(p.userId)&&target.account.repoId===slot&&
       target.account.ownerId===String(p.ownerId)&&target.private===p.private&&
@@ -123,6 +131,7 @@ async function launch(){
       c.g('status','--porcelain','--untracked-files=all')==='','workspace');
   }
   validate();
+  check(p.candidate===recipe.candidate&&recipe.management?.jobs?.length&&recipe.management.jobs.every(j=>j.steps?.length),'missing-registration');
   const session=await githubConnection(home,target,Date.parse(grant.expires));
   check(!session.proxy,'unsupported-write-route');
   const lock=lockFile+'.lock';

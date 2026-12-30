@@ -25,18 +25,18 @@ function lab(t:TestContext){
  const raw=j.entries.at(-2).command.requirements.split('PAIS_DESIGN_CONTRACT_V1:')[1];
  const rules=JSON.parse(raw);
  for(const f of rules.designFiles)put(f.path,fs.readFileSync('../'+f.path,'utf8').replaceAll('\r\n','\n'));
- put(journal,json(j));run('add','.');run('commit','-qm','assignment');
+ put('.github/workflows/pinned.yml','name: approved');put(journal,json(j));run('add','.');run('commit','-qm','assignment');
  const base=head();put(document,'candidate and report\n');run('add','.');run('commit','-qm','handover');
  const candidate=head(),tree=run('rev-parse','HEAD^{tree}');
  const identity={repo,branch:'main',repoId:1,userId:2,ownerId:3,login:'user'};
- const record={id:10,workflow_id:17,head_sha:candidate,run_attempt:1,repository:{id:1,full_name:repo},
+ const record={path:'.github/workflows/pinned.yml',id:10,workflow_id:17,head_sha:candidate,run_attempt:1,repository:{id:1,full_name:repo},
  head_repository:{id:1},head_branch:'main',event:'push',status:'completed',conclusion:'success'};
  const job={run_id:10,run_attempt:1,id:9,head_sha:candidate,name:'test',status:'completed',conclusion:'success',
  steps:[{name:'verify',status:'completed',conclusion:'success'}]};
  const p:any={...identity,work,candidate,tree,base,document,journal:sha(json(j)),contract:sha(raw),action:'submit',head:candidate,
    epoch:1,target:'repository',enabled:true,mode:'internal',operation:'test-submit',expires:new Date(Date.now()+180000).toISOString(),
    checks:[{id:'T01',kind:'document',path:document,required:['candidate','report']},
-   {id:'T02',kind:'actions',workflow:17,jobs:[{name:'test',steps:['verify']}]},
+   {id:'T02',kind:'actions',path:record.path,definition:sha('name: approved'),workflow:17,jobs:[{name:'test',steps:['verify']}]},
    {id:'T03',kind:'document',path:document,required:['report']}]};
  const file=(oid:string,n:string)=>Buffer.from(git(root,'show',oid+':'+n));
  let sends=0;
@@ -93,6 +93,9 @@ test('D5.3 wrong actor, revoked policy, busy, stop, expired and ambiguous writes
  for(const change of [{login:'wrong'},{ownerId:22},{userId:35},{enabled:false},{head:l.p.base},{expires:'invalid'}]){
    const original={...l.p};Object.assign(l.p,change);await assert.rejects(l.ctl.perform('submit'));Object.assign(l.p,original);
  }
+ const read=l.host.file;
+ l.host.file=(oid:string,n:string)=>n===document?Buffer.from('candidate report\n<<<<<<< conflict'):read(oid,n);
+ await assert.rejects(l.ctl.perform('submit'),/sensitive-or-unsupported-content/);l.host.file=read;
  fs.writeFileSync(path.join(l.store,'STOP'),'stop');await assert.rejects(l.ctl.perform('submit'));fs.unlinkSync(path.join(l.store,'STOP'));
  fs.writeFileSync(path.join(l.store,'writer.lock'),'occupied');await assert.rejects(l.ctl.perform('submit'));fs.unlinkSync(path.join(l.store,'writer.lock'));
  l.host.commit=()=>{throw Error('timeout');};await assert.rejects(l.ctl.perform('submit'),/timeout/);
@@ -137,4 +140,31 @@ test('D5.3 approved legacy prefix and new receipt identity never follow mutable 
  assert.equal(archived(bytes,s,s.w)?.tested,l.p.candidate);
  const r=JSON.parse(bytes);r.packet.checks[0].result='missing';
  assert.equal(archived(Buffer.from(json(r)),s,s.w),undefined);
+});
+
+test('D5.3 desktop derives fixed evidence and rechecks the originals without writing',async t=>{
+ const l=lab(t);
+ const {trustPath,prepare}=await import('../../core/evidence/'+'delivery.mjs');
+ l.run('remote','add','origin','https://github.com/'+repo+'.git');
+ l.run('update-ref','refs/remotes/origin/main',l.p.candidate);
+ const initial=[process.env.HOME,process.env.USERPROFILE];
+ t.after(()=>{['HOME','USERPROFILE'].forEach((key,i)=>{const v=initial[i];if(v===undefined)delete process.env[key];else process.env[key]=v;});});
+ process.env.HOME=l.dir;process.env.USERPROFILE=l.dir;
+ const dir=trustPath(repo,'main',work);
+ fs.mkdirSync(dir,{recursive:true});
+ fs.writeFileSync(path.join(dir,'policy.json'),json({...l.p,head:undefined,candidate:undefined,tree:undefined,schema:'pais/recipe/1',baseline:l.p.journal}));
+ const transport=()=>async (url:string)=>url==='/user'?{login:'user',id:2}:url.endsWith(repo)?{id:1,full_name:repo}:url.includes('/git/ref/')?{ref:'refs/heads/main',object:{type:'commit',sha:l.p.candidate}}:l.host.read(url);
+ const opt={work,login:true,transport};
+ const offline=(await prepare(l.root,{work})).packet;
+ assert.equal(offline.decision,'hold');
+ assert.equal(offline.checks[1]?.result,'offline',offline.errors.join(','));
+ const {packet}=await prepare(l.root,opt);
+ assert.equal(packet.decision,'review',packet.errors.join(','));
+ assert.ok(packet.evidence&&!packet.writeAuthorized);
+ const prior=JSON.stringify(packet);
+ assert.equal((await prepare(l.root,{...opt,prior})).matched,true);
+ l.job.steps[0]!.conclusion='skipped';
+ assert.equal((await prepare(l.root,opt)).packet.decision,'hold');
+ await assert.rejects(prepare(l.root,{...opt,prior}));
+ assert.equal(l.sends(),0);
 });

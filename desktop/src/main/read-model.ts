@@ -24,7 +24,7 @@ export type Card={view:Result,choice:Choice};
 export type ReviewRequest={doc?:number,work:string,head:string,online:boolean,prior?:string};
 export type ReviewResult={matched:boolean,remaining:NonNullable<Result['changes']>,packet:{
   work:string|null,state:string|null,repo:string,branch:string,source:string,head:string,candidate:string|null,
-  automatic?:{matched:number,total:number,inputs:string},document?:{name:string,blob:string},remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
+  evidence?:string,automatic?:{matched:number,total:number,inputs:string},document?:{name:string,blob:string},remote:string|null,decision:string,checks:{id:string,result:string,run?:number,number?:number}[],
   errors:string[],preview:{steps:string[],state:string}[]
 }};
 export type ReadBridge={

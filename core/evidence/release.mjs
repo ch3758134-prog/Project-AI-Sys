@@ -5,6 +5,7 @@ import path from 'node:path';
 import {atomic,canonical,exists,read,fullSha,hash,json,sha,strictJson,stamp} from '../workflow/state.mjs';
 import {append,sameHistory} from '../../desktop/src/shared/management.ts';
 import {check,validId,safePath} from '../continuity/repository.mjs';
+import {inspectContent} from "../continuity/save.mjs";
 import {collect,digest,verify,journal,fixedSource} from './collect.mjs';
 
 const index='project/verification/DAILY_RECEIPT.json';
@@ -85,6 +86,8 @@ export function control(dir,host){
       safePath(p.document)&&p.document.startsWith('project/verification/')&&p.document.endsWith('.md')&&
       source.rule.allowedPaths.includes(p.document)&&snap.paths[0]===p.document&&
       sha(await host.file(p.base,journal))===p.journal,'candidate-scope');
+    check(p.document==='project/verification/DAILY_HANDOVER.md','document');
+    inspectContent({paths:[p.document]},p.document,await host.file(p.candidate,p.document));
     const packet=await collect(p,host);
     check(packet.ready&&packet.checks.some(x=>x.run)&&p.checks.some(x=>x.kind==='document'&&x.path===p.document),'incomplete');
     const scope={work:p.work,repo:p.repo,branch:p.branch,candidate:p.candidate,stamp:packet.stamp};

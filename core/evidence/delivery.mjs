@@ -1,6 +1,6 @@
-import {inputsAt} from './collect.mjs';
+import {inputsAt,derive,collect as autoCollect} from './collect.mjs';
 import {historicalRun} from '../continuity/read-history.mjs';
-import {scan} from '../continuity/preflight.mjs';
+import {scan,protectedPath} from '../continuity/preflight.mjs';
 // Review packets have no write capability. Never use packet fields to locate
 // policy, credentials, files or jobs. Reconstruct from the selected copy.
 import fs from 'node:fs';
@@ -165,7 +165,7 @@ export function compare(packet,text){
 }
 
 function scopeOf(c,view,source,work,rule,candidate,p){
-  if(!p||!rule||!fullSha(p.base)||!fullSha(candidate)||!fullSha(p.head)||candidate===p.base)return false;
+  if(!p||!rule||!fullSha(p.base)||!fullSha(candidate)||(p.schema==='pais/recipe/1'?p.head!==undefined&&p.head!==view.oid:!fullSha(p.head))||candidate===p.base)return false;
   try{
     const ref='refs/heads/'+view.branch,repo=view.repo;
     const at=oid=>resolveSource(objects(c,oid),{repo,ref,work:work.id});
@@ -182,7 +182,8 @@ function scopeOf(c,view,source,work,rule,candidate,p){
     const paths=rule.c.allowedPaths.map(x=>x.endsWith('/**')?x.slice(0,-2):x);
     check(paths.length&&paths.every(x=>safePath(x.replace(/\/$/,''))),'paths');
     const out={checked:0},problems=[];
-    scan(c,p.base,candidate,paths,out,x=>problems.push(x));
+    const guide=p.schema==='pais/recipe/1'&&work.id==='desktop-d53-guide-20261229'&&p.document==='project/verification/DAILY_HANDOVER.md';
+    scan(c,p.base,candidate,paths,out,x=>problems.push(x),n=>protectedPath(n)&&!(guide&&n===p.document));
     check(out.complete&&out.checked>0&&!problems.length,'scope');
     if(candidate!==view.oid){
       check(['submitted','review'].includes(work.state)&&c.g('rev-list','--parents','-n','1',view.oid)===view.oid+' '+candidate,'lineage');
@@ -239,7 +240,48 @@ export async function prepare(root,{work='',login,transport,expected,head,prior,
   if(issues.length||!['active','review','submitted'].includes(w?.state))read=undefined;
   const scope=scopeOf(c,view,source,w,r,candidate,policy);
   if(!scope)read=undefined;
-  const packet=await review({view,source,requested:work,tree,scope,policy,load,read,issues});
+  const recipe=policy?.schema==='pais/recipe/1'?policy:undefined;
+  const packet=await review({view,source,requested:work,tree,scope,policy:recipe?undefined:policy,load,read,issues});
+  if(recipe&&scope&&w&&r&&candidate&&tree){
+    // The external recipe predates the result. Never trust a test matrix or
+    // an account selector extracted from the candidate or pasted material.
+    const host={
+      file:(oid,n)=>{
+        check(fullSha(oid)&&safePath(n)&&c.g('ls-tree',oid,'--',n).startsWith('100644 blob '),'file');
+        return c.run(['cat-file','blob',oid+':'+n],{bytes:true});
+      },
+      original:id=>load(id+'.proof'),
+      snapshot:oid=>({oid,tree:c.g('rev-parse','--verify',oid+'^{tree}')})
+    };
+    try{
+      check(recipe.repo===view.repo&&recipe.branch===view.branch&&recipe.work===w.id&&
+        (!recipe.candidate||recipe.candidate===candidate)&&Date.parse(recipe.expires)>Date.now(),'recipe');
+      const generated=await derive(recipe,candidate,host);
+      check(generated.tree===tree&&generated.contract===r.contract,'binding');
+      const problems=packet.errors.filter(e=>!['no-policy','offline','checks'].includes(e));
+      if(read&&!problems.length){
+        packet.remote=await targetHead(read,recipe);
+        check(packet.remote===view.oid,'advanced');
+      }
+      const facts=await autoCollect(generated,{...host,read:packet.remote?read:undefined});
+      packet.checks=facts.checks;packet.evidence=facts.stamp;packet.repoId=recipe.repoId;packet.policy=digest(recipe);
+      if(!facts.ready)problems.push('checks');
+      if(!packet.remote)problems.push('offline');
+      else check(await targetHead(read,recipe)===packet.remote,'advanced');
+      check(Date.parse(recipe.expires)>Date.now(),'expired');
+      for(const row of facts.checks)if(row.verifier)
+        check(sha(host.original(row.id))===row.original,'changed');
+      packet.errors=problems;
+      if(!problems.length){
+        packet.preview=simulate(source.j,w,candidate,true);
+        if(packet.preview.some(p=>p.state==='accepted'))packet.decision='review';
+      }
+    }catch(e){
+      packet.decision='hold';packet.preview=[];
+      packet.errors=packet.errors.filter(x=>x!=='no-policy');
+      packet.errors.push(e.reason==='advanced'?'remote-changed':e.reason==='identity'?'identity':'policy-mismatch');
+    }
+  }
   check(encode(guard(inspectLocal(root,checkpoint)))===encode(guard(view)),'changed');
   if(policy){
     check(encode(policy)===encode(trust()),'changed');

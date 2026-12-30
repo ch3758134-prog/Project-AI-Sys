@@ -112,7 +112,7 @@ export async function collect(p,host){
         check(bytes.length>0&&bytes.length<=524288,'document');
         const text=new TextDecoder('utf8',{fatal:true}).decode(bytes);
         fact={result:spec.required.every(s=>text.includes(s))?'passed':'failed',original:sha(bytes)};
-      }else if(spec.kind==='actions')fact=await workflow(p,spec,host.read);
+      }else if(spec.kind==='actions')fact=host.read?await workflow(p,spec,host.read):{result:'offline'};
       else if(spec.kind==='suite')fact=verifySuite(await host.original(id),spec,p);
       else fact={result:'unsupported'};
     }catch{fact={result:'unverified'};}
