@@ -3675,6 +3675,34 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/commit/dc67558171c632a9ee2dd58bf5e6048443b814d7",
         "note": "D5.1 日常研发接手 H01–H06 提交待审。受测程序 dc67558171c632a9ee2dd58bf5e6048443b814d7。验证报告 project/verification/DESKTOP_D5_1.md 固定版本 https://github.com/ch3758134-prog/Project-AI-Sys/blob/2ef0e0779635294cdc266b3e2a6fd1ab4ec20860/project/verification/DESKTOP_D5_1.md。隔离接续不代表生产接管。D4 两项补证未启动，未进入 D5.2。"
       }
+    },
+    {
+      "id": "desktop-d51-20261229-technical-review",
+      "at": "2026-12-30T02:16:55.970Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d51-20261229",
+        "action": "review",
+        "note": "核对 D5.1 冻结合同 H01–H06、三个设计摘要、有效前置及提交原件。程序 dc67558171c632a9ee2dd58bf5e6048443b814d7，报告 2ef0e0779635294cdc266b3e2a6fd1ab4ec20860。Windows 52507910353、双平台 52507910553、管理 52509696324 分别核对。接续专项复跑 18/18。"
+      }
+    },
+    {
+      "id": "desktop-d51-20261229-technical-accept",
+      "at": "2026-12-30T02:16:55.970Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "id": "desktop-d51-20261229",
+        "action": "accept",
+        "note": "依负责人本次明确授权，正式接受 D5.1 日常研发接手 H01–H06 技术范围。只读观察、停点与交接经验证。无独立受测映射时显示未知。未在业务工程部署，不签发生产权限。D4 总项和外部补证状态不变。D5.2 仅研究设计，未授权实施。"
+      }
     }
   ]
 }

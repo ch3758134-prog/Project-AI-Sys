@@ -1,12 +1,21 @@
 # 当前研发状态
 
-D5.1 日常接手已提交，等待负责人验收。受测程序、提交材料及历史接受分别核对。 D4 单机技术已接受，整体未接受。实体接续和两账号自然轮换仍仅计划。无生产写许可，不进入 D5.2。
+D5.1 日常研发接手 H01–H06 技术范围已正式接受。D4 单机技术与认证软件已接受，整体仍受阻。实体接续与双账号自然轮换均仅计划。无生产写许可。D5.2 仅研究设计，未立项、未分配、未授权实施。
 
 [正式 M2](PROJECT_MANAGEMENT.json) · [D5.1 合同](design/DESKTOP_D5_1.md) · [D5.1 报告](verification/DESKTOP_D5_1.md) · [D4 分项](design/DESKTOP_D4_SCOPES.md)
 
 - Desktop 最新完整成功：[CI 52507910353](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52507910353) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/dc67558171c632a9ee2dd58bf5e6048443b814d7)。
 - [固定报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/2ef0e0779635294cdc266b3e2a6fd1ab4ec20860/project/verification/DESKTOP_D5_1.md) · [双平台验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52507910553) · [冻结合同](https://github.com/ch3758134-prog/Project-AI-Sys/blob/95c0df9f7be075dd7bdf42445c0df3a3e80b937e/project/design/DESKTOP_D5_1.md)。
 - 打开本机独立副本，核对首页的工作、版本和余量。需要时保存本机停点。停点不上传，预检不推送。未向业务仓库部署。
+
+## D5.1 正式验收记录
+
+负责人授权的技术验收，见 M2 第 238、239 条。保持前 237 条不变。依据上述冻结合同、程序与报告，以及[提交时的管理验证](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52509696324)。
+
+- H01–H03 通过。核对工作与证据分列、资料范围、多工作交接和错误来源。接续专项复跑 18/18。
+- H04–H05 通过。依据报告的隔离 Git 实验，含三类工程、四条分支样本和最终 12 次接续。接受范围不含个人体验、生产部署或业务项目交付。
+- H06 通过。Windows 514/514，源码及打包程序运行成功。双平台各 42/42 和 31/31，提交管理验证 130/130。受测程序与提交时的 core、desktop、工作流目录一致。各作业按范围运行，管理成功不替代程序验证。
+- 当前版本的历史映射仅覆盖既有审查记录。新接受可显示受测源码未知，须按上方固定版本与对应运行核对。已接受范围不产生发布或同步权限。
 
 ## 过往单机证据与外部补证
 
