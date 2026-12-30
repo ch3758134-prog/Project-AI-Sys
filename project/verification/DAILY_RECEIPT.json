@@ -52,5 +52,11 @@
   },
   "submission": "control-d53-20261229-guide-submit-once-submit",
   "acceptance": "control-d53-owner-accept-20261229-accept",
-  "submittedAt": "bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e"
+  "submittedAt": "bf9a8d4e0abb3dc94a122162e2a7a70ad9395b6e",
+  "delivery": {
+    "target": "repository",
+    "acceptedAt": "e49a723c0b375268e4eb1b9a4c098d4bec7914a5",
+    "operation": "d53-owner-deliver-20261229",
+    "at": "2026-12-30T05:14:07.474Z"
+  }
 }
