@@ -3903,6 +3903,20 @@
         "boundary": "仅本仓 main，45 分钟，单实验 10 分钟。先准备，专门许可前不发起真实试点发送。",
         "start": false
       }
+    },
+    {
+      "id": "desktop-d53-guide-20261229-prepare",
+      "at": "2026-12-30T03:49:01.219Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "id": "desktop-d53-guide-20261229",
+        "kind": "transition",
+        "action": "start",
+        "note": "仅 T01 准备。现有说明未集中区分已保存、已测试、已接受与有正式回执。核对独立版本指引及固定运行。不授权产品发送或业务写入。"
+      }
     }
   ]
 }
