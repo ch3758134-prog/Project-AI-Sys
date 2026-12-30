@@ -4,6 +4,10 @@ D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程
 
 [正式管理事件](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [试用程序验证](verification/DESKTOP_D5_4.md) · [技术合同](design/DESKTOP_D5_4.md) · [历次依据](INDEX.md#已完成工作与历史依据)
 
+**方法维护 · 2026-12-30**　[固定方法 7055d06a](https://github.com/ch3758134-prog/Project-AI-Sys/tree/7055d06afb83f687923ca079a45d7c867cfb291c) 已收敛入口、核心协议与 11 项专业及通用方法。[已有项目采用办法](../core/INITIALIZATION.md#已有项目怎样采用改进)默认保留原引用。此项不更换试用程序，不重开已接受工作，不授权新阶段。
+
+[Windows 知识与管理检查](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52726726064)通过 130 项，含完整历史定位。另在隔离副本复跑接续、并行及历史检查 27 项。用既有记录只读对照了独立提审、设计替代、仿真边界和不同产品线取证，未修改使用方项目。文档方法不会自动改变读取器的资料排序、兼容性诊断或提醒计数。减少重复解释和返工的实际收益留待下一次正常研发观察。
+
 - Desktop 最新完整成功：[CI 52689192211](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192211) · [受测源码](https://github.com/ch3758134-prog/Project-AI-Sys/commit/65ce32933b70be55911c5f5ba5d38934c47ab239) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52689192133)。
 
 - Desktop 上一轮完整成功：[CI 52673298174](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298174) · [受测版本](https://github.com/ch3758134-prog/Project-AI-Sys/commit/0d733a879870cc0a96bc3d8224ed10937a9280a0) · [双平台](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52673298190)。
