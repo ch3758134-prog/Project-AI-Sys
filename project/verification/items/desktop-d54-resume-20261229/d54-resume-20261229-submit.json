@@ -1,0 +1,137 @@
+{
+  "schema": "pais/item/1",
+  "proof": {
+    "schema": "pais/fixed/1",
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "repoId": 1478730581,
+    "branch": "main",
+    "work": "desktop-d54-resume-20261229",
+    "candidate": "65ce32933b70be55911c5f5ba5d38934c47ab239",
+    "tree": "af71e1147dd0b3209a87e5548391ec3ccdbd1e27",
+    "requirements": "60667c0ef5ccbceb2d49be7d4f20cbbb9a3f1bc0c898f003c46b30b1db56a5cf",
+    "contract": "d72b36a2c33abf6391c513a0713097b05b87561c3ed94cc78f195328c8ec95c5",
+    "baseline": "8d4738b6e54cf89d7290addf8202a50fff7d8491788cb607427c0529a371301c",
+    "dependencies": [
+      [
+        "desktop-d53-20261229",
+        "desktop-d53-20261229-accept"
+      ],
+      [
+        "desktop-d53-guide-20261229",
+        "control-d53-owner-accept-20261229-accept"
+      ]
+    ],
+    "files": [
+      {
+        "path": "core/continuity/resume.mjs",
+        "sha256": "a75e367428410b98c52adb18028af02d7a4f3b6ac2fb2e421145834e1918af00"
+      },
+      {
+        "path": "core/evidence/parallel.mjs",
+        "sha256": "39511f6f085dfddd324aab00f37b1ed24d07b1353e8d3d4064daf56ff5214936"
+      },
+      {
+        "path": "desktop/tests/d54.test.ts",
+        "sha256": "29c0b5985fabb14c066ac9c3dae4b0e6ef357b6a6d00f5d3914a1ca5cddbb059"
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".github/verification/smoke.mjs",
+        "sha256": "53314fab92d74e4fd0ac1471fd85bc3d64677cb4813b7a4e8498ce7356f1e6b8"
+      },
+      {
+        "path": ".github/workflows/isolated-desktop-verification.yml",
+        "sha256": "fed53c4ef391913f296e08a1990605e0f93962ac8f2726aa9afefd70de305b32"
+      },
+      {
+        "path": ".github/workflows/r2-evidence.yml",
+        "sha256": "5c4aa25cf019ac614bd4d382687ca2a817c94ce3ee3e6f364a10a8f5477b0349"
+      },
+      {
+        "path": ".github/workflows/r3-continuity.yml",
+        "sha256": "6c8de71661a9316d172c566b6351659cb54e40f9aa77bd5ab92aaa59c50bb9bf"
+      },
+      {
+        "path": "core/continuity/desktop.mjs",
+        "sha256": "9f1c1859d690678539967dde647c16654117a9cd870d504e679ade9ff8b32470"
+      },
+      {
+        "path": "core/continuity/history.test.mjs",
+        "sha256": "305423caf95ee708a6f9d93aa6360c93f2afa0eb925bfb1a7f86e7a337a93b2e"
+      },
+      {
+        "path": "core/continuity/intake.mjs",
+        "sha256": "616f9e834eb8405f91dcfa26b1acbdb534b33f06b6a83715ac25ed7dafe65993"
+      },
+      {
+        "path": "core/continuity/read-history.mjs",
+        "sha256": "174d8b8c64d22ec7daaab178b72e3cd44b786f9493eeca16ffa6441c417c7bff"
+      },
+      {
+        "path": "core/continuity/resume-cli.mjs",
+        "sha256": "8c0c247c10138d363bf8e9caf6b8ae5d257f7dfd62937072f304db38d0526a56"
+      },
+      {
+        "path": "core/evidence/attempt.mjs",
+        "sha256": "176d14c62a2aaf66b8dc52a9eda329d0a14750619caac86cb03ffcd8dde57d6c"
+      },
+      {
+        "path": "core/evidence/collect.mjs",
+        "sha256": "4cb5d5e2bc5d6ec288d5c748dde2a4c2f13856a343f726ebf7492bdbb7132171"
+      },
+      {
+        "path": "core/evidence/delivery.mjs",
+        "sha256": "6bee74e99c3158177090d82fc3ed03f2174f360ce622419dcd24aa386342608c"
+      },
+      {
+        "path": "core/workflow/state.mjs",
+        "sha256": "9f9695ce50feb8add7a98a663b51befe4dd87cce2434c6393d28648dc611d0b2"
+      },
+      {
+        "path": "desktop/src/main/read-model.ts",
+        "sha256": "af3c6d92d4c3d31c4265d346f23592837ed34a668722ec7495da4f330c5b93b0"
+      },
+      {
+        "path": "desktop/src/renderer/handover.ts",
+        "sha256": "deaa34ead80959eaf08e25ba101069999aa1bcef393c32db9e499b8f5437d1ec"
+      },
+      {
+        "path": "desktop/src/renderer/read.css",
+        "sha256": "4e0775644f6eb2e0228ba3f10aa183fdd87b7995ea7f524ea9b265277139457b"
+      },
+      {
+        "path": "desktop/src/renderer/read.tsx",
+        "sha256": "a0de8d86369ad0938c7440bbf917ee3e65f0bcfa5c8d52afb663eacc94d30679"
+      },
+      {
+        "path": "desktop/src/shared/management.ts",
+        "sha256": "36072ea90d518bef2d4908292822e18406130f80c96d1082815d6f58bef01552"
+      },
+      {
+        "path": "project/design/DESIGN_HANDOFF_GATE.md",
+        "sha256": "0cd06f3d587d65b1bc469910f01c91f6b7bb002a709503e97d42736d47921eda"
+      },
+      {
+        "path": "project/design/DESKTOP_D5_3.md",
+        "sha256": "e4d17ae0c50eeec1080a0a8d1c3b2a1345887568ebfe86cb56dfe08b8c024977"
+      },
+      {
+        "path": "project/design/DESKTOP_D5_4.md",
+        "sha256": "e0e6a906a2a6aa19043b115c9be9a9d7666680d6ff3f5342372a2716fca7b7bc"
+      }
+    ],
+    "independent": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "run": 52689192211,
+    "number": 1,
+    "checks": [
+      "P01",
+      "P02",
+      "P03",
+      "P04"
+    ],
+    "original": "cc878b2c50b141b49f490f6a3ae8ae0c2bf31b55c3e0c7badb30fa19c42a02f6"
+  },
+  "stamp": "d8c91c2cc2184b5b3df0c344e219406620d15b10c0b15db9c0a3203b06129f09",
+  "submission": "d54-resume-20261229-submit"
+}
