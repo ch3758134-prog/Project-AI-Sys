@@ -2,7 +2,7 @@
 
 [合同](../../project/design/METHOD_COMPATIBILITY.md) · [清单](../../methods/catalog.json) · [未签名候选](../../channels/stable.json)
 
-这是供可信调用方使用的 Node 库。使用仓库根目录的 Node 22.16+ 或 24 执行下列隔离检查。不安装插件，不建立订阅，不扫描磁盘或写 Git。现有客户端未接线。
+这是供可信调用方使用的 Node 库。使用仓库根目录的 Node 22.16+ 或 24 执行下列隔离检查。不安装插件，不建立订阅，不扫描磁盘或写 Git。[只读接续端](../entry/README.md)可调用本库，未部署到用户客户端。
 
 ```sh
 node --test core/methods/release.test.mjs core/methods/compat.test.mjs

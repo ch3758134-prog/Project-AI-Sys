@@ -4,6 +4,9 @@
 
 ## 接手本仓
 
+已配置[只读接续入口](core/entry/README.md)时用它核对原工作及方法回执。未配置或未核实时直接按下列原件接手，禁止推定新授权。
+
+
 1. 先读 [当前状态](project/STATUS.md)，按本次明确授权确定要交付的成果和停止点。按需从[索引](project/INDEX.md)找到现行原件。正式状态、前置与决定回读[管理事件](project/PROJECT_MANAGEMENT.json)，[项目概览](project/PROJECT_VIEW.json)只辅助定位。
 2. 依[运行协议](core/OPERATING.md)选择相关[专业方法](skills/INDEX.md)。恢复最近有效决定、理由和明确撤销项，先查已有成果。研究、实施、验收和发布各守授权。旧阶段合同只解释当时的范围，不能恢复派工。禁止按自评分或待办列表自动选下一题。
 3. 按[治理](core/GOVERNANCE.md)和[设计验收与下发](project/design/DESIGN_HANDOFF_GATE.md)处理关键设计。结构性工作由获准设计方完成 D01–D09，固定版本、范围和验收条件后下发。执行者在约定范围内自主解决普通可逆细节，不能接手未定的架构、权限或安全决定。
