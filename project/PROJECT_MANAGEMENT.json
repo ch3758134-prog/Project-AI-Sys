@@ -4341,6 +4341,62 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md",
         "version": "13a3a6afc7665b984a772fd5995d65dee416a732"
       }
+    },
+    {
+      "id": "methods-release-review-20261230",
+      "at": "2026-12-31T05:36:21.978Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "review",
+        "id": "methods-release-20261230",
+        "note": "A01–A03 核对冻结合同 e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f，受测实现 c59f82326e27f610ba11d9119ec8e499699d3f07，证据 13a3a6afc7665b984a772fd5995d65dee416a732。本轮 26/26，完整历史 CI 52881890809、52882192350 成功。"
+      }
+    },
+    {
+      "id": "methods-release-accept-20261230",
+      "at": "2026-12-31T05:36:21.988Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "accept",
+        "id": "methods-release-20261230",
+        "note": "负责人本轮明确授权正式接受 A01–A03 方法清单、受信签验、升序回退与撤回。限 c59f82326e27f610ba11d9119ec8e499699d3f07 与 13a3a6afc7665b984a772fd5995d65dee416a732 所证实的技术范围，不含实际签发、订阅接入、业务写入、正式发布或新阶段。"
+      }
+    },
+    {
+      "id": "methods-compat-review-20261230",
+      "at": "2026-12-31T05:36:21.999Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "review",
+        "id": "methods-compat-20261230",
+        "note": "B01–B03 核对冻结合同 e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f，受测实现 c59f82326e27f610ba11d9119ec8e499699d3f07，证据 13a3a6afc7665b984a772fd5995d65dee416a732。本轮 26/26，完整历史 CI 52881890809、52882192350 成功。"
+      }
+    },
+    {
+      "id": "methods-compat-accept-20261230",
+      "at": "2026-12-31T05:36:22.008Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "accept",
+        "id": "methods-compat-20261230",
+        "note": "负责人本轮明确授权正式接受 B01–B03 既有入口只读识别、精确范围及工作接续隔离实验。限 c59f82326e27f610ba11d9119ec8e499699d3f07 与 13a3a6afc7665b984a772fd5995d65dee416a732 所证实的技术范围，不含实际签发、订阅接入、业务写入、正式发布或新阶段。"
+      }
     }
   ]
 }
