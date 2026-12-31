@@ -4578,6 +4578,20 @@
         "boundary": "仅框架部署和隔离试验。业务仓只读。",
         "start": false
       }
+    },
+    {
+      "id": "unified-deployment-v1-start",
+      "at": "2026-12-31T07:44:14.093Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "start",
+        "id": "unified-deployment-v1",
+        "note": "设计提交及启动基线 bbd6a14ae2072f31d0c1e22bd39704520cb58acd SHA-256 42ceec345ddf3c2fd59f53a37dbfe6a80037c884e43d8b36c2c5c6df56338d92"
+      }
     }
   ]
 }
