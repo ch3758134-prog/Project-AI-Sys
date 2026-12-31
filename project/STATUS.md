@@ -1,5 +1,7 @@
 # 当前研发状态
 
+**当前工作**　[统一部署与接续合同](design/UNIFIED_DEPLOYMENT.md)已冻结，限第一阶段。
+
 D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
 **只读接入维护**　[第三项合同](design/METHOD_ENTRY.md)已按[受测实现 3324a7c4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3324a7c4f1340dddee884929163dc86f1eba900c)和[复验报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4/project/verification/METHOD_ENTRY.md)正式接受已验证的技术范围。[接续端](../core/entry/README.md)已在框架及隔离环境复验，逐消息冷启动未达延迟目标。[正式验收 bd2cf49c](https://github.com/ch3758134-prog/Project-AI-Sys/commit/bd2cf49c4e38b5ff8eefeee048e03028978e66ca)保留上述边界。

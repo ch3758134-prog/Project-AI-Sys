@@ -4517,6 +4517,67 @@
         "id": "methods-entry-20261230",
         "note": "负责人本轮明确授权正式接受第三项已验证的技术范围。以 3324a7c4f1340dddee884929163dc86f1eba900c 和 f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4 为据，含只读发现、签验隔离、回退、原工作恢复、宿主内轻检查及只读差异验证。逐消息冷启动未达目标，不含生产发布、用户端实接、实体换机、真实聊天效果或新阶段。"
       }
+    },
+    {
+      "id": "design-ready-deployment-v1",
+      "at": "2026-12-31T07:44:01.752Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "第一阶段统一部署、自动更新和持续接续",
+        "note": "设计方 D01–D09 定案 project/design/UNIFIED_DEPLOYMENT.md 42ceec345ddf3c2fd59f53a37dbfe6a80037c884e43d8b36c2c5c6df56338d92"
+      }
+    },
+    {
+      "id": "design-ready-deployment-v1-approved",
+      "at": "2026-12-31T07:44:01.766Z",
+      "actor": {
+        "name": "负责人委托设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-deployment-v1",
+        "approved": true,
+        "note": "本轮明确委托第一阶段设计定案、同步并连续实施。部署和受控验证，不含业务写入或新阶段。"
+      }
+    },
+    {
+      "id": "unified-deployment-v1",
+      "at": "2026-12-31T07:44:01.773Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "第一阶段统一部署、自动更新和持续接续",
+        "requirements": "执行 UNIFIED_DEPLOYMENT.md。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"unified-deployment-v1\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-deployment-v1\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/UNIFIED_DEPLOYMENT.md\",\"sha256\":\"42ceec345ddf3c2fd59f53a37dbfe6a80037c884e43d8b36c2c5c6df56338d92\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"deploy/**\",\"core/entry/README.md\",\"adapters/chatgpt-web.md\",\".github/workflows/unified-deployment.yml\",\"project/INDEX.md\",\"project/STATUS.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/verification/UNIFIED_DEPLOYMENT.md\"],\"deliverables\":[\"第一阶段统一部署、自动更新和持续接续\",\"project/verification/UNIFIED_DEPLOYMENT.md\",\"单次本地接续\"],\"nonGoals\":[\"业务源码、发布权限、强制登录或后续阶段\"],\"acceptanceIds\":[\"U01\",\"U02\",\"U03\",\"U04\",\"U05\",\"U06\",\"U07\"],\"budget\":{\"totalMinutes\":85,\"maxExperimentMinutes\":12,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [
+          "methods-entry-20261230"
+        ],
+        "expected": "第一阶段统一部署、自动更新和持续接续",
+        "completion": "U01–U07 分项检查及外部限制。"
+      }
+    },
+    {
+      "id": "unified-deployment-v1-assign",
+      "at": "2026-12-31T07:44:01.778Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "unified-deployment-v1",
+        "responsible": "PAIS-MGR",
+        "boundary": "仅框架部署和隔离试验。业务仓只读。",
+        "start": false
+      }
     }
   ]
 }

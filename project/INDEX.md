@@ -1,5 +1,7 @@
 # Project-AI-Sys 自身项目知识入口
 
+- [统一部署与接续合同](design/UNIFIED_DEPLOYMENT.md)覆盖第一阶段。
+
 ## 当前有效入口（先读本节）
 
 - [第三项接入合同](design/METHOD_ENTRY.md)与[复验报告](verification/METHOD_ENTRY.md)所证实的技术范围已正式接受。[接续端用法](../core/entry/README.md)限受信环境。部署与实际效果分开核对。
