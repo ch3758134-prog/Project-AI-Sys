@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "bases": [
+    "60a23bd85532fc59d49006e4a3eb04cf8d6d4f87",
+    "9c89cfe898c074fe393bdc235bf1640a9e05b789",
+    "c39f77bae6f0b2cf56476a23b2b940207a431ee2",
+    "3bfc58ad33246f087662a3b0f54217c7e7f00e09",
+    "b9b733b52d995b261785ddde56d1a340e7d16d1e",
+    "fa3029826f4cb73de3751cbbc4f67e8bea39d52d",
+    "independent"
+  ],
+  "methods": [
+    "decisions@1",
+    "evidence@1",
+    "reuse@1",
+    "parallel@1",
+    "handoff@1",
+    "retained@1",
+    "target@1"
+  ]
+}
