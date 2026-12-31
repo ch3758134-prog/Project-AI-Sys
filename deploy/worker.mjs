@@ -1,4 +1,5 @@
 // The launcher passes an account-scoped read function, never a credential.
+import {discoverWork} from '../core/entry/work.mjs';
 import {connect} from '../core/entry/session.mjs';
 import {approved,snapshot,discover,matches} from '../core/entry/source.mjs';
 import {check} from '../core/continuity/repository.mjs';
@@ -16,8 +17,13 @@ export async function execute({dir,read,cwd,product,work,transfer,online=true,re
   const {r,approval}=selected[0];check(r.enabled,'disabled');
   if(!work){
     check(online,'offline-work-required');
-    const {summary}=await snapshot(r,read,cwd);
-    return {summary,reason:'located',writeAuthorized:false,methods:[]};
+    const {summary,docs}=await snapshot(r,read,cwd);
+    let currentWork=null;
+    try{
+      const w=discoverWork(r,docs);
+      if(w?.confirmed)currentWork={id:w.id,revision:w.revision,state:w.state};
+    }catch(e){currentWork={reason:e.reason??'unknown-work'};}
+    return {summary,currentWork,reason:'located',writeAuthorized:false,methods:[]};
   }
   return connect({dir,approval,projectKey,releaseKey,read,cwd,work,online,transfer,channel:()=>release.bundle});
 }

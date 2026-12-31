@@ -5,7 +5,7 @@ import {repository} from '../core/methods/release.mjs';
 export function source(){
   return Object.fromEntries(files.concat('methods/catalog.json').map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
 }
-function blob(text){
+export function blob(text){
   const b=Buffer.from(text),sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
   return {sha,content:b.toString('base64'),size:b.length,encoding:'base64'};
 }

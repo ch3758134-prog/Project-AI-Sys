@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {generateKeyPairSync,createPrivateKey,createPublicKey,sign,verify} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {check} from '../core/continuity/repository.mjs';
+import {check,validId} from '../core/continuity/repository.mjs';
 import {read,exists,atomic,sha,fullSha,withLock} from '../core/workflow/state.mjs';
 import {privateHome} from '../core/entry/hint.mjs';
-import {approved} from '../core/entry/source.mjs';
+import {approved,snapshot} from '../core/entry/source.mjs';
 import {cached,recoverRoutes,approveRoutes} from './scope.mjs';
 import {hub,vault,publicSource} from './registry.mjs';
 import {inspect,files,trustFor,stage,anchor,setup,settings,activate,runtime,seal,active} from './release.mjs';
@@ -54,6 +54,9 @@ export async function enroll(dir,api,{login,id,commit,recipe,digest},wrap=protec
   if(exists(path.join(dir,'installation.json'))){
     const {trust}=settings(dir);
     check(trust.login===login&&trust.account===id,'different-installation');
+    const saved=exists(pending)?inspect(trust,read(pending).packet):active(dir).v;
+    const current=saved.approvals.map(a=>approved(a,createPublicKey(trust.projectKey)));
+    check(sha(JSON.stringify(current))===digest,'different-scope');
     if(exists(pending)){
       const value=read(pending);
       check(anchor(trust)===anchor(value.trust),'pending-conflict');
@@ -134,13 +137,23 @@ export async function audit(dir,api){
     const r=approved(a,key),result=await execute({product:r.product,read:readApi});
     rows.push({product:r.product,source:result.summary.from,target:result.summary.oid,documents:result.summary.evidence.length});
   }
-  return {...summary,rows};
+  return {...summary,repositories:new Set(v.approvals.map(a=>approved(a,key).repoId)).size,
+    scopes:rows.length,documents:rows.reduce((n,r)=>n+r.documents,0),rows};
 }
 const domain=s=>Buffer.from('pais/work-checkpoint/v1\n'+s);
-export async function workAt(dir,api,{product,cwd,work,offline=false,share=false,expectedDigest},wrap=protect){
+// The shared lookup is keyed by the original identity. Never guess "latest".
+const binding=(key,digest,hint)=>domain(key+'\n'+digest+'\n'+sha(JSON.stringify(hint??null)));
+function locator(w){
+  return {document:w.document,line:sha(w.anchor),task:w.task,groups:w.groups,topics:w.topics??[],covered:w.covered,exclude:w.exclude};
+}
+export async function workAt(dir,api,{product,cwd,work,resume,offline=false,share=false,expectedDigest},wrap=protect){
   check(!share||(!offline&&work&&product),'invalid-share');
-  if(!offline)await pull(dir,api);
-  const {execute}=await runtime(dir);
+  if(resume){
+    check(!work&&!share&&!offline&&validId(resume.id)&&validId(resume.revision),'invalid-resume');
+    work={id:resume.id,revision:resume.revision};
+  }
+  if(!offline){api=cached(api);await pull(dir,api);}
+  const {execute,v}=await runtime(dir);
   const {trust}=settings(dir);
   let transfer,key,store;
   if(!offline&&work){
@@ -149,19 +162,30 @@ export async function workAt(dir,api,{product,cwd,work,offline=false,share=false
     store=vault(api,trust);
     const remote=await store.read(key);
     if(remote){
-      const {text,signature}=remote.value;
+      const {text,signature,hint}=remote.value;
       const digest=sha(text);
-      const signed=typeof signature==='string'&&verify(null,domain(key+'\n'+digest),createPublicKey(trust.releaseKey),Buffer.from(signature,'base64'));
+      const signed=typeof signature==='string'&&verify(null,binding(key,digest,hint),createPublicKey(trust.releaseKey),Buffer.from(signature,'base64'));
       check(signed||expectedDigest===digest,'independent-receipt-required');
+      if(resume){
+        check(signed&&hint,'signed-selection-required');
+        const r=v.approvals.map(a=>approved(a,createPublicKey(trust.projectKey))).find(x=>x.product===product);
+        check(r?.enabled&&r.paths.includes(hint.document),'wrong-scope');
+        const {docs}=await snapshot(r,api,cwd);
+        const lines=docs[hint.document].split(/\r?\n/).filter(x=>sha(x)===hint.line);
+        check(lines.length===1,'work-changed');
+        const {task,groups,topics,covered,exclude,document}=hint;
+        work={...work,task,groups,topics,covered,exclude,document,anchor:lines[0],phase:'resume',confirmed:true,conflict:false};
+      }
       transfer={text,expectedDigest:digest};
-    }else check(!expectedDigest,'missing-handoff');
+    }else check(!resume&&!expectedDigest,'missing-handoff');
   }
   const result=await execute({read:api,cwd,product,work,transfer,online:!offline});
   if(share&&result.transfer){
     const {text,digest}=result.transfer;
     if(!transfer){
-      const signature=exists(keyPath(dir))?sign(null,domain(key+'\n'+digest),signer(dir,wrap)).toString('base64'):null;
-      await store.put(key,{text,signature},null);
+      const hint=exists(keyPath(dir))?locator(work):null;
+      const signature=hint?sign(null,binding(key,digest,hint),signer(dir,wrap)).toString('base64'):null;
+      await store.put(key,{text,signature,hint},null);
       result.keepIndependentDigest=!signature;
     }
     result.sharedDigest=digest;

@@ -56,6 +56,10 @@ async function main(){
     if(mode==='update')return pull(dir,api);
     if(mode==='verify')return audit(dir,api);
     if(mode==='publish')return publish(dir,api,args[0],args.slice(1));
+    if(mode==='resume'){
+      check(args.length===3,'original-work-required');
+      return workAt(dir,api,{cwd:process.cwd(),product:args[0],resume:{id:args[1],revision:args[2]}});
+    }
     check(['locate','work','offline','share'].includes(mode),'mode');
     const work=mode==='locate'?undefined:strictJson(fs.readFileSync(0,'utf8').replace(/^\uFEFF/,''));
     return workAt(dir,api,{cwd:process.cwd(),product:args[0],expectedDigest:args[1],work,offline,share:mode==='share'});

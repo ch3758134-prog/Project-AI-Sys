@@ -8,7 +8,8 @@ import {targetHead} from '../core/evidence/attempt.mjs';
 const groups={D:['general','desktop'],E:['general','embedded','maintenance'],M:['general','maintenance']};
 export function cached(read){
   const cache=new Map();
-  return p=>{
+  return (p,...args)=>{
+    if(args.length)return read(p,...args);
     if(!p.includes('/git/trees/')&&!p.includes('/git/blobs/'))return read(p);
     if(!cache.has(p))cache.set(p,read(p));
     return cache.get(p);
