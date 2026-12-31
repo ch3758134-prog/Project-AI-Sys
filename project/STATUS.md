@@ -2,7 +2,7 @@
 
 D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
-**只读接入维护**　[第三项合同](design/METHOD_ENTRY.md)已冻结，待核对启动。仅限框架和隔离实验。
+**只读接入维护**　[第三项合同](design/METHOD_ENTRY.md)已核对并启动。仅限框架和隔离实验。
 
 **框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，负责人已分别接受 A01–A03 方法发布与回退、B01–B03 既有入口识别与隔离接续的技术范围。[受测实现 c59f8232](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c59f82326e27f610ba11d9119ec8e499699d3f07) · [隔离复验](https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md) · [调用边界](../core/methods/README.md)。候选未签名，未启用真实订阅。客户端接入和使用效果未验收，没有新派工。
 

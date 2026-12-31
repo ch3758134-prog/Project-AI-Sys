@@ -4459,6 +4459,20 @@
         "boundary": "仅框架 main 与隔离测试。仅只读核对使用方。",
         "start": false
       }
+    },
+    {
+      "id": "methods-entry-20261230-start",
+      "at": "2026-12-31T06:04:21.031Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "start",
+        "id": "methods-entry-20261230",
+        "note": "设计提交及启动基线 c12907d56bd52ee0210905e318656e4b5d336c4b SHA-256 fa0ddf6ef5d2fe44103cdbdb49c8334157dec06cfdc4d10440619b377b66fc62"
+      }
     }
   ]
 }
