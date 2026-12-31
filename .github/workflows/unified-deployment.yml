@@ -1,0 +1,33 @@
+name: Deployment checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'deploy/**'
+      - 'core/entry/**'
+      - 'core/methods/**'
+      - '.github/workflows/unified-deployment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  enrollment:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify isolated deployment and recovery
+        run: node --experimental-strip-types --test deploy/deployment.test.mjs core/entry/entry.test.mjs core/methods/compat.test.mjs core/methods/release.test.mjs
