@@ -123,3 +123,19 @@ test('concurrent writes, local disable, user entry is idempotent and never overw
  assert.equal(discovery(d,'trusted'),'installed');assert.equal(discovery(d,'trusted'),'current');
  assert.throws(()=>discovery(d,'unknown'),/preserved/);
 });
+test('failed first self-check cannot create a vault; an interrupted initial upload rechecks and resumes',async t=>{
+ const {db,api,a,first,init}=env(t);
+ db.add(h,{...first,[files[0]]:'throw Error("test")'});
+ await assert.rejects(init(),/self-check/);
+ assert.equal(db.writes.length,0);
+ db.add(h,first);
+ const flaky=(p,m,b)=>{if(m==='PUT')throw Error('lost');return api(p,m,b);};
+ await assert.rejects(enroll(a,flaky,options,wrap),/write-unconfirmed/);
+ assert.ok(fs.existsSync(path.join(a,'pending.json')));
+ const prior=active(a);
+ const ok=await init();
+ assert.equal(ok.status,'current');
+ assert.equal(active(a).v.tag,prior.v.tag);
+ assert.equal(db.writes.length,2);
+ assert.ok(!fs.existsSync(path.join(a,'pending.json')));
+});

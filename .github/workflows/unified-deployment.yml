@@ -30,4 +30,8 @@ jobs:
         with:
           node-version: '22.16.0'
       - name: Verify isolated deployment and recovery
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+          TMPDIR: ${{ runner.temp }}
         run: node --experimental-strip-types --test deploy/deployment.test.mjs core/entry/entry.test.mjs core/methods/compat.test.mjs core/methods/release.test.mjs

@@ -8,7 +8,7 @@ import {privateHome} from '../core/entry/hint.mjs';
 import {approved} from '../core/entry/source.mjs';
 import {cached,recoverRoutes,approveRoutes} from './scope.mjs';
 import {hub,vault,publicSource} from './registry.mjs';
-import {inspect,files,trustFor,anchor,setup,settings,activate,runtime,seal,active} from './release.mjs';
+import {inspect,files,trustFor,stage,anchor,setup,settings,activate,runtime,seal,active} from './release.mjs';
 
 const keyPath=dir=>path.join(dir,'signer.json');
 const paths=[...files,'methods/catalog.json'];
@@ -57,7 +57,7 @@ export async function enroll(dir,api,{login,id,commit,recipe,digest},wrap=protec
     if(exists(pending)){
       const value=read(pending);
       check(anchor(trust)===anchor(value.trust),'pending-conflict');
-      inspect(trust,value.packet);
+      await activate(dir,value.packet,c=>src(api,c));
       await vault(api,trust).put(release,value,null);
       fs.unlinkSync(pending);
     }
@@ -71,6 +71,12 @@ export async function enroll(dir,api,{login,id,commit,recipe,digest},wrap=protec
   const source=await src(api,commit);
   const protectedKeys={project:wrap(encoded(a.privateKey)),publisher:wrap(encoded(b.privateKey))};
   check(encoded(decode(wrap(protectedKeys.publisher,true)))===encoded(b.privateKey),'key-storage');
+  // Verify a fresh program before any remote side effect. This provisional
+  // binding is never persisted and cannot authenticate the final repository.
+  const provisional=trustFor({login,account:id,repoId:0},a.publicKey,b.publicKey);
+  const testPacket=seal(provisional,b.privateKey,{sequence:1,commit,source,approvals});
+  const checkSlot=stage(dir,inspect(provisional,testPacket),provisional,source);
+  fs.rmSync(path.join(dir,checkSlot),{recursive:true});
   // Only explicit initial enrollment can create a repository.
   const repoId=await hub(api,login,id,null,true);
   const trust=trustFor({login,account:id,repoId},a.publicKey,b.publicKey);
@@ -114,7 +120,6 @@ export async function publish(dir,api,commit,withdraw=[],wrap=protect){
   const packet=seal(trust,key,{sequence:before.sequence+1,commit,source,approvals:before.approvals,
     withdrawn:[...new Set([...before.state.withdrawn,...withdraw])]});
   const candidate=inspect(trust,packet,before);
-  const {stage}=await import('./release.mjs');
   const slot=stage(dir,candidate,trust,source);
   fs.rmSync(path.join(dir,slot),{recursive:true});
   await store.put(release,{trust,packet},remote.sha);

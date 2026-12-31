@@ -6,7 +6,9 @@ import {check} from '../core/continuity/repository.mjs';
 import {strictJson,exists,canonical} from '../core/workflow/state.mjs';
 import {privateHome} from '../core/entry/hint.mjs';
 import {transport} from './registry.mjs';
-import {settings} from './release.mjs';
+import {approved} from '../core/entry/source.mjs';
+import {createPublicKey} from 'node:crypto';
+import {active,settings} from './release.mjs';
 import {locked,restore,enroll,publish,pull,audit,workAt} from './service.mjs';
 
 function mkdirOutsideGit(dir){
@@ -16,11 +18,11 @@ function mkdirOutsideGit(dir){
   fs.mkdirSync(dir,{recursive:true,mode:0o700});
   return privateHome(dir);
 }
-export function discovery(home,launcher){
+export function discovery(home,launcher,scopes=[]){
   const base=mkdirOutsideGit(path.join(home,'.agents','skills'));
   const folder=path.join(base,'project-work-resume-local');
   const dest=path.join(folder,'SKILL.md');
-  const body=fs.readFileSync(new URL('./local.md',import.meta.url),'utf8').replaceAll('@@CLI@@',()=>launcher);
+  const body=fs.readFileSync(new URL('./local.md',import.meta.url),'utf8').replaceAll('@@CLI@@',()=>launcher)+scopes.map(r=>'\n- '+r.repo+' @ '+r.ref+' → '+r.product).join('')+'\n';
   if(exists(folder)){
     privateHome(folder);
     check(exists(dest)&&fs.readFileSync(canonical(dest),'utf8')===body,'existing-discovery-preserved');
@@ -45,7 +47,9 @@ async function main(){
       const result=mode==='init'?await enroll(dir,api,{login,id:Number(id),commit:a,digest:b,recipe:c}):
         await restore(dir,api,{login,id:Number(id),repoId:Number(a),fingerprint:b,floor:Number(c)});
       // Never let a downloaded release replace the installer or the discovery text.
-      return {...result,discovery:discovery(os.homedir(),fileURLToPath(import.meta.url))};
+      const {trust,v}=active(dir);
+      const scopes=v.approvals.map(a=>approved(a,createPublicKey(trust.projectKey)));
+      return {...result,discovery:discovery(os.homedir(),fileURLToPath(import.meta.url),scopes)};
     }
     const {trust}=settings(dir),offline=mode==='offline';
     const api=offline?null:transport(trust.login);
