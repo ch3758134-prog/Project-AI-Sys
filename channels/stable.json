@@ -1,0 +1,13 @@
+{
+  "data": {
+    "repo": "ch3758134-prog/Project-AI-Sys",
+    "schema": 1,
+    "sequence": 1,
+    "commit": "19a4049349afae41a56405a14aa2f0fe366b75d5",
+    "path": "methods/catalog.json",
+    "digest": "51d6ab3221167c870ca1d1b485cc1edb51cd210ccb9a431e7951aeee0063076a",
+    "minimum": 1,
+    "withdrawn": []
+  },
+  "signature": null
+}

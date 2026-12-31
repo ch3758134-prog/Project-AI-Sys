@@ -63,3 +63,10 @@ test('forward-only rollback and cumulative withdrawal, restart from authenticate
   assert.equal(c.commit,a.commit);
   assert.deepEqual(c.withdrawn,['parallel@1']);
 });
+test('the repository candidate is bound to the catalog and cannot activate on its own',()=>{
+ const raw=readFileSync(new URL('../../channels/stable.json',import.meta.url),'utf8');
+ const {data}=JSON.parse(raw);
+ assert.deepEqual(candidate({sequence:1,commit:data.commit,text}),JSON.parse(raw));
+ assert.throws(()=>advance(null,{pointer:raw,publicKey:key.publicKey,read:assert.fail}),/untrusted/);
+ assert.equal(advance(null,pack(1,{commit:data.commit})).digest,data.digest);
+});
