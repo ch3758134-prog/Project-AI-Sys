@@ -4309,6 +4309,38 @@
         "id": "methods-compat-20261230",
         "note": "合同及启动基线 84bb48ec9150c7dd1e2e4dd8a82f528dddf30684 SHA-256 e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f"
       }
+    },
+    {
+      "id": "methods-release-20261230-submit",
+      "at": "2026-12-31T01:54:19.023Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "methods-release-20261230",
+        "note": "分项 A 已验证并提交审查，仅框架维护和隔离实验，未启用真实订阅。",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md",
+        "version": "13a3a6afc7665b984a772fd5995d65dee416a732"
+      }
+    },
+    {
+      "id": "methods-compat-20261230-submit",
+      "at": "2026-12-31T01:54:19.028Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "methods-compat-20261230",
+        "note": "分项 B 已验证并提交审查，仅框架维护和隔离实验，未启用真实订阅。",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md",
+        "version": "13a3a6afc7665b984a772fd5995d65dee416a732"
+      }
     }
   ]
 }
