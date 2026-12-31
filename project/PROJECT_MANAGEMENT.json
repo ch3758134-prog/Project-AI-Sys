@@ -4281,6 +4281,34 @@
         "boundary": "本仓 main，核对冻结合同后开始。严禁业务写入。",
         "start": false
       }
+    },
+    {
+      "id": "methods-release-20261230-start",
+      "at": "2026-12-31T01:45:45.948Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "start",
+        "id": "methods-release-20261230",
+        "note": "合同及启动基线 84bb48ec9150c7dd1e2e4dd8a82f528dddf30684 SHA-256 e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f"
+      }
+    },
+    {
+      "id": "methods-compat-20261230-start",
+      "at": "2026-12-31T01:45:45.954Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "start",
+        "id": "methods-compat-20261230",
+        "note": "合同及启动基线 84bb48ec9150c7dd1e2e4dd8a82f528dddf30684 SHA-256 e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f"
+      }
     }
   ]
 }

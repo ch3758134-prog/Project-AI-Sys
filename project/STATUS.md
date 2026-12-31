@@ -2,7 +2,7 @@
 
 D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
-**框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，分项 A、B 已分配待核对启动。仅限本仓维护和只读实验。
+**框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，分项 A、B 已核对设计原件并启动。仅限本仓维护和只读实验。
 
 [正式管理事件](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [试用程序验证](verification/DESKTOP_D5_4.md) · [技术合同](design/DESKTOP_D5_4.md) · [历次依据](INDEX.md#已完成工作与历史依据)
 
