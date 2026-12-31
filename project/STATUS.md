@@ -2,9 +2,13 @@
 
 D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
-**只读接入维护**　[第三项合同](design/METHOD_ENTRY.md)已按[受测实现 3324a7c4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3324a7c4f1340dddee884929163dc86f1eba900c)和[复验报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4/project/verification/METHOD_ENTRY.md)正式接受已验证的技术范围。[接续端](../core/entry/README.md)已在框架及隔离环境复验，逐消息冷启动未达延迟目标。原验证仅含只读对照。一次接入另获委托，真实旧会话与跨机效果不在本次验收内。
+**只读接入维护**　[第三项合同](design/METHOD_ENTRY.md)已按[受测实现 3324a7c4](https://github.com/ch3758134-prog/Project-AI-Sys/commit/3324a7c4f1340dddee884929163dc86f1eba900c)和[复验报告](https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4/project/verification/METHOD_ENTRY.md)正式接受已验证的技术范围。[接续端](../core/entry/README.md)已在框架及隔离环境复验，逐消息冷启动未达延迟目标。[正式验收 bd2cf49c](https://github.com/ch3758134-prog/Project-AI-Sys/commit/bd2cf49c4e38b5ff8eefeee048e03028978e66ca)保留上述边界。
 
-**框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，负责人已分别接受 A01–A03 方法发布与回退、B01–B03 既有入口识别与隔离接续的技术范围。[受测实现 c59f8232](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c59f82326e27f610ba11d9119ec8e499699d3f07) · [隔离复验](https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md) · [调用边界](../core/methods/README.md)。候选未签名，未启用真实订阅。客户端接入和使用效果未验收，没有新派工。
+**接入复查**　一次性声明已按限定授权写入，8 个原位置及 22 个分支逐项回读。11 个范围均已核对。实际原件揭示分行标注仓库和版本会漏掉离线依据。[修正及回归 1fec8940](https://github.com/ch3758134-prog/Project-AI-Sys/commit/1fec894023a28958f27373773ea1eff32b4c8ca5)保留能重现判断的必要原文行。组合测试 41/41，[框架 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52917290369)范围及知识检查通过，运行检查按范围跳过。49 处固定资料引用在隔离回放中覆盖 11 个工作范围，原回执离线恢复一致。一次下游检查两次未取得运行器，独立目录的主机回归 19/19，远端运行仍未通过。详细来源与接入配置仅保留在私人环境。
+
+个人网页入口已配置，用户端安装材料备妥。真实旧会话触发、本机密钥保护及凭据、实体跨设备和日常负担待现场核对。公开渠道仍为未签候选，不推定订阅已启用。没有后续阶段派工。
+
+**框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，负责人已分别接受 A01–A03 方法发布与回退、B01–B03 既有入口识别与隔离接续的技术范围。[受测实现 c59f8232](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c59f82326e27f610ba11d9119ec8e499699d3f07) · [隔离复验](https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md) · [调用边界](../core/methods/README.md)。原两项技术验收不含真实使用效果。
 
 [正式管理事件](PROJECT_MANAGEMENT.json) · [日常接续](verification/DAILY_HANDOVER.md) · [试用程序验证](verification/DESKTOP_D5_4.md) · [技术合同](design/DESKTOP_D5_4.md) · [历次依据](INDEX.md#已完成工作与历史依据)
 
