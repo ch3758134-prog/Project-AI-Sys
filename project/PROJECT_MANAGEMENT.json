@@ -4473,6 +4473,22 @@
         "id": "methods-entry-20261230",
         "note": "设计提交及启动基线 c12907d56bd52ee0210905e318656e4b5d336c4b SHA-256 fa0ddf6ef5d2fe44103cdbdb49c8334157dec06cfdc4d10440619b377b66fc62"
       }
+    },
+    {
+      "id": "methods-entry-20261230-submit",
+      "at": "2026-12-31T06:19:43.231Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "methods-entry-20261230",
+        "note": "技术实现与隔离验证提交审查，未进行业务部署或外部真实客户端验收。",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4/project/verification/METHOD_ENTRY.md",
+        "version": "f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4"
+      }
     }
   ]
 }
