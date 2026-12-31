@@ -4190,6 +4190,97 @@
         "id": "desktop-d54-resume-20261229",
         "note": "Owner accept d8c91c2cc2184b5b3df0c344e219406620d15b10c0b15db9c0a3203b06129f09 ef41bfb8591d86f88ba7566d0fa5f81e078c6d7c"
       }
+    },
+    {
+      "id": "design-ready-methods-20261230",
+      "at": "2026-12-31T01:45:12.968Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "decision",
+        "title": "研发方法发布与旧项目兼容，结构性维护",
+        "note": "设计方 D01–D09 定案 project/design/METHOD_COMPATIBILITY.md e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f"
+      }
+    },
+    {
+      "id": "design-ready-methods-20261230-approved",
+      "at": "2026-12-31T01:45:12.989Z",
+      "actor": {
+        "name": "负责人授权设计方定案，代录",
+        "role": "owner"
+      },
+      "command": {
+        "kind": "resolve",
+        "id": "design-ready-methods-20261230",
+        "approved": true,
+        "note": "依据负责人本轮委托，设计定案后直接实施前两项，只读验证，不得修改业务仓库、代验收或进入 D5.5。"
+      }
+    },
+    {
+      "id": "methods-release-20261230",
+      "at": "2026-12-31T01:45:12.995Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "研发方法发布、验证及回退",
+        "requirements": "执行 METHOD_COMPATIBILITY.md 分项 A。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"methods-release-20261230\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-methods-20261230\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/METHOD_COMPATIBILITY.md\",\"sha256\":\"e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/methods/release.mjs\",\"core/methods/release.test.mjs\",\"methods/catalog.json\",\"channels/stable.json\",\"core/methods/README.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/verification/METHOD_COMPATIBILITY.md\"],\"deliverables\":[\"研发方法发布、验证及回退\",\"project/verification/METHOD_COMPATIBILITY.md\"],\"nonGoals\":[\"业务项目写入、用户端配置、正式放行、代验收、新阶段\"],\"acceptanceIds\":[\"A01\",\"A02\",\"A03\"],\"budget\":{\"totalMinutes\":80,\"maxExperimentMinutes\":12,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [],
+        "expected": "研发方法发布、验证及回退",
+        "completion": "核对 A01、A02、A03 并分别提审。"
+      }
+    },
+    {
+      "id": "methods-release-20261230-assign",
+      "at": "2026-12-31T01:45:12.999Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "methods-release-20261230",
+        "responsible": "PAIS-MGR",
+        "boundary": "本仓 main，核对冻结合同后开始。严禁业务写入。",
+        "start": false
+      }
+    },
+    {
+      "id": "methods-compat-20261230",
+      "at": "2026-12-31T01:45:13.004Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "work",
+        "goalId": "management-core",
+        "title": "既有项目只读兼容与按工作选择方法",
+        "requirements": "执行 METHOD_COMPATIBILITY.md 分项 B。\nPAIS_DESIGN_CONTRACT_V1:{\"schema\":\"pais/design-contract/1\",\"workId\":\"methods-compat-20261230\",\"goalId\":\"management-core\",\"designDecisionId\":\"design-ready-methods-20261230\",\"classification\":\"structural\",\"repository\":{\"host\":\"github.com\",\"fullName\":\"ch3758134-prog/Project-AI-Sys\",\"ref\":\"refs/heads/main\"},\"designFiles\":[{\"path\":\"project/design/METHOD_COMPATIBILITY.md\",\"sha256\":\"e27d8c3c6c3eb46241ab36d8c225c70e3aa649a89fb3bbf9cfd91aa457de6d2f\"}],\"reviewChecks\":[\"D01\",\"D02\",\"D03\",\"D04\",\"D05\",\"D06\",\"D07\",\"D08\",\"D09\"],\"startWhen\":{\"kind\":\"explicit-authorization\"},\"allowedPaths\":[\"core/methods/compat.mjs\",\"core/methods/compat.test.mjs\",\"core/methods/README.md\",\"project/STATUS.md\",\"project/INDEX.md\",\"project/PROJECT_MANAGEMENT.json\",\"project/verification/METHOD_COMPATIBILITY.md\"],\"deliverables\":[\"既有项目只读兼容与按工作选择方法\",\"project/verification/METHOD_COMPATIBILITY.md\"],\"nonGoals\":[\"业务项目写入、用户端配置、正式放行、代验收、新阶段\"],\"acceptanceIds\":[\"B01\",\"B02\",\"B03\"],\"budget\":{\"totalMinutes\":80,\"maxExperimentMinutes\":12,\"progressMinutes\":5},\"stopOn\":[\"completed\",\"blocked\",\"budget-expired\",\"cancelled\"]}",
+        "dependsOn": [],
+        "expected": "既有项目只读兼容与按工作选择方法",
+        "completion": "核对 B01、B02、B03 并分别提审。"
+      }
+    },
+    {
+      "id": "methods-compat-20261230-assign",
+      "at": "2026-12-31T01:45:13.008Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "assign",
+        "id": "methods-compat-20261230",
+        "responsible": "PAIS-MGR",
+        "boundary": "本仓 main，核对冻结合同后开始。严禁业务写入。",
+        "start": false
+      }
     }
   ]
 }
