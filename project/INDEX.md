@@ -2,8 +2,8 @@
 
 ## 当前有效入口（先读本节）
 
-- [第三项接入合同](design/METHOD_ENTRY.md)与[复验报告](verification/METHOD_ENTRY.md)已提审。[接续端用法](../core/entry/README.md)限受信环境，未授权业务部署。
-- [方法发布和既有项目兼容合同](design/METHOD_COMPATIBILITY.md)的两项技术范围已分别接受，实际接入未启动。见[复验](verification/METHOD_COMPATIBILITY.md)与[方法库](../core/methods/README.md)。
+- [第三项接入合同](design/METHOD_ENTRY.md)与[复验报告](verification/METHOD_ENTRY.md)所证实的技术范围已正式接受。[接续端用法](../core/entry/README.md)限受信环境。部署与实际效果分开核对。
+- [方法发布和既有项目兼容合同](design/METHOD_COMPATIBILITY.md)的两项技术范围已分别接受。见[复验](verification/METHOD_COMPATIBILITY.md)与[方法库](../core/methods/README.md)。
 - 本次做什么、已经接受什么、哪些条件尚未成立，见 [STATUS](STATUS.md)。核对[正式管理记录](PROJECT_MANAGEMENT.json)与原报告。[项目概览](PROJECT_VIEW.json)只提供导航。
 - 维护者从 [AGENTS](../AGENTS.md) 接手。按需查[运行方法](../core/OPERATING.md)、[决定权限](../core/GOVERNANCE.md)、[知识维护](../core/KNOWLEDGE.md)和[专业方法](../skills/INDEX.md)。
 - 使用者从[日常接续](verification/DAILY_HANDOVER.md)或[已有项目采用改进](../core/INITIALIZATION.md#已有项目怎样采用改进)进入。程序版本、固定方法版本和业务项目版本分别核对。

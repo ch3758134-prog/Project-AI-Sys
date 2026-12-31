@@ -4489,6 +4489,34 @@
         "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4/project/verification/METHOD_ENTRY.md",
         "version": "f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4"
       }
+    },
+    {
+      "id": "methods-entry-20261230-review",
+      "at": "2026-12-31T06:30:34.471Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "review",
+        "id": "methods-entry-20261230",
+        "note": "核对 C01–C07、冻结摘要 fa0ddf6ef5d2fe44103cdbdb49c8334157dec06cfdc4d10440619b377b66fc62 和提交依据。相关测试复验 40/40，CI 52914965237 成功。用户现场和冷启动指标单列。"
+      }
+    },
+    {
+      "id": "methods-entry-20261230-accept",
+      "at": "2026-12-31T06:30:34.478Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "accept",
+        "id": "methods-entry-20261230",
+        "note": "负责人本轮明确授权正式接受第三项已验证的技术范围。以 3324a7c4f1340dddee884929163dc86f1eba900c 和 f8c5a2d691d2f35d1b060d7e323ffc84ef4f4ad4 为据，含只读发现、签验隔离、回退、原工作恢复、宿主内轻检查及只读差异验证。逐消息冷启动未达目标，不含生产发布、用户端实接、实体换机、真实聊天效果或新阶段。"
+      }
     }
   ]
 }
