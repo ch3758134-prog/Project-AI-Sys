@@ -1,6 +1,6 @@
 # 当前研发状态
 
-**当前工作**　[统一部署与接续合同](design/UNIFIED_DEPLOYMENT.md)已冻结并启动，限第一阶段。
+**当前工作**　第一阶段[统一部署与接续](design/UNIFIED_DEPLOYMENT.md)已提交待验收。[固定引导 a943dac8](https://github.com/ch3758134-prog/Project-AI-Sys/blob/a943dac852e8ecae3435c6af9e3db31007e7ae60/deploy/README.md) · [分项证据](verification/UNIFIED_DEPLOYMENT.md) · [部署 CI 52927288728](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52927288728)。七仓只读接入、双目录恢复和升序回退已复验。个人 Windows 启用、实仓签发、实际触发与实体换机仍待现场核对。未派发后续阶段。
 
 D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程序固定为 65ce3293。仅限内部试用，不含生产发布或业务项目验收。自然轮换、实体跨机与真实换 AI 仍待验证。
 
@@ -8,7 +8,7 @@ D5.4 两项技术范围分别正式接受，仓内交付均已登记。试用程
 
 **接入复查**　一次性声明已按限定授权写入，8 个原位置及 22 个分支逐项回读。11 个范围均已核对。实际原件揭示分行标注仓库和版本会漏掉离线依据。[修正及回归 1fec8940](https://github.com/ch3758134-prog/Project-AI-Sys/commit/1fec894023a28958f27373773ea1eff32b4c8ca5)保留能重现判断的必要原文行。组合测试 41/41，[框架 CI](https://github.com/ch3758134-prog/Project-AI-Sys/actions/runs/52917290369)范围及知识检查通过，运行检查按范围跳过。49 处固定资料引用在隔离回放中覆盖 11 个工作范围，原回执离线恢复一致。一次下游检查两次未取得运行器，独立目录的主机回归 19/19，远端运行仍未通过。详细来源与接入配置仅保留在私人环境。
 
-个人网页入口已配置，用户端安装材料备妥。真实旧会话触发、本机密钥保护及凭据、实体跨设备和日常负担待现场核对。公开渠道仍为未签候选，不推定订阅已启用。没有后续阶段派工。
+个人网页入口已配置，当前首选从 GitHub 固定提交首次安装。日常由受管入口核对私有签发，无需反复下载独立包。真实旧会话触发、本机密钥保护及凭据、实体跨设备和日常负担待现场核对。公开渠道仍为未签候选，不推定订阅已启用。没有后续阶段派工。
 
 **框架维护**　[方法发布和兼容合同](design/METHOD_COMPATIBILITY.md)已冻结，负责人已分别接受 A01–A03 方法发布与回退、B01–B03 既有入口识别与隔离接续的技术范围。[受测实现 c59f8232](https://github.com/ch3758134-prog/Project-AI-Sys/commit/c59f82326e27f610ba11d9119ec8e499699d3f07) · [隔离复验](https://github.com/ch3758134-prog/Project-AI-Sys/blob/13a3a6afc7665b984a772fd5995d65dee416a732/project/verification/METHOD_COMPATIBILITY.md) · [调用边界](../core/methods/README.md)。原两项技术验收不含真实使用效果。
 

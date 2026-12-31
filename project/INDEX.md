@@ -1,6 +1,6 @@
 # Project-AI-Sys 自身项目知识入口
 
-- [统一部署与接续合同](design/UNIFIED_DEPLOYMENT.md)覆盖第一阶段。
+- 第一阶段[统一部署与接续合同](design/UNIFIED_DEPLOYMENT.md)已提交待验收。见[使用说明](../deploy/README.md)与[验证范围](verification/UNIFIED_DEPLOYMENT.md)。首次安装用固定引导，普通提交不自动生效。
 
 ## 当前有效入口（先读本节）
 

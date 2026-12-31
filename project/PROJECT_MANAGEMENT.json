@@ -4592,6 +4592,22 @@
         "id": "unified-deployment-v1",
         "note": "设计提交及启动基线 bbd6a14ae2072f31d0c1e22bd39704520cb58acd SHA-256 42ceec345ddf3c2fd59f53a37dbfe6a80037c884e43d8b36c2c5c6df56338d92"
       }
+    },
+    {
+      "id": "unified-deployment-v1-submit",
+      "at": "2026-12-31T07:59:20.221Z",
+      "actor": {
+        "name": "PAIS-MGR",
+        "role": "manager"
+      },
+      "command": {
+        "kind": "transition",
+        "action": "submit",
+        "id": "unified-deployment-v1",
+        "note": "提交技术实现和验证。真实用户端激活与实体跨机单列，未代验收。",
+        "reference": "https://github.com/ch3758134-prog/Project-AI-Sys/blob/763736bfdd7071d815565b542b4dc70b28f2edc8/project/verification/UNIFIED_DEPLOYMENT.md",
+        "version": "763736bfdd7071d815565b542b4dc70b28f2edc8"
+      }
     }
   ]
 }
