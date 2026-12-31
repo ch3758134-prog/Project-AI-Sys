@@ -242,3 +242,13 @@ test('trusted host opens a new task once, then resumes by id without prompt acce
   assert.equal(next.currentSequence,2);
   assert.equal(next.selectedSequence,1);
 });
+test('a separate repository label and literal pin remain resolvable after disconnect',async t=>{
+  const o=env(t);
+  const split={...docs,[entry]:['- 框架：'+repository,'- 框架 ref：'+base,marker,'unrelated passage'].join('\n')};
+  const first=await connect({...o,read:transport(split)});
+  assert.equal(first.reason,'selected');
+  const offline=await connect({...o,online:false,work:resume,read:assert.fail});
+  assert.equal(offline.reason,'restored');
+  assert.equal(offline.receiptDigest,first.receiptDigest);
+  assert(!fs.readFileSync(path.join(o.dir,'state','entry.json'),'utf8').includes('unrelated passage'));
+});

@@ -122,10 +122,19 @@ export async function snapshot(r,read,cwd){
   // Preserve only the observed pin line, never a manufactured project document.
   const observation={};
   if(base!=='independent'){
-    const primary=observe(originals).refs.find(x=>x.role==='primary'&&x.pin===base);
-    check(primary,'unobserved-base');
-    const line=originals[primary.name].split(/\r?\n/)[primary.line-1];
-    if(line.length<=1024)observation[primary.name]=line;
+    // A literal ref may rely on a separate repository label. Cache only
+    // original lines that can reproduce the same observation in isolation.
+    const refs=observe(originals).refs.filter(x=>x.role==='primary'&&x.pin===base);
+    check(refs.length,'unobserved-base');
+    for(const {name,line} of refs){
+      const lines=originals[name].split(/\r?\n/);
+      const label=lines.find(x=>x.includes('ch3758134-prog/Project-AI-Sys')&&x.length<=256);
+      const pin=lines[line-1];
+      const candidates=[pin];
+      if(label&&label!==pin)candidates.push(label+'\n'+pin);
+      const value=candidates.find(x=>x.length<=1024&&observe({[name]:x}).pin===base);
+      if(value){observation[name]=value;break;}
+    }
   }
   return {scope,binding,summary,docs,observation,decision};
 }
